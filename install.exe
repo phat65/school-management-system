@@ -1,0 +1,27 @@
+//setup extension for project
+npm init -y
+npm install express ejs express-ejs-layouts //connect with server
+npm install dotenv //define enviroment sql 
+npm install mysql2  //for mysql
+npm install bootstrap //for bootstrap
+npm install sequelize sequelize-cli //define code sql using javascript instead sql base
+npx sequelize-cli init //initzation migrations, seeders
+
+
+//Run
+1. npm start
+2. npx sequelize-cli db:migrate //create table to database
+3. npx sequelize-cli db:seed:all //create seeder to database
+
+
+/.env
+--------------
+PORT=8080
+NODE_ENV=development
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=
+DB_NAME=management
+DB_PORT=3306
+--------------
