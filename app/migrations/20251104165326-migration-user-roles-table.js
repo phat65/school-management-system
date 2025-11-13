@@ -49,7 +49,10 @@ module.exports = {
         type: Sequelize.DATE, 
         defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') 
       },
-      updated_at: Sequelize.DATE,
+      updated_at: {
+        type: Sequelize.DATE,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
+      }
     });
 
     await queryInterface.addIndex('UserRoles', ['user_id', 'role_id', 'is_active'], { 

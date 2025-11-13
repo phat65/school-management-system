@@ -85,7 +85,36 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
-        
+        Users.hasOne(models.UserRoles, {
+            foreignKey: 'assigned_by',
+            as: 'assignedBy',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasOne(models.Admins, {
+            foreignKey: 'user_id',
+            as: 'Admin',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasOne(models.Lecturers, {
+            foreignKey: 'user_id',
+            as: 'Lecturer',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasOne(models.Students, {
+            foreignKey: 'user_id',
+            as: 'Student',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        })
+        Users.hasMany(models.UserTokens, {
+            foreignKey: 'user_id',
+            as: 'Token',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        })
     };
     return Users;
 };

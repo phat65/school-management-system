@@ -4,8 +4,8 @@ const authController = require('../controllers/authController');
 
 // auth routes
 router.get('/login', authController.getLogin);
-router.get('/reset', authController.getReset);
-router.get('/check-mail', authController.getCheckMail);
-router.get('/change-pass', authController.getChangePass);
+router.get('/resetPass', authController.getReset);
+router.get('/checkMail', authController.getCheckMail);
+router.get('/changePass', authController.getChangePass);
 
 module.exports = router;
