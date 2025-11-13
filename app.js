@@ -3,10 +3,12 @@ const path = require('path');
 const expressLayouts = require('express-ejs-layouts');
 const registerRoutes = require('./app/routes/indexRoute');
 const { sequelize, initDatabase } = require('./app/config/db');
+const authRouter = require('./app/routes/authRouter');
 const db = require('./app/models');
 
 const app = express();
-
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));  
 //Setup Ejs
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'app/views'));
@@ -15,6 +17,16 @@ app.use(expressLayouts);
 //Middleware
 app.use(express.urlencoded({extended:true}));
 app.use('/public', express.static(path.join(__dirname, "app/public")));
+
+//Change layouts
+app.use((req, res, next) => {
+    if(req.path.startsWith('/api/auth')) {
+        app.set('layout', 'layouts/auth');
+    } else {
+        app.set('layout', 'layouts/index');
+    }
+    next();
+});
 
 //Create/Updated tables
 (async () => {
@@ -31,12 +43,14 @@ app.use('/public', express.static(path.join(__dirname, "app/public")));
         
     } catch(err) {
         console.error(`Error Database: `, err.message);
-        process.exit(1);
+        // process.exit(1);
     }
 })();
 
 //Routes
 registerRoutes(app);
+
+app.use('/api/auth',authRouter);
 
 //Server running
 const PORT = process.env.PORT;

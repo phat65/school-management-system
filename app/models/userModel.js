@@ -17,15 +17,15 @@ module.exports = (sequelize, DataTypes) => {
         },
         password_hash: { 
             type: DataTypes.STRING(100), 
-            allowNull: false
+            allowNull: true
         },
         first_name: { 
             type: DataTypes.STRING(50), 
-            allowNull: false
+            allowNull: true
         },
         last_name: { 
             type: DataTypes.STRING(50), 
-            allowNull: false
+            allowNull: true
         },
         full_name: {
             type: DataTypes.STRING(100)
