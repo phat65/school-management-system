@@ -10,37 +10,36 @@ module.exports = {
      * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
      */
     await queryInterface.createTable('Roles', {
-       role_id: {
-          type: Sequelize.INTEGER,
-          autoIncrement: true,
-          primaryKey: true
-        },
-        role_name: {
-          type: Sequelize.STRING(50),
-          allowNull: false,
-          unique: true
-        },
-        role_description: {
-          type: Sequelize.TEXT
-        },
-        is_active: {
-          type: Sequelize.BOOLEAN,
-          defaultValue: true
-        },
-        created_at: {
-          type: Sequelize.DATE,
-          defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
-        },
-        updated_at: {
-          type: Sequelize.DATE,
-          defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
-        }
+      role_id: {
+        type: Sequelize.INTEGER,
+        autoIncrement: true,
+        primaryKey: true
+      },
+      role_name: {
+        type: Sequelize.STRING(50),
+        allowNull: false
+      },
+      role_description: {
+        type: Sequelize.TEXT
+      },
+      is_active: {
+        type: Sequelize.BOOLEAN,
+        defaultValue: true
+      },
+      created_at: {
+        allowNull: false,
+        type: Sequelize.DATE
+      },
+      updated_at: {
+        allowNull: false,
+        type: Sequelize.DATE
+      }
     });
-    //Indexes
+
     await queryInterface.addIndex('Roles', ['role_name'], {
-      unique: true, 
+      unique: true,
       name: 'uq_roles_name'
-    })
+    });
   },
 
   async down (queryInterface, Sequelize) {

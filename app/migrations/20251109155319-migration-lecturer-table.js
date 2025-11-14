@@ -24,11 +24,16 @@ module.exports = {
       lecturer_code: {
         type: Sequelize.STRING(50),
         allowNull: false,
-        unique: true
       },
       department_id: {
         type: Sequelize.INTEGER,
-        allowNull: false
+        allowNull: false,
+        references: {
+          model: 'Departments', 
+          key: 'department_id'  
+        },
+        onDelete: 'RESTRICT', 
+        onUpdate: 'CASCADE'   
       },
       academic_rank: {
         type: Sequelize.STRING(50)
@@ -53,13 +58,12 @@ module.exports = {
         defaultValue: true
       },
       created_at: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
-        allowNull: false
+        allowNull: false,
+        type: Sequelize.DATE
       },
       updated_at: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
+        allowNull: false,
+        type: Sequelize.DATE
       }
     });
 
@@ -73,7 +77,7 @@ module.exports = {
     });
 
     await queryInterface.addIndex('Lecturers', ['is_active'], {
-      name: 'idx_lecturers_activate'
+      name: 'idx_lecturers_active'
     });
   },
 

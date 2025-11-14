@@ -17,15 +17,13 @@ module.exports = (sequelize, DataTypes) => {
         description: DataTypes.TEXT,
         is_active: {
             type: DataTypes.BOOLEAN,
-            defalutValue: true,
-        },
-        created_at: { 
-            type: DataTypes.DATE, 
-            defaultValue: DataTypes.NOW
+            defaultValue: true,
         },
     }, {
         tableName: 'Permissions',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
+        updatedAt: false,
         indexes: [
             {
                 unique: true,
@@ -41,8 +39,8 @@ module.exports = (sequelize, DataTypes) => {
     Permissions.associate = (model) => {
         Permissions.hasMany(model.RolePermissions,{
             foreignKey: 'permission_id',
-            as: 'id',
-            onDelete: 'RESTRICT',
+            as: 'role_permissions',
+            onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
     };

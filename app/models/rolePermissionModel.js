@@ -13,14 +13,12 @@ module.exports = (sequelize, DataTypes) => {
         permission_id: { 
             type: DataTypes.INTEGER,
             allowNull: false
-        },
-        created_at: { 
-            type: DataTypes.DATE, 
-            defaultValue: DataTypes.NOW
-        },
+        }
     }, {
         tableName: 'RolePermissions',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
+        updatedAt: false,
         indexes: [
             {
                 unique: true,
@@ -43,7 +41,7 @@ module.exports = (sequelize, DataTypes) => {
         RolePermissions.belongsTo(models.Permissions, {
             foreignKey: 'permission_id',
             as: 'permission',
-            onDelete: 'RESTRICT',
+            onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
     };

@@ -10,37 +10,44 @@ module.exports = {
      * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
      */
     await queryInterface.createTable('RolePermissions', {
-      role_permission_id: { 
-        type: Sequelize.INTEGER, 
-        autoIncrement: true, 
-        primaryKey: true 
+      role_permission_id: {
+        type: Sequelize.INTEGER,
+        autoIncrement: true,
+        primaryKey: true
       },
       role_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        references: { model: 'Roles', key: 'role_id' },
+        references: {
+          model: 'Roles',
+          key: 'role_id'
+        },
         onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        onUpdate: 'CASCADE'
       },
       permission_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        references: { model: 'Permissions', key: 'permission_id' },
-        onDelete: 'RESTRICT',
-        onUpdate: 'CASCADE',
+        references: {
+          model: 'Permissions',
+          key: 'permission_id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
       },
-      created_at: { 
-        type: Sequelize.DATE, 
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') 
+      created_at: {
+        allowNull: false,
+        type: Sequelize.DATE
       },
     });
 
-    await queryInterface.addIndex('RolePermissions', ['role_id', 'permission_id'], { 
-      unique: true, 
-      name: 'uq_role_permission' 
+    await queryInterface.addIndex('RolePermissions', ['role_id', 'permission_id'], {
+      unique: true,
+      name: 'uq_role_permission'
     });
-    await queryInterface.addIndex('RolePermissions', ['role_id'], { 
-      name: 'idx_rp_role' 
+
+    await queryInterface.addIndex('RolePermissions', ['role_id'], {
+      name: 'idx_rp_role'
     });
   },
 

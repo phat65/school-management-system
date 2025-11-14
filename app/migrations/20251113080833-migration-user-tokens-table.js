@@ -13,7 +13,8 @@ module.exports = {
       user_token_id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
-        primaryKey: true
+        primaryKey: true,
+        allowNull: false
       },
       user_id: {
         type: Sequelize.INTEGER,
@@ -25,22 +26,21 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       },
-      access_token: {
+      refresh_token_hash: {
         type: Sequelize.STRING(500),
-        allowNull: false,
-      },
-      refresh_token: {
-        type: Sequelize.STRING(500),
-        allowNull: false,
-        unique: true
-      },
-      access_expires_at: {
-        type: Sequelize.DATE,
-        allowNull: false,
+        allowNull: false
       },
       refresh_expires_at: {
         type: Sequelize.DATE,
         allowNull: false,
+      },
+      user_agent: {
+        type: Sequelize.STRING(255),
+        allowNull: false
+      },
+      ip: {
+        type: Sequelize.STRING(255),
+        allowNull: false
       },
       is_revoked: {
         type: Sequelize.BOOLEAN,
@@ -49,29 +49,24 @@ module.exports = {
       revoked_at: {
         type: Sequelize.DATE,
       },
-      create_at: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
-        allowNull: false
-      },
       last_used_at: {
         type: Sequelize.DATE
+      },
+      created_at: {
+        allowNull: false,
+        type: Sequelize.DATE
       }
-    });
-
-    await queryInterface.addIndex('UserTokens', ['refresh_token'], {
-      unique: true,
-      name: 'uq_tokens_refresh'
     });
 
     await queryInterface.addIndex('UserTokens', ['user_id', 'is_revoked'], {
       name: 'idx_tokens_user_active'
     });
-    
-    await queryInterface.addIndex('UserTokens', ['access_token'], {
-      name: 'idx_tokens_access'
+
+    await queryInterface.addIndex('UserTokens', ['refresh_token_hash'], {
+      name: 'uq_tokens_refresh',
+      unique: true
     });
-    
+
     await queryInterface.addIndex('UserTokens', ['refresh_expires_at', 'is_revoked'], {
       name: 'idx_tokens_valid'
     });

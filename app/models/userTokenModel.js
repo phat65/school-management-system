@@ -1,47 +1,45 @@
 'use strict';
-module.exports = (sequelize, Datatypes) => {
+module.exports = (sequelize, DataTypes) => {
     const UserTokens = sequelize.define('UserTokens', {
         user_token_id: {
-            type: Datatypes.INTEGER,
+            type: DataTypes.INTEGER,
             autoIncrement: true,
             primaryKey: true
         },
         user_id: {
-            type: Datatypes.INTEGER,
+            type: DataTypes.INTEGER,
             allowNull: false
         },
-        access_token: {
-            type: String(500),
-            allowNull: false,
-        },
-        refresh_token: {
-            type: String(500),
+        refresh_token_hash: {
+            type: DataTypes.STRING(500),
             allowNull: false,
             unique: true
         },
-        access_expires_at: {
-            type: Datatypes.DATE,
+        refresh_expires_at: {
+            type: DataTypes.DATE,
             allowNull: false,
         },
-        refresh_expires_at: {
-            type: Datatypes.DATE,
-            allowNull: false,
+        user_agent: {
+            type: DataTypes.STRING(255),
+            allowNull: false
+        },
+        ip: {
+            type: DataTypes.STRING(255),
+            allowNull: false
         },
         is_revoked: {
-            type: Datatypes.BOOLEAN,
+            type: DataTypes.BOOLEAN,
             defaultValue: false,
         },
         revoked_at: {
-            type: Datatypes.DATE,
+            type: DataTypes.DATE,
         },
-        create_at: {
-            type: Datatypes.DATE,
-            defaultValue: Datatypes.NOW
-        },
-        last_used_at: Datatypes.DATE
+        last_used_at: DataTypes.DATE
     }, {
         tableName: 'UserTokens',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
+        updatedAt: false,
         indexes: [
             {
                 fields: ['user_id', 'is_revoked'],

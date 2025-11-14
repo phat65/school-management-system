@@ -10,60 +10,70 @@ module.exports = {
      * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
      */
     await queryInterface.createTable('UserRoles', {
-      user_role_id: { 
-        type: Sequelize.INTEGER, 
-        autoIncrement: true, 
-        primaryKey: true 
+      user_role_id: {
+        type: Sequelize.INTEGER,
+        autoIncrement: true,
+        primaryKey: true
       },
       user_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        references: { model: 'Users', key: 'user_id' },
+        references: {
+          model: 'Users',
+          key: 'user_id'
+        },
         onDelete: 'CASCADE',
-        onUpdate: 'CASCADE',
+        onUpdate: 'CASCADE'
       },
       role_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        references: { model: 'Roles', key: 'role_id' },
+        references: {
+          model: 'Roles',
+          key: 'role_id'
+        },
         onDelete: 'RESTRICT',
-        onUpdate: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
+      assigned_date: {
+        type: Sequelize.DATE,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
       },
       assigned_by: {
         type: Sequelize.INTEGER,
         allowNull: true,
-        references: { model: 'Users', key: 'user_id' },
+        references: {
+          model: 'Users',
+          key: 'user_id'
+        },
         onDelete: 'SET NULL',
-        onUpdate: 'CASCADE',
+        onUpdate: 'CASCADE'
       },
-      assigned_date: { 
-        type: Sequelize.DATE, 
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') 
+      expires_at: {
+        type: Sequelize.DATE,
+        allowNull: true,
       },
-      expires_at: Sequelize.DATE,
-      is_active: { 
-        type: Sequelize.BOOLEAN, 
-        defaultValue: true 
+      is_active: {
+        type: Sequelize.BOOLEAN,
+        defaultValue: true
       },
-      created_at: { 
-        type: Sequelize.DATE, 
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') 
+      created_at: {
+        allowNull: false,
+        type: Sequelize.DATE
       },
       updated_at: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
+        allowNull: false,
+        type: Sequelize.DATE
       }
     });
 
-    await queryInterface.addIndex('UserRoles', ['user_id', 'role_id', 'is_active'], { 
+    await queryInterface.addIndex('UserRoles', ['user_id'], {
       unique: true,
-      name: 'uq_user_roles_active' 
+      name: 'uq_user_roles_user'
     });
-    await queryInterface.addIndex('UserRoles', ['user_id', 'is_active'], { 
-      name: 'idx_ur_user_active' 
-    });
-    await queryInterface.addIndex('UserRoles', ['role_id'], { 
-      name: 'idx_ur_role' 
+
+    await queryInterface.addIndex('UserRoles', ['role_id'], {
+      name: 'idx_ur_role'
     });
   },
 

@@ -22,7 +22,9 @@ module.exports = {
         student_status: 'active',
         gpa: 15.35,
         total_credits: 180,
-        academic_advisor_id: 2
+        academic_advisor_id: 2,
+        created_at: new Date(),
+        updated_at: new Date()
       }
     ])
   },

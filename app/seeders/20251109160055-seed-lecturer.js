@@ -22,7 +22,9 @@ module.exports = {
         specialization: '',
         office_room: '302',
         office_hours: '9h-16h',
-        bio: ''
+        bio: '',
+        created_at: new Date(),
+        updated_at: new Date()
       }
     ])
   },

@@ -23,28 +23,35 @@ module.exports = {
       },
       student_code: {
         type: Sequelize.STRING(50),
-        allowNull: false,
-        unique: true
+        allowNull: false
       },
       major_id: {
         type: Sequelize.INTEGER,
-        allowNull: false
+        allowNull: false,
+        references: {
+          model: 'Majors',
+          key: 'major_id'
+        },
+        onDelete: 'RESTRICT',
+        onUpdate: 'CASCADE'
       },
       admission_year: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+        allowNull: false
       },
       expected_graduation_year: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
       },
       student_status: {
-        type: Sequelize.STRING(20)
+        type: Sequelize.STRING(20),
+        defaultValue: 'active'
       },
       gpa: {
-        type: Sequelize.DECIMAL(5, 2) 
+        type: Sequelize.DECIMAL(4, 2)
       },
       total_credits: {
         type: Sequelize.INTEGER,
-        defaultValue: 0
+        defaultValue: 0,
       },
       academic_advisor_id: {
         type: Sequelize.INTEGER,
@@ -52,39 +59,38 @@ module.exports = {
           model: 'Lecturers',
           key: 'user_id'
         },
-        onDelete: 'SET NULL', 
+        onDelete: 'SET NULL',
         onUpdate: 'CASCADE'
       },
       created_at: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
-        allowNull: false
+        allowNull: false,
+        type: Sequelize.DATE
       },
       updated_at: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
+        allowNull: false,
+        type: Sequelize.DATE
       }
     });
 
     await queryInterface.addIndex('Students', ['student_code'], {
-      unique: true,
-      name: 'uq_students_code'
+      name: 'uq_students_code',
+      unique: true
     });
 
     await queryInterface.addIndex('Students', ['major_id'], {
-      name: 'idx_students_major'
+      name: 'idx_students_major',
     });
-    
+
     await queryInterface.addIndex('Students', ['admission_year'], {
-      name: 'idx_students_admission'
+      name: 'idx_students_admission',
     });
 
     await queryInterface.addIndex('Students', ['student_status'], {
-      name: 'idx_students_status'
+      name: 'idx_students_status',
     });
 
     await queryInterface.addIndex('Students', ['academic_advisor_id'], {
-      name: 'idx_students_advisor'
+      name: 'idx_students_advisor',
     });
   },
 

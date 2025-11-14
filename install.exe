@@ -10,9 +10,9 @@ npx sequelize-cli init                      //initzation migrations, seeders
 
 
 //Run
-1. npm start
-2. npx sequelize-cli db:migrate             //create table to database
-3. npx sequelize-cli db:seed:all            //create seeder to database
+npm start
+npx sequelize-cli db:migrate             //create table to database
+npx sequelize-cli db:seed:all            //create seeder to database
 
 //Update migrate and seeder new
 npx sequelize-cli db:migrate:undo:all

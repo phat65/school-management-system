@@ -12,11 +12,11 @@ module.exports = (sequelize, DataTypes) => {
             unique: true
         },
         email: { 
-            type: DataTypes.STRING(50), 
+            type: DataTypes.STRING(100), 
             unique: true
         },
         password_hash: { 
-            type: DataTypes.STRING(100), 
+            type: DataTypes.STRING(255), 
             allowNull: false
         },
         first_name: { 
@@ -48,15 +48,11 @@ module.exports = (sequelize, DataTypes) => {
         last_login_at: DataTypes.DATE,
         password_changed_at: DataTypes.DATE,
         email_verified_at: DataTypes.DATE,
-        created_at: { 
-            type: DataTypes.DATE, 
-            defaultValue: DataTypes.NOW
-        },
-        updated_at: DataTypes.DATE,
         deleted_at: DataTypes.DATE
     }, {
         tableName: 'Users',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
         indexes: [
             {
                 unique: true,
@@ -81,13 +77,13 @@ module.exports = (sequelize, DataTypes) => {
     Users.associate = (models) => {
         Users.hasOne(models.UserRoles, {
             foreignKey: 'user_id',
-            as: 'Role',
+            as: 'user_role',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
-        Users.hasOne(models.UserRoles, {
+        Users.hasMany(models.UserRoles, {
             foreignKey: 'assigned_by',
-            as: 'assignedBy',
+            as: 'assigned_roles',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
@@ -108,13 +104,43 @@ module.exports = (sequelize, DataTypes) => {
             as: 'Student',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
-        })
+        });
         Users.hasMany(models.UserTokens, {
             foreignKey: 'user_id',
-            as: 'Token',
+            as: 'tokens',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
-        })
+        });
+        Users.hasMany(models.Attendance, {
+            foreignKey: 'recorded_by',
+            as: 'attendance',
+            onDelete: 'RESTRICT',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasMany(models.Grades, {
+            foreignKey: 'graded_by',
+            as: 'grades',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasMany(models.Announcements, {
+            foreignKey: 'created_by',
+            as: 'announcements',
+            onDelete: 'RESTRICT',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasMany(models.AnnouncementReads, {
+            foreignKey: 'user_id',
+            as: 'announcement_reads',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasMany(models.AuditLogs, {
+            foreignKey: 'changed_by',
+            as: 'audit_logs',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
     };
     return Users;
 };

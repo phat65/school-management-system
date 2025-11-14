@@ -8,7 +8,8 @@ module.exports = (sequelize, DataTypes) => {
         },
         user_id: { 
             type: DataTypes.INTEGER,
-            allowNull: false
+            allowNull: false,
+            unique: true
         },
         role_id: { 
             type: DataTypes.INTEGER,
@@ -28,24 +29,16 @@ module.exports = (sequelize, DataTypes) => {
         is_active: { 
             type: DataTypes.BOOLEAN, 
             defaultValue: true
-        },
-        created_at: { 
-            type: DataTypes.DATE, 
-            defaultValue: DataTypes.NOW
-        },
-        updated_at: DataTypes.DATE,
+        }
     }, {
         tableName: 'UserRoles',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
         indexes: [
             {
                 unique: true,
-                fields: ['user_id', 'role_id', 'is_active'],
-                name: 'uq_user_roles_active'
-            },
-            {
-                fields: ['user_id', 'is_active'],
-                name: 'idx_ur_user_active'
+                fields: ['user_id'],
+                name: 'uq_user_roles_user'
             },
             {
                 fields: ['role_id'],
@@ -62,7 +55,7 @@ module.exports = (sequelize, DataTypes) => {
         });
         UserRoles.belongsTo(models.Users, {
             foreignKey: 'assigned_by',
-            as: 'assignedBy',
+            as: 'assigner',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });

@@ -17,33 +17,29 @@ module.exports = (sequelize, DataTypes) => {
         },
         admission_year: {
             type: DataTypes.INTEGER,
+            allowNull: false
         },
         expected_graduation_year: {
             type: DataTypes.INTEGER,
         },
         student_status: {
-            type: DataTypes.STRING(20)
+            type: DataTypes.STRING(20),
+            defaultValue: 'active'
         },
         gpa: {
-            type: DataTypes.DECIMAL(5, 2)
+            type: DataTypes.DECIMAL(4, 2)
         },
         total_credits: {
             type: DataTypes.INTEGER,
             defaultValue: 0,
         },
-        academic_advisor_id: {  //fk too Lecturers id
+        academic_advisor_id: { 
             type: DataTypes.INTEGER
         },
-        created_at: {
-            type:  DataTypes.DATE,
-            defaultValue: DataTypes.NOW
-        },
-        updated_at: {
-            type: DataTypes.DATE
-        }
     }, {
         tableName: 'Students',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
         indexes: [
             {
                 unique: true,
@@ -66,15 +62,33 @@ module.exports = (sequelize, DataTypes) => {
     });
     Students.associate = (models) => {
         Students.belongsTo(models.Users, {
-            foreign_key: 'user_id',
+            foreignKey: 'user_id',
             as: 'user',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
-        }),
+        });
         Students.belongsTo(models.Lecturers, {
-            foreign_key: 'academic_advisor_id',
-            as: 'advisor',
+            foreignKey: 'academic_advisor_id',
+            as: 'lecturer',
             onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
+        Students.belongsTo(models.Majors, {
+            foreignKey: 'major_id',
+            as: 'major',
+            onDelete: 'RESTRICT',
+            onUpdate: 'CASCADE'
+        });
+        Students.hasMany(models.Enrollment, {
+            foreignKey: 'student_id',
+            as: 'enrollment',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        });
+        Students.hasMany(models.Attendance, {
+            foreignKey: 'student_id',
+            as: 'attendance',
+            onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         })
     };

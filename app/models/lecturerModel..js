@@ -27,15 +27,11 @@ module.exports = (sequelize, DataTypes) => {
         is_active: {
             type: DataTypes.BOOLEAN,
             defaultValue: true,
-        },
-        created_at: {
-            type: DataTypes.DATE,
-            defaultValue: DataTypes.NOW
-        },
-        updated_at: DataTypes.DATE,
+        }
     }, {
         tableName: 'Lecturers',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
         indexes: [
             {
                 unique: true,
@@ -56,10 +52,29 @@ module.exports = (sequelize, DataTypes) => {
             as: 'user',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
-        }),
+        });
         Lecturers.hasMany(models.Students, {
             foreignKey: 'academic_advisor_id',
             as: 'students',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
+        Lecturers.belongsTo(models.Departments, {
+            foreignKey: 'department_id',
+            as: 'department',
+            onDelete: 'RESTRICT',
+            onUpdate: 'CASCADE'
+        });
+        Lecturers.hasMany(models.Departments, {
+            foreignKey: 'head_lecturer_id',
+            as: 'head',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
+        Lecturers.hasMany(models.Classes, {
+            foreignKey: 'lecturer_id',
+            as: 'classes',
+            onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         })
     };

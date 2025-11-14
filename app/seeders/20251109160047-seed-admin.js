@@ -16,6 +16,7 @@ module.exports = {
       {
         user_id: 1,
         admin_code: 'admin',
+        created_at: new Date(),
         updated_at: new Date()
       }
     ])

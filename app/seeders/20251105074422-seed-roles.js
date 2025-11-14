@@ -18,21 +18,24 @@ module.exports = {
         role_name: 'admin',
         role_description: 'later',
         is_active: true,
-        created_at: new Date()
+        created_at: new Date(),
+        updated_at: new Date()
       },
       {
         //role_id : 2
         role_name: 'lecturer',
         role_description: 'later',
         is_active: true,
-        created_at: new Date()
+        created_at: new Date(),
+        updated_at: new Date()
       },
       {
         //role_id : 3
         role_name: 'student',
         role_description: 'later',
         is_active: true,
-        created_at: new Date()
+        created_at: new Date(),
+        updated_at: new Date()
       }
     ])
   },
