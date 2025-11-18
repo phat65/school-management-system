@@ -36,6 +36,17 @@ module.exports = {
         updated_at: new Date()
       },
       {
+        // enrollment_id: 2
+        // Student 4 enrolling in the CURRENT CSE201 class
+        student_id: 4,
+        class_id: 2,
+        enrollment_status: 'enrolled',
+        enrollment_type: 'regular',
+        enrollment_date: new Date('2025-08-11'),
+        created_at: new Date(),
+        updated_at: new Date()
+      },
+      {
         // enrollment_id: 3
         // Historical record for Student 3 in the PAST CSE101 class
         student_id: 3,
