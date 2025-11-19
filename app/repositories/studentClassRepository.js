@@ -1,8 +1,7 @@
-const studentClassInterface = require('../interface/studentClassInterface');
-const { Enrollment, Students, Classes, Users, Attendance, Grades, GradeComponents, Majors } = require('../../models');
+const { Enrollment, Students, Classes, Users, Attendance, Grades, GradeComponents, Majors } = require('../models');
 const { Op } = require('sequelize'); //operators using symbol to query data
 
-class StudentClassRepository extends studentClassInterface {
+class StudentClassRepository {
   // Find all students enrolled in a specific class
   async findStudentsByClass(classId, options = {}) {
     try {

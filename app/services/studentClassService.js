@@ -1,9 +1,7 @@
-const StudentClassRepository = require('../repositories/eloquent/studentClassRepository');
-const StudentClassServiceInterface = require('./interface/studentClassServiceInterface');
+const StudentClassRepository = require('../repositories/studentClassRepository');
 
-class StudentClassService extends StudentClassServiceInterface{
+class StudentClassService{
   constructor() {
-    super();
     this.repository = new StudentClassRepository();
   }
 
@@ -55,9 +53,7 @@ class StudentClassService extends StudentClassServiceInterface{
     }
   }
 
-  /**
-   * Get students with attendance information
-   */
+  //Get students with attendance information
    async getStudentsByClassWithAttendance(classId) {
     try {
       if (!classId) {
@@ -77,6 +73,9 @@ class StudentClassService extends StudentClassServiceInterface{
         const lateCount = enrollment.attendance
           ? enrollment.attendance.filter(a => a.status === 'late').length
           : 0;
+        const excusedCount = enrollment.attendance
+          ? enrollment.attendance.filter(a => a.status === 'excused').length
+          :0;
 
         return {
           enrollment_id: enrollment.enrollment_id,
@@ -90,6 +89,7 @@ class StudentClassService extends StudentClassServiceInterface{
             present_count: presentCount,
             absent_count: absentCount,
             late_count: lateCount,
+            excused_count : excusedCount,
             total_records: totalRecords
           },
           attendance_records: enrollment.attendance || []
@@ -107,9 +107,7 @@ class StudentClassService extends StudentClassServiceInterface{
     }
   }
 
-  /**
-   * Get students with grades information
-   */
+  //Get students with grades information
   async getStudentsByClassWithGrades(classId) {
     try {
       if (!classId) {
@@ -158,9 +156,7 @@ class StudentClassService extends StudentClassServiceInterface{
     }
   }
 
-  /**
-   * Get students with complete summary
-   */
+  //Get students with complete summary
   async getStudentsByClassWithSummary(classId) {
     try {
       if (!classId) {
