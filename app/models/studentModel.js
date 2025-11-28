@@ -66,13 +66,13 @@ module.exports = (sequelize, DataTypes) => {
     });
     Students.associate = (models) => {
         Students.belongsTo(models.Users, {
-            foreign_key: 'user_id',
+            foreignKey: 'user_id',
             as: 'user',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         }),
         Students.belongsTo(models.Lecturers, {
-            foreign_key: 'academic_advisor_id',
+            foreignKey: 'academic_advisor_id',
             as: 'advisor',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'

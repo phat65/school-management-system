@@ -1,172 +1,259 @@
-const bcrypt = require("bcrypt");
+const bcryptjs = require("bcryptjs");
 const crypto = require("crypto");
 const jwtUtil = require("../utils/jwt");
-const { sequelize } = require("../models");
+const { sequelize, Users } = require("../models");
 const userRepository = require("../repositories/eloquent/userRepository");
-const rtRepo = require('../repositories/eloquent/refreshTokenRepository'); 
+const refreshtokRepo = require("../repositories/eloquent/refreshTokenRepository");
+const {
+    NotFoundError,
+    UnauthorizedError,
+    ValidationError,
+    ConflictError,
+    ForbiddenError,
+} = require("../errors");
 
 function sha256(data) {
-  return crypto.createHash('sha256').update(data).digest('hex');
+    return crypto.createHash("sha256").update(data).digest("hex");
 }
-exports.signup = async ({
-  email,
-  password,
-  fullName,
-  username,
-  studentCode,
-}) => {
-  //Input validation
-  if (!email || !password || !username) {
-    throw new Error("All fields are required.");
-  }
-  if (password.length < 10) {
-    throw new Object.assign(
-      new Error("Password must be at least 10 characters long."),
-      {
-        status: 422,
-      }
-    );
-  }
-  // unique check
-  if (await userRepository.findByEmail(email)) {
-    throw Object.assign(new Error("Email already exists"), { status: 409 });
-  }
-  const passwordHash = await bcrypt.hash(password, 10);
-  //hash password
-  try {
-    const userId = await userRepository.createUserWithDefaultRole({
-      username,
-      email,
-      passwordHash,
-      fullName,
-      studentCode,
-    });
-    return { userId, message: "User registered successfully" };
-  } catch (err) {
-    if (err.name === "SequelizeUniqueConstraintError") {
-      throw Object.assign(new Error("Duplicate email or username"), {
-        status: 409,
-      });
+
+const mustBeAdmin = (currentUser) => {
+    const isAdmin = (currentUser?.roles || []).includes("admin");
+    if (!isAdmin) {
+        throw new ForbiddenError("Admin only");
     }
-    throw err;
-  }
 };
 
-exports.login = async ({ identifier, password, ua, ip }) => {
-  if (identifier.includes("@")) {
-    user = await userRepository.findByEmail(identifier);
-  } else if (/^[0-9]{6,10}$/.test(identifier)) {
-    user = await userRepository.findByStudentCode(identifier);
-  } else {
-    user = await userRepository.findByUsername(identifier);
-  }
-  if (!user) {
-    throw Object.assign(new Error("User not found"), { status: 404 });
-  }
-  const isPasswordCorrect = await bcrypt.compare(password, user.password_hash);
-  if (!isPasswordCorrect) {
-    throw Object.assign(new Error("Invalid password"), { status: 401 });
-  }
-  const roles = await userRepository.getUserRoles(user.user_id);
-  const accessToken = jwtUtil.generateAccessToken({
-    sub: user.user_id,
-    email: user.email,
-    roles,
-  });
-  const refreshToken = jwtUtil.generateRefreshToken({ sub: user.user_id });
-
-  // save refresh (hash)
-  const t = await sequelize.transaction();
-  try {
-    if (rtRepo?.create) {
-      await rtRepo.create(
-        {
-          user_id: user.user_id,
-          token_hash: sha256(refreshToken),
-          user_agent: ua || null,
-          ip: ip || null,
-          expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-          revoked: false,
-          created_at: new Date(),
-        },
-        t
-      );
+class AuthService {
+    constructor(userRepository, refreshTokenRepository, sequelize) {
+        this.userRepository = userRepository;
+        this.refreshtokRepo = refreshTokenRepository;
+        this.sequelize = sequelize;
     }
-    await t.commit();
-  } catch (e) {
-    await t.rollback();
-    throw e;
-  }
 
-  return {
-    accessToken,
-    refreshToken,
-    user: {
-      id: user.user_id,
-      email: user.email,
-      username: user.username,
-      roles,
-    },
-  };
-};
+    async signup({ email, password, fullName, username, studentCode }) {
+        if (!email || !password || !username) {
+            throw new ValidationError("All fields are required.");
+        }
+        if (password.length < 10) {
+            throw new ValidationError("Password must be at least 10 characters long.");
+        }
 
-exports.refresh = async ({ refreshToken, ua, ip }) => {
-  let payload;
-  try {
-    payload = jwtUtil.verifyRefreshToken(refreshToken);
-  } catch {
-    const e = new Error("Invalid refresh token");
-    e.status = 401;
-    throw e;
-  }
+        if (await this.userRepository.findByEmail(email)) {
+            throw new ConflictError("Email already exists");
+        }
+        
+        const passwordHash = await bcryptjs.hash(password, 10);
+        
+        try {
+            const userId = await this.userRepository.createUserWithDefaultRole({
+                username,
+                email,
+                passwordHash,
+                fullName,
+                studentCode,
+            });
+            return { userId, message: "User registered successfully" };
+        } catch (err) {
+            if (err.name === "SequelizeUniqueConstraintError") {
+                throw new ConflictError("Duplicate email or username");
+            }
+            throw err;
+        }
+    }
 
-  const row = await rtRepo.findValidByHash(sha256(refreshToken));
-  if (!row) {
-    const e = new Error("Refresh token not recognized");
-    e.status = 401;
-    throw e;
-  }
-  if (new Date(row.expires_at).getTime() <= Date.now() || row.revoked) {
-    const e = new Error("Refresh token expired/revoked");
-    e.status = 401;
-    throw e;
-  }
-  if (row.user_id !== payload.sub) {
-    const e = new Error("Token user mismatch");
-    e.status = 401;
-    throw e;
-  }
+    async login({ identifier, password, ua, ip, studentCode }) {
+        let user;
+        if (identifier.includes("@")) {
+            user = await this.userRepository.findByEmail(identifier);
+        } else if (/^[A-Za-z0-9]{6,12}$/.test(studentCode)) {
+            user = await this.userRepository.findByStudentCode(identifier);
+        } else {
+            user = await this.userRepository.findByUsername(identifier);
+        }
 
-  // rotate
-  const t = await sequelize.transaction();
-  try {
-    await rtRepo.revokeById(row.id, t);
+        if (!user) {
+            throw new NotFoundError("User not found");
+        }
+        
+        const isPasswordCorrect = await bcryptjs.compare(password, user.password_hash);
+        if (!isPasswordCorrect) {
+            throw new UnauthorizedError("Invalid password");
+        }
+        
+        const roles = await this.userRepository.getUserRoles(user.user_id);
+        const accessToken = jwtUtil.generateAccessToken({ sub: user.user_id, email: user.email, roles });
+        const refreshToken = jwtUtil.generateRefreshToken({ sub: user.user_id });
 
-    const roles = await userRepository.getUserRoles(payload.sub);
-    const newAccess = jwtUtil.generateAccessToken({
-      sub: payload.sub,
-      email: null,
-      roles,
-    });
-    const newRefresh = jwtUtil.generateRefreshToken({ sub: payload.sub });
+        const t = await this.sequelize.transaction(); 
+        try {
+            if (this.refreshtokRepo?.create) { 
+                await this.refreshtokRepo.create(
+                    {
+                        user_id: user.user_id,
+                        token_hash: sha256(refreshToken), 
+                        user_agent: ua || null,
+                        ip: ip || null,
+                        expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+                        is_revoked: false,
+                        created_at: new Date(),
+                    },
+                    t
+                );
+            }
+            await t.commit();
+        } catch (e) {
+            await t.rollback();
+            throw e;
+        }
 
-    await rtRepo.create(
-      {
-        user_id: payload.sub,
-        token_hash: sha256(newRefresh),
-        user_agent: ua || null,
-        ip: ip || null,
-        expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-        revoked: false,
-        created_at: new Date(),
-      },
-      t
-    );
+        return {
+            accessToken,
+            refreshToken,
+            user: {
+                id: user.user_id,
+                email: user.email,
+                username: user.username,
+                user_agent: ua || null,
+                ip: ip || null,
+                full_name: user.full_name,
+                roles,
+            },
+        };
+    }
 
-    await t.commit();
-    return { accessToken: newAccess, refreshToken: newRefresh };
-  } catch (e) {
-    await t.rollback();
-    throw e;
-  }
-};
+    async refresh({ refreshToken, ua, ip }) {
+        let payload;
+        try {
+            payload = jwtUtil.verifyRefreshToken(refreshToken);
+        } catch {
+            throw new UnauthorizedError("Invalid refresh token");
+        }
+
+        const row = await this.refreshtokRepo.findValidByHash(sha256(refreshToken));
+        if (!row) {
+            throw new UnauthorizedError("Refresh token not recognized");
+        }
+        if (new Date(row.expires_at).getTime() <= Date.now() || row.revoked) {
+            throw new UnauthorizedError("Refresh token expired/revoked");
+        }
+        if (row.user_id !== payload.sub) {
+            throw new UnauthorizedError("Token user mismatch");
+        }
+
+        const t = await this.sequelize.transaction();
+        try {
+            await this.refreshtokRepo.revokeById(row.user_token_id, t); 
+            
+            const roles = await this.userRepository.getUserRoles(payload.sub);
+            const newAccess = jwtUtil.generateAccessToken({ sub: payload.sub, email: null, roles });
+            const newRefresh = jwtUtil.generateRefreshToken({ sub: payload.sub });
+
+            await this.refreshtokRepo.create(
+                {
+                    user_id: payload.sub,
+                    token_hash: sha256(newRefresh),
+                    user_agent: ua || null,
+                    ip: ip || null,
+                    expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+                    revoked: false,
+                    created_at: new Date(),
+                },
+                t
+            );
+
+            await t.commit();
+            return { accessToken: newAccess, refreshToken: newRefresh };
+        } catch (e) {
+            await t.rollback();
+            throw e;
+        }
+    }
+
+    async changePassword({ userId, oldPassword, newPassword }) {
+        const user = await Users.findByPk(userId); 
+        if (!user) {
+            throw new NotFoundError("User not found");
+        }
+        
+        const isoldPasswordCorrect = await bcryptjs.compare(oldPassword, user.password_hash);
+        if (!isoldPasswordCorrect) {
+            throw new UnauthorizedError("Old password incorrect");
+        }
+        if (newPassword.length < 10) {
+            throw new ValidationError("New password too short (min 10)");
+        }
+        const newpasswordSame = await bcryptjs.compare(newPassword, user.password_hash); 
+        if (newpasswordSame) {
+            throw new ValidationError("New password must be different from the old one");
+        }
+        
+        const newHash = await bcryptjs.hash(newPassword, 10);
+        await Users.update(
+            { password_hash: newHash, updated_at: new Date() },
+            { where: { user_id: userId } }
+        );
+
+        if (this.refreshtokRepo) await this.refreshtokRepo.revokeAllOfUser(userId);
+        
+        return { message: "Password changed successfully" };
+    }
+    
+    async forceChangePassword({ targetUserId, newPassword, currentUser }) {
+        mustBeAdmin(currentUser); 
+
+        if (!newPassword || newPassword.length < 10) {
+            throw new ValidationError("New password too short (min 10)");
+        }
+
+        const user = await Users.findByPk(targetUserId);
+        if (!user) {
+            throw new NotFoundError("User not found");
+        }
+
+        const newHash = await bcryptjs.hash(newPassword, 10);
+        await Users.update(
+            { password_hash: newHash, updated_at: new Date() },
+            { where: { user_id: targetUserId } }
+        );
+
+        if (this.refreshtokRepo) await this.refreshtokRepo.revokeAllOfUser(targetUserId);
+
+        return { message: "Password changed by admin", userId: targetUserId };
+    }
+
+    async findUserByEmail(email) {
+        return this.userRepository.findByEmail(email);
+    }
+    
+    async resetPasswordByEmail({ email, newPassword }) {
+        const user = await this.userRepository.findByEmail(email);
+        if (!user) {
+            throw new NotFoundError("User not found");
+        }
+        
+        if (!newPassword || newPassword.length < 10) {
+            throw new ValidationError("New password too short (min 10)");
+        }
+        const same = await bcryptjs.compare(newPassword, user.password_hash);
+        if (same) {
+            throw new ValidationError("New password must be different from the old one");
+        }
+
+        const newHash = await bcryptjs.hash(newPassword, 10);
+        await Users.update(
+            { password_hash: newHash, updated_at: new Date() },
+            { where: { user_id: user.user_id } }
+        );
+
+        if (this.refreshtokRepo) {
+                try {
+                    await this.refreshtokRepo.revokeAllOfUser(user.user_id);
+                } catch (error) {
+                    console.error("Error revoking refresh tokens:", error);
+                }
+            }
+                return { message: "Password reset successfully" };
+            }
+}
+
+module.exports = new AuthService(userRepository, refreshtokRepo, sequelize);

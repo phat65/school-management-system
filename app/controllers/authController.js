@@ -1,91 +1,73 @@
 const svc = require("../services/userService");
 const userRepository = require("../repositories/eloquent/userRepository");
+const {
+  conflictError,
+  UnauthorizedError,
+  HttpError,
+  ValidationError,
+} = require("../errors");
 exports.getLogin = (req, res) => {
-  res.render('auth/login', {
-    layout: 'layouts/auth',
-    title: 'Login',
+  res.render("auth/login", {
+    layout: "layouts/auth",
+    title: "Login",
+    pageCSS: "/css/modules/auth/login.css",
+    pageJS: "/js/fa-eye.js",
   });
 };
 
 exports.getRegister = (req, res) => {
-  res.render('auth/register', {
-    layout: 'layouts/auth',
-    title: 'Register',
+  res.render("auth/register", {
+    layout: "layouts/auth",
+    title: "Register",
+    pageCSS: "/css/modules/auth/register.css",
+    pageJS: "/js/fa-eye.js",
   });
 };
 
-exports.getReset = (req, res) => {
-  res.render('auth/resetPass', {
-    layout: 'layouts/auth',
-    title: 'Reset Password'
+exports.getResetPassMail = (req, res) => {
+  res.render("auth/resetPassMail", {
+    layout: "layouts/auth",
+    title: "ResetPass",
+    pageCSS: "/css/modules/auth/resetPassMail.css",
+    pageJS: "/js/fa-eye.js",
   });
 };
-
+exports.getResetPassNewpass = (req, res) => {
+  const { email } = req.query;
+  res.render("auth/resetPassNewPass", {
+    layout: "layouts/auth",
+    title: "Reset Pass Newpass",
+    pageCSS: "/css/modules/auth/resetPassNewPass.css",
+    pageJS: "/js/fa-eye.js",
+    email,
+  });
+};
 exports.getCheckMail = (req, res) => {
-  res.render('auth/checkMail', {
-    layout: 'layouts/auth',
-    title: 'Check Mail',
+  res.render("auth/checkMail", {
+    layout: "layouts/auth",
+    title: "Check Mail",
+    pageCSS: "/css/modules/auth/checkMail.css",
   });
 };
 
-exports.getChangePass = (req, res) => {
-  res.render('auth/changePass', {
-    layout: 'layouts/auth',
-    title: 'Change Password' ,
+exports.getResetSuccess = (req, res) => {
+  res.render("auth/reset-success", {
+    layout: "layouts/auth",
+    title: " Password changed Successfully",
+    pageCSS: "/css/modules/auth/reset-success.css",
   });
-  res.render("auth/login", { title: "Login" });
 };
-
-exports.getUser = async (req, res) => {
-  try {
-    const userId = req.params.id;
-    const user = await userRepository.findById(userId);
-
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-    res.status(200).json({
-      message: "Success",
-      data: user,
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-exports.getUserRoles = async (req, res) => {
-  try {
-    const userId = req.params.userId;
-    const roles = await userRepository.getUserRoles(userId); 
-    res.json({ roles });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'An error occurred on the server' });
-  }
-};
-
-exports.postRegister = async (req, res) => {
-  try {
-    const { email, password, fullName, username, studentCode } = req.body;
-    await svc.signup({ email, password, fullName, username, studentCode });
-    res.status(201).json({
-      message: "Check your email to verify account which has been sent to you",
-    });
-  } catch (e) {
-    res.status(e.status || 400).json({ error: e.message });
-  }
-};
-
 
 exports.postLogin = async (req, res) => {
   try {
     const { identifier, password } = req.body;
+    const uaString = req.useragent?.source || req.headers["user-agent"] || null;
     const { accessToken, refreshToken, user } = await svc.login({
       identifier,
       password,
-      ua: req.useragent,
+      ua: uaString,
       ip: req.ip,
     });
-    //the way to read cookie when client send it to server
     res.cookie("refresh_token", refreshToken, {
       httpOnly: true,
       secure: true,
@@ -94,15 +76,63 @@ exports.postLogin = async (req, res) => {
       maxAge: 15 * 24 * 60 * 60 * 1000, // cookie's expiration time
     });
     res.json({ accessToken, user });
+    res.redirect(`/auth/login?email=${encodeURIComponent(identifier)}`);
   } catch (e) {
-    res.status(e.status || 401).json({ error: e.message });
+    throw new UnauthorizedError(e.message);
+  }
+};
+
+exports.postRegister = async (req, res) => {
+  try {
+    const { email, password, fullName, username, studentCode } = req.body;
+    await svc.signup({ email, password, fullName, username, studentCode });
+    res.json({
+      message: "Check your email to verify account which has been sent to you",
+    });
+  } catch (e) {
+    throw new conflictError(e.message);
+  }
+};
+
+exports.postResetPassMail = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const user = await userRepository.findByEmail(email);
+    if (!user) {
+      return res.render("auth/resetPassMail", {
+        layout: "layouts/auth",
+        title: "Reset password",
+        pageCSS: "/css/modules/auth/resetPassMail.css",
+        error: "Email not found",
+      });
+    }
+    res.redirect(`/auth/resetPassNewPass?email=${encodeURIComponent(email)}`);
+  } catch (e) {
+    throw new HttpError(e.message);
+  }
+};
+
+exports.postResetPassNewpass = async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+    await svc.resetPasswordByEmail({ email, newPassword });
+    res.redirect("/auth/reset-success");
+  } catch (e) {
+    res.render("auth/resetPassNewPass", {
+      layout: "layouts/auth",
+      title: "Reset password",
+      pageCSS: "/css/modules/auth/resetPassNewPass.css",
+      pageJS: "/js/fa-eye.js",
+      email: req.body.email,
+      error: e.message,
+    });
   }
 };
 
 exports.postRefresh = async (req, res) => {
   try {
     const rt = req.cookies?.refresh_token;
-    if (!rt) return res.status(401).json({ error: "Missing refresh token" });
+    if (!rt) return res.json({ error: "Missing refresh token" });
 
     const { accessToken, refreshToken } = await svc.refresh({
       refreshToken: rt,
@@ -120,6 +150,22 @@ exports.postRefresh = async (req, res) => {
 
     res.json({ accessToken });
   } catch (e) {
-    res.status(e.status || 401).json({ error: e.message });
+    throw new UnauthorizedError(e.message);
+  }
+};
+
+// user change password by themself
+exports.putChangePassword = async (req, res) => {
+  try {
+    const { oldPassword, newPassword } = req.body;
+    const out = await svc.changePassword({
+      userId: req.user.sub,
+      oldPassword,
+      newPassword,
+    });
+    res.clearCookie("refresh_token", { path: "/auth" });
+    res.json(out);
+  } catch (e) {
+    throw new ValidationError(e.message);
   }
 };
