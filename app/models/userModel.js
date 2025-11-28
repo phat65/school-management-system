@@ -21,11 +21,11 @@ module.exports = (sequelize, DataTypes) => {
         },
         first_name: { 
             type: DataTypes.STRING(50), 
-            allowNull: false
+            allowNull: true
         },
         last_name: { 
             type: DataTypes.STRING(50), 
-            allowNull: false
+            allowNull: true
         },
         full_name: {
             type: DataTypes.STRING(100)

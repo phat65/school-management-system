@@ -35,7 +35,7 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.DATE,
         },
         last_used_at: DataTypes.DATE,
-        create_at: {
+        created_at: {
             type: DataTypes.DATE,
             defaultValue: DataTypes.NOW
         }
