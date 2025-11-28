@@ -1,0 +1,178 @@
+/* --- TABS QUẢN LÝ (Admin/Giảng viên/Sinh viên) --- */
+.admin-tabs {
+    display: flex;
+    gap: 30px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 20px;
+    padding-bottom: 0;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #777;
+    padding: 10px 5px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s;
+}
+
+.tab-btn:hover {
+    color: #4A90E2;
+}
+
+/* Trạng thái đang chọn (Active) */
+.tab-btn.active {
+    color: #4A90E2; /* Màu xanh dương */
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; /* Đè lên đường kẻ line dưới */
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: #4A90E2;
+    border-radius: 3px 3px 0 0;
+}
+
+/* --- BẢNG DỮ LIỆU (Tinh chỉnh lại cho giống ảnh) --- */
+.mt-20 { margin-top: 20px; }
+
+.custom-table th {
+    background-color: #f9f9f9; /* Màu nền header nhạt */
+    font-weight: 700;
+    color: #333;
+    border-bottom: 0;
+}
+
+.custom-table td {
+    padding: 20px 15px; /* Tăng padding để hàng rộng ra giống ảnh */
+    vertical-align: middle;
+}
+
+/* Nút hành động (Edit/Delete) */
+.action-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 5px;
+    transition: transform 0.2s;
+}
+
+.action-btn:hover { transform: scale(1.2); }
+.btn-edit { color: #4A90E2; margin-right: 10px; }
+.btn-delete { color: #ff5a5f; }
+
+/* --- PHÂN TRANG (PAGINATION) --- */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.page-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: none;
+    background: none;
+    color: #555;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.page-btn:hover {
+    background-color: #f0f0f0;
+}
+
+.page-btn.active {
+    background-color: #0052cc; /* Màu xanh đậm nút active */
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(0,82,204,0.3);
+}
+
+.dots { color: #999; }
+
+/* --- MODAL STYLES (Cửa sổ bật lên) --- */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); /* Nền tối mờ */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000; /* Nổi lên trên cùng */
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 400px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+.close-modal-btn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 1.5rem;
+    color: #aaa;
+    cursor: pointer;
+    transition: color 0.2s;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+/* Hiệu ứng khi di chuột vào nút X */
+.close-modal-btn:hover {
+    color: #ff5a5f; /* Màu đỏ khi hover */
+    background-color: #f9f9f9;
+}
