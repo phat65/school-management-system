@@ -76,12 +76,32 @@ const normalizeTime = (value, fieldName) => {
   return `${match[1]}:${match[2]}:${match[3] || "00"}`;
 };
 
+// const toDateValue = (value, fieldName = "date") => {
+//   if (!value) {
+//     return null;
+//   }
+
+//   const parsed = new Date(`${value}T00:00:00.000Z`); // Thêm .000Z để force UTC
+//   if (Number.isNaN(parsed.getTime())) {
+//     throw new ValidationError(`Invalid ${fieldName}`);
+//   }
+
+//   return parsed;
+// };
 const toDateValue = (value, fieldName = "date") => {
   if (!value) {
     return null;
   }
 
-  const parsed = new Date(`${value}T00:00:00`);
+  // Parse theo format YYYY-MM-DD và tạo date UTC
+  const parts = value.split('-');
+  if (parts.length !== 3) {
+    throw new ValidationError(`Invalid ${fieldName} format. Expected YYYY-MM-DD`);
+  }
+
+  const [year, month, day] = parts.map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+  
   if (Number.isNaN(parsed.getTime())) {
     throw new ValidationError(`Invalid ${fieldName}`);
   }
@@ -89,13 +109,30 @@ const toDateValue = (value, fieldName = "date") => {
   return parsed;
 };
 
+// const deriveDayOfWeekFromDate = (value) => {
+//   const parsed = new Date(`${value}T00:00:00`);
+//   if (Number.isNaN(parsed.getTime())) {
+//     throw new ValidationError("Invalid date for day_of_week derivation");
+//   }
+//   const day = parsed.getDay();
+//   return day === 0 ? 7 : day;
+// };
+
 const deriveDayOfWeekFromDate = (value) => {
-  const parsed = new Date(`${value}T00:00:00`);
+  const parts = value.split('-');
+  if (parts.length !== 3) {
+    throw new ValidationError("Invalid date format for day_of_week derivation");
+  }
+  
+  const [year, month, day] = parts.map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+  
   if (Number.isNaN(parsed.getTime())) {
     throw new ValidationError("Invalid date for day_of_week derivation");
   }
-  const day = parsed.getDay();
-  return day === 0 ? 7 : day;
+  
+  const utcDay = parsed.getUTCDay(); // Dùng getUTCDay() thay vì getDay()
+  return utcDay === 0 ? 7 : utcDay;
 };
 
 const buildScheduleInclude = ({ classWhere, courseWhere } = {}) => {
