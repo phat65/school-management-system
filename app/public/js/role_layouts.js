@@ -1,11 +1,11 @@
 // Sidebar 
 document.addEventListener('DOMContentLoaded', function() {
+    // Sidebar Toggle
     const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
-    const sidebar = document.querySelector('.sidebar');
     
-    if (sidebarToggleBtn && sidebar) {
+    if (sidebarToggleBtn) {
         sidebarToggleBtn.addEventListener('click', function() {
-            sidebar.classList.toggle('collapsed');
+            document.body.classList.toggle('sidebar-collapsed');
         });
     }
 
@@ -47,11 +47,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (langTrigger && langDropdown) {
         langTrigger.addEventListener('click', function(e) {
             e.stopPropagation();
-            langDropdown.style.display = langDropdown.style.display === 'block' ? 'none' : 'block';
+            langDropdown.classList.toggle('active');
         });
 
         document.addEventListener('click', function() {
-            langDropdown.style.display = 'none';
+            langDropdown.classList.remove('active');
         });
     }
 });

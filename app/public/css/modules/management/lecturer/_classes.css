@@ -1,7 +1,6 @@
 /* --- GRID CONTAINER --- */
 .class-grid-container {
     display: grid;
-    /* Tự động chia cột: Mỗi cột tối thiểu 350px */
     grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
     gap: 25px;
     padding-bottom: 40px;

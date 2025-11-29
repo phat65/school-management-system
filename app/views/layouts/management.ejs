@@ -19,16 +19,17 @@
     <!-- Layout CSS -->
     <link rel="stylesheet" href="/css/layouts/base.css">
     
-    <!-- Role-specific CSS -->
+    <!-- Management Common CSS -->
     <% if (locals.role) { %>
-        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_base.css">
-        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_header.css">
-        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_sidebar.css">
-        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_footer.css">
-        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_home-page.css">
-        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_page-controls.css">
-        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_responsive.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_base.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_header.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_sidebar.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_footer.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_home-page.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
         
+        <!-- Role-specific CSS -->
         <% if (role === 'lecturer') { %>
         <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
         <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
@@ -61,9 +62,7 @@
     
     <!-- Role-specific Scripts -->
     <% if (locals.role) { %>
-        <% if (role === 'admin' || role === 'lecturer' || role === 'student') { %>
         <script src="/js/role_layouts.js"></script>
-        <% } %>
         
         <% if (role === 'admin') { %>
         <script src="/js/admin-functions.js"></script>
