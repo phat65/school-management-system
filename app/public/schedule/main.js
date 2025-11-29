@@ -30,6 +30,7 @@ const effectiveFromInput = document.getElementById("effectiveFrom");
 const effectiveToInput = document.getElementById("effectiveTo");
 const dayOfWeekSelect = document.getElementById("dayOfWeek");
 const isOnlineCheckbox = document.getElementById("isOnline");
+const onlineUrlGroup = document.getElementById("onlineUrlGroup");
 const onlineMeetingUrlInput = document.getElementById("onlineMeetingUrl");
 const notesInput = document.getElementById("scheduleNotes");
 
@@ -199,9 +200,20 @@ const toggleRecurringOptions = () => {
 
 const toggleOnlineUrlState = () => {
   const isOnline = isOnlineCheckbox.checked;
-  onlineMeetingUrlInput.disabled = !isOnline;
-  if (!isOnline) {
-    onlineMeetingUrlInput.value = "";
+
+  if (onlineUrlGroup) { // Kiểm tra xem element có tồn tại không để tránh lỗi null
+      if (isOnline) {
+        onlineUrlGroup.style.display = "block"; // Hiện
+        onlineMeetingUrlInput.disabled = false;
+        onlineMeetingUrlInput.required = true;  // Bắt buộc nhập khi hiện
+      } else {
+        onlineUrlGroup.style.display = "none";  // Ẩn
+        onlineMeetingUrlInput.disabled = true;
+        onlineMeetingUrlInput.value = "";       // Xóa trắng
+        onlineMeetingUrlInput.required = false; // Bỏ bắt buộc
+      }
+  } else {
+      console.error("Không tìm thấy ID 'onlineUrlGroup' trong HTML");
   }
 };
 
@@ -214,7 +226,7 @@ const resetForm = () => {
   notesInput.value = "";
   isRecurringCheckbox.checked = true;
   isOnlineCheckbox.checked = false;
-  onlineMeetingUrlInput.disabled = true;
+  // onlineMeetingUrlInput.disabled = true;
   updateSelectedDateInfo();
   toggleRecurringOptions();
   toggleOnlineUrlState();
@@ -316,17 +328,52 @@ const displayScheduleDetail = (date) => {
 
   let schedulesHTML = "";
 
+  /* --- Thay thế nội dung bên trong daySchedules.forEach --- */
+
   daySchedules.forEach((schedule) => {
     const cancelledClass = schedule.is_active ? "" : "cancelled";
     const cancelledBadge = schedule.is_active ? "" : '<span class="cancelled-badge">CANCELLED</span>';
 
     const timeDisplay = `${schedule.start_time.substring(0, 5)} - ${schedule.end_time.substring(0, 5)}`;
-    const locationDisplay = schedule.building ? `${schedule.room} - ${schedule.building}` : schedule.room;
+    
+    let locationHTML = "";
+    if (schedule.room) {
+        const locationText = schedule.building ? `${schedule.room} - ${schedule.building}` : schedule.room;
+        locationHTML = `
+            <div class="info-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>${locationText}</span>
+            </div>`;
+    }
 
-    const isOnline = schedule.is_online && schedule.online_meeting_url;
-    const locationOrOnlineDisplay = isOnline
-      ? `<a href="${schedule.online_meeting_url}" target="_blank" style="color: #2196F3; text-decoration: none;">${schedule.online_meeting_url}</a> <span style="background: #4CAF50; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 5px;">ONLINE</span>`
-      : locationDisplay;
+    let onlineHTML = "";
+    if (schedule.is_online) {
+        if (schedule.online_meeting_url) {
+            onlineHTML = `
+            <div class="info-item">
+                <i class="fa-solid fa-link"></i>
+                <a href="${schedule.online_meeting_url}" target="_blank" style="color: #2196F3; text-decoration: none; word-break: break-all;">
+                    ${schedule.online_meeting_url}
+                </a>
+                <span style="background: #4CAF50; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 5px; height: fit-content;">ONLINE</span>
+            </div>`;
+        } else {
+             onlineHTML = `
+            <div class="info-item">
+                <i class="fa-solid fa-video"></i>
+                <span style="color: #2196F3;">Online Meeting</span>
+            </div>`;
+        }
+    }
+
+    let notesHTML = "";
+    if (schedule.notes) {
+        notesHTML = `
+            <div class="info-item" style="align-items: flex-start;">
+                <i class="fa-regular fa-note-sticky" style="margin-top: 3px;"></i>
+                <span style="color: purple;">${schedule.notes}</span>
+            </div>`;
+    }
 
     const typeLabels = {
       lecture: "Lecture",
@@ -338,9 +385,19 @@ const displayScheduleDetail = (date) => {
     const typeBadge = `<span class="type-badge">${typeLabels[schedule.schedule_type] || schedule.schedule_type}</span>`;
 
     const isRecurring = !(schedule.effective_from && schedule.effective_to && schedule.effective_from === schedule.effective_to);
+    
     const recurringBadge = isRecurring
       ? '<span style="background: #9C27B0; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 8px;"><i class="fa-solid fa-repeat"></i> Recurring</span>'
       : "";
+    
+    let recurringInfoHTML = "";
+    if (isRecurring) {
+         recurringInfoHTML = `
+                <div class="info-item" style="color: #9C27B0;">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>From ${schedule.effective_from} ${schedule.effective_to ? "to " + schedule.effective_to : "(ongoing)"}</span>
+                </div>`;
+    }
 
     const cancelButtonClass = schedule.is_active ? "btn-cancel-schedule" : "btn-restore";
     const cancelButtonText = schedule.is_active
@@ -349,26 +406,22 @@ const displayScheduleDetail = (date) => {
 
     schedulesHTML += `
         <div class="schedule-card ${cancelledClass}">
-            <h4>${schedule.course_name}${typeBadge}${recurringBadge}${cancelledBadge}</h4>
+            <h4>${schedule.course_name || "Class ID: " + schedule.class_id}${typeBadge}${recurringBadge}${cancelledBadge}</h4>
             <div class="schedule-info">
                 <div class="info-item">
                     <i class="fa-regular fa-clock"></i>
                     <span>${timeDisplay}</span>
                 </div>
-                <div class="info-item">
-                    <i class="fa-solid fa-location-dot"></i>
-                    <span>${locationOrOnlineDisplay}</span>
-                </div>
+                
                 <div class="info-item">
                     <i class="fa-solid fa-user"></i>
-                    <span>${schedule.instructor_name}</span>
+                    <span>${schedule.instructor_name || "Unknown Instructor"}</span>
                 </div>
-                ${isRecurring ? `
-                <div class="info-item" style="color: #9C27B0;">
-                    <i class="fa-solid fa-calendar-days"></i>
-                    <span>From ${schedule.effective_from} ${schedule.effective_to ? "to " + schedule.effective_to : "(ongoing)"}</span>
-                </div>
-                ` : ""}
+
+                ${locationHTML}
+                ${onlineHTML}
+                ${notesHTML}
+                ${recurringInfoHTML}
             </div>
             <div class="schedule-actions">
                 <button class="btn-edit" onclick="handleEditSchedule(${schedule.schedule_id})">

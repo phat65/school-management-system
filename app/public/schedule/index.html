@@ -145,16 +145,16 @@
                         <i class="fa-solid fa-info-circle"></i>
                         <span>This schedule will only apply on <strong id="selectedDateText"></strong></span>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
                         <label class="checkbox-label">
                             <input type="checkbox" id="isOnline">
                             <span>Online meeting</span>
                         </label>
                         <small class="form-hint">Enable to add a meeting URL.</small>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" id="onlineUrlGroup" style="display: none;">
                         <label for="onlineMeetingUrl">Online meeting URL</label>
-                        <input type="url" id="onlineMeetingUrl" placeholder="https://meet.google.com/xxx-xxxx-xxx" disabled>
+                        <input type="url" id="onlineMeetingUrl" placeholder="https://meet.google.com/xxx-xxxx-xxx">
                     </div>
                     <div class="form-group">
                         <label for="scheduleNotes">Notes</label>

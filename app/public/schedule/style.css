@@ -401,6 +401,18 @@ body {
     max-width: 500px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     animation: slideDown 0.3s;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+}
+
+#scheduleForm {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* Ngăn form trào ra ngoài */
+    flex: 1;
+    /* Chiếm hết chiều cao còn lại của modal-content */
 }
 
 @keyframes slideDown {
@@ -416,6 +428,7 @@ body {
 }
 
 .modal-header {
+    flex-shrink: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -450,8 +463,14 @@ body {
 
 .modal-body {
     padding: 20px;
+    overflow-y: auto;
+    flex: 1;
 }
-
+.online-option-group {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
 .form-group {
     margin-bottom: 15px;
 }
@@ -544,11 +563,14 @@ body {
 }
 
 .modal-footer {
+    flex-shrink: 0;
     padding: 15px 20px;
     border-top: 1px solid #e0e0e0;
     display: flex;
     justify-content: flex-end;
     gap: 10px;
+    background: #fff;
+    border-radius: 0 0 10px 10px;
 }
 
 .btn-primary,

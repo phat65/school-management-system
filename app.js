@@ -14,6 +14,7 @@ app.use(expressLayouts);
 
 //Middleware
 app.use(express.urlencoded({extended:true}));
+app.use(express.json());
 app.use('/public', express.static(path.join(__dirname, "app/public")));
 
 //Create/Updated tables

@@ -76,18 +76,6 @@ const normalizeTime = (value, fieldName) => {
   return `${match[1]}:${match[2]}:${match[3] || "00"}`;
 };
 
-// const toDateValue = (value, fieldName = "date") => {
-//   if (!value) {
-//     return null;
-//   }
-
-//   const parsed = new Date(`${value}T00:00:00.000Z`); // Thêm .000Z để force UTC
-//   if (Number.isNaN(parsed.getTime())) {
-//     throw new ValidationError(`Invalid ${fieldName}`);
-//   }
-
-//   return parsed;
-// };
 const toDateValue = (value, fieldName = "date") => {
   if (!value) {
     return null;
@@ -108,15 +96,6 @@ const toDateValue = (value, fieldName = "date") => {
 
   return parsed;
 };
-
-// const deriveDayOfWeekFromDate = (value) => {
-//   const parsed = new Date(`${value}T00:00:00`);
-//   if (Number.isNaN(parsed.getTime())) {
-//     throw new ValidationError("Invalid date for day_of_week derivation");
-//   }
-//   const day = parsed.getDay();
-//   return day === 0 ? 7 : day;
-// };
 
 const deriveDayOfWeekFromDate = (value) => {
   const parts = value.split('-');
@@ -461,7 +440,6 @@ exports.toggleScheduleStatus = async (req, res, next) => {
     if (!schedule) {
       return res.status(404).json({ status: "error", message: "Schedule not found" });
     }
-
     let nextState;
     if (Object.prototype.hasOwnProperty.call(req.body || {}, "is_active")) {
       nextState = parseBoolean(req.body.is_active);
