@@ -1,21 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="/public/css/index.css">
-    <title><%= title %></title>
+    <title><%= title || 'USTH Management Portal' %></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- Base CSS -->
+    <link rel="stylesheet" href="/css/base/reset.css">
+    <link rel="stylesheet" href="/css/base/variable.css">
+    
+    <!-- Component CSS -->
+    <link rel="stylesheet" href="/css/components/button.css">
+    <link rel="stylesheet" href="/css/components/input.css">
+    <link rel="stylesheet" href="/css/components/logo.css">
+    
+    <!-- Layout CSS -->
+    <link rel="stylesheet" href="/css/layouts/base.css">
+    
+    <!-- Role-specific CSS -->
+    <% if (locals.role) { %>
+        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_base.css">
+        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_header.css">
+        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_sidebar.css">
+        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_footer.css">
+        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_home-page.css">
+        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_page-controls.css">
+        <link rel="stylesheet" href="/css/modules/management/<%= role %>/_responsive.css">
+        
+        <% if (role === 'lecturer') { %>
+        <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
+        <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
+        <% } else if (role === 'student') { %>
+        <link rel="stylesheet" href="/css/modules/management/student/_results.css">
+        <% } else if (role === 'admin') { %>
+        <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
+        <% } %>
+    <% } %>
+    
+    <!-- Additional CSS -->
+    <% if (locals.additionalCSS) { %>
+        <% additionalCSS.forEach(css => { %>
+        <link rel="stylesheet" href="<%= css %>">
+        <% }); %>
+    <% } %>
 </head>
-
 <body>
-  <main>
-    <%- body %>
-  </main>
-</body>
+    <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
+    
+    <main class="main-content">
+        <%- include('../partials/header', { user: locals.user || {} }) %>
+        <%- body %>
+    </main>
 
+    <%- include('../partials/footer') %>
+    
+    <!-- Base Scripts -->
+    <script src="/js/fa-eye.js"></script>
+    
+    <!-- Role-specific Scripts -->
+    <% if (locals.role) { %>
+        <% if (role === 'admin' || role === 'lecturer' || role === 'student') { %>
+        <script src="/js/role_layouts.js"></script>
+        <% } %>
+        
+        <% if (role === 'admin') { %>
+        <script src="/js/admin-functions.js"></script>
+        <% } %>
+    <% } %>
+    
+    <!-- Additional Scripts -->
+    <% if (locals.additionalJS) { %>
+        <% additionalJS.forEach(js => { %>
+        <script src="<%= js %>"></script>
+        <% }); %>
+    <% } %>
+</body>
 </html>
