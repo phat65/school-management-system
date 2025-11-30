@@ -1,0 +1,474 @@
+'use strict';
+
+const ScheduleRepository = require('../repositories/scheduleRepository');
+
+class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}
+
+class ScheduleService {
+  constructor() {
+    this.repository = new ScheduleRepository();
+  }
+
+  /**
+   * Get all schedules with filters
+   */
+  async getSchedules(filters = {}) {
+    try {
+      const { month, year, classCode, classId, courseCode, semesterId, includeInactive } = filters;
+
+      const scheduleWhere = {};
+      const classWhere = {};
+      const courseWhere = {};
+
+      // Include inactive filter
+      if (includeInactive !== 'true') {
+        scheduleWhere.is_active = true;
+      }
+
+      // Month/Year filter
+      if (month && year) {
+        const numericMonth = Number(month);
+        const numericYear = Number(year);
+
+        if (
+          !Number.isInteger(numericMonth) ||
+          !Number.isInteger(numericYear) ||
+          numericMonth < 1 ||
+          numericMonth > 12 ||
+          numericYear < 1900
+        ) {
+          throw new ValidationError('Invalid month or year');
+        }
+
+        const schedules = await this.repository.findByMonthYear(numericMonth, numericYear, { 
+          includeInactive: includeInactive === 'true' 
+        });
+
+        // Apply additional filters
+        let filtered = schedules;
+
+        if (classCode) {
+          filtered = filtered.filter(s => s.class?.class_code === classCode);
+        }
+
+        if (courseCode) {
+          filtered = filtered.filter(s => s.class?.course?.course_code === courseCode);
+        }
+
+        if (classId && Number.isInteger(Number(classId))) {
+          filtered = filtered.filter(s => s.class_id === Number(classId));
+        }
+
+        if (semesterId && Number.isInteger(Number(semesterId))) {
+          filtered = filtered.filter(s => s.class?.semester_id === Number(semesterId));
+        }
+
+        return {
+          success: true,
+          message: 'Retrieved schedules successfully',
+          data: filtered.map(s => this._formatScheduleRecord(s)),
+          meta: {
+            count: filtered.length,
+            month: numericMonth,
+            year: numericYear,
+          }
+        };
+      }
+
+      // Without month/year, use standard filters
+      if (classCode) {
+        classWhere.class_code = classCode;
+      }
+
+      if (courseCode) {
+        courseWhere.course_code = courseCode;
+      }
+
+      if (classId && Number.isInteger(Number(classId))) {
+        classWhere.class_id = Number(classId);
+      }
+
+      if (semesterId && Number.isInteger(Number(semesterId))) {
+        classWhere.semester_id = Number(semesterId);
+      }
+
+      const schedules = await this.repository.findAll({
+        scheduleWhere,
+        classWhere,
+        courseWhere,
+      });
+
+      return {
+        success: true,
+        message: 'Retrieved schedules successfully',
+        data: schedules.map(s => this._formatScheduleRecord(s)),
+        meta: {
+          count: schedules.length,
+        }
+      };
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new Error(`Service Error - getSchedules: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get schedule by ID
+   */
+  async getScheduleById(scheduleId) {
+    try {
+      if (!Number.isInteger(Number(scheduleId))) {
+        throw new ValidationError('Invalid schedule ID');
+      }
+
+      const schedule = await this.repository.findById(Number(scheduleId));
+      
+      if (!schedule) {
+        return {
+          success: false,
+          message: 'Schedule not found',
+          data: null
+        };
+      }
+
+      return {
+        success: true,
+        message: 'Retrieved schedule successfully',
+        data: this._formatScheduleRecord(schedule)
+      };
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new Error(`Service Error - getScheduleById: ${error.message}`);
+    }
+  }
+
+  /**
+   * Create new schedule
+   */
+  async createSchedule(scheduleData) {
+    try {
+      const payload = this._buildSchedulePayload(scheduleData);
+      const created = await this.repository.create(payload);
+      
+      return await this.getScheduleById(created.schedule_id);
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new Error(`Service Error - createSchedule: ${error.message}`);
+    }
+  }
+
+  /**
+   * Update schedule
+   */
+  async updateSchedule(scheduleId, scheduleData) {
+    try {
+      if (!Number.isInteger(Number(scheduleId))) {
+        throw new ValidationError('Invalid schedule ID');
+      }
+
+      const exists = await this.repository.exists(Number(scheduleId));
+      if (!exists) {
+        return {
+          success: false,
+          message: 'Schedule not found',
+          data: null
+        };
+      }
+
+      const payload = this._buildSchedulePayload(scheduleData);
+      await this.repository.update(Number(scheduleId), payload);
+
+      return await this.getScheduleById(Number(scheduleId));
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new Error(`Service Error - updateSchedule: ${error.message}`);
+    }
+  }
+
+  /**
+   * Delete schedule
+   */
+  async deleteSchedule(scheduleId) {
+    try {
+      if (!Number.isInteger(Number(scheduleId))) {
+        throw new ValidationError('Invalid schedule ID');
+      }
+
+      const deleted = await this.repository.delete(Number(scheduleId));
+      
+      if (!deleted) {
+        return {
+          success: false,
+          message: 'Schedule not found',
+        };
+      }
+
+      return {
+        success: true,
+        message: 'Schedule deleted successfully',
+      };
+    } catch (error) {
+      throw new Error(`Service Error - deleteSchedule: ${error.message}`);
+    }
+  }
+
+  /**
+   * Toggle schedule active status
+   */
+  async toggleScheduleStatus(scheduleId, statusData) {
+    try {
+      if (!Number.isInteger(Number(scheduleId))) {
+        throw new ValidationError('Invalid schedule ID');
+      }
+
+      const schedule = await this.repository.findById(Number(scheduleId));
+      if (!schedule) {
+        return {
+          success: false,
+          message: 'Schedule not found',
+          data: null
+        };
+      }
+
+      // Determine next state
+      let nextState;
+      if (Object.prototype.hasOwnProperty.call(statusData || {}, "is_active")) {
+        nextState = this._parseBoolean(statusData.is_active);
+      } else {
+        nextState = !schedule.is_active;
+      }
+
+      await this.repository.update(Number(scheduleId), { is_active: nextState });
+
+      return await this.getScheduleById(Number(scheduleId));
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new Error(`Service Error - toggleScheduleStatus: ${error.message}`);
+    }
+  }
+
+  /**
+   * Build schedule payload from request data
+   * @private
+   */
+  _buildSchedulePayload(body = {}) {
+    const classId = this._parseInteger(body.class_id, "class_id");
+    const startTime = this._normalizeTime(body.start_time, "start_time");
+    const endTime = this._normalizeTime(body.end_time, "end_time");
+
+    if (startTime >= endTime) {
+      throw new ValidationError("end_time must be after start_time");
+    }
+
+    const room = this._requireString(body.room, "room");
+    const scheduleType = this._sanitizeString(body.schedule_type) || "lecture";
+    const building = this._sanitizeString(body.building);
+    const campus = this._sanitizeString(body.campus);
+    const notes = this._sanitizeString(body.notes);
+
+    const isOnline = this._parseBoolean(body.is_online);
+    const onlineMeetingUrl = this._sanitizeString(body.online_meeting_url);
+    if (isOnline && !onlineMeetingUrl) {
+      throw new ValidationError("online_meeting_url is required when is_online is true");
+    }
+
+    const isSingleDay = this._parseBoolean(body.is_single_day);
+    let effectiveFrom = this._sanitizeString(body.effective_from);
+    let effectiveTo = this._sanitizeString(body.effective_to);
+    let dayOfWeek = body.day_of_week !== undefined ? Number(body.day_of_week) : null;
+
+    if (isSingleDay) {
+      const singleDate = this._sanitizeString(body.single_date) || effectiveFrom || effectiveTo;
+      if (!singleDate) {
+        throw new ValidationError("single_date is required for single-day schedules");
+      }
+      effectiveFrom = singleDate;
+      effectiveTo = singleDate;
+      dayOfWeek = this._deriveDayOfWeekFromDate(singleDate);
+    } else {
+      if (!effectiveFrom) {
+        throw new ValidationError("effective_from is required for recurring schedules");
+      }
+      if (!Number.isInteger(dayOfWeek)) {
+        throw new ValidationError("day_of_week must be an integer between 1 and 7");
+      }
+      if (dayOfWeek < 1 || dayOfWeek > 7) {
+        throw new ValidationError("day_of_week must be between 1 and 7");
+      }
+
+      if (effectiveTo) {
+        const startDate = new Date(`${effectiveFrom}T00:00:00.000Z`);
+        const endDate = new Date(`${effectiveTo}T00:00:00.000Z`);
+        if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+          throw new ValidationError("Invalid effective_from/effective_to date");
+        }
+        if (endDate < startDate) {
+          throw new ValidationError("effective_to must be on or after effective_from");
+        }
+      } else {
+        effectiveTo = null;
+      }
+    }
+
+    return {
+      class_id: classId,
+      day_of_week: dayOfWeek,
+      start_time: startTime,
+      end_time: endTime,
+      effective_from: this._toDateValue(effectiveFrom, "effective_from"),
+      effective_to: effectiveTo ? this._toDateValue(effectiveTo, "effective_to") : null,
+      room,
+      building,
+      campus,
+      schedule_type: scheduleType,
+      is_active: body.is_active !== undefined ? this._parseBoolean(body.is_active) : true,
+      is_online: isOnline,
+      online_meeting_url: onlineMeetingUrl || null,
+      notes,
+    };
+  }
+
+  /**
+   * Format schedule record for response
+   * @private
+   */
+  _formatScheduleRecord(scheduleInstance) {
+    const schedule = scheduleInstance.get ? scheduleInstance.get({ plain: true }) : scheduleInstance;
+    const classData = schedule.class || {};
+    const courseData = classData.course || {};
+    const lecturerData = classData.lecturer || {};
+    const lecturerUser = lecturerData.user || {};
+
+    const instructorName =
+      lecturerUser.full_name ||
+      [lecturerUser.last_name, lecturerUser.first_name].filter(Boolean).join(" ").trim() ||
+      lecturerData.lecturer_code ||
+      "TBA";
+
+    return {
+      schedule_id: schedule.schedule_id,
+      class_id: schedule.class_id,
+      class_code: classData.class_code || null,
+      class_name: classData.class_name || null,
+      course_id: courseData.course_id || null,
+      course_code: courseData.course_code || null,
+      course_name: courseData.course_name || classData.class_name || "Untitled class",
+      semester_id: classData.semester_id || null,
+      day_of_week: schedule.day_of_week,
+      start_time: schedule.start_time,
+      end_time: schedule.end_time,
+      effective_from: this._formatDate(schedule.effective_from),
+      effective_to: this._formatDate(schedule.effective_to),
+      room: schedule.room,
+      building: schedule.building,
+      campus: schedule.campus,
+      schedule_type: schedule.schedule_type,
+      is_active: schedule.is_active,
+      is_online: schedule.is_online,
+      online_meeting_url: schedule.online_meeting_url,
+      instructor_name: instructorName,
+      notes: schedule.notes,
+      cancelled_dates: schedule.cancelled_dates || [],
+    };
+  }
+
+  // ========== Validation & Helper Methods ==========
+
+  _formatDate(value) {
+    if (!value) {
+      return null;
+    }
+    const date = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString().split("T")[0];
+  }
+
+  _sanitizeString(value) {
+    if (typeof value === "string") {
+      return value.trim();
+    }
+    return value ?? null;
+  }
+
+  _requireString(value, fieldName) {
+    const sanitized = this._sanitizeString(value);
+    if (!sanitized) {
+      throw new ValidationError(`${fieldName} is required`);
+    }
+    return sanitized;
+  }
+
+  _parseInteger(value, fieldName) {
+    const parsed = Number(value);
+    if (!Number.isInteger(parsed)) {
+      throw new ValidationError(`${fieldName} must be an integer`);
+    }
+    return parsed;
+  }
+
+  _parseBoolean(value) {
+    if (typeof value === "boolean") {
+      return value;
+    }
+    if (typeof value === "string") {
+      const normalized = value.trim().toLowerCase();
+      if (["true", "1", "yes", "on"].includes(normalized)) {
+        return true;
+      }
+      if (["false", "0", "no", "off"].includes(normalized)) {
+        return false;
+      }
+    }
+    return Boolean(value);
+  }
+
+  _normalizeTime(value, fieldName) {
+    const sanitized = this._sanitizeString(value);
+    if (!sanitized) {
+      throw new ValidationError(`${fieldName} is required`);
+    }
+    const match = sanitized.match(/^([0-1]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
+    if (!match) {
+      throw new ValidationError(`${fieldName} must be in HH:mm format`);
+    }
+    return `${match[1]}:${match[2]}:${match[3] || "00"}`;
+  }
+
+  _toDateValue(value, fieldName = "date") {
+    if (!value) {
+      return null;
+    }
+    // FIX: Thêm .000Z để force UTC
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime())) {
+      throw new ValidationError(`Invalid ${fieldName}`);
+    }
+    return parsed;
+  }
+
+  _deriveDayOfWeekFromDate(value) {
+    // FIX: Thêm .000Z và dùng getUTCDay()
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime())) {
+      throw new ValidationError("Invalid date for day_of_week derivation");
+    }
+    const day = parsed.getUTCDay();
+    return day === 0 ? 7 : day;
+  }
+}
+
+module.exports = ScheduleService;
