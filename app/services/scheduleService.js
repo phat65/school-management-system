@@ -381,6 +381,56 @@ class ScheduleService {
       throw new Error(`Service Error - deleteSingleOccurrence: ${error.message}`);
     }
   }
+  /**
+   * Edit single occurrence (create override for specific date)
+   */
+  async editSingleOccurrence(scheduleId, dateStr, updateData) {
+    try {
+      // 1. Tìm lịch gốc (Lịch cha)
+      const originalSchedule = await this.repository.findById(Number(scheduleId));
+      if (!originalSchedule) {
+        return { success: false, message: 'Original schedule not found' };
+      }
+
+      // 2. Chuẩn bị dữ liệu cho lịch mới (Lịch đè - Override)
+      // Lấy thông tin từ form gửi lên (updateData) và ép nó thành Single Day
+      const overrideData = {
+        ...updateData,
+        is_single_day: true,
+        single_date: dateStr,       // Ngày cụ thể muốn sửa
+        effective_from: dateStr,
+        effective_to: dateStr,
+        // Đảm bảo class_id vẫn giữ nguyên nếu frontend lỡ không gửi
+        class_id: updateData.class_id || originalSchedule.class_id
+      };
+
+      // Xây dựng payload chuẩn (sử dụng hàm có sẵn trong service này)
+      const payload = this._buildSchedulePayload(overrideData);
+
+      // 3. Tạo lịch mới vào Database
+      const createdSchedule = await this.repository.create(payload);
+
+      // 4. Quan trọng: Thêm ngày cũ vào danh sách "cancelled_dates" của Lịch Cha
+      // Lý do: Để ẩn lịch cha vào ngày đó đi, nhường chỗ cho lịch mới vừa tạo hiển thị
+      let cancelled = originalSchedule.cancelled_dates || [];
+      if (typeof cancelled === 'string') {
+          try { cancelled = JSON.parse(cancelled); } catch(e) { cancelled = []; }
+      }
+
+      if (!cancelled.includes(dateStr)) {
+        cancelled.push(dateStr);
+        // Cập nhật lại lịch cha
+        await this.repository.update(Number(scheduleId), {
+          cancelled_dates: cancelled
+        });
+      }
+
+      return { success: true, data: createdSchedule };
+
+    } catch (error) {
+      throw new Error(`Service Error - editSingleOccurrence: ${error.message}`);
+    }
+  }
 
   /**
    * Build schedule payload from request data
