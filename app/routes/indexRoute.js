@@ -8,10 +8,12 @@ const scheduleViewRoute = require('./scheduleViewRoute');
 
 module.exports = function registerRoutes(app){
     app.use("/auth", authRouter);
-    app.use("/", userRouter);
-    app.use("/admin", adminRouter);
-    app.use("/lecturer", lecturerRouter);
-    app.use("/student", studentRouter);
     app.use("/api/public/schedules", publicScheduleRouter);
+
+    app.use("/admin", adminRouter);
+    app.use("/student", studentRouter);
+    app.use("/lecturer", lecturerRouter);
     app.use('/schedule', scheduleViewRoute);
+
+    app.use("/", userRouter);
 };

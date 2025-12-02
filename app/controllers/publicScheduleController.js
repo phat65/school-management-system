@@ -157,6 +157,74 @@ class PublicScheduleController {
       next(error);
     }
   };
+
+  /**
+   * PATCH /api/public/schedules/:scheduleId/occurrence/:date
+   * Edit single occurrence of recurring schedule
+   */
+  editSingleOccurrence = async (req, res, next) => {
+    try {
+      const result = await this.service.editSingleOccurrence(
+        req.params.scheduleId,
+        req.params.date,
+        req.body
+      );
+
+      if (!result.success) {
+        return res.status(400).json({
+          status: 'error',
+          message: result.message
+        });
+      }
+
+      return res.json({
+        status: 'success',
+        data: result.data
+      });
+    } catch (error) {
+      if (error.name === 'ValidationError') {
+        return res.status(400).json({
+          status: 'error',
+          message: error.message
+        });
+      }
+      next(error);
+    }
+  };
+
+  /**
+   * DELETE /api/public/schedules/:scheduleId/occurrence/:date
+   * Delete single occurrence of recurring schedule
+   */
+  deleteSingleOccurrence = async (req, res, next) => {
+    try {
+      const result = await this.service.deleteSingleOccurrence(
+        req.params.scheduleId,
+        req.params.date
+      );
+
+      if (!result.success) {
+        return res.status(400).json({
+          status: 'error',
+          message: result.message
+        });
+      }
+
+      return res.json({
+        status: 'success',
+        message: 'Single occurrence deleted successfully',
+        data: result.data
+      });
+    } catch (error) {
+      if (error.name === 'ValidationError') {
+        return res.status(400).json({
+          status: 'error',
+          message: error.message
+        });
+      }
+      next(error);
+    }
+  };
 }
 
 // Export as plain object for compatibility
@@ -168,4 +236,6 @@ module.exports = {
   updateSchedule: controller.updateSchedule,
   deleteSchedule: controller.deleteSchedule,
   toggleScheduleStatus: controller.toggleScheduleStatus,
+  editSingleOccurrence: controller.editSingleOccurrence,
+  deleteSingleOccurrence: controller.deleteSingleOccurrence,
 };

@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:ital, wght@0, 100; 0, 200; 0, 300; 0, 400; 0, 500; 0, 600; 0, 700; 0, 800; 0, 900; 1, 100; 1, 200; 1, 300; 1, 400; 1, 500; 1, 600; 1, 700; 1, 800; 1, 900&display=swap");
+
 * {
     margin: 0;
     padding: 0;
@@ -19,18 +20,19 @@ body {
     display: flex;
     gap: 20px;
     padding: 20px;
+    align-items: center;
 }
 
 /* calendar */
 .calendar {
     width: 380px;
-    height: auto;
+    height: 380px;
     display: flex;
     flex-direction: column;
     padding: 10px;
     background: #fff;
     border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
 }
 
 .header {
@@ -40,7 +42,7 @@ body {
     padding: 10px;
 }
 
-.monthYear{
+.monthYear {
     text-align: center;
     font-weight: 600;
     width: 150px;
@@ -60,7 +62,7 @@ body {
 
 .days {
     display: grid;
-    grid-template-columns: repeat(7,1fr);
+    grid-template-columns: repeat(7, 1fr);
 }
 
 .day {
@@ -72,10 +74,12 @@ body {
 
 .dates {
     display: grid;
-    grid-template-columns: repeat(7,1fr);
+    grid-template-columns: repeat(7, 1fr);
     gap: 5px;
-    height: 220px; /* 220 = 40*5+5*5 = hiện 5 dòng || 264 = 6 dòng*/
-    overflow: hidden; /*ẩn dòng 6*/
+    height: 264px;
+    /* 220 = 40*5+5*5 = hiện 5 dòng || 264 = 6 dòng*/
+    /* overflow: hidden; */
+    /*ẩn dòng 6*/
 }
 
 .date {
@@ -92,11 +96,12 @@ body {
     width: 40px;
     height: 40px;
     transition: 0.2s;
-    position: relative; /*for positioning indicator dots */
+    position: relative;
+    /*for positioning indicator dots */
     border: 2px solid transparent;
 }
 
-.date:hover{
+.date:hover {
     background: #273896;
     color: #fff;
 }
@@ -107,7 +112,7 @@ body {
     background: #fff;
 }
 
-.date.active:hover{
+.date.active:hover {
     background: #273896;
     color: #fff;
 }
@@ -156,6 +161,7 @@ body {
 
 .schedule-detail {
     width: 600px;
+    height: auto;
     background: #fff;
     border-radius: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
@@ -283,6 +289,7 @@ body {
 .schedule-card.cancelled .info-item i {
     color: #f44336;
 }
+
 /* change color "CANCELLED" */
 .cancelled-badge {
     display: inline-block;
@@ -294,6 +301,7 @@ body {
     margin-left: 8px;
     font-weight: 600;
 }
+
 /* Style for schedule type badge */
 .type-badge {
     display: inline-block;
@@ -318,7 +326,7 @@ body {
 .btn-edit,
 .btn-delete,
 .btn-cancel-schedule,
-.btn-restore{
+.btn-restore {
     padding: 6px 12px;
     border: none;
     border-radius: 5px;
@@ -467,11 +475,13 @@ body {
     overflow-y: auto;
     flex: 1;
 }
+
 .online-option-group {
     margin-top: 20px;
     padding-top: 15px;
     border-top: 1px solid #eee;
 }
+
 .form-group {
     margin-bottom: 15px;
 }
@@ -601,6 +611,80 @@ body {
 
 .btn-secondary:hover {
     background: #d0d0d0;
+}
+
+/* Action modal specific styles */
+.modal-content[style*="max-width: 500px"] {
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Button styles for action modal */
+#actionThisDay,
+#actionAllDays {
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+#actionThisDay {
+    background: #2196F3;
+    color: white;
+}
+
+#actionThisDay:hover {
+    background: #1976D2;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+#actionAllDays {
+    background: #f5f5f5;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+#actionAllDays:hover {
+    background: #e0e0e0;
+    border-color: #bbb;
+}
+
+/* Message text styling */
+#actionModalMessage {
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .modal-content[style*="max-width: 500px"] {
+        max-width: 90% !important;
+    }
+
+    #actionThisDay,
+    #actionAllDays {
+        font-size: 13px;
+        padding: 10px 16px;
+    }
 }
 
 /* Responsive */

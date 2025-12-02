@@ -243,7 +243,15 @@ class ScheduleService {
         };
       }
 
-      // Determine next state
+      // Check if cancelling/restoring a single date
+      const cancelledDate = this._sanitizeString(statusData?.cancelled_date);
+      
+      if (cancelledDate) {
+        // Cancel/Restore single occurrence
+        return await this.toggleSingleOccurrence(scheduleId, cancelledDate);
+      }
+
+      // Determine next state for all occurrences
       let nextState;
       if (Object.prototype.hasOwnProperty.call(statusData || {}, "is_active")) {
         nextState = this._parseBoolean(statusData.is_active);
@@ -259,6 +267,118 @@ class ScheduleService {
         throw error;
       }
       throw new Error(`Service Error - toggleScheduleStatus: ${error.message}`);
+    }
+  }
+
+  /**
+   * Toggle single occurrence (cancel/restore specific date)
+   */
+  async toggleSingleOccurrence(scheduleId, dateStr) {
+    try {
+      const schedule = await this.repository.findById(Number(scheduleId));
+      if (!schedule) {
+        return {
+          success: false,
+          message: 'Schedule not found'
+        };
+      }
+
+      // Check if it's a recurring schedule
+      const isRecurring = !(
+        schedule.effective_from &&
+        schedule.effective_to &&
+        this._formatDate(schedule.effective_from) === this._formatDate(schedule.effective_to)
+      );
+
+      if (!isRecurring) {
+        return {
+          success: false,
+          message: 'Cannot cancel specific date for single-day schedule'
+        };
+      }
+
+      // Validate date format
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dateRegex.test(dateStr)) {
+        throw new ValidationError('Invalid date format. Expected YYYY-MM-DD');
+      }
+
+      // Get current cancelled dates
+      let cancelledDates = schedule.cancelled_dates || [];
+      if (!Array.isArray(cancelledDates)) {
+        cancelledDates = [];
+      }
+
+      const index = cancelledDates.indexOf(dateStr);
+
+      if (index > -1) {
+        // Restore: Remove from array
+        cancelledDates.splice(index, 1);
+      } else {
+        // Cancel: Add to array
+        cancelledDates.push(dateStr);
+      }
+
+      // Update schedule
+      await this.repository.update(Number(scheduleId), {
+        cancelled_dates: cancelledDates.length > 0 ? cancelledDates : null
+      });
+
+      return await this.getScheduleById(Number(scheduleId));
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new Error(`Service Error - toggleSingleOccurrence: ${error.message}`);
+    }
+  }
+
+/**
+   * Delete single occurrence (add to deleted_dates)
+   */
+  async deleteSingleOccurrence(scheduleId, dateToDelete) {
+    try {
+      // SỬA: Dùng repository thay vì this.db
+      const schedule = await this.repository.findById(Number(scheduleId));
+      
+      if (!schedule) {
+        return { success: false, message: 'Schedule not found' };
+      }
+
+      // 1. Lấy danh sách đã xóa hiện tại
+      let deleted = schedule.deleted_dates || [];
+      // Parse JSON nếu cần
+      if (typeof deleted === 'string') {
+          try { deleted = JSON.parse(deleted); } catch(e) { deleted = []; }
+      }
+
+      // 2. Thêm ngày cần xóa vào danh sách (nếu chưa có)
+      if (!deleted.includes(dateToDelete)) {
+        deleted.push(dateToDelete);
+      }
+
+      // 3. Chuẩn bị dữ liệu update
+      // Mẹo: Xóa luôn khỏi cancelled_dates (màu đỏ) nếu đang có, để data sạch đẹp
+      let cancelled = schedule.cancelled_dates || [];
+      if (typeof cancelled === 'string') try { cancelled = JSON.parse(cancelled); } catch(e) {}
+      
+      let newCancelled = cancelled;
+      if (cancelled.includes(dateToDelete)) {
+          newCancelled = cancelled.filter(d => d !== dateToDelete);
+      }
+
+      // 4. Gọi repository để update (Thay vì schedule.save())
+      await this.repository.update(Number(scheduleId), {
+        deleted_dates: deleted,
+        cancelled_dates: newCancelled
+      });
+
+      return { success: true, message: 'Single occurrence deleted successfully' };
+
+    } catch (error) {
+      // Log lỗi ra console để dễ debug nếu có
+      console.error(error);
+      throw new Error(`Service Error - deleteSingleOccurrence: ${error.message}`);
     }
   }
 
@@ -384,6 +504,7 @@ class ScheduleService {
       instructor_name: instructorName,
       notes: schedule.notes,
       cancelled_dates: schedule.cancelled_dates || [],
+      deleted_dates: schedule.deleted_dates || [],
     };
   }
 
