@@ -4,6 +4,7 @@ const expressLayouts = require("express-ejs-layouts");
 const registerRoutes = require("./app/routes/indexRoute");
 const { sequelize, initDatabase } = require("./app/config/db");
 const authRouter = require("./app/routes/authRoute");
+const studentRouter = require('./app/routes/studentRoute');
 const useragent = require("express-useragent");
 const db = require("./app/models");
 
@@ -51,6 +52,7 @@ app.use((req, res, next) => {
 registerRoutes(app);
 
 app.use("/api/auth", authRouter);
+app.use('/student', studentRouter);
 
 //Server running
 const PORT = process.env.PORT;

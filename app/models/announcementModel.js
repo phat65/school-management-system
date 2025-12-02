@@ -60,19 +60,19 @@ module.exports = (sequelize, DataTypes) => {
         indexes: [
             {
                 fields: ['class_id', 'published_at'],
-                name: ['idx_announcements_class'],
+                name: 'idx_announcements_class',
             },
             {
                 fields: ['published_at', 'expires_at', 'is_published'],
-                name: ['idx_announcements_active'],
+                name: 'idx_announcements_active',
             },
             {
                 fields: ['created_by'],
-                name: ['idx_announcements_creator'],
+                name: 'idx_announcements_creator',
             },
             {
                 fields: ['announcement_type', 'priority'],
-                name: ['idx_announcements_type_priority'],
+                name: 'idx_announcements_type_priority',
             }
         ]
     });

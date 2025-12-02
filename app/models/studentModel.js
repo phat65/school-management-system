@@ -44,19 +44,19 @@ module.exports = (sequelize, DataTypes) => {
             {
                 unique: true,
                 fields: ['student_code'],
-                name: ['uq_students_code']
+                name: 'uq_students_code'
             },{
                 fields: ['major_id'],
-                name: ['idx_students_major'],
+                name: 'idx_students_major',
             },{
                 fields: ['admission_year'],
-                name: ['idx_students_admission'],
+                name: 'idx_students_admission',
             },{
                 fields: ['student_status'],
-                name: ['idx_students_status'],
+                name: 'idx_students_status',
             },{
                 fields: ['academic_advisor_id'],
-                name: ['idx_students_advisor'],
+                name: 'idx_students_advisor',
             }
         ]
     });
