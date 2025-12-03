@@ -15,26 +15,22 @@ module.exports = {
     await queryInterface.bulkInsert('Students', [
       {
         user_id: 3,
-        student_code: 'student',
+        student_code: 'student1',
         major_id: '1',
         admission_year: '2022',
         expected_graduation_year: '2026',
         student_status: 'active',
-        gpa: 15.35,
-        total_credits: 180,
         academic_advisor_id: 2,
         created_at: new Date(),
         updated_at: new Date()
       },
       {
         user_id: 4,
-        student_code: 'student1',
+        student_code: 'student2',
         major_id: '2',
         admission_year: '2022',
         expected_graduation_year: '2026',
         student_status: 'active',
-        gpa: 18.3,
-        total_credits: 180,
         academic_advisor_id: 2,
         created_at: new Date(),
         updated_at: new Date()

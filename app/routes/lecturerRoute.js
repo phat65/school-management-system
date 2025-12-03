@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const lecturerController = require('../controllers/lecturerController');
+const LecturerController = require('../controllers/lecturerController');
 
-router.get('/', lecturerController.index);
+router.get('/', LecturerController.index);
+router.get('/lecturerAccount', LecturerController.getLecturers);
 
 module.exports = router;

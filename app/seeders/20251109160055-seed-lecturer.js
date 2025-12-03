@@ -15,7 +15,7 @@ module.exports = {
     await queryInterface.bulkInsert('Lecturers', [
       {
         user_id: 2,
-        lecturer_code: 'lecturer',
+        lecturer_code: 'lecturer2',
         department_id: 1,
         academic_rank: 'lecturer',
         degree: 'Master',

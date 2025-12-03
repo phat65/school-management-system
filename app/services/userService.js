@@ -99,7 +99,7 @@ class AuthService {
             await this.refreshtokRepo.CreateRefreshTokens(tokenData, t);
             await t.commit();
         } catch (e) {
-            console.error('❌ Error saving token:', e.message);
+            console.error(' Error saving token:', e.message);
             console.error('Stack:', e.stack);
             await t.rollback();
             throw e;

@@ -26,13 +26,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING(20),
             defaultValue: 'active'
         },
-        gpa: {
-            type: DataTypes.DECIMAL(4, 2)
-        },
-        total_credits: {
-            type: DataTypes.INTEGER,
-            defaultValue: 0,
-        },
         academic_advisor_id: { 
             type: DataTypes.INTEGER
         },

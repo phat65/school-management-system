@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const adminController = require('../controllers/adminController');
+const AdminController = require('../controllers/adminController');
 
-router.get('/', adminController.index);
-router.get('/account', adminController.account);
+router.get('/', AdminController.index);
+router.get('/account', AdminController.account);
+router.get('/adminAccount', AdminController.getAdmins);
 
 module.exports = router;
