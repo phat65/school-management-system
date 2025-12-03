@@ -32,15 +32,28 @@ class AuthClassController {
             maxAge: 15 * 24 * 60 * 60 * 1000, // cookie's expiration time
             });
             // res.json({ accessToken, user });
+            const userId = user.user_id;
             if (user.roles && user.roles.includes("admin")) {
-                return res.redirect("/management/admin/index");
+                return res.redirect(`/management/admin/dashboard`); 
             } 
             if (user.roles && user.roles.includes("student")) {
-                return res.redirect("mangament/student/index");
+                const studentCode = user.student_code; 
+                if (studentCode) {
+                    return res.redirect(`/management/student/profile/${studentCode}`); 
+                }
+                return res.redirect(`/management/student/profile/${userId}`); 
             } 
-            return res.redirect("/home");
-        } catch (e) {
-            throw new UnauthorizedError(e.message);
+            if (user.roles && user.roles.includes("teacher")) {
+                return res.redirect(`/management/teacher/profile/${userId}`);
+            }
+            if (userId) {
+                return res.redirect(`/profile/${userId}`);
+            }
+        
+        return res.redirect("/home"); 
+
+    } catch (e) {
+        throw new UnauthorizedError(e.message);
         }
     };
 

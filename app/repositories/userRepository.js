@@ -137,7 +137,7 @@ class UserRepository {
     );
   }
 
-  async assignDefaultRole(userId, transaction) {
+  async assignDefaultRole(userId,transaction) {
     const role = await Roles.findOne({
       where: { role_name: "student" },
       transaction,
@@ -155,5 +155,7 @@ class UserRepository {
     }
   }
 }
+
+
 
 module.exports = new  UserRepository();
