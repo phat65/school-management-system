@@ -578,5 +578,46 @@ class accountManagementRepository {
         }
     }
 
+
+    async deleteUser(userId) {
+        const transaction = await sequelize.transaction();
+
+        try{
+            await Users.update(
+                {
+                    is_deleted: true,
+                    deleted_at: new Date(),
+                    is_active: false
+                },
+                { where: { user_id: userId }, transaction }
+            );
+            await transaction.commit();
+            return true;
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - softDeleteUser: ${error.message}`);
+        }
+    }
+
+    async restoreUser(userId) {
+        const transaction = await sequelize.transaction();
+
+        try {
+            await Users.update(
+                {
+                    is_deleted: false,
+                    is_active: true,
+                    deleted_at: null
+                },
+                { where: { user_id: userId }, transaction }
+            );
+            await transaction.commit();
+            return true;
+        } catch (error) {
+            await transaction.rollback();
+                throw new Error(`Repository Error - restoreUser: ${error.message}`);
+            }
+    }
+
 }
 module.exports = new accountManagementRepository();

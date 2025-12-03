@@ -449,5 +449,35 @@ class AccountManagementService {
             throw new Error(`Service Error - getUserById: ${error.message}`);
         }
     }
+
+    async deleteUserById(userId) {
+        try {
+            const user = await this.repository.getUserById(userId);
+
+            if (!user) {
+                throw new Error('User not found');
+            }
+
+            const result = await this.repository.deleteUser(userId);
+            return result;
+        } catch (error) {
+            throw new Error(`Service Error - deleteUserById: ${error.message}`);
+        }
+    }
+
+    async restoreUserById(userId) {
+        try {
+            const user = await this.repository.getUserById(parseInt(userId));
+
+            if (!user) {
+                throw new Error('User not found');
+            }
+
+            const result = await this.repository.restoreUser(parseInt(userId));
+            return result;
+        } catch (error) {
+             throw new Error(`Service Error - restoreUser: ${error.message}`);
+        }
+    }
 }
 module.exports = new AccountManagementService;

@@ -9,5 +9,7 @@ router.get('/lecturerAccount', AdminController.getLecturers);
 router.get('/studentAccount', AdminController.getStudents);
 router.get('/users/:userId', AdminController.getUserById);
 router.put('/users/:userId', AdminController.updateUser);
+router.delete('/users/:userId', AdminController.deleteUser);
+router.post('/users/:userId/restore', AdminController.restoreUser);
 
 module.exports = router;

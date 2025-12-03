@@ -165,6 +165,54 @@ const adminController = {
                 error: error.message
             });
         }   
+    },
+
+    async deleteUser(req, res) {
+        try {
+            const userId = parseInt(req.params.userId);
+
+            if(!userId || isNaN(userId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid user ID'
+                });
+            }
+
+            const result = await AccountManagementService.deleteUserById(userId);
+
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - deleteUser:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    },
+
+    async restoreUser(req, res) {
+        try {
+            const userId = parseInt(req.params.userId);
+
+            if(!userId || isNaN(userId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid user ID'
+                });
+            }
+
+            const result = await AccountManagementService.restoreUserById(userId);
+
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreUser:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
     }
 }
 
