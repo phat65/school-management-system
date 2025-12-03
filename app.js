@@ -7,31 +7,71 @@ const authRouter = require("./app/routes/authRoute");
 const studentRouter = require('./app/routes/studentRoute');
 const useragent = require("express-useragent");
 const db = require("./app/models");
+const nodemailer = require('nodemailer');
 
 const app = express();
+
+// 1. Middleware
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true })); // Quan trọng để đọc dữ liệu form
 app.use(useragent.express());
-//Setup Ejs
+
+// 2. Setup Ejs
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "app/views"));
 app.use(expressLayouts);
 
-//Middleware
-app.use(express.urlencoded({ extended: true }));
-// app.use('/public', express.static(path.join(__dirname, "app/public")));
+// 3. Static Files
 app.use(express.static(path.join(__dirname, "app", "public")));
-//Change layouts
+
+// 4. Change layouts Middleware
 app.use((req, res, next) => {
   if (req.path.startsWith("/api/auth")) {
     app.set("layout", "layouts/auth");
   } else {
-    app.set("layout", "layouts/index");
+    // Sử dụng layout management cho các trang quản lý
+    app.set("layout", "layouts/management"); 
   }
   next();
 });
 
-//Create/Updated tables
+// ============================================================
+// 5. CẤU HÌNH EMAIL
+// ============================================================
+const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: 'buiducdien.work@gmail.com',
+        pass: 'pztejypbbirhhxnr'
+    }
+});
+
+// ============================================================
+// Route Xử lý gửi mail (POST)
+app.post('/student/send-complaint', (req, res) => {
+    const { monHoc, maMonHoc, noiDung } = req.body;
+
+    const mailOptions = {
+        from: '"Hệ thống USTH" <buiducdien.work@gmail.com>',
+        to: 'khuongbaoduc@gmail.com',
+        subject: `[KHIẾU NẠI] Môn: ${monHoc} (${maMonHoc})`,
+        text: `Nội dung: ${noiDung}`
+    };
+
+    transporter.sendMail(mailOptions, (error, info) => {
+        if (error) {
+            console.log("Lỗi:", error);
+            // Trả về JSON báo lỗi
+            return res.status(500).json({ success: false, message: 'Gửi thất bại: ' + error.message });
+        } else {
+            console.log('Email sent:', info.response);
+            // Trả về JSON báo thành công (KHÔNG render lại trang)
+            return res.json({ success: true, message: 'Đã gửi thành công!' });
+        }
+    });
+});
+
+// 7. Database Initialization
 (async () => {
   try {
     console.log("Checking database...");
@@ -48,14 +88,13 @@ app.use((req, res, next) => {
   }
 })();
 
-//Routes
+// 8. Register Routes
 registerRoutes(app);
-
 app.use("/api/auth", authRouter);
 app.use('/student', studentRouter);
 
-//Server running
-const PORT = process.env.PORT;
+// 9. Server Running
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () =>
   console.log(`>>>>>Server is running at http://localhost:${PORT}<<<<<`)
 );

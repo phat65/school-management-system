@@ -17,9 +17,7 @@
     <%- include('../../components/announcement') %>
 </div>
 
-<div id="question_content" class="page-content">
-    <%- include('../../components/question') %>
-</div>
+
 
 <div id="introduction_content" class="page-content">
     <%- include('../../components/introduction') %>
@@ -28,10 +26,6 @@
 <div id="change_password_content" class="page-content">
     <%- include('../../components/change_password') %>
 </div>
-
-<script>
-  window.__APP__ = window.__APP__ || {};
-  window.__APP__.currentStudentId = "<%= user && user.user_id ? user.user_id : '' %>";
-</script>
-
-<script src="/js/modules/student/result.js" defer></script>
+<div id="question_content" class="page-content">
+    <%- include('../../components/complaint_form') %>
+</div>

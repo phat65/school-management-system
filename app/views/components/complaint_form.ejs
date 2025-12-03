@@ -1,0 +1,40 @@
+<div class="page-title-header">
+    <h2>Gửi ý kiến / Khiếu nại</h2>
+    <p>Vui lòng điền thông tin chi tiết vấn đề bạn gặp phải.</p>
+</div>
+
+<div class="complaint-wrapper">
+    <div class="form-container">
+
+        <div id="thank-you-message" style="display: none; text-align: center; padding: 40px;">
+            <i class="fa-solid fa-circle-check" style="font-size: 60px; color: #15d663; margin-bottom: 20px;"></i>
+            <h3 style="color: #333; margin-bottom: 10px;">Gửi thành công!</h3>
+            <p style="color: #666;">Cảm ơn bạn đã đóng góp ý kiến. Nhà trường sẽ phản hồi sớm nhất.</p>
+            <button class="form-btn btn-confirm" onclick="resetComplaintForm()" style="margin-top: 20px;">Gửi phản hồi khác</button>
+        </div>
+
+        <form id="complaint-form" onsubmit="submitComplaint(event)">
+            <div class="complaint-form-row">
+                <div class="complaint-group">
+                    <label for="mon-hoc">Môn học:</label>
+                    <input type="text" id="mon-hoc" name="monHoc" required>
+                </div>
+                <div class="complaint-group">
+                    <label for="ma-mon-hoc">Mã môn học:</label>
+                    <input type="text" id="ma-mon-hoc" name="maMonHoc" required>
+                </div>
+            </div>
+    
+            <div class="complaint-textarea-group">
+                <label for="noi-dung">Nội dung khiếu nại:</label>
+                <textarea id="noi-dung" name="noiDung" required></textarea>
+            </div>
+    
+            <div class="complaint-actions">
+                <button type="submit" class="form-btn btn-confirm" id="btn-submit-complaint">Xác nhận</button>
+                <button type="reset" class="form-btn btn-cancel">Hủy</button>
+            </div>
+        </form>
+
+    </div>
+</div>
