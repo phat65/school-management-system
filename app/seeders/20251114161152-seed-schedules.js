@@ -22,6 +22,7 @@ module.exports = {
         start_time: '07:00:00',
         end_time: '09:50:00',
         effective_from: '2025-08-18', // Start of Fall 2025
+        effective_to: '2025-12-31',
         room: 'A1-201',
         building: 'Building A1',
         schedule_type: 'lecture',

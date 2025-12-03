@@ -35,6 +35,14 @@ module.exports = {
         created_at: new Date(),
         updated_at: new Date(),
       },
+      {
+        user_id: 4,
+        role_id: 3,
+        assigned_by: 1,
+        assigned_date: new Date(),
+        created_at: new Date(),
+        updated_at: new Date(),
+      },
     ])
   },
 

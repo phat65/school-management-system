@@ -1,17 +1,35 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const passwordInput = document.getElementById("password");
-  const eyeIcon = document.getElementById("eyeIcon");
-  const toggle = document.querySelector(".toggle-password");
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("toggle-password");
 
-  if (toggle && passwordInput && eyeIcon) {
-    toggle.addEventListener("click", () => {
-      if (passwordInput.type === "password") {
-        passwordInput.type = "text";
-        eyeIcon.classList.replace("fa-eye-slash", "fa-eye");
-      } else {
-        passwordInput.type = "password";
-        eyeIcon.classList.replace("fa-eye", "fa-eye-slash");
-      }
+if (passwordInput && togglePassword) {
+    togglePassword.addEventListener("click", function () {
+        const isPass = passwordInput.type === "password";
+        passwordInput.type = isPass ? "text" : "password";
+        this.classList.toggle("fa-eye");
+        this.classList.toggle("fa-eye-slash");
     });
-  }
+}
+
+const confirmPasswordInput = document.getElementById("confirm-password");
+const togglePassword1 = document.getElementById("toggle-password1");
+
+if (confirmPasswordInput && togglePassword1) {
+    togglePassword1.addEventListener("click", function () {
+        const isPass = confirmPasswordInput.type === "password";
+        confirmPasswordInput.type = isPass ? "text" : "password";
+        this.classList.toggle("fa-eye");
+        this.classList.toggle("fa-eye-slash");
+    });
+}
+
+const btnContinue = document.getElementById("btnContinue");
+
+if (btnContinue) {
+    btnContinue.addEventListener("click", function () {
+    window.location.href = "/auth/resetPassNewPass";
+    });
+    }
 });
+
+

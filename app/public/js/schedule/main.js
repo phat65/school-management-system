@@ -268,19 +268,18 @@ const toggleOnlineUrlState = () => {
 const resetForm = () => {
   scheduleForm.reset();
   scheduleTypeInput.value = "lecture";
+  
   dayOfWeekSelect.value = getDayOfWeekValue(selectedDate);
   effectiveFromInput.value = getDateKey(selectedDate);
-  effectiveToInput.value = "";
+  effectiveToInput.value = getDateKey(selectedDate);
   notesInput.value = "";
-  isRecurringCheckbox.checked = true;
+  isRecurringCheckbox.checked = false; //mặc định k tick
   isOnlineCheckbox.checked = false;
   onlineMeetingUrlInput.disabled = true;
   updateSelectedDateInfo();
   toggleRecurringOptions();
   toggleOnlineUrlState();
 };
-
-// main.js - Thay thế hàm populateFormForEdit cũ
 
 const populateFormForEdit = (schedule, occurrenceDate = null) => {
   // 1. Điền các thông tin cơ bản (giữ nguyên)
@@ -305,7 +304,7 @@ const populateFormForEdit = (schedule, occurrenceDate = null) => {
       
       // Điền đúng ngày đang chọn vào ô input
       effectiveFromInput.value = occurrenceDate;
-      effectiveToInput.value = "";
+      effectiveToInput.value = occurrenceDate;
       
       // Update text hiển thị
       const [y, m, d] = occurrenceDate.split("-");
@@ -322,7 +321,7 @@ const populateFormForEdit = (schedule, occurrenceDate = null) => {
       isRecurringCheckbox.checked = !isSingleDay;
 
       effectiveFromInput.value = schedule.effective_from || "";
-      effectiveToInput.value = schedule.effective_to || "";
+      effectiveToInput.value = schedule.effective_to || schedule.effective_from || "";
       
       if (isSingleDay) {
           const [y, m, d] = schedule.effective_from.split("-");

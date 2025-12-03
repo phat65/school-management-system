@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/public/css/schedule.css">
+    <link rel="stylesheet" href="/css/schedule.css">
     <title>Schedule Management - Admin</title>
 </head>
 
@@ -134,7 +134,7 @@
                     </div>
                     <div class="form-group">
                         <label class="checkbox-label">
-                            <input type="checkbox" id="isRecurring" checked>
+                            <input type="checkbox" id="isRecurring">
                             <span>Repeat weekly</span>
                         </label>
                         <small class="form-hint">Turn off to create a single-day schedule for the currently selected
@@ -201,7 +201,7 @@
         window.USER_ROLE = 'admin';
         window.CURRENT_DATE_KEY = null; // Will be set when clicking a date
     </script>
-    <script src="/public/js/schedule/main.js"></script>
+    <script src="/js/schedule/main.js"></script>
 </body>
 
 </html>

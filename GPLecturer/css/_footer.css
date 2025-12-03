@@ -1,0 +1,96 @@
+/* --- Main Footer Styles --- */
+.main-footer {
+    margin-left: 250px;
+    background-color: #f8f9fa; 
+    border-top: 1px solid #e0e0e0;
+    margin-top: 40px; 
+    padding-top: 50px; 
+    color: #555;
+    font-size: 0.95rem; 
+
+    transition: margin-left 0.3s ease;
+}
+
+body.sidebar-collapsed .main-footer {
+    margin-left: 70px;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-around; 
+    flex-wrap: wrap; 
+    gap: 30px; 
+    padding: 0 20px;
+    max-width: 1200px; 
+    margin: 0 auto 40px auto; 
+}
+
+.footer-column {
+    flex: 1; 
+    min-width: 280px; 
+}
+
+/* Column 1: About */
+.footer-logo {
+    max-width: 150px;
+    margin-bottom: 15px;
+}
+
+.footer-about p {
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Columns 2 & 3: Links */
+.footer-links h4,
+.footer-contact h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.footer-links ul,
+.footer-contact ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li,
+.footer-contact li {
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.footer-links a {
+    text-decoration: none;
+    color: #555;
+    transition: color 0.3s;
+}
+
+.footer-links a:hover {
+    color: #4A90E2; 
+}
+
+/* Contact icons */
+.footer-contact i {
+    margin-right: 12px;
+    color: #4A90E2; 
+    width: 20px; 
+    text-align: center;
+}
+
+/* Bottom Copyright Bar */
+.footer-bottom {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid #e0e0e0;
+    background-color: #f0f2f5;
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.footer-bottom p {
+    margin: 0;
+}

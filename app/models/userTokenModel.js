@@ -34,7 +34,11 @@ module.exports = (sequelize, DataTypes) => {
         revoked_at: {
             type: DataTypes.DATE,
         },
-        last_used_at: DataTypes.DATE
+        last_used_at: DataTypes.DATE,
+        created_at: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW
+        }
     }, {
         tableName: 'UserTokens',
         timestamps: true,
@@ -45,12 +49,9 @@ module.exports = (sequelize, DataTypes) => {
                 fields: ['user_id', 'is_revoked'],
                 name: 'idx_tokens_user_active'
             },{
-                fields: ['refresh_token'],
+                fields: ['refresh_token_hash'],
                 unique: true,
                 name: 'uq_tokens_refresh'
-            },{
-                fields: ['access_token'],
-                name: ['idx_tokens_access']
             },{
                 fields: ['refresh_expires_at', 'is_revoked'],
                 name: 'idx_tokens_valid'

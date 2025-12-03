@@ -65,7 +65,23 @@ module.exports = {
         avatar_url: 'app/public/images/3',
         created_at: new Date(),
         updated_at: new Date()
-      }
+      },
+      {
+        //id : 4
+        username: 'student2',
+        email: 'student2@gmail.com',
+        password_hash: studentPassword,
+        first_name: 'Hai',
+        last_name: 'Vu',
+        full_name: 'Hai Vu',
+        date_of_birth: '2002-08-23',
+        gender: 'male',
+        phone: '321321123',
+        address: 'Ho Chi Minh, Viet Nam',
+        avatar_url: 'app/public/images/4',
+        created_at: new Date(),
+        updated_at: new Date()
+      },
     ])
   },
 
