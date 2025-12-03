@@ -7,6 +7,7 @@ router.get('/account', AdminController.account);
 router.get('/adminAccount', AdminController.getAdmins);
 router.get('/lecturerAccount', AdminController.getLecturers);
 router.get('/studentAccount', AdminController.getStudents);
+router.get('/users/search', AdminController.searchUsers);
 router.get('/users/:userId', AdminController.getUserById);
 router.put('/users/:userId', AdminController.updateUser);
 router.delete('/users/:userId', AdminController.deleteUser);

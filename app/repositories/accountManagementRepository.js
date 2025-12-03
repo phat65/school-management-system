@@ -3,19 +3,19 @@ const { Users, Admins, Lecturers, Students, Departments, Majors, Roles, UserRole
 class accountManagementRepository {
     async getUsersWithRoleAdmin(options = {}) {
         try{
-            const { page = 1, limit= 20, search = null} = options;
+            const { page = 1, limit= 10, search = null} = options;
             const offset = (page - 1) * limit;
 
             const whereConditions = {
                 is_deleted : false
             };
 
-            if(search) {
+            if (search) {
                 whereConditions[Op.or] = [
-                    { first_name: {[Op.like] : '%${search}%'}},
-                    { last_name: {[Op.like] : '%${search}%'}},
-                    { email: {[Op.like] : '%${search}%'}},
-                    { admin_code: {[Op.like] : '%${search}%'}},
+                    { first_name: { [Op.like]: `%${search}%` } },
+                    { last_name:  { [Op.like]: `%${search}%` } },
+                    { email:      { [Op.like]: `%${search}%` } },
+                    where(sequelize.col('Admin.admin_code'), { [Op.like]: `%${search}%` })
                 ];
             }
 
@@ -73,19 +73,19 @@ class accountManagementRepository {
 
     async getUsersWithRoleLecturer(options = {}) {
         try{
-            const { page = 1, limit= 20, search = null} = options;
+            const { page = 1, limit= 10, search = null} = options;
             const offset = (page - 1) * limit;
 
             const whereConditions = {
                 is_deleted : false
             };
 
-            if(search) {
+            if (search) {
                 whereConditions[Op.or] = [
-                    { first_name: {[Op.like] : '%${search}%'}},
-                    { last_name: {[Op.like] : '%${search}%'}},
-                    { email: {[Op.like] : '%${search}%'}},
-                    { lecturer_code: {[Op.like] : '%${search}%'}},
+                    { first_name: { [Op.like]: `%${search}%` } },
+                    { last_name:  { [Op.like]: `%${search}%` } },
+                    { email:      { [Op.like]: `%${search}%` } },
+                    where(sequelize.col('Lecturer.lecturer_code'), { [Op.like]: `%${search}%` })
                 ];
             }
 
@@ -150,19 +150,19 @@ class accountManagementRepository {
 
     async getUsersWithRoleStudent(options = {}) {
         try{
-            const { page = 1, limit= 20, search = null} = options;
+            const { page = 1, limit= 10, search = null} = options;
             const offset = (page - 1) * limit;
 
             const whereConditions = {
                 is_deleted : false
             };
 
-            if(search) {
+            if (search) {
                 whereConditions[Op.or] = [
-                    { first_name: {[Op.like] : '%${search}%'}},
-                    { last_name: {[Op.like] : '%${search}%'}},
-                    { email: {[Op.like] : '%${search}%'}},
-                    { student_code: {[Op.like] : '%${search}%'}},
+                    { first_name: { [Op.like]: `%${search}%` } },
+                    { last_name:  { [Op.like]: `%${search}%` } },
+                    { email:      { [Op.like]: `%${search}%` } },
+                    where(sequelize.col('Student.student_code'), { [Op.like]: `%${search}%` })
                 ];
             }
 

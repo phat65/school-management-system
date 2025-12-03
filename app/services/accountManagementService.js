@@ -479,5 +479,79 @@ class AccountManagementService {
              throw new Error(`Service Error - restoreUser: ${error.message}`);
         }
     }
+
+    async searchUsers(options = {}) {
+        try {
+            const role = (options.role || 'all').toLowerCase();
+            const search = options.search || null;
+            const page = parseInt(options.page, 10) || 1;
+            const limit = parseInt(options.limit, 10) || 10;
+
+            const mapAdmin = u => ({
+                user_id: u.user_id,
+                full_name: u.full_name || `${u.first_name} ${u.last_name}`,
+                email: u.email,
+                role: 'admin',
+                code: u.Admin?.admin_code || null,
+                created_at: u.created_at
+            });
+
+            const mapLecturer = u => ({
+                user_id: u.user_id,
+                full_name: u.full_name || `${u.first_name} ${u.last_name}`,
+                email: u.email,
+                role: 'lecturer',
+                code: u.Lecturer?.lecturer_code || null,
+                created_at: u.created_at
+            });
+
+            const mapStudent = u => ({
+                user_id: u.user_id,
+                full_name: u.full_name || `${u.first_name} ${u.last_name}`,
+                email: u.email,
+                role: 'student',
+                code: u.Student?.student_code || null,
+                created_at: u.created_at
+            });
+
+            if (role === 'admin') {
+                const res = await this.repository.getUsersWithRoleAdmin({ page, limit, search });
+                const rows = (res.data || res.rows || []).map(mapAdmin);
+                return {
+                    success: true,
+                    total: res.total || 0,
+                    total_pages: Math.ceil((res.total || 0) / limit),
+                    current_page: page,
+                    data: rows
+                };
+            }
+
+            if (role === 'lecturer') {
+                const res = await this.repository.getUsersWithRoleLecturer({ page, limit, search });
+                const rows = (res.data || res.rows || []).map(mapLecturer);
+                return {
+                    success: true,
+                    total: res.total || 0,
+                    total_pages: Math.ceil((res.total || 0) / limit),
+                    current_page: page,
+                    data: rows
+                };
+            }
+
+            if (role === 'student') {
+                const res = await this.repository.getUsersWithRoleStudent({ page, limit, search });
+                const rows = (res.data || res.rows || []).map(mapStudent);
+                return {
+                    success: true,
+                    total: res.total || 0,
+                    total_pages: Math.ceil((res.total || 0) / limit),
+                    current_page: page,
+                    data: rows
+                };
+            }
+        } catch (error) {
+            throw new Error(`Service Error - searchUsers: ${error.message}`);
+        }
+    }
 }
 module.exports = new AccountManagementService;

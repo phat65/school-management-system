@@ -39,7 +39,7 @@ const adminController = {
             const options = {
                 page: parseInt(page) || 1,
                 limit: parseInt(limit) || 20,
-                 search: search || null,
+                search: search || null,
             }
             const result = await AccountManagementService.getAdmins(options);
     
@@ -207,6 +207,24 @@ const adminController = {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - restoreUser:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    },
+
+    async searchUsers(req, res) {
+        try {
+            const role = (req.query.role).toLowerCase();
+            const search = req.query.search || null;
+
+            const result = await AccountManagementService.searchUsers({ role, search });
+
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - searchUsers:', error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
