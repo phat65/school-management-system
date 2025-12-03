@@ -1,0 +1,9 @@
+/* --- CSS ĐIỀU KHIỂN TRANG --- */
+
+.page-content {
+    display: none; /* Ẩn TẤT CẢ các trang theo mặc định */
+}
+
+.page-content.active {
+    display: block; /* Chỉ HIỆN trang nào có class 'active' */
+}
