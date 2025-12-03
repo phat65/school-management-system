@@ -39,6 +39,12 @@ class UserRepository {
       where: { username: identifier },
     });
   }
+  async updatePasswordHash(userId, newPasswordHash, transaction = null) {
+    return await Users.update(
+      { password_hash: newPasswordHash, updated_at: new Date() },
+      { where: { user_id: userId }, transaction }
+    );
+  }
 
   async getUserRoles(userId) {
     const rows = await Roles.findAll({
@@ -89,7 +95,7 @@ class UserRepository {
 
       await t.commit();
       return user.user_id;
-    } catch (error) {
+    } catch (error) { 
       await t.rollback();
       throw error;
     }
@@ -120,7 +126,9 @@ class UserRepository {
       {
         user_id: userId,
         student_code: studentCode,
-        // major_id: 1,
+        major_id: 1,
+        admission_year: 2022,
+        expected_graduation_year: 2026,
         student_status: "active",
         created_at: new Date(),
         updated_at: new Date(),

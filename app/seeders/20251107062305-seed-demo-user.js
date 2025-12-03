@@ -16,12 +16,13 @@ module.exports = {
     const adminPassword = await bcrypt.hash('admin', saltRounds);
     const lecturerPassword = await bcrypt.hash('lecturer', saltRounds);
     const studentPassword = await bcrypt.hash('student', saltRounds);
+    
 
     await queryInterface.bulkInsert('Users', [
        {
         //id : 1
         username: 'admin',
-        email: 'admin@gmail.com',
+        email: 'admin@usth.edu.vn',
         password_hash: adminPassword,
         first_name: 'Joe',
         last_name: 'Cenna',
@@ -70,6 +71,22 @@ module.exports = {
         //id : 4
         username: 'student2',
         email: 'student2@gmail.com',
+        password_hash: studentPassword,
+        first_name: 'Hai',
+        last_name: 'Vu',
+        full_name: 'Hai Vu',
+        date_of_birth: '2002-08-23',
+        gender: 'male',
+        phone: '321321123',
+        address: 'Ho Chi Minh, Viet Nam',
+        avatar_url: 'app/public/images/4',
+        created_at: new Date(),
+        updated_at: new Date()
+      },
+        {
+        //id :5
+        username: 'Vuongminh',
+        email: 'student.22ba13254@usth.edu.vn',
         password_hash: studentPassword,
         first_name: 'Hai',
         last_name: 'Vu',

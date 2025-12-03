@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
-const userController = require('../controllers/userController');
+const authClassController = require('../controllers/authClassController');
+const userClassController = require('../controllers/userClassController');
 const { validateRegister, validateLogin } = require('../middlewares/validators/authValidators');
 const protect = require('../middlewares/authMiddleware');
 const { validateChangePasswordByUser } = require('../middlewares/validators/authValidators');
@@ -16,18 +17,18 @@ router.get('/checkMail', authController.getCheckMail);
 router.get('/reset-success', authController.getResetSuccess);
 
 //user routes
-router.get('/user/:id',protect,userController.getUser);
-router.get('/user/:userId/roles', userController.getUserRoles);
+router.get('/user/:id',protect,userClassController.getUser);
+router.get('/user/:userId/roles', userClassController.getUserRoles);
 
 // post routes
-router.post("/login", authController.postLogin, validateLogin);
-router.post("/register", validateRegister, authController.postRegister);
-router.post('/resetPassMail', authController.postResetPassMail);
-router.post('/resetPassNewPass', authController.postResetPassNewpass);
-router.post('/refresh', authController.postRefresh); 
+router.post("/login", authClassController.postLogin, validateLogin);
+router.post("/register", validateRegister, authClassController.postRegister);
+router.post('/resetPassMail', authClassController.postResetPassMail);
+router.post('/resetPassNewPass', authClassController.postResetPassNewpass);
+router.post('/refresh', authClassController.postRefresh); 
 
 // put routes
-router.put('/password', protect, validateChangePasswordByUser, authController.putChangePassword);
-router.put('/:id/password', protect, validateChangePasswordAdmin, userController.putForceChangePassword); // change by admin
+router.put('/password', protect, validateChangePasswordByUser, authClassController.putChangePassword);
+router.put('/:id/password', protect, validateChangePasswordAdmin, userClassController.putForceChangePassword); // change by admin
 
 module.exports = router;
