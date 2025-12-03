@@ -1,5 +1,4 @@
 const navigation = require('../config/navigation');
-const AccountManagementService = require('../services/accountManagementService');
 
 const lecturerController = {
     index: (req, res) => {
@@ -16,26 +15,7 @@ const lecturerController = {
             }
         });
     },
-    async getLecturers(req, res) {
-        try {
-            const { page, limit, search } = req.query;
-            const options = {
-                page: parseInt(page) || 1,
-                limit: parseInt(limit) || 20,
-                search: search || null,
-            }
-            const result = await AccountManagementService.getLecturers(options);
     
-            return res.status(200).json(result);
-        } catch (error) {
-            console.error('Controller Error - getLecturers:', error);
-            return res.status(500).json({
-                success: false,
-                message: 'Internal server error',
-                error: error.message
-            });
-        }
-    }
 };
 
 module.exports = lecturerController;

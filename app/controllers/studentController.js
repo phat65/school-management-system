@@ -1,6 +1,5 @@
 const navigation = require('../config/navigation');
 const enrollmentService = require('../services/enrollmentService');
-const AccountManagementService = require('../services/accountManagementService')
 
 class StudentController {
     index(req, res) {
@@ -51,26 +50,7 @@ class StudentController {
         }
     }
 
-    async getStudents(req, res) {
-            try {
-                const { page, limit, search } = req.query;
-                const options = {
-                    page: parseInt(page) || 1,
-                    limit: parseInt(limit) || 20,
-                    search: search || null,
-                }
-                const result = await AccountManagementService.getStudents(options);
-        
-                return res.status(200).json(result);
-            } catch (error) {
-                console.error('Controller Error - getStudents:', error);
-                return res.status(500).json({
-                    success: false,
-                    message: 'Internal server error',
-                    error: error.message
-                });
-            }
-        }
+    
 }
 
 module.exports = new StudentController();
