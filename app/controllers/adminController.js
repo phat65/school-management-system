@@ -1,7 +1,10 @@
 const navigation = require('../config/navigation');
 
 const adminController = {
+
     index: (req, res) => {
+        const user = req.user;
+        const adminId = req.params.userId;
         res.render('management/admin/index', {
             layout: 'layouts/management',
             title: 'Admin Dashboard - USTH',
@@ -11,7 +14,8 @@ const adminController = {
                 name: 'Admin User',
                 avatar: '/images/avatar_default.png',
                 roleKey: 'admin',
-                roleText: 'Administrator'
+                roleText: 'Administrator',
+                id: adminId,
             }
         });
     },

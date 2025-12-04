@@ -3,6 +3,6 @@ const router = express.Router();
 const studentController = require('../controllers/studentController');
 const protect = require('../middlewares/authMiddleware');
 
-router.get('/:studentCode',protect, studentController.index);
+router.get('/:userId',protect, studentController.index);
 
 module.exports = router;

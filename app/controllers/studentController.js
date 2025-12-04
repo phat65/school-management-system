@@ -1,9 +1,10 @@
 const navigation = require('../config/navigation');
+const userRepository = require('../repositories/userRepository');
 
 const studentController = {
     index: (req, res) => {
-        const userId = req.user?.sub;    
-        const studentCode = req.params.studentCode;
+        const user = req.user;
+        const studentId = req.params.userId;  
         res.render('management/student/index', {
             layout: 'layouts/management',
             title: 'Student Dashboard - USTH',
@@ -14,8 +15,7 @@ const studentController = {
                 avatar: '/images/avatar_default.png',
                 roleKey: 'student',
                 roleText: 'Student',
-                studentCode,
-                id: userId, 
+                id: studentId, 
             }
         });
     },

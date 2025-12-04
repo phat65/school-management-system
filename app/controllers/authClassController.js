@@ -18,7 +18,6 @@ class AuthClassController {
         try {
             const { identifier, password } = req.body;
             const uaString = req.useragent?.source || req.headers["user-agent"] || null;
-            const userId = this.userRepository.findById(req.user?.sub)?.user_id;
             const { accessToken, refreshToken, user } = await this.authSvc.login({
             identifier,
             password,
@@ -41,13 +40,13 @@ class AuthClassController {
                 maxAge: 60 * 60 * 1000,
             });
             // res.json({ accessToken, user });
-            const roles = user.roles || [];
+            const { user_id: userId, student_code: studentCode, roles = [] } = user;
 
             if (roles.includes("admin")) {
-                return res.redirect(`/management/admin/dashboard`);
+                return res.redirect(`/management/admin/${userId}`);
             }
             if (roles.includes("student")) {
-                return res.redirect(`/management/student/${user.student_code}`);
+                return res.redirect(`/management/student/${userId}`);
             }
             if (roles.includes("lecturer")) {
                 return res.redirect(`/management/lecturer/${userId}`);
