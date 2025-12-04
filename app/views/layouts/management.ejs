@@ -19,6 +19,9 @@
     <!-- Layout CSS -->
     <link rel="stylesheet" href="/css/layouts/base.css">
     
+    <!-- Notification CSS -->
+    <link rel="stylesheet" href="/css/components/notification.css">
+    
     <!-- Management Common CSS -->
     <% if (locals.role) { %>
         <link rel="stylesheet" href="/css/modules/management/common/_base.css">
@@ -48,6 +51,9 @@
     <% } %>
 </head>
 <body>
+    <!-- Flash messages container -->
+    <%- include('../shared/notification') %>
+
     <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
     
     <main class="main-content">
@@ -57,16 +63,15 @@
 
     <%- include('../partials/footer') %>
     
+    <!-- Notification JS -->
+    <script src="/js/components/notification.js"></script>
+    
     <!-- Base Scripts -->
     <script src="/js/fa-eye.js"></script>
     
     <!-- Role-specific Scripts -->
     <% if (locals.role) { %>
         <script src="/js/components/role_layouts.js"></script>
-        
-        <% if (role === 'admin') { %>
-        <!-- <script src="/js/components/role_layouts.js"></script> -->
-        <% } %>
     <% } %>
     
     <!-- Additional Scripts -->
