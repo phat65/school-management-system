@@ -188,7 +188,8 @@ class AccountManagementService {
                 phone: updateData.phone,
                 address: updateData.address,
                 avatar_url: updateData.avatar_url,
-                is_active: updateData.is_active
+                is_active: updateData.is_active,
+                password_hash: updateData.password
             };
 
             Object.keys(commonFields).forEach(key => {
@@ -280,7 +281,8 @@ class AccountManagementService {
                 phone: updateData.phone,
                 address: updateData.address,
                 avatar_url: updateData.avatar_url,
-                is_active: updateData.is_active
+                is_active: updateData.is_active,
+                password_hash: updateData.password
             }
 
             Object.keys(commonFields).forEach(key => {

@@ -345,6 +345,14 @@ class accountManagementRepository {
                 updateFields.full_name = `${first_name} ${last_name}`;
             }
 
+            if (userData.password !== undefined && typeof userData.password === 'string' && userData.password.length > 0) {
+                const bcrypt = require('bcrypt');
+                const saltRounds = 10;
+                const hash = await bcrypt.hash(userData.password, saltRounds);
+                updateFields.password_hash = hash;
+                updateFields.password_changed_at = new Date();
+            }
+
             updateFields.updated_at = new Date();
 
             await user.update(updateFields, { transaction });
