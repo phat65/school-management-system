@@ -14,6 +14,8 @@ class UserRepository {
         sequelize.fn("LOWER", sequelize.col("email")),
         identifier.toLowerCase()
       ),
+      include: [{ model: Students, as: "Student", attributes: ["student_code"] }],
+
     });
   }
 

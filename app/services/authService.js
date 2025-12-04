@@ -23,7 +23,7 @@ class AuthService {
     let user;
     if (identifier.includes("@")) {
       user = await this.userRepository.findByEmail(identifier);
-    } else if (/^[A-Za-z0-9]{6,12}$/.test(studentCode)) {
+    } else if (/^[A-Za-z0-9]{6,12}$/.test(identifier)) {
       user = await this.userRepository.findByStudentCode(identifier);
     } else {
       user = await this.userRepository.findByUsername(identifier);
@@ -32,7 +32,7 @@ class AuthService {
     if (!user) {
       throw new NotFoundError("User not found");
     }
-
+  
     const isPasswordCorrect = await bcryptjs.compare(
       password,
       user.password_hash
@@ -74,9 +74,10 @@ class AuthService {
       accessToken,
       refreshToken,
       user: {
-        id: user.user_id,
+        user_id: user.user_id, // user_id
         email: user.email,
         username: user.username,
+        student_code: user.Student?.student_code || null,
         user_agent: ua || null,
         ip: ip || null,
         full_name: user.full_name,

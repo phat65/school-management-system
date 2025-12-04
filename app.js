@@ -7,7 +7,10 @@ const authRouter = require("./app/routes/authRoute");
 const useragent = require("express-useragent");
 const db = require("./app/models");
 
+
 const app = express();
+const cookieParser = require('cookie-parser');
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(useragent.express());
@@ -29,6 +32,14 @@ app.use((req, res, next) => {
   }
   next();
 });
+const studentRoute = require('./app/routes/studentRoute');
+app.use('/management/student', studentRoute);
+const adminRoute = require('./app/routes/adminRoute');
+app.use('/management/admin', adminRoute);
+const lecturerRoute = require('./app/routes/lecturerRoute');
+app.use('/management/lecturer', lecturerRoute);
+
+
 
 //Create/Updated tables
 (async () => {

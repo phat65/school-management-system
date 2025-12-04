@@ -11,7 +11,7 @@ npm install jsonwebtoken                            // create and verify token
 npm install bcryptjs                                // hash and check passwork
 npm install express-useragent                       // get information of user + browser in Express 
 npm install connect-ensure-login
-
+npm install cookie-parser
 
 //Run
 npm start

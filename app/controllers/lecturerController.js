@@ -2,6 +2,7 @@ const navigation = require('../config/navigation');
 
 const lecturerController = {
     index: (req, res) => {
+        const userId = req.user?.sub;   
         res.render('management/lecturer/index', {
             layout: 'layouts/management',
             title: 'Lecturer Dashboard - USTH',
@@ -11,7 +12,8 @@ const lecturerController = {
                 name: 'Lecturer User',
                 avatar: '/images/avatar_default.png',
                 roleKey: 'lecturer',
-                roleText: 'Lecturer'
+                roleText: 'Lecturer',
+                id: userId,
             }
         });
     },

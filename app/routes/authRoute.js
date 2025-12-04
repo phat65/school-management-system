@@ -16,12 +16,13 @@ router.get('/resetPassNewPass', authController.getResetPassNewpass);
 router.get('/checkMail', authController.getCheckMail);
 router.get('/reset-success', authController.getResetSuccess);
 
+
 //user routes
 router.get('/user/:id',protect,userClassController.getUser);
 router.get('/user/:userId/roles', userClassController.getUserRoles);
 
 // post routes
-router.post("/login", authClassController.postLogin, validateLogin);
+router.post("/login", validateLogin,authClassController.postLogin);
 router.post("/register", validateRegister, authClassController.postRegister);
 router.post('/resetPassMail', authClassController.postResetPassMail);
 router.post('/resetPassNewPass', authClassController.postResetPassNewpass);

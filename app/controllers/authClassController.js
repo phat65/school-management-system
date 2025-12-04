@@ -8,7 +8,7 @@ const {
     ValidationError,
 } = require("../errors");
 class AuthClassController {
-    constructor(authSvc, userRepository) {
+    constructor(authSvc, userRepository,userSvc) {
         this.authSvc = authSvc;
         this.userSvc = userSvc;
         this.userRepository = userRepository;
@@ -18,6 +18,7 @@ class AuthClassController {
         try {
             const { identifier, password } = req.body;
             const uaString = req.useragent?.source || req.headers["user-agent"] || null;
+            const userId = this.userRepository.findById(req.user?.sub)?.user_id;
             const { accessToken, refreshToken, user } = await this.authSvc.login({
             identifier,
             password,
@@ -25,37 +26,38 @@ class AuthClassController {
             ip: req.ip,
             });
             res.cookie("refresh_token", refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "strict",
-            path: "/auth",
-            maxAge: 15 * 24 * 60 * 60 * 1000, // cookie's expiration time
+                httpOnly: true,
+                // secure: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "strict",
+                path: "/auth",
+                maxAge: 15 * 24 * 60 * 60 * 1000, 
+            });
+            res.cookie("access_token", accessToken, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "strict",
+                path: "/",
+                maxAge: 60 * 60 * 1000,
             });
             // res.json({ accessToken, user });
-            const userId = user.user_id;
-            if (user.roles && user.roles.includes("admin")) {
-                return res.redirect(`/management/admin/dashboard`); 
-            } 
-            if (user.roles && user.roles.includes("student")) {
-                const studentCode = user.student_code; 
-                if (studentCode) {
-                    return res.redirect(`/management/student/profile/${studentCode}`); 
-                }
-                return res.redirect(`/management/student/profile/${userId}`); 
-            } 
-            if (user.roles && user.roles.includes("teacher")) {
-                return res.redirect(`/management/teacher/profile/${userId}`);
-            }
-            if (userId) {
-                return res.redirect(`/profile/${userId}`);
-            }
-        
-        return res.redirect("/home"); 
+            const roles = user.roles || [];
 
-    } catch (e) {
-        throw new UnauthorizedError(e.message);
-        }
-    };
+            if (roles.includes("admin")) {
+                return res.redirect(`/management/admin/dashboard`);
+            }
+            if (roles.includes("student")) {
+                return res.redirect(`/management/student/${user.student_code}`);
+            }
+            if (roles.includes("lecturer")) {
+                return res.redirect(`/management/lecturer/${userId}`);
+            }
+            return res.redirect(`/management/user/${userId}`);
+            } catch (e) {
+                throw new UnauthorizedError(e.message);
+            }
+        };
+
 
     postRegister = async(req, res) =>{
         try {
@@ -86,6 +88,7 @@ class AuthClassController {
             throw new HttpError(e.message);
         }
     };
+    
     postResetPassNewpass = async(req, res) => {
             try {
                 const { email, newPassword } = req.body;
@@ -116,14 +119,21 @@ class AuthClassController {
             });
 
             res.cookie("refresh_token", refreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
-            path: "/auth",
-            maxAge: 14 * 24 * 60 * 60 * 1000,
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "strict",
+                path: "/auth",
+                maxAge: 14 * 24 * 60 * 60 * 1000,
+            });
+            res.cookie("access_token", accessToken, {
+                httpOnly: true,
+                sameSite: "strict",
+                path: "/",
+                maxAge: 15 * 60 * 1000,
+                secure: process.env.NODE_ENV === "production",
             });
 
-            res.json({ accessToken });
+            // res.json({ accessToken });
         } catch (e) {
             throw new UnauthorizedError(e.message);
         }
