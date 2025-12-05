@@ -39,15 +39,15 @@ module.exports = (sequelize, DataTypes) => {
         indexes: [
             {
                 fields: ['table_name', 'record_id'],
-                name: ['idx_audit_table_record'],
+                name: 'idx_audit_table_record',
             },
             {
                 fields: ['changed_by', 'changed_at'],
-                name: ['idx_audit_user_time'],
+                name: 'idx_audit_user_time',
             },
             {
                 fields: ['changed_at'],
-                name: ['idx_audit_time'],
+                name: 'idx_audit_time',
             }
         ]
     });

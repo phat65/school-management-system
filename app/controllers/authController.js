@@ -11,7 +11,7 @@ exports.getLogin = (req, res) => {
     layout: "layouts/auth",
     title: "Login",
     pageCSS: "/css/modules/auth/login.css",
-    pageJS: "/js/fa-eye.js",
+    pageJS: "/js/components/fa-eye.js",
   });
 };
 
@@ -20,7 +20,7 @@ exports.getRegister = (req, res) => {
     layout: "layouts/auth",
     title: "Register",
     pageCSS: "/css/modules/auth/register.css",
-    pageJS: "/js/fa-eye.js",
+    pageJS: "/js/components/fa-eye.js",
   });
 };
 
@@ -29,7 +29,7 @@ exports.getResetPassMail = (req, res) => {
     layout: "layouts/auth",
     title: "ResetPass",
     pageCSS: "/css/modules/auth/resetPassMail.css",
-    pageJS: "/js/fa-eye.js",
+    pageJS: "/js/components/fa-eye.js",
   });
 };
 exports.getResetPassNewpass = (req, res) => {
@@ -38,7 +38,7 @@ exports.getResetPassNewpass = (req, res) => {
     layout: "layouts/auth",
     title: "Reset Pass Newpass",
     pageCSS: "/css/modules/auth/resetPassNewPass.css",
-    pageJS: "/js/fa-eye.js",
+    pageJS: "/js/components/fa-eye.js",
     email,
   });
 };
@@ -122,7 +122,7 @@ exports.postResetPassNewpass = async (req, res) => {
       layout: "layouts/auth",
       title: "Reset password",
       pageCSS: "/css/modules/auth/resetPassNewPass.css",
-      pageJS: "/js/fa-eye.js",
+      pageJS: "/js/components/fa-eye.js",
       email: req.body.email,
       error: e.message,
     });

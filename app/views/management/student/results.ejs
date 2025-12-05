@@ -1,0 +1,43 @@
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Bảng điểm sinh viên</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label for="semesterFilter" class="form-label">Chọn học kỳ:</label>
+            <select id="semesterFilter" class="form-select" style="max-width: 200px;">
+                <option value="">Tất cả học kỳ</option>
+                <option value="1">Học kỳ 1</option>
+                <option value="2">Học kỳ 2</option>
+                <option value="3">Học kỳ 3</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã môn học</th>
+                        <th>Môn học</th>
+                        <th>Số tín chỉ</th>
+                        <th>Giáo viên</th>
+                        <th>Tham gia</th>
+                        <th>Điểm giữa kì</th>
+                        <th>Điểm cuối kì</th>
+                        <th>Điểm GPA</th>
+                        <th>Điểm quy đổi</th>
+                        <th>Kết quả</th>
+                        <th>Nhận xét</th>
+                    </tr>
+                </thead>
+                <tbody id="gradeTableBody"></tbody>
+            </table>
+        </div>
+        
+        <div id="loadingMsg" class="text-center py-3" style="display:none;">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Đang tải dữ liệu...
+        </div>
+    </div>
+</div>
+

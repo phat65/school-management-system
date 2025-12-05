@@ -75,19 +75,19 @@ module.exports = (sequelize, DataTypes) => {
         indexes: [
             {
                 fields: ['class_id', 'day_of_week', 'is_active'],
-                name: ['idx_schedules_class_day'],
+                name: 'idx_schedules_class_day',
             },
             {
                 fields: ['class_id', 'effective_from', 'effective_to'],
-                name: ['idx_schedules_class_dates'],
+                name: 'idx_schedules_class_dates',
             },
             {
                 fields: ['room', 'day_of_week', 'start_time'],
-                name: ['idx_schedules_room_conflict'],
+                name: 'idx_schedules_room_conflict',
             },
             {
                 fields: ['building', 'room'],
-                name: ['idx_schedules_location'],
+                name: 'idx_schedules_location',
             }
         ]
     });

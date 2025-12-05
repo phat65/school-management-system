@@ -47,15 +47,15 @@ module.exports = (sequelize, DataTypes) => {
             },
             {
                 fields: ['enrollment_id'],
-                name: ['idx_grades_enrollment'],
+                name: 'idx_grades_enrollment',
             },
             {
                 fields: ['component_id'],
-                name: ['idx_grades_component'],
+                name: 'idx_grades_component',
             },
             {
                 fields: ['graded_by'],
-                name: ['idx_grades_graded_by'],
+                name: 'idx_grades_graded_by',
             }
         ]
     });

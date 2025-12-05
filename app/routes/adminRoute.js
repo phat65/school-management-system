@@ -1,10 +1,20 @@
 const express = require('express');
 const router = express.Router();
-const adminController = require('../controllers/adminController');
+
+const AdminController = require('../controllers/adminController');
 const scheduleController = require('../controllers/scheduleController');
 
-router.get('/', adminController.index);
-router.get('/account', adminController.account);
+router.get('/', AdminController.index);
+router.get('/account', AdminController.account);
+router.get('/adminAccount', AdminController.getAdmins);
+router.get('/lecturerAccount', AdminController.getLecturers);
+router.get('/studentAccount', AdminController.getStudents);
+router.get('/users/search', AdminController.searchUsers);
+router.get('/users/:userId', AdminController.getUserById);
+router.put('/users/:userId', AdminController.updateUser);
+router.delete('/users/:userId', AdminController.deleteUser);
+router.post('/users/:userId/restore', AdminController.restoreUser);
 router.get('/timetable', scheduleController.getAdminTimetable);
+
 
 module.exports = router;

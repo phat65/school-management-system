@@ -4,10 +4,6 @@
     <%- include('../../components/news') %>
 </div>
 
-<div id="study_content" class="page-content">
-    <%- include('./study') %>
-</div>
-
 <div id="timetable_content" class="page-content">
     <%- include('./timetable') %>
     
@@ -32,3 +28,10 @@
 <div id="change_password_content" class="page-content">
     <%- include('../../components/change_password') %>
 </div>
+
+<script>
+  window.__APP__ = window.__APP__ || {};
+  window.__APP__.currentStudentId = "<%= user && user.user_id ? user.user_id : '' %>";
+</script>
+
+<script src="/js/modules/student/result.js" defer></script>

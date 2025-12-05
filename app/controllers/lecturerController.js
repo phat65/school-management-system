@@ -15,6 +15,7 @@ const lecturerController = {
             }
         });
     },
+    
 };
 
 module.exports = lecturerController;
