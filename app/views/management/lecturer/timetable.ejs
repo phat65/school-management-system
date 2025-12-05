@@ -1,0 +1,56 @@
+<div id="timetable-content" class="page-content active">
+    <div class="main-container">
+        <!-- calendar -->
+        <div class="calendar">
+            <div class="header">
+                <button id="prevBtn">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="monthYear" id="monthYear"></div>
+                <button id="nextBtn">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="days">
+                <div class="day">Mon</div>
+                <div class="day">Tue</div>
+                <div class="day">Wed</div>
+                <div class="day">Thu</div>
+                <div class="day">Fri</div>
+                <div class="day">Sat</div>
+                <div class="day">Sun</div>
+            </div>
+            <div class="dates" id="dates"></div>
+        </div>
+
+        <!-- detail -->
+        <div class="schedule-detail">
+            <div class="detail-header">
+                <h3 id="selectedDate">Today</h3>
+                <div class="detail-actions">
+                    <button id="refreshScheduleBtn" class="add-btn">
+                        <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="schedule-list" id="scheduleList">
+                <div class="no-schedule">
+                    <i class="fa-regular fa-calendar"></i>
+                    <p>No schedule</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timetable CSS -->
+<link rel="stylesheet" href="/public/css/schedule.css">
+
+<!-- Timetable JavaScript -->
+<script>
+    // Set role for JavaScript
+    window.USER_ROLE = 'lecturer';
+    console.log('=== Lecturer Timetable Loaded ===');
+    console.log('USER_ROLE:', window.USER_ROLE);
+</script>
+<script src="/public/js/modules/common/main.js"></script>

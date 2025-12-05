@@ -26,6 +26,7 @@ module.exports = {
         room: 'A1-201',
         building: 'Building A1',
         schedule_type: 'lecture',
+        is_active: true,
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -37,6 +38,7 @@ module.exports = {
         start_time: '13:00:00',
         end_time: '14:50:00',
         effective_from: '2025-08-18',
+        effective_to: '2025-12-31',
         room: 'A1-LAB',
         building: 'Building A1',
         schedule_type: 'lab', // Lab session
@@ -51,9 +53,11 @@ module.exports = {
         start_time: '09:00:00',
         end_time: '11:50:00',
         effective_from: '2025-08-18',
+        effective_to: '2025-12-31',
         room: 'A1-202',
         building: 'Building A1',
         schedule_type: 'lecture',
+        is_active: true,
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -65,9 +69,11 @@ module.exports = {
         start_time: '13:00:00',
         end_time: '15:50:00',
         effective_from: '2025-08-18',
+        effective_to: '2025-12-31',
         room: 'B2-301',
         building: 'Building B2',
         schedule_type: 'lecture',
+        is_active: true,
         created_at: new Date(),
         updated_at: new Date()
       },

@@ -42,7 +42,7 @@ const onlineMeetingUrlInput = document.getElementById("onlineMeetingUrl");
 const onlineUrlGroup = document.getElementById("onlineUrlGroup"); // Đã thêm lấy element này
 const notesInput = document.getElementById("scheduleNotes");
 
-const API_ENDPOINT = "/api/public/schedules";
+const API_ENDPOINT = "/api/schedules";
 
 // Get user role from window (set in HTML)
 const USER_ROLE = window.USER_ROLE || 'student';

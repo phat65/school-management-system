@@ -2,13 +2,53 @@
 
 const ScheduleService = require('../services/scheduleService');
 
-class PublicScheduleController {
+class ScheduleController {
   constructor() {
     this.service = new ScheduleService();
   }
 
+  // ========== VIEW ROUTES ==========
+
   /**
-   * GET /api/public/schedules
+   * GET /admin/timetable
+   * Render admin timetable page
+   */
+  getAdminTimetable = (req, res) => {
+    res.render('management/admin/timetable', {
+      layout: 'layouts/management',
+      title: 'Timetable Management - Admin',
+      role: 'admin'
+    });
+  };
+
+  /**
+   * GET /lecturer/timetable
+   * Render lecturer timetable page
+   */
+  getLecturerTimetable = (req, res) => {
+    res.render('management/lecturer/timetable', {
+      layout: 'layouts/management',
+      title: 'My Timetable - Lecturer',
+      role: 'lecturer'
+    });
+  };
+
+  /**
+   * GET /student/timetable
+   * Render student timetable page
+   */
+  getStudentTimetable = (req, res) => {
+    res.render('management/student/timetable', {
+      layout: 'layouts/management',
+      title: 'My Timetable - Student',
+      role: 'student'
+    });
+  };
+
+  // ========== API ROUTES ==========
+
+  /**
+   * GET /api/schedules
    * List all public schedules with filters
    */
   listPublicSchedules = async (req, res, next) => {
@@ -39,7 +79,7 @@ class PublicScheduleController {
   };
 
   /**
-   * POST /api/public/schedules
+   * POST /api/schedules
    * Create new schedule
    */
   createSchedule = async (req, res, next) => {
@@ -69,7 +109,7 @@ class PublicScheduleController {
   };
 
   /**
-   * PUT /api/public/schedules/:scheduleId
+   * PUT /api/schedules/:scheduleId
    * Update schedule
    */
   updateSchedule = async (req, res, next) => {
@@ -102,7 +142,7 @@ class PublicScheduleController {
   };
 
   /**
-   * DELETE /api/public/schedules/:scheduleId
+   * DELETE /api/schedules/:scheduleId
    * Delete schedule
    */
   deleteSchedule = async (req, res, next) => {
@@ -126,7 +166,7 @@ class PublicScheduleController {
   };
 
   /**
-   * PATCH /api/public/schedules/:scheduleId/cancel
+   * PATCH /api/schedules/:scheduleId/cancel
    * Toggle schedule active status
    */
   toggleScheduleStatus = async (req, res, next) => {
@@ -159,7 +199,7 @@ class PublicScheduleController {
   };
 
   /**
-   * PATCH /api/public/schedules/:scheduleId/occurrence/:date
+   * PATCH /api/schedules/:scheduleId/occurrence/:date
    * Edit single occurrence of recurring schedule
    */
   editSingleOccurrence = async (req, res, next) => {
@@ -193,7 +233,7 @@ class PublicScheduleController {
   };
 
   /**
-   * DELETE /api/public/schedules/:scheduleId/occurrence/:date
+   * DELETE /api/schedules/:scheduleId/occurrence/:date
    * Delete single occurrence of recurring schedule
    */
   deleteSingleOccurrence = async (req, res, next) => {
@@ -227,15 +267,4 @@ class PublicScheduleController {
   };
 }
 
-// Export as plain object for compatibility
-const controller = new PublicScheduleController();
-
-module.exports = {
-  listPublicSchedules: controller.listPublicSchedules,
-  createSchedule: controller.createSchedule,
-  updateSchedule: controller.updateSchedule,
-  deleteSchedule: controller.deleteSchedule,
-  toggleScheduleStatus: controller.toggleScheduleStatus,
-  editSingleOccurrence: controller.editSingleOccurrence,
-  deleteSingleOccurrence: controller.deleteSingleOccurrence,
-};
+module.exports = new ScheduleController();

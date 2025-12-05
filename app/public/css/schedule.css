@@ -10,9 +10,13 @@
 body {
     min-height: 100vh;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    /* Căn lên trên để nội dung dài xuống dưới */
     justify-content: center;
     background: white;
+    padding-top: 50px;
+    /* Cách đỉnh màn hình */
+    padding-bottom: 50px;
 }
 
 /* container */
@@ -20,13 +24,14 @@ body {
     display: flex;
     gap: 20px;
     padding: 20px;
-    align-items: center;
+    align-items: flex-start;
 }
 
 /* calendar */
 .calendar {
     width: 380px;
-    height: 380px;
+    height: 420px;
+    /* Chiều cao cố định */
     display: flex;
     flex-direction: column;
     padding: 10px;
@@ -48,17 +53,37 @@ body {
     width: 150px;
 }
 
-.header button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #fff;
-    cursor: pointer;
-    width: 40px;
-    height: 40px;
-    border-color: #273896;
+/* --- FIX NÚT MŨI TÊN TRÒN (PREV/NEXT) --- */
+.calendar .header button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    border: 1px solid #273896 !important;
+    /* Thêm viền solid để hiện khung tròn */
+    cursor: pointer !important;
+    padding: 0 !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    transition: 0.2s !important;
 }
+
+.calendar .header button:hover {
+    background: #273896 !important;
+}
+
+.calendar .header button i {
+    color: #273896 !important;
+    font-size: 14px !important;
+}
+
+.calendar .header button:hover i {
+    color: #fff !important;
+}
+
+/* ---------------------------------------- */
 
 .days {
     display: grid;
@@ -77,9 +102,6 @@ body {
     grid-template-columns: repeat(7, 1fr);
     gap: 5px;
     height: 264px;
-    /* 220 = 40*5+5*5 = hiện 5 dòng || 264 = 6 dòng*/
-    /* overflow: hidden; */
-    /*ẩn dòng 6*/
 }
 
 .date {
@@ -88,7 +110,6 @@ body {
     justify-content: center;
     text-align: center;
     padding: 10px;
-    /* padding: 8px; */
     margin: auto;
     cursor: pointer;
     font-weight: 600;
@@ -97,7 +118,6 @@ body {
     height: 40px;
     transition: 0.2s;
     position: relative;
-    /*for positioning indicator dots */
     border: 2px solid transparent;
 }
 
@@ -132,7 +152,6 @@ body {
 }
 
 /*Indicator dots for schedules*/
-/* Single red dot: has active schedule */
 .date.has-schedule::after {
     content: '';
     position: absolute;
@@ -144,7 +163,6 @@ body {
     border-radius: 50%;
 }
 
-/*  orange dot: has cancelled schedule */
 .date.has-cancelled::after {
     content: '';
     position: absolute;
@@ -158,10 +176,10 @@ body {
 
 
 /* detail */
-
 .schedule-detail {
     width: 600px;
-    height: auto;
+    height: 420px;
+    /* Chiều cao cố định bằng calendar */
     background: #fff;
     border-radius: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
@@ -210,7 +228,6 @@ body {
 .schedule-list {
     flex: 1;
     overflow-y: auto;
-    max-height: 400px;
 }
 
 .no-schedule {
@@ -290,7 +307,6 @@ body {
     color: #f44336;
 }
 
-/* change color "CANCELLED" */
 .cancelled-badge {
     display: inline-block;
     background: #f44336;
@@ -302,7 +318,6 @@ body {
     font-weight: 600;
 }
 
-/* Style for schedule type badge */
 .type-badge {
     display: inline-block;
     background: #2196F3;
@@ -314,7 +329,7 @@ body {
     font-weight: 500;
 }
 
-/* Action buttons for schedule cards */
+/* --- FIX ACTION BUTTONS (Màu sắc & Style) --- */
 .schedule-actions {
     display: flex;
     gap: 8px;
@@ -323,55 +338,64 @@ body {
     border-top: 1px solid #e0e0e0;
 }
 
-.btn-edit,
-.btn-delete,
-.btn-cancel-schedule,
-.btn-restore {
-    padding: 6px 12px;
-    border: none;
-    border-radius: 5px;
+.schedule-actions .btn-edit,
+.schedule-actions .btn-delete,
+.schedule-actions .btn-cancel-schedule,
+.schedule-actions .btn-restore {
+    padding: 6px 12px !important;
+    border: none !important;
+    border-radius: 5px !important;
     cursor: pointer;
-    font-size: 13px;
-    display: flex;
+    font-size: 13px !important;
+    display: flex !important;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     transition: 0.3s;
+    color: white !important;
+    text-decoration: none !important;
+    line-height: normal !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+    height: auto !important;
+    width: auto !important;
 }
 
-.btn-edit {
-    background: #2196F3;
-    color: white;
+.schedule-actions .btn-edit {
+    background: #2196F3 !important;
 }
 
-.btn-edit:hover {
-    background: #1976D2;
+.schedule-actions .btn-edit:hover {
+    background: #1976D2 !important;
 }
 
-.btn-delete {
-    background: #f44336;
-    color: white;
+.schedule-actions .btn-delete {
+    background: #f44336 !important;
 }
 
-.btn-delete:hover {
-    background: #d32f2f;
+.schedule-actions .btn-delete:hover {
+    background: #d32f2f !important;
 }
 
-.btn-cancel-schedule {
-    background: #FF9800;
-    color: white;
+.schedule-actions .btn-cancel-schedule {
+    background: #FF9800 !important;
 }
 
-.btn-cancel-schedule:hover {
-    background: #F57C00;
+.schedule-actions .btn-cancel-schedule:hover {
+    background: #F57C00 !important;
 }
 
-.btn-restore {
-    background: #4CAF50;
-    color: white;
+.schedule-actions .btn-restore {
+    background: #4CAF50 !important;
 }
 
-.btn-restore:hover {
-    background: #388E3C;
+.schedule-actions .btn-restore:hover {
+    background: #388E3C !important;
+}
+
+.schedule-actions button i {
+    color: white !important;
+    margin-right: 5px;
 }
 
 /* modal style*/
@@ -419,9 +443,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    /* Ngăn form trào ra ngoài */
     flex: 1;
-    /* Chiếm hết chiều cao còn lại của modal-content */
 }
 
 @keyframes slideDown {
@@ -523,24 +545,34 @@ body {
     color: #999;
 }
 
+/* --- FIX CHECKBOX LABEL (Thẳng hàng) --- */
 .checkbox-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
     cursor: pointer;
     user-select: none;
+    min-height: 24px;
 }
 
 .checkbox-label input[type="checkbox"] {
-    width: auto;
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
     cursor: pointer;
-    margin: 0;
+    position: relative;
+    top: -1px;
+    /* Tinh chỉnh nhỏ để cân giữa */
 }
 
 .checkbox-label span {
     font-weight: 500;
     color: #333;
+    line-height: 1 !important;
+    padding-top: 2px;
 }
+
+/* ------------------------------------- */
 
 .form-row {
     display: grid;
@@ -672,19 +704,6 @@ body {
 #actionModalMessage {
     line-height: 1.6;
     font-size: 14px;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .modal-content[style*="max-width: 500px"] {
-        max-width: 90% !important;
-    }
-
-    #actionThisDay,
-    #actionAllDays {
-        font-size: 13px;
-        padding: 10px 16px;
-    }
 }
 
 /* Responsive */
