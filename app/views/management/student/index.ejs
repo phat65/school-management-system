@@ -29,3 +29,4 @@
 <div id="question_content" class="page-content">
     <%- include('../../components/complaint_form') %>
 </div>
+<input type="hidden" id="current-student-id" value="<%= (user && user.user_id) ? user.user_id : '3' %>">
