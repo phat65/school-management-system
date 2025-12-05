@@ -1,10 +1,11 @@
 const navigation = require('../config/navigation');
-const userRepository = require('../repositories/userRepository');
+const { Students } = require('../models');
+const{HttpError} = require('../errors');
 
 const studentController = {
-    index: (req, res) => {
-        const user = req.user;
-        const studentId = req.params.userId;  
+    index: async (req, res) => {
+        const user = req.user.sub;
+        const studentId = req.params.userId; 
         res.render('management/student/index', {
             layout: 'layouts/management',
             title: 'Student Dashboard - USTH',
