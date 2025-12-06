@@ -34,7 +34,7 @@ module.exports = {
       updated_at: new Date()
     });
 
-    // 5 Assistants (1 per department)
+    // 2-6 Assistants (1 per department)
     const assistants = [
       { username: 'assistant_it', email: 'assistant.it@university.edu.vn', first_name: 'Lan', last_name: 'Nguyen Thi', gender: 'female', phone: '0912345602' },
       { username: 'assistant_math', email: 'assistant.math@university.edu.vn', first_name: 'Hoa', last_name: 'Tran Thi', gender: 'female', phone: '0912345603' },
@@ -56,7 +56,7 @@ module.exports = {
       });
     });
 
-    // 20 Lecturers
+    // 7-26 Lecturers
     const lecturerNames = [
       // IT (10)
       { first: 'A', last: 'Nguyen Van', dept: 'IT' },
@@ -107,7 +107,7 @@ module.exports = {
       });
     });
 
-    // 100 Students
+    // 27-126 Students
     for (let i = 0; i < 100; i++) {
       const year = 2021 + (i % 4); // 2021-2024
       const major = (i % 9) + 1; // 1-9
