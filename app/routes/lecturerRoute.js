@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const lecturerController = require('../controllers/lecturerController');
+const LecturerController = require('../controllers/lecturerController');
 const protect = require('../middlewares/authMiddleware');
 const onlyOwnerLecturer = require('../middlewares/userurlMiddleware');
 
-router.get('/:userId', protect, onlyOwnerLecturer('userId'),lecturerController.index);
+router.get('/:userId', protect, onlyOwnerLecturer('userId'),LecturerController.index);
+router.get('/', LecturerController.index);
 
 module.exports = router;

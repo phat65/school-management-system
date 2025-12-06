@@ -15,7 +15,7 @@ module.exports = {
     await queryInterface.bulkInsert('Admins', [
       {
         user_id: 1,
-        admin_code: 'admin',
+        admin_code: 'admin1',
         created_at: new Date(),
         updated_at: new Date()
       }

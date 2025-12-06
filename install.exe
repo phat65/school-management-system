@@ -15,8 +15,8 @@ npm install cookie-parser
 
 //Run
 npm start
-npx sequelize-cli db:migrate             //create table to database
-npx sequelize-cli db:seed:all            //create seeder to database
+npx sequelize-cli db:migrate            
+npx sequelize-cli db:seed:all            
 
 //Update migrate and seeder new
 npx sequelize-cli db:migrate:undo:all

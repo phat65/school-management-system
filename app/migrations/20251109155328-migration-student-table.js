@@ -46,13 +46,6 @@ module.exports = {
         type: Sequelize.STRING(20),
         defaultValue: 'active'
       },
-      gpa: {
-        type: Sequelize.DECIMAL(4, 2)
-      },
-      total_credits: {
-        type: Sequelize.INTEGER,
-        defaultValue: 0,
-      },
       academic_advisor_id: {
         type: Sequelize.INTEGER,
         references: {

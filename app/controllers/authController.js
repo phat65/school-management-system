@@ -25,9 +25,11 @@ class AuthController {
     getRegister = (req, res) => {
     res.render("auth/register", {
       layout: "layouts/auth",
-      title: "Register",
-      pageCSS: "/css/modules/auth/register.css",
-      pageJS: "/js/fa-eye.js",
+      title: "Reset password",
+      pageCSS: "/css/modules/auth/resetPassNewPass.css",
+      pageJS: "/js/components/fa-eye.js",
+      email: req.body.email,
+      error: e.message,
     });
   };
   
@@ -66,6 +68,7 @@ class AuthController {
       pageCSS: "/css/modules/auth/reset-success.css",
       });
     };
+    
     postLogin = async(req, res)=> {
         try {
             const { identifier, password } = req.body;

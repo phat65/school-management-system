@@ -26,12 +26,12 @@ module.exports = (sequelize, DataTypes) => {
         indexes: [
             {
                 fields: ['announcement_id', 'user_id'],
-                name: ['uq_announcement_reads'],
+                name: 'uq_announcement_reads',
                 unique: true
             },
             {
                 fields: ['user_id', 'read_at'],
-                name: ['idx_reads_user_time'],
+                name: 'idx_reads_user_time',
             }
         ]
     });

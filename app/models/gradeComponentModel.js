@@ -52,11 +52,11 @@ module.exports = (sequelize, DataTypes) => {
         indexes: [
             {
                 fields: ['class_id', 'order_index'],
-                name: ['idx_gc_class_order'],
+                name: 'idx_gc_class_order',
             },
             {
                 fields: ['class_id', 'component_type'],
-                name: ['idx_gc_class_type'],
+                name: 'idx_gc_class_type',
             }
         ]
     });

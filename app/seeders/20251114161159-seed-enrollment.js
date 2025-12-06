@@ -21,6 +21,14 @@ module.exports = {
         enrollment_status: 'enrolled',
         enrollment_type: 'regular',
         enrollment_date: new Date('2025-08-10'), // Enrolled before semester start
+        midterm_grade: 6.5,
+        final_grade: 7.4,
+        total_grade: 7,
+        letter_grade: 'B',
+        gpa_value: 3,
+        is_passed: true,
+        total_sessions: 10,
+        attended_sessions: 7,
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -32,6 +40,14 @@ module.exports = {
         enrollment_status: 'enrolled',
         enrollment_type: 'regular',
         enrollment_date: new Date('2025-08-11'),
+        midterm_grade: 8.50,
+        final_grade: 9.00,
+        total_grade: 8.80,
+        letter_grade: 'A',
+        gpa_value: 3.70,
+        is_passed: true,
+        total_sessions: 10,
+        attended_sessions: 8,
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -62,6 +78,8 @@ module.exports = {
         letter_grade: 'A',
         gpa_value: 3.70,
         is_passed: true,
+        total_sessions: 10,
+        attended_sessions: 6,
         created_at: new Date(),
         updated_at: new Date()
       }

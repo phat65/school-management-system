@@ -65,16 +65,16 @@ module.exports = (sequelize, DataTypes) => {
         indexes: [
             {
                 fields: ['student_id', 'class_id'],
-                name: ['uq_enrollment_student_class'],
+                name: 'uq_enrollment_student_class',
                 unique: true,
             },
             {
                 fields: ['student_id', 'enrollment_status'],
-                name: ['idx_enrollment_student_status'],
+                name: 'idx_enrollment_student_status',
             },
             {
                 fields: ['class_id', 'enrollment_status'],
-                name: ['idx_enrollment_class_status'],
+                name: 'idx_enrollment_class_status',
             }
         ]
     });
