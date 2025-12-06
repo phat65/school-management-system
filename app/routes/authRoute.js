@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
-const authClassController = require('../controllers/authClassController');
 const userClassController = require('../controllers/userClassController');
 const { validateRegister, validateLogin } = require('../middlewares/validators/authValidators');
 const protect = require('../middlewares/authMiddleware');
@@ -22,14 +21,14 @@ router.get('/user/:id',protect,userClassController.getUser);
 router.get('/user/:userId/roles', userClassController.getUserRoles);
 
 // post routes
-router.post("/login", validateLogin,authClassController.postLogin);
-router.post("/register", validateRegister, authClassController.postRegister);
-router.post('/resetPassMail', authClassController.postResetPassMail);
-router.post('/resetPassNewPass', authClassController.postResetPassNewpass);
-router.post('/refresh', authClassController.postRefresh); 
+router.post("/login", validateLogin,authController.postLogin);
+router.post("/register", validateRegister, authController.postRegister);
+router.post('/resetPassMail', authController.postResetPassMail);
+router.post('/resetPassNewPass', authController.postResetPassNewpass);
+router.post('/refresh', authController.postRefresh); 
 
 // put routes
-router.put('/password', protect, validateChangePasswordByUser, authClassController.putChangePassword);
+router.put('/password', protect, validateChangePasswordByUser, authController.putChangePassword);
 router.put('/:id/password', protect, validateChangePasswordAdmin, userClassController.putForceChangePassword); // change by admin
 
 module.exports = router;

@@ -1,6 +1,5 @@
 const navigation = require('../config/navigation');
-const { Students } = require('../models');
-const{HttpError} = require('../errors');
+
 
 const studentController = {
     index: async (req, res) => {
