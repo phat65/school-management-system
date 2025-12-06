@@ -32,7 +32,7 @@
         <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
         <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
         <!-- Timetable CSS -->
-        <link rel="stylesheet" href="/css/modules/management/common/schedule.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_timetable.css">
         
         <!-- Role-specific CSS -->
         <% if (role === 'lecturer') { %>
@@ -76,13 +76,13 @@
         <script src="/js/components/role_layouts.js"></script>
         <% if (role === 'admin') { %>
             <script src="/js/admin-functions.js"></script>
-            <script src="/js/modules/common/schedule.js"></script>
+            <script src="/js/modules/common/timetable.js"></script>
             <% } %>
         <% if (role==='lecturer' ) { %>
-            <script src="/js/modules/common/schedule.js"></script>
+            <script src="/js/modules/common/timetable.js"></script>
             <% } %>
         <% if (role==='student' ) { %>
-            <script src="/js/modules/common/schedule.js"></script>
+            <script src="/js/modules/common/timetable.js"></script>
             <% } %>
     <% } %>
     
