@@ -2,9 +2,9 @@
 module.exports = {
   up: async (queryInterface, Sequelize) => {
     await queryInterface.addColumn('Schedules', 'deleted_dates', {
-      type: Sequelize.JSON, // Hoặc Sequelize.TEXT nếu MySQL bản cũ
+      type: Sequelize.JSON,
       allowNull: true,
-      defaultValue: []
+      defaultValue: null
     });
   },
   down: async (queryInterface, Sequelize) => {

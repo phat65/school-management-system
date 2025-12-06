@@ -23,7 +23,7 @@ const actionThisDay = document.getElementById("actionThisDay");
 const actionAllDays = document.getElementById("actionAllDays");
 const closeActionModal = document.getElementById("closeActionModal");
 
-const classIdInput = document.getElementById("classId");
+const courseCodeInput = document.getElementById("courseCode");
 const roomInput = document.getElementById("scheduleRoom");
 const buildingInput = document.getElementById("scheduleBuilding");
 const campusInput = document.getElementById("scheduleCampus");
@@ -283,7 +283,7 @@ const resetForm = () => {
 
 const populateFormForEdit = (schedule, occurrenceDate = null) => {
   // 1. Điền các thông tin cơ bản (giữ nguyên)
-  classIdInput.value = schedule.class_id;
+  courseCodeInput.value = schedule.course_code || "";
   roomInput.value = schedule.room || "";
   buildingInput.value = schedule.building || "";
   campusInput.value = schedule.campus || "";
@@ -428,7 +428,7 @@ const closeActionModalFn = () => {
 const buildPayloadFromForm = () => {
   const isRecurring = isRecurringCheckbox.checked;
   const payload = {
-    class_id: classIdInput.value,
+    course_code: courseCodeInput.value,
     room: roomInput.value,
     building: buildingInput.value,
     campus: campusInput.value,
