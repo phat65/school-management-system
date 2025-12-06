@@ -9,7 +9,9 @@ module.exports = (sequelize, DataTypes) => {
         class_id: {
             type: DataTypes.INTEGER
         },
-
+        department_id: {
+            type: DataTypes.INTEGER
+        },
         title: {
             type: DataTypes.STRING(255),
             allowNull: false
@@ -79,7 +81,7 @@ module.exports = (sequelize, DataTypes) => {
     Announcements.associate = (models) => {
         Announcements.belongsTo(models.Classes, {
             foreignKey: 'class_id',
-            as: 'classe',
+            as: 'class',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
@@ -92,6 +94,12 @@ module.exports = (sequelize, DataTypes) => {
         Announcements.hasMany(models.AnnouncementReads, {
             foreignKey: 'announcement_id',
             as: 'announcement_reads',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        });
+        Announcements.belongsTo(models.Departments, {
+            foreignKey: 'department_id',
+            as: 'departments',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });

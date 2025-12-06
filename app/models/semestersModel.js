@@ -19,39 +19,14 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING(10),
             allowNull: false,
         },
-            semester_type: {
-            type: DataTypes.STRING(20),
-            allowNull: false
-        },
-        start_date: { 
+        enrollment_date: {
             type: DataTypes.DATE,
             allowNull: false
         },
-        end_date: { 
-            type: DataTypes.DATE,
-            allowNull: false
-        },
-        enrollment_start_date: {
-            type: DataTypes.DATE,
-            allowNull: false
-        },
-        enrollment_end_date: {
-            type: DataTypes.DATE,
-            allowNull: false
-        },
-        add_drop_deadline: {
+        midterm_date: {
             type: DataTypes.DATE,
         },
-        midterm_start_date: {
-            type: DataTypes.DATE,
-        },
-        midterm_end_date: {
-            type: DataTypes.DATE,
-        },
-        final_exam_start_date: {
-            type: DataTypes.DATE,
-        },
-        final_exam_end_date: {
+        final_exam_date: {
             type: DataTypes.DATE,
         },
         is_active: {
@@ -71,11 +46,7 @@ module.exports = (sequelize, DataTypes) => {
             {
                 fields: ['is_active'],
                 name: 'idx_semesters_active'
-            },
-            {
-                fields: ['start_date', 'end_date'],
-                name: 'idx_semesters_dates'
-            }       
+            },   
         ]
     });
     Semesters.associate = (models) => {

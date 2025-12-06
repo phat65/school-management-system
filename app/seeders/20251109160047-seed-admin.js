@@ -15,11 +15,11 @@ module.exports = {
     await queryInterface.bulkInsert('Admins', [
       {
         user_id: 1,
-        admin_code: 'admin1',
+        admin_code: 'ADM001',
         created_at: new Date(),
         updated_at: new Date()
       }
-    ])
+    ], {});
   },
 
   async down (queryInterface, Sequelize) {

@@ -41,9 +41,6 @@ module.exports = {
       degree: {
         type: Sequelize.STRING(50)
       },
-      specialization: {
-        type: Sequelize.STRING(255)
-      },
       office_room: {
         type: Sequelize.STRING(50)
       },

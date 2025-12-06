@@ -34,9 +34,6 @@ module.exports = {
         type: Sequelize.STRING(50),
         allowNull: false
       },
-      full_name: {
-        type: Sequelize.STRING(100)
-      },
       date_of_birth: {
         type: Sequelize.DATEONLY
       },
@@ -66,13 +63,9 @@ module.exports = {
       password_changed_at: {
         type: Sequelize.DATE
       },
-      email_verified_at: {
-        type: Sequelize.DATE
-      },
       deleted_at: {
         type: Sequelize.DATE
       },
-
       created_at: {
         allowNull: false,
         type: Sequelize.DATE
