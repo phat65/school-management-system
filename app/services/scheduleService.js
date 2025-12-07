@@ -315,7 +315,12 @@ class ScheduleService {
         nextState = !schedule.is_active;
       }
 
-      await this.repository.update(Number(scheduleId), { is_active: nextState });
+      const updatePayload = { is_active: nextState };
+      if (nextState === false) {
+          updatePayload.cancelled_dates = []; // Reset danh sách ngoại lệ
+      }
+
+      await this.repository.update(Number(scheduleId), updatePayload);
 
       return await this.getScheduleById(Number(scheduleId));
     } catch (error) {
