@@ -9,7 +9,7 @@ class StudentController {
             role: 'student',
             navItems: navigation.student,
             user: req.user || {
-                user_id: 100,
+                user_id: 73,
                 name: 'Student User',
                 avatar: '/images/avatar_default.png',
                 roleKey: 'student',
