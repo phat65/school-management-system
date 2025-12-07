@@ -14,25 +14,33 @@ module.exports = {
     */
     await queryInterface.bulkInsert('Roles', [
       {
-        //role_id : 1
+        role_id: 1,
         role_name: 'admin',
-        role_description: 'later',
+        role_description: 'System Administrator - Full access to all features',
         is_active: true,
         created_at: new Date(),
         updated_at: new Date()
       },
       {
-        //role_id : 2
+        role_id: 2,
+        role_name: 'assistant',
+        role_description: 'Department Assistant - Manage department-specific data',
+        is_active: true,
+        created_at: new Date(),
+        updated_at: new Date()
+      },
+      {
+        role_id: 3,
         role_name: 'lecturer',
-        role_description: 'later',
+        role_description: 'Lecturer - Teach classes and grade students',
         is_active: true,
         created_at: new Date(),
         updated_at: new Date()
       },
       {
-        //role_id : 3
+        role_id: 4,
         role_name: 'student',
-        role_description: 'later',
+        role_description: 'Student - Attend classes and view personal information',
         is_active: true,
         created_at: new Date(),
         updated_at: new Date()

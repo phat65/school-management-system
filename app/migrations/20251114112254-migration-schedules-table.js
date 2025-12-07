@@ -80,7 +80,13 @@ module.exports = {
       updated_at: {
         allowNull: false,
         type: Sequelize.DATE
-      }
+      },
+      cancelled_date_json: {
+        type: Sequelize.TEXT
+      },
+      deleted_date_json: {
+        type: Sequelize.TEXT
+      },
     });
 
     await queryInterface.addIndex('Schedules', ['class_id', 'day_of_week', 'is_active'], {

@@ -19,7 +19,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING(50)
         },
         degree: DataTypes.STRING(50),
-        specialization: DataTypes.STRING(255),
         office_room: DataTypes.STRING(50),
         office_hours: DataTypes.STRING(255),
 

@@ -19,12 +19,21 @@
     <% } %>
 </div>
 
-<div id="management_account_content" class="page-content">
-    <%- include('./account') %>
+<div id="management-department-content" class="page-content">
+    <%- include('./department.ejs') %>
 </div>
 
+<<<<<<< HEAD
 <div id="announcement_content" class="page-content">
     <% try { %> <%- include('../../components/announcement') %> <% } catch(e) {} %>
+=======
+<div id="management-assistant-department-content" class="page-content">
+    <%- include('./assistant_dept.ejs') %>
+</div>
+
+<!-- <div id="announcement_content" class="page-content">
+    <%- include('../../components/announcement') %>
+>>>>>>> 83520a378a439055446adff1653c9afe6db1bbd6
 </div>
 
 <div id="question_content" class="page-content">
@@ -32,11 +41,23 @@
 </div>
 
 <div id="introduction_content" class="page-content">
+<<<<<<< HEAD
     <% try { %> <%- include('../../components/introduction') %> <% } catch(e) {} %>
 </div>
 
 <div id="change_password_content" class="page-content">
     <% try { %> <%- include('../../components/change_password') %> <% } catch(e) {} %>
+=======
+    <%- include('../../components/introduction') %>
+</div> -->
+
+<div id="logout" class="page-content">
+    <%- include('../../components/logout.ejs') %>
+</div>
+
+<div id="change_password_content" class="page-content">
+    <%- include('../../components/change_password.ejs') %>
+>>>>>>> 83520a378a439055446adff1653c9afe6db1bbd6
 </div>
 
 <script src="/js/script.js"></script>

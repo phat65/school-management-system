@@ -27,39 +27,14 @@ module.exports = {
         type: Sequelize.STRING(10),
         allowNull: false,
       },
-      semester_type: {
-        type: Sequelize.STRING(20),
-        allowNull: false
-      },
-      start_date: {
+      enrollment_date: {
         type: Sequelize.DATE,
         allowNull: false
       },
-      end_date: {
-        type: Sequelize.DATE,
-        allowNull: false
-      },
-      enrollment_start_date: {
-        type: Sequelize.DATE,
-        allowNull: false
-      },
-      enrollment_end_date: {
-        type: Sequelize.DATE,
-        allowNull: false
-      },
-      add_drop_deadline: {
+      midterm_date: {
         type: Sequelize.DATE,
       },
-      midterm_start_date: {
-        type: Sequelize.DATE,
-      },
-      midterm_end_date: {
-        type: Sequelize.DATE,
-      },
-      final_exam_start_date: {
-        type: Sequelize.DATE,
-      },
-      final_exam_end_date: {
+      final_exam_date: {
         type: Sequelize.DATE,
       },
       is_active: {
@@ -83,10 +58,6 @@ module.exports = {
 
     await queryInterface.addIndex('Semesters', ['is_active'], {
       name: 'idx_semesters_active'
-    });
-
-    await queryInterface.addIndex('Semesters', ['start_date', 'end_date'], {
-      name: 'idx_semesters_dates'
     });
   },
 

@@ -1,199 +1,212 @@
-// File: public/js/modules/student/result.js
+(function () {
+    if (window.__JS_RESULT_LOADED__) return;
+    window.__JS_RESULT_LOADED__ = true;
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Chỉ chạy nếu đang ở trang có bảng điểm (để tránh lỗi ở các trang khác)
-    if (document.getElementById('results-table-body')) {
-        loadStudentResults();
-    }
-});
-
-// --- 1. LẤY ID SINH VIÊN ---
-function getCurrentStudentId() {
-    // Lấy từ input hidden mà chúng ta sẽ đặt trong file EJS
-    const input = document.getElementById('current-student-id');
-    return input ? input.value : null;
-}
-
-let globalEnrollments = [];
-
-// --- 2. HÀM GỌI API ---
-async function loadStudentResults() {
-    const studentId = getCurrentStudentId();
-    const tableBody = document.getElementById('results-table-body');
-    
-    if (!tableBody) return;
-    if (!studentId) {
-        console.error("Không tìm thấy Student ID");
-        return;
-    }
-
-    // Hiển thị trạng thái đang tải
-    tableBody.innerHTML = '<tr><td colspan="9" class="text-center" style="padding:30px"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>';
-
-    try {
-        // Gọi API Backend (StudentController.getEnrollmentsByStudent)
-        const response = await fetch(`/api/student/${studentId}/enrollments`);
-        
-        if (!response.ok) throw new Error('Lỗi kết nối Server');
-
-        const data = await response.json();
-        globalEnrollments = data;
-
-        // Vẽ bảng và tính toán
-        renderResultsTable(globalEnrollments);
-        calculateOverview(globalEnrollments);
-        generateSemesterOptions(globalEnrollments);
-        
-    } catch (err) {
-        console.error("Lỗi:", err);
-        tableBody.innerHTML = '<tr><td colspan="9" class="text-center text-danger" style="padding:30px">Chưa có dữ liệu điểm hoặc lỗi kết nối.</td></tr>';
-    }
-}
-
-// --- 3. HÀM VẼ BẢNG (RENDER) ---
-function renderResultsTable(enrollments) {
-    const tableBody = document.getElementById('results-table-body');
-    tableBody.innerHTML = '';
-
-    if (!enrollments || enrollments.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="9" class="text-center" style="padding:20px">Chưa có dữ liệu môn học.</td></tr>';
-        return;
-    }
-
-    // Sắp xếp môn mới nhất lên đầu
-    enrollments.sort((a, b) => {
-        const dateA = new Date(a.semester?.start_date || 0);
-        const dateB = new Date(b.semester?.start_date || 0);
-        return dateB - dateA;
-    });
-
-    let currentSemester = "";
-
-    const html = enrollments.map(item => {
-        const course = item.course || {};
-        const grades = item.grades || {};
-        const semester = item.semester || {};
-        const attendance = item.attendance || {};
-
-        // Tạo dòng tiêu đề Học kỳ
-        let semesterHeader = "";
-        const fullSemName = `${semester.semester_name || ''} (${semester.academic_year || ''})`;
-
-        if (fullSemName !== currentSemester && semester.semester_name) {
-            currentSemester = fullSemName;
-            semesterHeader = `
-                <tr style="background-color: #e3f2fd; color: #0d47a1; font-weight: 600;">
-                    <td colspan="9" style="padding: 10px 15px;">
-                        <i class="fa-solid fa-calendar-days"></i> ${currentSemester}
-                    </td>
-                </tr>
-            `;
-        }
-
-        // Badge trạng thái (Đạt/Trượt)
-        const isPass = grades.passed;
-        const badgeHtml = isPass 
-            ? `<span style="background:#e8f5e9; color:#2e7d32; padding:4px 8px; border-radius:4px; font-size:0.85rem; font-weight:600;">Đạt</span>` 
-            : `<span style="background:#ffebee; color:#c62828; padding:4px 8px; border-radius:4px; font-size:0.85rem; font-weight:600;">Học lại</span>`;
-
-        const fmt = (v) => (v !== null && v !== undefined) ? v : "-";
-
-        return `
-            ${semesterHeader}
-            <tr style="border-bottom: 1px solid #eee;">
-                <td style="padding:12px;"><strong>${course.course_code || '-'}</strong></td>
-                <td style="padding:12px;">${course.course_name || '-'}</td>
-                <td class="text-center">${course.credits ?? '-'}</td>
-                <td class="text-center">${attendance.rate ? attendance.rate + '%' : '-'}</td>
-                <td class="text-center">${fmt(grades.midterm)}</td>
-                <td class="text-center">${fmt(grades.final)}</td>
-                <td class="text-center" style="font-weight:700; color:#0052cc;">${fmt(grades.total)}</td>
-                <td class="text-center">${fmt(grades.letter)}</td>
-                <td class="text-center">${badgeHtml}</td>
-            </tr>
-        `;
-    }).join('');
-
-    tableBody.innerHTML = html;
-}
-
-// --- 4. TÍNH TOÁN GPA TỔNG ---
-function calculateOverview(enrollments) {
-    let totalCredits = 0;
-    let totalPoints = 0;
-    let creditForGPA = 0;
-
-    enrollments.forEach(item => {
-        const credits = item.course?.credits || 0;
-        const gpa = item.grades?.gpa || 0;
-        const isPass = item.grades?.passed;
-
-        // Tín chỉ tích lũy (chỉ tính môn Đạt)
-        if (isPass) totalCredits += credits;
-        
-        // Tính GPA (chỉ tính môn có điểm tổng kết)
-        if (item.grades?.total !== null) {
-            totalPoints += (gpa * credits);
-            creditForGPA += credits;
-        }
-    });
-
-    const finalGPA = creditForGPA > 0 ? (totalPoints / creditForGPA).toFixed(2) : "0.00";
-
-    // Cập nhật giao diện
-    const gpaEl = document.getElementById('overall-gpa');
-    const creditEl = document.getElementById('total-credits');
-    const rankEl = document.getElementById('academic-rank');
-
-    if (gpaEl) gpaEl.innerText = finalGPA;
-    if (creditEl) creditEl.innerText = totalCredits;
-    
-    if (rankEl) {
-        let rank = "Chưa xếp loại";
-        if (finalGPA >= 3.6) rank = "Xuất sắc";
-        else if (finalGPA >= 3.2) rank = "Giỏi";
-        else if (finalGPA >= 2.5) rank = "Khá";
-        else if (finalGPA >= 2.0) rank = "TB";
-        else rank = "Yếu";
-        rankEl.innerText = rank;
-    }
-}
-
-// --- 5. BỘ LỌC HỌC KỲ ---
-function generateSemesterOptions(enrollments) {
-    const select = document.getElementById('semester-select');
-    if (!select) return;
-
-    const uniqueSemesters = [];
-    const map = new Map();
-
-    enrollments.forEach(item => {
-        const semId = item.semester?.semester_id;
-        if (semId && !map.has(semId)) {
-            map.set(semId, true);
-            uniqueSemesters.push({
-                id: semId,
-                name: item.semester.semester_name,
-                year: item.semester.academic_year
-            });
-        }
-    });
-
-    select.innerHTML = '<option value="all">Tất cả học kỳ</option>';
-    uniqueSemesters.forEach(sem => {
-        const option = document.createElement('option');
-        option.value = sem.id;
-        option.innerText = `${sem.name} (${sem.year})`;
-        select.appendChild(option);
-    });
-
-    select.onchange = function() {
-        const selectedId = this.value;
-        if (selectedId === 'all') {
-            renderResultsTable(globalEnrollments);
-        } else {
-            const filtered = globalEnrollments.filter(e => e.semester?.semester_id == selectedId);
-            renderResultsTable(filtered);
-        }
+    // --- State & Config ---
+    let state = {
+        allData: [],
+        isLoading: false
     };
-}
+
+    const DOM = {
+        content: document.getElementById('gradesContent'),
+        summary: document.getElementById('summarySection'),
+        filter: document.getElementById('semesterFilter'),
+        loading: document.getElementById('loadingMsg')
+    };
+
+    // --- Helpers ---
+    const formatNum = (num) => (num != null && num !== '') ? Number(num).toFixed(2) : '-';
+    
+    const getBadge = (type) => {
+        const map = {
+            'normal': { t: 'Bình thường', c: 'badge-normal' },
+            'retake': { t: 'Học lại', c: 'badge-retake' },
+            'improve': { t: 'Cải thiện', c: 'badge-improve' }
+        };
+        const b = map[type] || map['normal'];
+        return `<span class="enrollment-badge ${b.c}">${b.t}</span>`;
+    };
+
+    const getGradeClass = (l) => l ? `grade-${l.replace('+','-plus').replace('-','-minus')}` : '';
+    
+    const renderAttendance = (rate) => {
+        if (rate == null || rate === '') return '-';
+        const r = Number(rate);
+        const colorClass = r >= 80 ? 'high' : (r >= 60 ? 'medium' : 'low');
+        return `
+            <div class="attendance-progress">
+                <div class="progress-bar-custom">
+                    <div class="progress-fill ${colorClass}" style="width: ${r}%"></div>
+                </div>
+                <span class="attendance-text">${r.toFixed(0)}%</span>
+            </div>`;
+    };
+
+    // --- Core Render Logic ---
+    const renderRow = (item) => {
+        const { course: c = {}, lecturer: l = {}, grades: g = {}, attendance: a = {} } = item;
+        return `
+            <tr>
+                <td><strong>${c.course_code || '-'}</strong></td>
+                <td>${c.course_name || '-'}</td>
+                <td>${c.credits ?? '-'}</td>
+                <td>${l.name || '-'}</td>
+                <td>${getBadge(item.enrollment_type)}</td>
+                <td>${formatNum(g.midterm)}</td>
+                <td>${formatNum(g.final)}</td>
+                <td>${formatNum(g.total)}</td>
+                <td class="${getGradeClass(g.letter)}">${g.letter || '-'}</td>
+                <td>${formatNum(g.gpa)}</td>
+                <td>${g.passed === true ? '<span class="badge bg-success">Đậu</span>' : (g.passed === false ? '<span class="badge bg-danger">Trượt</span>' : '-')}</td>
+                <td>${renderAttendance(a.rate)}</td>
+            </tr>`;
+    };
+
+    const renderSemester = (code, group) => `
+        <div class="semester-group">
+            <div class="semester-header" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('collapsed');">
+                <h5>${group.info.semester_name || 'Học kỳ'}</h5>
+                <i class="fas fa-chevron-down semester-toggle"></i>
+            </div>
+            <div class="semester-body">
+                <div class="table-responsive">
+                    <table class="table table-hover grades-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 8%">Mã môn</th>
+                                <th style="width: 20%">Tên môn</th> 
+                                <th style="width: 5%">TC</th>
+                                <th style="width: 12%">Giảng viên</th>
+                                <th style="width: 9%">Loại</th>
+                                <th style="width: 5%">GK</th>
+                                <th style="width: 5%">CK</th>
+                                <th style="width: 5%">TK</th>
+                                <th style="width: 5%">Chữ</th>
+                                <th style="width: 5%">GPA</th>
+                                <th style="width: 8%">KQ</th>
+                                <th style="width: 10%">D.Danh</th>
+                            </tr>
+                        </thead>
+                        <tbody>${group.courses.map(renderRow).join('')}</tbody>
+                    </table>
+                </div>
+            </div>
+        </div>`;
+
+    const updateStats = (data) => {
+        if (!DOM.summary) return;
+        DOM.summary.style.display = 'flex';
+
+        const stats = data.reduce((acc, item) => {
+            acc.total++;
+            acc.credits += (item.course?.credits || 0);
+            if (item.grades?.gpa != null) {
+                acc.gpaSum += Number(item.grades.gpa);
+                acc.gpaCount++;
+            }
+            if (item.grades?.passed === true) acc.passed++;
+            if (item.grades?.passed != null) acc.resultCount++;
+            return acc;
+        }, { total: 0, credits: 0, gpaSum: 0, gpaCount: 0, passed: 0, resultCount: 0 });
+
+        const avgGPA = stats.gpaCount ? (stats.gpaSum / stats.gpaCount) : 0;
+        const passRate = stats.resultCount ? (stats.passed / stats.resultCount * 100) : 0;
+
+        document.getElementById('totalCourses').textContent = stats.total;
+        document.getElementById('totalCredits').textContent = stats.credits;
+        document.getElementById('avgGPA').textContent = avgGPA.toFixed(2);
+        
+        const elRanking = document.getElementById('rankingLevel');
+        if(elRanking) elRanking.textContent = avgGPA >= 3.6 ? 'Xuất sắc' : (avgGPA >= 3.2 ? 'Giỏi' : (avgGPA >= 2.5 ? 'Khá' : 'TB'));
+    };
+
+    const renderMain = (data) => {
+        if (!data?.length) {
+            DOM.content.innerHTML = '<div class="empty-state"><i class="fas fa-file-alt"></i><p>Chưa có dữ liệu</p></div>';
+            if(DOM.summary) DOM.summary.style.display = 'none';
+            return;
+        }
+
+        // Group & Sort
+        const grouped = data.reduce((acc, item) => {
+            const code = item.semester?.semester_code || 'unknown';
+            if (!acc[code]) acc[code] = { info: item.semester || {}, courses: [] };
+            acc[code].courses.push(item);
+            return acc;
+        }, {});
+
+        const sortedHTML = Object.entries(grouped)
+            .sort((a, b) => (b[1].info.academic_year || '').localeCompare(a[1].info.academic_year || ''))
+            .map(([code, group]) => renderSemester(code, group))
+            .join('');
+
+        DOM.content.innerHTML = sortedHTML;
+        updateStats(data);
+    };
+
+    const populateFilter = (data) => {
+        if (!DOM.filter || DOM.filter.options.length > 1) return;
+        const semesters = new Map();
+        data.forEach(d => d.semester && semesters.set(d.semester.semester_id, d.semester));
+        
+        [...semesters.values()]
+            .sort((a, b) => (b.academic_year || '').localeCompare(a.academic_year || ''))
+            .forEach(s => DOM.filter.add(new Option(s.semester_name, s.semester_id)));
+    };
+
+    // --- Main Actions ---
+    async function loadData() {
+        if (state.isLoading) return;
+        const studentId = window.__APP__?.currentStudentId || window.currentStudentId || document.body.dataset.currentStudentId;
+        const semId = DOM.filter?.value || '';
+
+        if (!studentId) {
+            DOM.content.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Lỗi ID sinh viên</p></div>';
+            return;
+        }
+
+        state.isLoading = true;
+        DOM.loading.style.display = 'block';
+        DOM.content.innerHTML = '';
+
+        try {
+            const res = await fetch(`/student/api/${studentId}/enrollmentStudent${semId ? `?semesterId=${semId}` : ''}`);
+            const json = await res.json();
+            if (!res.ok) throw new Error(json.message);
+
+            const data = json.data || json;
+            if (!state.allData.length) state.allData = data; // Cache initial load
+            if (!semId) populateFilter(data);
+
+            renderMain(data);
+        } catch (err) {
+            console.error(err);
+            DOM.content.innerHTML = `<div class="empty-state"><i class="fas fa-bug"></i><p>${err.message || 'Lỗi tải dữ liệu'}</p></div>`;
+        } finally {
+            state.isLoading = false;
+            DOM.loading.style.display = 'none';
+        }
+    }
+
+    // --- Init ---
+    const init = () => {
+        if (DOM.filter) DOM.filter.addEventListener('change', loadData);
+        
+        // Auto load check for tabs
+        const checkTab = () => {
+            if (document.getElementById('study_result_content')?.classList.contains('active')) setTimeout(loadData, 50);
+        };
+        
+        document.addEventListener('click', e => {
+            if (e.target.closest('[data-target="study_result_content"]')) checkTab();
+        });
+        
+        checkTab(); // Initial check
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+
+    window.loadGrades = loadData; // Export
+})();

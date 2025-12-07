@@ -16,6 +16,10 @@
     
     <link rel="stylesheet" href="/css/layouts/base.css">
     
+    <!-- Notification CSS -->
+    <link rel="stylesheet" href="/css/components/notification.css">
+    
+    <!-- Management Common CSS -->
     <% if (locals.role) { %>
         <link rel="stylesheet" href="/css/modules/management/common/_base.css">
         <link rel="stylesheet" href="/css/modules/management/common/_header.css">
@@ -43,6 +47,9 @@
     <% } %>
 </head>
 <body>
+    <!-- Flash messages container -->
+    <%- include('../shared/notification') %>
+
     <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
     
     <main class="main-content">
@@ -52,16 +59,15 @@
 
     <%- include('../partials/footer') %>
     
-    <script src="/js/script.js"></script>
+    <!-- Notification JS -->
+    <script src="/js/components/notification.js"></script>
     
+    <!-- Base Scripts -->
+    <script src="/js/fa-eye.js"></script>
+    
+    <!-- Role-specific Scripts -->
     <% if (locals.role) { %>
-        
-        <% if (role === 'student') { %>
-            <script src="/js/modules/student/result.js"></script>
-
-        <% } else if (role === 'lecturer') { %>
-            <% } %>
-
+        <script src="/js/components/role_layouts.js"></script>
     <% } %>
     
     <% if (locals.additionalJS) { %>
