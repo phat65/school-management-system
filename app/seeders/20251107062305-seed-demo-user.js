@@ -17,7 +17,12 @@ module.exports = {
     const users = [];
     let userId = 1;
 
-    // 1 Admin
+    // Helper function để ghép Full Name
+    const generateFullName = (firstName, lastName) => {
+      return `${lastName} ${firstName}`.trim();
+    };
+
+    // --- 1. Admin ---
     users.push({
       user_id: userId++,
       username: 'admin',
@@ -25,7 +30,8 @@ module.exports = {
       password_hash: password,
       first_name: 'Admin',
       last_name: 'System',
-      date_of_birth: new Date('1980-01-01'),
+      full_name: 'System Admin', // Admin có thể để ngược hoặc xuôi tùy ý
+      date_of_birth: '1980-01-01', // Định dạng DATEONLY
       gender: 'male',
       phone: '0912345601',
       is_active: true,
@@ -34,7 +40,7 @@ module.exports = {
       updated_at: new Date()
     });
 
-    // 2-6 Assistants (1 per department)
+    // --- 2. Assistants (1 per department) ---
     const assistants = [
       { username: 'assistant_it', email: 'assistant.it@university.edu.vn', first_name: 'Lan', last_name: 'Nguyen Thi', gender: 'female', phone: '0912345602' },
       { username: 'assistant_math', email: 'assistant.math@university.edu.vn', first_name: 'Hoa', last_name: 'Tran Thi', gender: 'female', phone: '0912345603' },
@@ -48,7 +54,8 @@ module.exports = {
         user_id: userId++,
         ...a,
         password_hash: password,
-        date_of_birth: new Date('1985-05-15'),
+        full_name: generateFullName(a.first_name, a.last_name), // Thêm full_name
+        date_of_birth: '1985-05-15',
         is_active: true,
         is_deleted: false,
         created_at: new Date(),
@@ -56,7 +63,7 @@ module.exports = {
       });
     });
 
-    // 7-26 Lecturers
+    // --- 3. Lecturers ---
     const lecturerNames = [
       // IT (10)
       { first: 'A', last: 'Nguyen Van', dept: 'IT' },
@@ -90,14 +97,18 @@ module.exports = {
     ];
 
     lecturerNames.forEach((l, idx) => {
+      // Xử lý email để tránh dấu cách
+      const safeEmailLast = l.last.toLowerCase().replace(/\s+/g, '.'); // Replace all spaces with dots
+      
       users.push({
         user_id: userId++,
         username: `lecturer_${l.dept.toLowerCase()}${String(idx + 1).padStart(2, '0')}`,
-        email: `${l.first.toLowerCase()}.${l.last.toLowerCase().replace(' ', '.')}@university.edu.vn`,
+        email: `${l.first.toLowerCase()}.${safeEmailLast}@university.edu.vn`,
         password_hash: password,
         first_name: l.first,
         last_name: l.last,
-        date_of_birth: new Date(`197${idx % 10}-${(idx % 12) + 1}-15`),
+        full_name: generateFullName(l.first, l.last), // Thêm full_name
+        date_of_birth: `197${idx % 10}-${String((idx % 12) + 1).padStart(2, '0')}-15`,
         gender: idx % 2 === 0 ? 'male' : 'female',
         phone: `091234${5610 + idx}`,
         is_active: true,
@@ -107,18 +118,21 @@ module.exports = {
       });
     });
 
-    // 27-126 Students
+    // --- 4. Students ---
     for (let i = 0; i < 100; i++) {
       const year = 2021 + (i % 4); // 2021-2024
-      const major = (i % 9) + 1; // 1-9
+      const firstName = `Student${i + 1}`;
+      const lastName = `Nguyen`;
+
       users.push({
         user_id: userId++,
         username: `student${year}${String(i + 1).padStart(4, '0')}`,
         email: `student${year}${String(i + 1).padStart(4, '0')}@student.university.edu.vn`,
         password_hash: password,
-        first_name: `Student${i + 1}`,
-        last_name: `Nguyen`,
-        date_of_birth: new Date(`200${i % 5}-${(i % 12) + 1}-${(i % 28) + 1}`),
+        first_name: firstName,
+        last_name: lastName,
+        full_name: generateFullName(firstName, lastName), // Thêm full_name (Nguyen Student1)
+        date_of_birth: `200${i % 5}-${String((i % 12) + 1).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`,
         gender: i % 2 === 0 ? 'male' : 'female',
         phone: `098${String(1000000 + i).substring(0, 7)}`,
         is_active: true,

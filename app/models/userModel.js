@@ -27,6 +27,10 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING(50), 
             allowNull: true
         },
+        full_name: { 
+            type: DataTypes.STRING(50), 
+            allowNull: true
+        },
         date_of_birth: { 
             type: DataTypes.DATEONLY
         },
