@@ -13,6 +13,7 @@ const scheduleController = require("../controllers/scheduleController");
 
 // Standard CRUD routes
 router.get("/", scheduleController.listPublicSchedules);
+router.get("/options/classes", scheduleController.getClassOptions);
 router.post("/", scheduleController.createSchedule);
 router.put("/:scheduleId", scheduleController.updateSchedule);
 router.delete("/:scheduleId", scheduleController.deleteSchedule);

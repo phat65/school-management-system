@@ -107,6 +107,22 @@ class ScheduleController {
       next(error);
     }
   };
+  
+  /**
+   * GET /api/schedules/options/classes
+   * Get list of classes for dropdown
+   */
+  getClassOptions = async (req, res, next) => {
+    try {
+      const result = await this.service.getClassOptions();
+      return res.json({
+        status: 'success',
+        data: result.data
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 
   /**
    * PUT /api/schedules/:scheduleId

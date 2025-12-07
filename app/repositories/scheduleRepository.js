@@ -20,6 +20,73 @@ class ScheduleRepository {
     }
   }
 
+  async getAllClassesSimple() {
+    try {
+      // Sắp xếp theo code cho dễ tìm
+      return await db.Classes.findAll({
+        attributes: ['class_id', 'class_code', 'class_name'],
+        where: {
+            // Có thể thêm điều kiện class_status: 'planning' hoặc 'active' nếu cần
+            // class_status: { [Op.ne]: 'finished' } 
+        },
+        order: [['class_code', 'ASC']]
+      });
+    } catch (error) {
+      throw new Error(`Repository Error - getAllClassesSimple: ${error.message}`);
+    }
+  }
+
+  async findConflict(criteria) {
+    try {
+      const { 
+        room, 
+        day_of_week, 
+        start_time, 
+        end_time, 
+        effective_from, 
+        effective_to,
+        excludeScheduleId // ID của lịch hiện tại (để tránh tự so sánh với chính mình khi Edit)
+      } = criteria;
+
+      const whereClause = {
+        is_active: true, // Chỉ check với các lịch đang hoạt động
+        room: room,
+        day_of_week: day_of_week,
+        
+        // 1. LOGIC TRÙNG GIỜ (Time Overlap)
+        // (Start A < End B) AND (End A > Start B)
+        [Op.and]: [
+          { start_time: { [Op.lt]: end_time } },
+          { end_time: { [Op.gt]: start_time } }
+        ],
+
+        // 2. LOGIC TRÙNG KHOẢNG NGÀY (Date Range Overlap)
+        // (From A <= To B) AND (To A >= From B)
+        effective_from: { [Op.lte]: effective_to },
+        
+        // Xử lý trường hợp effective_to null (vô thời hạn)
+        // Nếu DB của bạn effective_to cho phép null, logic sẽ phức tạp hơn chút.
+        // Ở đây giả định effective_to luôn có giá trị (do Service đã xử lý logic Single Day)
+        effective_to: { [Op.gte]: effective_from }
+      };
+
+      // Nếu đang Edit, phải loại trừ chính lịch này ra
+      if (excludeScheduleId) {
+        whereClause.schedule_id = { [Op.ne]: excludeScheduleId };
+      }
+
+      return await db.Schedules.findOne({
+        where: whereClause,
+        attributes: ['schedule_id', 'class_id', 'start_time', 'end_time', 'cancelled_dates',], // Lấy ít info thôi
+        include: [
+            { model: db.Classes, as: 'class', attributes: ['class_code', 'class_name'] } // Để hiện thông báo lỗi chi tiết
+        ]
+      });
+    } catch (error) {
+      throw new Error(`Repository Error - findConflict: ${error.message}`);
+    }
+  }
+
   /**
    * Find all schedules with filters
    */

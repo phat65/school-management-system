@@ -23,7 +23,7 @@ const actionThisDay = document.getElementById("actionThisDay");
 const actionAllDays = document.getElementById("actionAllDays");
 const closeActionModal = document.getElementById("closeActionModal");
 
-const classIdInput = document.getElementById("classId");
+const classSelect = document.getElementById("classSelect");
 const roomInput = document.getElementById("scheduleRoom");
 const buildingInput = document.getElementById("scheduleBuilding");
 const campusInput = document.getElementById("scheduleCampus");
@@ -48,6 +48,7 @@ const API_ENDPOINT = "/api/schedules";
 const USER_ROLE = window.USER_ROLE || 'student';
 const IS_ADMIN = USER_ROLE === 'admin';
 
+let cachedClasses = []; // Lưu cache để không phải gọi API nhiều lần
 let currentDate = new Date();
 let selectedDate = new Date();
 let schedules = {};
@@ -282,8 +283,8 @@ const resetForm = () => {
 };
 
 const populateFormForEdit = (schedule, occurrenceDate = null) => {
-  // 1. Điền các thông tin cơ bản (giữ nguyên)
-  classIdInput.value = schedule.class_id || "";
+  // 1. Điền các thông tin cơ bản 
+  classSelect.value = schedule.class_id;
   roomInput.value = schedule.room || "";
   buildingInput.value = schedule.building || "";
   campusInput.value = schedule.campus || "";
@@ -425,10 +426,35 @@ const closeActionModalFn = () => {
   pendingDateKey = null;
 };
 
+const fetchClassOptions = async () => {
+    if (cachedClasses.length > 0) return; // Nếu có rồi thì thôi
+
+    try {
+        const payload = await requestJson('/api/schedules/options/classes');
+        cachedClasses = payload.data || [];
+        
+        // Render options vào thẻ select
+        let optionsHTML = '<option value="">-- Select a class --</option>';
+        cachedClasses.forEach(cls => {
+            // Hiển thị dạng: CSE101.1.2025F - Introduction to Programming...
+            optionsHTML += `<option value="${cls.class_id}">${cls.class_code} - ${cls.class_name}</option>`;
+        });
+        
+        if (classSelect) {
+            classSelect.innerHTML = optionsHTML;
+        }
+    } catch (error) {
+        console.error("Failed to load classes", error);
+        if (classSelect) {
+            classSelect.innerHTML = '<option value="">Error loading classes</option>';
+        }
+    }
+};
+
 const buildPayloadFromForm = () => {
   const isRecurring = isRecurringCheckbox.checked;
   const payload = {
-    class_id: classIdInput.value,
+    class_id: classSelect.value ? Number(classSelect.value) : null,
     room: roomInput.value,
     building: buildingInput.value,
     campus: campusInput.value,
@@ -943,5 +969,6 @@ window.handleCancelRecurring = async (scheduleId, dateKey) => {
 
 // Initialize
 (async () => {
+  await fetchClassOptions()
   await refreshSchedules();
 })();

@@ -152,11 +152,66 @@ class ScheduleService {
   }
 
   /**
+   * Get class options for dropdown
+   */
+  async getClassOptions() {
+    try {
+      const classes = await this.repository.getAllClassesSimple();
+      return {
+        success: true,
+        data: classes
+      };
+    } catch (error) {
+       throw new Error(`Service Error - getClassOptions: ${error.message}`);
+    }
+  }
+  async _validateConflict(payload, excludeScheduleId = null) {
+    // Chỉ check conflict nếu lịch là Active
+    if (payload.is_active === false) return;
+
+    const conflict = await this.repository.findConflict({
+      room: payload.room,
+      day_of_week: payload.day_of_week,
+      start_time: payload.start_time,
+      end_time: payload.end_time,
+      effective_from: payload.effective_from,
+      effective_to: payload.effective_to,
+      excludeScheduleId: excludeScheduleId
+    });
+
+    if (!conflict) return;
+
+    // 3. LOGIC NÂNG CAO: Check xem ngày đó có bị Cancel lẻ không (Exceptions)
+    // Nếu bạn đang thêm lịch vào đúng 1 ngày (Single Day)
+    if (payload.is_single_day && payload.single_date) {
+        let cancelledDates = conflict.cancelled_dates || [];
+        
+        // Parse JSON nếu DB lưu dạng string
+        if (typeof cancelledDates === 'string') {
+            try { cancelledDates = JSON.parse(cancelledDates); } catch(e) { cancelledDates = []; }
+        }
+
+        // Nếu ngày bạn định thêm nằm trong danh sách nghỉ của lịch kia -> KHÔNG TRÙNG
+        if (cancelledDates.includes(payload.single_date)) {
+            return; // Cho phép lưu
+        }
+    }
+
+    // Nếu không thuộc ngoại lệ trên -> BÁO LỖI
+    const conflictingClass = conflict.class ? conflict.class.class_code : 'another class';
+    throw new ValidationError(
+      `Room conflict detected! Room ${payload.room} is already occupied by ${conflictingClass} ` +
+      `during ${conflict.start_time} - ${conflict.end_time}.`
+    );
+  }
+
+  /**
    * Create new schedule
    */
   async createSchedule(scheduleData) {
     try {
       const payload = this._buildSchedulePayload(scheduleData);
+      await this._validateConflict(payload);
       const created = await this.repository.create(payload);
       
       return await this.getScheduleById(created.schedule_id);
@@ -187,6 +242,7 @@ class ScheduleService {
       }
 
       const payload = this._buildSchedulePayload(scheduleData);
+      await this._validateConflict(payload, Number(scheduleId));
       await this.repository.update(Number(scheduleId), payload);
 
       return await this.getScheduleById(Number(scheduleId));
@@ -398,10 +454,14 @@ class ScheduleService {
         single_date: dateStr,
         effective_from: dateStr,
         effective_to: dateStr,
-        class_id: updateData.class_id || originalSchedule.class_id
+        class_id: updateData.class_id || originalSchedule.class_id,
+        room: updateData.room || originalSchedule.room, 
+        start_time: updateData.start_time || originalSchedule.start_time,
+        end_time: updateData.end_time || originalSchedule.end_time,
       };
 
       const payload = this._buildSchedulePayload(overrideData);
+      await this._validateConflict(payload);
       const createdSchedule = await this.repository.create(payload);
 
       // 2. XỬ LÝ LỊCH CŨ (FIX BUG RESTORED)
@@ -427,7 +487,9 @@ class ScheduleService {
           }
       }
 
-      return { success: true, data: createdSchedule };
+      return { success: true, 
+        data: createdSchedule 
+      };
 
     } catch (error) {
       throw new Error(`Service Error - editSingleOccurrence: ${error.message}`);
