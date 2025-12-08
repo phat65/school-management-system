@@ -42,6 +42,7 @@ module.exports = {
         room: 'A1-LAB',
         building: 'Building A1',
         schedule_type: 'lab', // Lab session
+        is_active: true,
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -73,7 +74,7 @@ module.exports = {
         room: 'B2-301',
         building: 'Building B2',
         schedule_type: 'lecture',
-        is_active: true,
+        is_active: false,
         created_at: new Date(),
         updated_at: new Date()
       },
