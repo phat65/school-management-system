@@ -1,11 +1,11 @@
 const navigation = require('../config/navigation');
 const enrollmentService = require('../services/enrollmentService');
 
-class StudentController {
-    index(req, res) {
+const studentController = {
+    index: (req, res) => {
         res.render('management/student/index', {
             layout: 'layouts/management',
-            title: 'Student Dashboard - USTH',
+            title: 'Student Dashboard',
             role: 'student',
             navItems: navigation.student,
             user: req.user || {
@@ -16,8 +16,52 @@ class StudentController {
                 roleText: 'Student'
             }
         });
-    }
+    },
 
+    getTimetable: (req, res) => {
+        res.render('management/student/timetable', {
+            layout: 'layouts/management',
+            title: 'Timetable',
+            role: 'student',
+            navItems: navigation.student,
+            user: req.user || {
+                user_id: 73,
+                name: 'Student User',
+                avatar: '/images/avatar_default.png',
+                roleKey: 'student',
+                roleText: 'Student'
+            }
+        });
+    },
+
+    getResults: (req, res) => {
+        res.render('management/student/results', {
+            layout: 'layouts/management',
+            title: 'Result',
+            role: 'student',
+            navItems: navigation.student,
+            user: req.user || {
+                user_id: 73,
+                student_id: 73,
+                name: 'Student User',
+                avatar: '/images/avatar_default.png',
+                roleKey: 'student',
+                roleText: 'Student'
+            }
+        });
+    },
+
+    getChangePassword: (req, res) => {
+        res.render('components/change_password', {
+            layout: 'layouts/management',
+            title: 'Change Password',
+            role: 'admin',
+            navItems: navigation.admin,
+            user: req.user
+        });
+    },
+
+    // API METHODS
     async getEnrollmentsByStudent(req, res) {
         try {
             const studentId = parseInt(req.params.studentId);
@@ -49,8 +93,6 @@ class StudentController {
             });
         }
     }
+};
 
-    
-}
-
-module.exports = new StudentController();
+module.exports = studentController;

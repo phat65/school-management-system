@@ -15,20 +15,25 @@
         loading: document.getElementById('loadingMsg')
     };
 
+    const ENROLLMENT_TYPES = {
+        'regular': { text: 'Học lần đầu', class: 'badge-normal' }, 
+        'retake': { text: 'Học lại', class: 'badge-retake' },     
+        'improvement': { text: 'Cải thiện', class: 'badge-improve' }
+    };
+
     // --- Helpers ---
     const formatNum = (num) => (num != null && num !== '') ? Number(num).toFixed(2) : '-';
     
     const getBadge = (type) => {
-        const map = {
-            'normal': { t: 'Bình thường', c: 'badge-normal' },
-            'retake': { t: 'Học lại', c: 'badge-retake' },
-            'improve': { t: 'Cải thiện', c: 'badge-improve' }
-        };
-        const b = map[type] || map['normal'];
-        return `<span class="enrollment-badge ${b.c}">${b.t}</span>`;
+        const config = ENROLLMENT_TYPES[type] || ENROLLMENT_TYPES['regular'];
+        return `<span class="enrollment-badge ${config.class}">${config.text}</span>`;
     };
 
-    const getGradeClass = (l) => l ? `grade-${l.replace('+','-plus').replace('-','-minus')}` : '';
+    const getGradeClass = (letter) => {
+        if (!letter) return '';
+        // Convert A+ -> grade-A-plus for mapp CSS
+        return `grade-${letter.replace('+', '-plus')}`;
+    };
     
     const renderAttendance = (rate) => {
         if (rate == null || rate === '') return '-';
@@ -53,13 +58,13 @@
                 <td>${c.credits ?? '-'}</td>
                 <td>${l.name || '-'}</td>
                 <td>${getBadge(item.enrollment_type)}</td>
+                <td>${renderAttendance(a.rate)}</td>
                 <td>${formatNum(g.midterm)}</td>
                 <td>${formatNum(g.final)}</td>
                 <td>${formatNum(g.total)}</td>
                 <td class="${getGradeClass(g.letter)}">${g.letter || '-'}</td>
                 <td>${formatNum(g.gpa)}</td>
                 <td>${g.passed === true ? '<span class="badge bg-success">Đậu</span>' : (g.passed === false ? '<span class="badge bg-danger">Trượt</span>' : '-')}</td>
-                <td>${renderAttendance(a.rate)}</td>
             </tr>`;
     };
 
@@ -79,13 +84,13 @@
                                 <th style="width: 5%">TC</th>
                                 <th style="width: 12%">Giảng viên</th>
                                 <th style="width: 9%">Loại</th>
-                                <th style="width: 5%">GK</th>
-                                <th style="width: 5%">CK</th>
-                                <th style="width: 5%">TK</th>
+                                <th style="width: 10%">Điểm danh</th>
+                                <th style="width: 5%">Giữa kì</th>
+                                <th style="width: 5%">Cuối kì</th>
+                                <th style="width: 5%">Tổng kết</th>
                                 <th style="width: 5%">Chữ</th>
                                 <th style="width: 5%">GPA</th>
-                                <th style="width: 8%">KQ</th>
-                                <th style="width: 10%">D.Danh</th>
+                                <th style="width: 8%">Kết quả</th>           
                             </tr>
                         </thead>
                         <tbody>${group.courses.map(renderRow).join('')}</tbody>
@@ -116,6 +121,7 @@
         document.getElementById('totalCourses').textContent = stats.total;
         document.getElementById('totalCredits').textContent = stats.credits;
         document.getElementById('avgGPA').textContent = avgGPA.toFixed(2);
+        document.getElementById('passRate').textContent = passRate;
         
         const elRanking = document.getElementById('rankingLevel');
         if(elRanking) elRanking.textContent = avgGPA >= 3.6 ? 'Xuất sắc' : (avgGPA >= 3.2 ? 'Giỏi' : (avgGPA >= 2.5 ? 'Khá' : 'TB'));
@@ -192,17 +198,28 @@
     // --- Init ---
     const init = () => {
         if (DOM.filter) DOM.filter.addEventListener('change', loadData);
-        
-        // Auto load check for tabs
-        const checkTab = () => {
-            if (document.getElementById('study_result_content')?.classList.contains('active')) setTimeout(loadData, 50);
-        };
-        
-        document.addEventListener('click', e => {
-            if (e.target.closest('[data-target="study_result_content"]')) checkTab();
-        });
-        
-        checkTab(); // Initial check
+        const tabContainer = document.getElementById('study_result_content');
+
+        if (tabContainer) {
+            if (tabContainer.classList.contains('active')) {
+                loadData();
+            }
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.attributeName === 'class') {
+                        if (tabContainer.classList.contains('active')) {
+                            loadData();
+                        }
+                    }
+                });
+            });
+
+            observer.observe(tabContainer, { attributes: true });
+
+        } else {
+            console.warn("Can not find ID study_result_content.");
+            loadData();
+        }
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

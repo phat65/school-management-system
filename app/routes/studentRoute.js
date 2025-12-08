@@ -2,7 +2,16 @@ const express = require('express');
 const router = express.Router();
 const StudentController = require('../controllers/studentController');
 
-router.get('/', (req, res) => StudentController.index(req, res));
-router.get('/api/:studentId/enrollmentStudent', (req, res) => StudentController.getEnrollmentsByStudent(req, res));
+// Page routes
+router.get('/', StudentController.index);
+router.get('/home', StudentController.index);
+router.get('/timetable', StudentController.getTimetable);
+router.get('/results', StudentController.getResults);
+router.get('/change_password', StudentController.getChangePassword);
+
+// API route
+router.get('/api/:studentId/enrollmentStudent', (req, res) => 
+    StudentController.getEnrollmentsByStudent(req, res)
+);
 
 module.exports = router;

@@ -81,11 +81,11 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE
       },
-      cancelled_date_json: {
-        type: Sequelize.TEXT
+      cancelled_dates: {
+        type: Sequelize.JSON
       },
-      deleted_date_json: {
-        type: Sequelize.TEXT
+      deleted_dates: {
+        type: Sequelize.JSON
       },
     });
 

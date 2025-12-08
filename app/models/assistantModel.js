@@ -43,7 +43,7 @@ module.exports = (sequelize, DataTypes) => {
         }),
         Assistants.belongsTo(models.Departments, {
             foreignKey: 'department_id',
-            as: 'departments',
+            as: 'department',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         })

@@ -14,6 +14,16 @@ router.get('/resetPassMail', authController.getResetPassMail);
 router.get('/resetPassNewPass', authController.getResetPassNewpass);
 router.get('/checkMail', authController.getCheckMail);
 router.get('/reset-success', authController.getResetSuccess);
+router.get('/logout', (req, res) => {
+    // Clear session/cookies
+    req.session?.destroy();
+    res.clearCookie('connect.sid');
+    res.clearCookie('authToken');
+    res.clearCookie('refreshToken');
+    
+    // Redirect to login
+    res.redirect('/auth/login');
+});
 
 //user routes
 router.get('/user/:id',protect,userController.getUser);

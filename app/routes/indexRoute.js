@@ -14,6 +14,5 @@ module.exports = function registerRoutes(app){
     app.use("/student", studentRouter);
     app.use('/classes', studentClassRoute);
 
-    // Đặt route "/" CUỐI CÙNG
     app.use("/", userRouter);
 };
