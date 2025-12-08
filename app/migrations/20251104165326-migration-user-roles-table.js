@@ -35,10 +35,6 @@ module.exports = {
         onDelete: 'RESTRICT',
         onUpdate: 'CASCADE'
       },
-      assigned_date: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
-      },
       assigned_by: {
         type: Sequelize.INTEGER,
         allowNull: true,

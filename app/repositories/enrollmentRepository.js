@@ -15,7 +15,6 @@ class EnrollmentRepository {
                         'class_id',
                         'class_code',
                         'class_name',
-                        'class_type',
                         'max_capacity',
                         'current_enrollment'
                     ],
@@ -53,8 +52,7 @@ class EnrollmentRepository {
                                 'semester_code',
                                 'semester_name',
                                 'academic_year',
-                                'start_date',
-                                'end_date'
+                                'enrollment_date'
                             ]
                         },
                         {
@@ -111,7 +109,7 @@ class EnrollmentRepository {
                     'updated_at'
                 ],
                 order: [
-                    [{ model: Classes, as: 'class'}, {model: Semesters, as: 'semester'}, 'start_date', 'DESC'],
+                    [{ model: Classes, as: 'class'}, {model: Semesters, as: 'semester'}, 'enrollment_date', 'DESC'],
                     [{ model: Classes, as: 'class'}, {model: Courses, as: 'course'}, 'course_id', 'ASC']
                 ]
             });

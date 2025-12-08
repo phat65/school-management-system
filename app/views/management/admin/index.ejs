@@ -27,11 +27,15 @@
     <% } %>
 </div>
 
-<div id="management_account_content" class="page-content">
-    <%- include('./account') %>
+<div id="management-department-content" class="page-content">
+    <%- include('./department.ejs') %>
 </div>
 
-<div id="announcement_content" class="page-content">
+<div id="management-assistant-department-content" class="page-content">
+    <%- include('./assistant_dept.ejs') %>
+</div>
+
+<!-- <div id="announcement_content" class="page-content">
     <%- include('../../components/announcement') %>
 </div>
 
@@ -41,9 +45,13 @@
 
 <div id="introduction_content" class="page-content">
     <%- include('../../components/introduction') %>
+</div> -->
+
+<div id="logout" class="page-content">
+    <%- include('../../components/logout.ejs') %>
 </div>
 
 <div id="change_password_content" class="page-content">
-    <%- include('../../components/change_password') %>
+    <%- include('../../components/change_password.ejs') %>
 </div>
 

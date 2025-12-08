@@ -15,10 +15,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.INTEGER,
             allowNull: false
         },
-        assigned_date: { 
-            type: DataTypes.DATE, 
-            defaultValue: DataTypes.NOW
-        },
         assigned_by: {
             type: DataTypes.INTEGER,
         },
