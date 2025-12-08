@@ -19,7 +19,7 @@ class AuthService {
         this.sequelize = sequelize;
     }
 
-  async login({ identifier, password, ua, ip, studentCode }) {
+  async login({ identifier, password, ua, ip}) {
     let user;
     if (identifier.includes("@")) {
       user = await this.userRepository.findByEmail(identifier);
