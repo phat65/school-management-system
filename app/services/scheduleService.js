@@ -19,7 +19,7 @@ class ScheduleService {
    */
   async getSchedules(filters = {}) {
     try {
-      const { month, year, classCode, classId, courseCode, semesterId, includeInactive } = filters;
+      const { month, year, classCode, classId, courseCode, semesterId, includeInactive, studentId } = filters;
 
       const scheduleWhere = {};
       const classWhere = {};
@@ -46,7 +46,8 @@ class ScheduleService {
         }
 
         const schedules = await this.repository.findByMonthYear(numericMonth, numericYear, { 
-          includeInactive: includeInactive === 'true' 
+          includeInactive: includeInactive === 'true',
+          studentId: studentId
         });
 
         // Apply additional filters
@@ -101,6 +102,7 @@ class ScheduleService {
         scheduleWhere,
         classWhere,
         courseWhere,
+        studentId: studentId
       });
 
       return {

@@ -53,15 +53,29 @@ class ScheduleController {
    */
   listPublicSchedules = async (req, res, next) => {
     try {
-      const result = await this.service.getSchedules(req.query);
+      const filters = req.query;
+      
+      // login
+      // if (req.user && req.user.role === 'student' || req.user.role === 'Student') {
+      //     filters.studentId = req.user.user_id; // Lấy ID từ token
+      // }
 
+      // test postman
+      if (req.query.studentId) {
+        filters.studentId = req.query.studentId;
+      }
+
+      //test giao dien
+      // filters.studentId = 4;
+
+      const result = await this.service.getSchedules(filters);
       if (!result.success) {
         return res.status(404).json({
           status: 'error',
           message: result.message
         });
       }
-
+      
       return res.json({
         status: 'success',
         meta: result.meta,

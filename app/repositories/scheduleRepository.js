@@ -96,12 +96,19 @@ class ScheduleRepository {
         scheduleWhere = {}, 
         classWhere = {}, 
         courseWhere = {},
+        studentId = null,
         order = [['day_of_week', 'ASC'], ['start_time', 'ASC']]
       } = filters;
 
+      const includeOptions = this._buildScheduleInclude({ 
+          classWhere, 
+          courseWhere, 
+          studentId 
+      });
+
       return await db.Schedules.findAll({
         where: scheduleWhere,
-        include: this._buildScheduleInclude({ classWhere, courseWhere }),
+        include: includeOptions,
         order,
       });
     } catch (error) {
@@ -153,7 +160,7 @@ class ScheduleRepository {
    */
   async findByMonthYear(month, year, options = {}) {
     try {
-      const { includeInactive = false } = options;
+      const { includeInactive = false, studentId } = options;
 
       const scheduleWhere = {};
       
@@ -175,7 +182,10 @@ class ScheduleRepository {
         },
       ];
 
-      return await this.findAll({ scheduleWhere });
+      return await this.findAll({ 
+        scheduleWhere,
+        studentId: studentId
+      });
     } catch (error) {
       throw new Error(`Repository Error - findByMonthYear: ${error.message}`);
     }
@@ -211,24 +221,16 @@ class ScheduleRepository {
    * Build include options for associations
    * @private
    */
-  _buildScheduleInclude({ classWhere, courseWhere } = {}) {
+  _buildScheduleInclude({ classWhere, courseWhere, studentId } = {}) {
     const resolvedClassWhere = classWhere && Object.keys(classWhere).length ? classWhere : undefined;
     const resolvedCourseWhere = courseWhere && Object.keys(courseWhere).length ? courseWhere : undefined;
 
-    return [
-      {
+    const classInclude = {
         model: db.Classes,
         as: "class",
-        attributes: [
-          "class_id",
-          "class_code",
-          "class_name",
-          "class_type",
-          "semester_id",
-          "start_date",
-          "end_date",
-        ],
+        attributes: ["class_id", "class_code", "class_name", "class_type", "semester_id"],
         where: resolvedClassWhere,
+        required: true, // Inner Join để lọc schedule theo class
         include: [
           {
             model: db.Courses,
@@ -241,19 +243,28 @@ class ScheduleRepository {
             model: db.Lecturers,
             as: "lecturer",
             attributes: ["user_id", "lecturer_code"],
-            include: [
-              {
-                model: db.Users,
-                as: "user",
-                attributes: ["first_name", "last_name", "full_name"],
-              },
-            ],
+            include: [{ model: db.Users, as: "user", attributes: ["full_name"] }],
             required: false,
           },
         ],
-        required: true,
-      },
-    ];
+    };
+
+    // Nếu có studentId, kẹp thêm bảng Enrollment vào Class ---
+    if (studentId) {
+        classInclude.include.push({
+            model: db.Enrollment, // Model Enrollment bạn đã gửi
+            as: 'enrollment',
+            attributes: [], // Không cần lấy dữ liệu enrollment, chỉ cần để lọc
+            where: { 
+                student_id: studentId,
+                enrollment_status: 'enrolled' // Chỉ lấy lớp đang học
+            },
+            required: true // Bắt buộc phải có enrollment mới lấy class này
+        });
+    }
+    // -----------------------------------------------------------------------
+
+    return [classInclude];
   }
 }
 
