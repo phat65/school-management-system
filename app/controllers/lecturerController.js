@@ -3,6 +3,7 @@ const ClassService = require('../services/classService');
 
 const lecturerController = {
     index: (req, res) => {
+        const lectureId = req.params.userId
         res.render('management/lecturer/index', {
             layout: 'layouts/management',
             title: 'Lecturer Dashboard',
@@ -12,7 +13,8 @@ const lecturerController = {
                 name: 'Lecturer User',
                 avatar: '/images/avatar_default.png',
                 roleKey: 'lecturer',
-                roleText: 'Lecturer'
+                roleText: 'Lecturer',
+                id: lectureId,
             }
         });
     },

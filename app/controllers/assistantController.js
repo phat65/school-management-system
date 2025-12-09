@@ -83,14 +83,8 @@ const assistantController = {
     // LECTURER MANAGEMENT (VIEW ONLY)
     async getLecturers(req, res) {
         try {
-            const departmentId = req.user?.Assistant?.department_id;
-
-            if (!departmentId) {
-                return res.status(403).json({
-                    success: false,
-                    message: 'Department information not found'
-                });
-            }
+            // departmentId đã được middleware set
+            const departmentId = req.departmentId;
 
             const { page, limit, search, is_active, academic_rank } = req.query;
             const options = {
@@ -102,7 +96,7 @@ const assistantController = {
             };
 
             const result = await LecturerManagementService.getLecturersByDepartment(
-                departmentId, 
+                departmentId,
                 options
             );
             return res.status(200).json(result);

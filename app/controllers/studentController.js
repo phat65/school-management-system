@@ -3,18 +3,19 @@ const enrollmentService = require('../services/enrollmentService');
 const ClassService = require('../services/classService');
 
 const studentController = {
-    index: (req, res) => {
+    index:(req, res) => {
+        const studentId = req.params.userId; 
         res.render('management/student/index', {
             layout: 'layouts/management',
             title: 'Student Dashboard',
             role: 'student',
             navItems: navigation.student,
             user: req.user || {
-                user_id: 73,
                 name: 'Student User',
                 avatar: '/images/avatar_default.png',
                 roleKey: 'student',
-                roleText: 'Student'
+                roleText: 'Student',
+                id: studentId, 
             }
         });
     },
@@ -42,8 +43,7 @@ const studentController = {
             role: 'student',
             navItems: navigation.student,
             user: req.user || {
-                user_id: 73,
-                student_id: 73,
+                user_id: req.params.userId,
                 name: 'Student User',
                 avatar: '/images/avatar_default.png',
                 roleKey: 'student',
@@ -113,7 +113,7 @@ const studentController = {
                 enrollment_status: enrollment_status || 'enrolled'
             };
 
-            const result = await ClassManagementService.getClassesByStudent(
+            const result = await ClassService.getClassesByStudent(
                 studentId,
                 options
             );

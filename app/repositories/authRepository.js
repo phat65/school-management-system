@@ -1,16 +1,16 @@
 const { UserTokens } = require('../models');
 
-class RefreshTokenRepository{
+class AuthRepository{
   async CreateRefreshTokens(payload,t){
     return await UserTokens.create(payload,{transaction: t});
   }
   
-  async FindValidByHash(hash){
+  async FindValidByHash(hash){ 
     return await UserTokens.findOne({
       where:{
         refresh_token_hash: hash,
         is_revoked: false, 
-      }
+      } 
     })
   }
 
@@ -40,10 +40,21 @@ class RefreshTokenRepository{
     );
   }
 
+    async touchLastUsed(userTokenId) {
+    return UserTokens.update(
+      { last_used_at: new Date() },
+      { where: { user_token_id: userTokenId } }
+    );
+  }
+  
+  async deleteExpired() {
+    return UserTokens.destroy({
+      where: { is_revoked: true }
+    });
+  }
+
 }
 
-module.exports = new RefreshTokenRepository();
 
-
-
+module.exports = new AuthRepository();
 

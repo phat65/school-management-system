@@ -30,6 +30,13 @@ if (btnContinue) {
     window.location.href = "/auth/resetPassNewPass";
     });
     }
+
+const btnContinue1 = document.getElementById("btnContinue1");
+
+if (btnContinue1) {
+    btnContinue1.addEventListener("click", function () {
+    window.location.href = "/auth/reset-success";
+    });
+    }
+
 });
-
-
