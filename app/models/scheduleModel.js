@@ -67,6 +67,10 @@ module.exports = (sequelize, DataTypes) => {
                 name: 'idx_schedules_class_day',
             },
             {
+                fields: ['class_id', 'schedule_id'],
+                name: 'idx_schedules_class_schedule'
+            },
+            {
                 fields: ['class_id', 'effective_from', 'effective_to'],
                 name: 'idx_schedules_class_dates',
             },

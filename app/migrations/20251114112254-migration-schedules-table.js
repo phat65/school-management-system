@@ -93,6 +93,10 @@ module.exports = {
       name: 'idx_schedules_class_day',
     });
 
+    await queryInterface.addIndex('Schedules', ['class_id', 'schedule_id'], {
+      name: 'idx_schedules_class_schedule'
+    });
+    
     await queryInterface.addIndex('Schedules', ['class_id', 'effective_from', 'effective_to'], {
       name: 'idx_schedules_class_dates',
     });

@@ -46,7 +46,7 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         indexes: [
             {
-                fields: ['class_id', 'student_id', 'attendance_date'],
+                fields: ['class_id', 'student_id', 'schedule_id', 'attendance_date', 'session_number'],
                 name: 'uq_attendance',
                 unique: true,
             },

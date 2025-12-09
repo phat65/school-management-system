@@ -87,7 +87,7 @@ module.exports = {
       }
     });
 
-    await queryInterface.addIndex('Attendance', ['class_id', 'student_id', 'attendance_date'], {
+    await queryInterface.addIndex('Attendance', ['class_id', 'student_id', 'schedule_id', 'attendance_date', 'session_number'], {
       name: 'uq_attendance',
       unique: true,
     });
@@ -103,6 +103,18 @@ module.exports = {
     await queryInterface.addIndex('Attendance', ['schedule_id'], {
       name: 'idx_attendance_schedule',
     });
+
+    await queryInterface.addConstraint('Attendance', {
+      fields: ['class_id', 'schedule_id'],
+      type: 'foreign key',
+      name: 'fk_attendance_class_schedule',
+      references: {
+        table: 'Schedules',
+        fields: ['class_id', 'schedule_id']
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'RESTRICT'
+    });
   },
 
   async down (queryInterface, Sequelize) {
@@ -112,6 +124,10 @@ module.exports = {
      * Example:
      * await queryInterface.dropTable('users');
      */
+    try {
+      await queryInterface.removeConstraint('Attendance', 'fk_attendance_class_schedule');
+    } catch (err) {
+    }
     await queryInterface.dropTable('Attendance');
   }
 };
