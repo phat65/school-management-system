@@ -20,7 +20,7 @@ const lecturerController = {
     },
 
     getClass: (req, res) => {
-        res.render('management/lecturer/class', {
+        res.render('management/lecturer/classes', {
             layout: 'layouts/management',
             title: 'Class Manage',
             role: 'lecturer',

@@ -1,31 +1,38 @@
-const jwt = require("jsonwebtoken");
+const jwt = require('jsonwebtoken');
 
-const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || "secret_key_access";
-const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || "secret_key_refresh";
-const ACCESS_TOKEN_EXP = "1h";
-const REFRESH_TOKEN_EXP = "14d";
+const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || 'secret_key_access';
+const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || 'secret_key_refresh';
+const ACCESS_TOKEN_EXP = process.env.ACCESS_TOKEN_EXP || '1h';
+const REFRESH_TOKEN_EXP = process.env.REFRESH_TOKEN_EXP || '14d';
 
 exports.generateAccessToken = (payload) => {
-  return jwt.sign(
-    {
-      sub: payload.sub,
-      role: payload.role, 
-    },
-    ACCESS_TOKEN_SECRET,
-    { expiresIn: ACCESS_TOKEN_EXP }
-  );
+    return jwt.sign(
+        {
+            sub: payload.sub,
+            email: payload.email,
+            roles: payload.roles || [],
+        },
+        ACCESS_TOKEN_SECRET,
+        { expiresIn: ACCESS_TOKEN_EXP }
+    );
 };
 
 exports.generateRefreshToken = (payload) => {
-  return jwt.sign({ sub: payload.sub }, REFRESH_TOKEN_SECRET, {
-    expiresIn: REFRESH_TOKEN_EXP,
-  });
+    return jwt.sign(
+        { sub: payload.sub },
+        REFRESH_TOKEN_SECRET,
+        { expiresIn: REFRESH_TOKEN_EXP }
+    );
 };
 
 exports.verifyAccessToken = (token) => {
-  return jwt.verify(token, ACCESS_TOKEN_SECRET);
+    return jwt.verify(token, ACCESS_TOKEN_SECRET);
 };
 
 exports.verifyRefreshToken = (token) => {
-  return jwt.verify(token, REFRESH_TOKEN_SECRET);
+    return jwt.verify(token, REFRESH_TOKEN_SECRET);
+};
+
+exports.decodeToken = (token) => {
+    return jwt.decode(token);
 };
