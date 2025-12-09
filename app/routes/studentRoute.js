@@ -1,19 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const studentController = require('../controllers/studentController');
-const authMiddleware = require('../middlewares/authMiddleware');
+const StudentController = require('../controllers/studentController');
+const ScheduleController = require('../controllers/scheduleController');
+const AuthMiddleware = require('../middlewares/authMiddleware');
 
-// Apply authentication middleware to all student routes
-router.use(authMiddleware);
+router.use(AuthMiddleware);
 
-router.get('/', studentController.index);
-router.get('/home', studentController.index);
-router.get('/timetable', studentController.getTimetable);
-router.get('/results', studentController.getResults);
-router.get('/change_password', studentController.getChangePassword);
+router.get('/', StudentController.index);
+router.get('/home', StudentController.index);
+router.get('/timetable', StudentController.getTimetable);
+router.get('/results', StudentController.getResults);
+router.get('/change_password', StudentController.getChangePassword);
 
-router.get('/api/profile', studentController.getProfile);
-router.get('/api/:studentId/enrollmentStudent', studentController.getEnrollmentsByStudent);
-router.get('/api/student/classes', studentController.getStudentClasses);
+router.get('/api/profile', StudentController.getProfile);
+router.get('/api/:studentId/enrollmentStudent', StudentController.getEnrollmentsByStudent);
+router.get('/api/student/classes', StudentController.getStudentClasses);
+
+router.get('/timetable', ScheduleController.getStudentTimetable);
 
 module.exports = router;

@@ -1,10 +1,12 @@
+'use strict';
 const navigation = require('../config/navigation');
 const enrollmentService = require('../services/enrollmentService');
 const classManagementService = require('../services/classService');
 
-const studentController = {
-    // VIEW RENDERING METHODS
-    index: (req, res) => {
+class StudentController {
+
+
+    index(req, res) {
         res.render('management/student/index', {
             layout: 'layouts/management',
             title: 'Student Dashboard',
@@ -18,9 +20,9 @@ const studentController = {
                 roleText: 'Student',
             },
         });
-    },
+    }
 
-    getTimetable: (req, res) => {
+    getTimetable(req, res) {
         res.render('management/student/timetable', {
             layout: 'layouts/management',
             title: 'Timetable',
@@ -28,9 +30,9 @@ const studentController = {
             navItems: navigation.student,
             user: req.user,
         });
-    },
+    }
 
-    getResults: (req, res) => {
+    getResults(req, res) {
         res.render('management/student/results', {
             layout: 'layouts/management',
             title: 'Results',
@@ -38,9 +40,9 @@ const studentController = {
             navItems: navigation.student,
             user: req.user,
         });
-    },
+    }
 
-    getChangePassword: (req, res) => {
+    getChangePassword(req, res) {
         res.render('components/change_password', {
             layout: 'layouts/management',
             title: 'Change Password',
@@ -48,9 +50,8 @@ const studentController = {
             navItems: navigation.student,
             user: req.user,
         });
-    },
+    }
 
-    // API METHODS
     async getEnrollmentsByStudent(req, res) {
         try {
             const studentId = parseInt(req.params.studentId);
@@ -85,7 +86,7 @@ const studentController = {
                 error: error.message,
             });
         }
-    },
+    }
 
     async getStudentClasses(req, res) {
         try {
@@ -123,7 +124,7 @@ const studentController = {
                 error: error.message,
             });
         }
-    },
+    }
 
     async getProfile(req, res) {
         try {
@@ -163,7 +164,6 @@ const studentController = {
                 error: error.message,
             });
         }
-    },
-};
-
-module.exports = studentController;
+    }
+}
+module.exports = new StudentController();

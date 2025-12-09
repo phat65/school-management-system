@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const AssistantController = require('../controllers/assistantController');
 const AuthMiddleware = require('../middlewares/authMiddleware');
+const scheduleController = require('../controllers/scheduleController');
 
 router.use(AuthMiddleware);
 
@@ -37,5 +38,8 @@ router.delete('/api/classes/:classId', AssistantController.deleteClass);
 router.get('/api/classes/:classId/students', AssistantController.getStudentsInClass);
 router.post('/api/classes/:classId/students', AssistantController.addStudentToClass);
 router.delete('/api/classes/:classId/students/:studentId', AssistantController.removeStudentFromClass);
+
+// Timetable
+router.get('/timetable', scheduleController.getAssistantTimetable);
 
 module.exports = router;
