@@ -11,7 +11,7 @@ npm install jsonwebtoken
 npm install bcryptjs                               
 npm install express-useragent                       
 npm install connect-ensure-login
-
+npm install cookie-parser
 
 //Run
 npm start

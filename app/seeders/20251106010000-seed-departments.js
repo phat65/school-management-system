@@ -14,30 +14,66 @@ module.exports = {
     */
     await queryInterface.bulkInsert('Departments', [
       {
-        // department_id: 1
-        department_code: 'CSE',
-        department_name: 'Faculty of Computer Science and Engineering',
-        description: 'Training in Software Engineering, Information Security, and Computer Networks.',
-        head_lecturer_id: null, // Will be updated later
-        phone: '028111222',
-        email: 'cse@university.edu',
-        location: 'Building A1, Room 101',
+        department_id: 1,
+        department_code: 'IT',
+        department_name: 'Công nghệ thông tin',
+        description: 'Khoa Công nghệ thông tin',
+        phone: '024-1234-5601',
+        email: 'it@university.edu.vn',
+        location: 'Tòa A',
+        is_active: true,
         created_at: new Date(),
         updated_at: new Date()
       },
       {
-        // department_id: 2
-        department_code: 'GEN',
-        department_name: 'Faculty of General Sciences',
-        description: 'Responsible for teaching foundational subjects like Math, Physics, and Philosophy.',
-        head_lecturer_id: null,
-        phone: '028777888',
-        email: 'general@university.edu',
-        location: 'Building C1, Room 101',
+        department_id: 2,
+        department_code: 'MATH',
+        department_name: 'Toán học',
+        description: 'Khoa Toán học',
+        phone: '024-1234-5602',
+        email: 'math@university.edu.vn',
+        location: 'Tòa B',
+        is_active: true,
+        created_at: new Date(),
+        updated_at: new Date()
+      },
+      {
+        department_id: 3,
+        department_code: 'PHY',
+        department_name: 'Vật lý',
+        description: 'Khoa Vật lý',
+        phone: '024-1234-5603',
+        email: 'phy@university.edu.vn',
+        location: 'Tòa C',
+        is_active: true,
+        created_at: new Date(),
+        updated_at: new Date()
+      },
+      {
+        department_id: 4,
+        department_code: 'CHEM',
+        department_name: 'Hóa học',
+        description: 'Khoa Hóa học',
+        phone: '024-1234-5604',
+        email: 'chem@university.edu.vn',
+        location: 'Tòa D',
+        is_active: true,
+        created_at: new Date(),
+        updated_at: new Date()
+      },
+      {
+        department_id: 5,
+        department_code: 'ENG',
+        department_name: 'Ngoại ngữ',
+        description: 'Khoa Ngoại ngữ',
+        phone: '024-1234-5605',
+        email: 'eng@university.edu.vn',
+        location: 'Tòa E',
+        is_active: true,
         created_at: new Date(),
         updated_at: new Date()
       }
-    ]);
+    ], {});
   },
 
   async down (queryInterface, Sequelize) {

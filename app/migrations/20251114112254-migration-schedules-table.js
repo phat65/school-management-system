@@ -80,13 +80,27 @@ module.exports = {
       updated_at: {
         allowNull: false,
         type: Sequelize.DATE
-      }
+      },
+      cancelled_dates: {
+        type: Sequelize.JSON,
+        allowNull: true,
+        defaultValue: null
+      },
+      deleted_dates: {
+        type: Sequelize.JSON,
+        allowNull: true,
+        defaultValue: null
+      },
     });
 
     await queryInterface.addIndex('Schedules', ['class_id', 'day_of_week', 'is_active'], {
       name: 'idx_schedules_class_day',
     });
 
+    await queryInterface.addIndex('Schedules', ['class_id', 'schedule_id'], {
+      name: 'idx_schedules_class_schedule'
+    });
+    
     await queryInterface.addIndex('Schedules', ['class_id', 'effective_from', 'effective_to'], {
       name: 'idx_schedules_class_dates',
     });

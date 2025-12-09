@@ -5,7 +5,10 @@ const registerRoutes = require("./app/routes/indexRoute");
 const { sequelize, initDatabase } = require("./app/config/db");
 const useragent = require("express-useragent");
 
+
 const app = express();
+const cookieParser = require('cookie-parser');
+app.use(cookieParser());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -34,6 +37,7 @@ app.use((req, res, next) => {
   }
   next();
 });
+
 
 // Database
 (async () => {

@@ -27,8 +27,9 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING(50), 
             allowNull: true
         },
-        full_name: {
-            type: DataTypes.STRING(100)
+        full_name: { 
+            type: DataTypes.STRING(50), 
+            allowNull: true
         },
         date_of_birth: { 
             type: DataTypes.DATEONLY
@@ -47,7 +48,6 @@ module.exports = (sequelize, DataTypes) => {
         },
         last_login_at: DataTypes.DATE,
         password_changed_at: DataTypes.DATE,
-        email_verified_at: DataTypes.DATE,
         deleted_at: DataTypes.DATE
     }, {
         tableName: 'Users',
@@ -93,6 +93,12 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
+        Users.hasOne(models.Assistants, {
+            foreignKey: 'user_id',
+            as: 'Assistant',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        });
         Users.hasOne(models.Lecturers, {
             foreignKey: 'user_id',
             as: 'Lecturer',
@@ -133,12 +139,6 @@ module.exports = (sequelize, DataTypes) => {
             foreignKey: 'user_id',
             as: 'announcement_reads',
             onDelete: 'CASCADE',
-            onUpdate: 'CASCADE'
-        });
-        Users.hasMany(models.AuditLogs, {
-            foreignKey: 'changed_by',
-            as: 'audit_logs',
-            onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
     };

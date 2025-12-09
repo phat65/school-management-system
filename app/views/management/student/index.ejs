@@ -4,34 +4,7 @@
     <%- include('../../components/news') %>
 </div>
 
-<div id="timetable_content" class="page-content">
-    <%- include('./timetable') %>
-    
-</div>
-
-<div id="study_result_content" class="page-content">
-    <%- include('./results') %>
-</div>
-
-<div id="announcement_content" class="page-content">
-    <%- include('../../components/announcement') %>
-</div>
-
-<div id="question_content" class="page-content">
-    <%- include('../../components/question') %>
-</div>
-
-<div id="introduction_content" class="page-content">
-    <%- include('../../components/introduction') %>
-</div>
-
-<div id="change_password_content" class="page-content">
-    <%- include('../../components/change_password') %>
-</div>
-
 <script>
   window.__APP__ = window.__APP__ || {};
   window.__APP__.currentStudentId = "<%= user && user.user_id ? user.user_id : '' %>";
 </script>
-
-<script src="/js/modules/student/result.js" defer></script>

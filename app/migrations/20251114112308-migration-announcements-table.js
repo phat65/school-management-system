@@ -26,6 +26,15 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       },
+      department_id: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Departments',
+          key: 'department_id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
       title: {
         type: Sequelize.STRING(255),
         allowNull: false

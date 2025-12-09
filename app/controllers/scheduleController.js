@@ -1,6 +1,7 @@
 'use strict';
 
 const ScheduleService = require('../services/scheduleService');
+const navigation = require('../config/navigation');
 
 class ScheduleController {
   constructor() {
@@ -10,14 +11,15 @@ class ScheduleController {
   // ========== VIEW ROUTES ==========
 
   /**
-   * GET /admin/timetable
-   * Render admin timetable page
+   * GET /assistant/timetable
+   * Render assistant timetable page
    */
-  getAdminTimetable = (req, res) => {
-    res.render('management/admin/timetable', {
+  getAssistantTimetable = (req, res) => {
+    res.render('management/assistant/timetable', {
       layout: 'layouts/management',
-      title: 'Timetable Management - Admin',
-      role: 'admin'
+      title: 'Timetable Management - Assistant',
+      role: 'assistant',
+      navItems: navigation.assistant
     });
   };
 
@@ -29,7 +31,8 @@ class ScheduleController {
     res.render('management/lecturer/timetable', {
       layout: 'layouts/management',
       title: 'My Timetable - Lecturer',
-      role: 'lecturer'
+      role: 'lecturer',
+      navItems: navigation.lecturer
     });
   };
 
@@ -41,7 +44,8 @@ class ScheduleController {
     res.render('management/student/timetable', {
       layout: 'layouts/management',
       title: 'My Timetable - Student',
-      role: 'student'
+      role: 'student',
+      navItems: navigation.student
     });
   };
 
@@ -53,22 +57,34 @@ class ScheduleController {
    */
   listPublicSchedules = async (req, res, next) => {
     try {
-      const filters = req.query;
-      
-      // login
-      // if (req.user && req.user.role === 'student' || req.user.role === 'Student') {
-      //     filters.studentId = req.user.user_id; // Lấy ID từ token
-      // }
+      const filters = { ...req.query };
 
-      // test postman
-      if (req.query.studentId) {
-        filters.studentId = req.query.studentId;
+      // KIỂM TRA QUYỀN VÀ GÁN ID TƯƠNG ỨNG
+      if (req.user) {
+          // 1. Nếu là Student -> Chỉ hiện môn đang học
+          if (req.user.Student) {
+              // Ưu tiên lấy ID từ bảng Student, fallback về User ID
+              filters.studentId = req.user.Student.user_id || req.user.user_id;
+          } 
+          
+          // 2. Nếu là Lecturer -> Chỉ hiện môn mình dạy
+          else if (req.user.Lecturer) {
+              // Ưu tiên lấy ID từ bảng Lecturer (nếu cấu trúc user có), fallback về User ID
+              filters.lecturerId = req.user.Lecturer.user_id || req.user.user_id;
+          }
+          
+          // 3. Nếu là Assistant -> Xem được tất cả
+      } 
+      
+      // Fallback cho test qua URL (nếu cần thiết, không thì có thể xóa)
+      else {
+          if (req.query.studentId) filters.studentId = req.query.studentId;
+          if (req.query.lecturerId) filters.lecturerId = req.query.lecturerId;
       }
 
-      //test giao dien
-      // filters.studentId = 4;
-
+      // Gọi Service
       const result = await this.service.getSchedules(filters);
+
       if (!result.success) {
         return res.status(404).json({
           status: 'error',
@@ -81,6 +97,7 @@ class ScheduleController {
         meta: result.meta,
         data: result.data
       });
+
     } catch (error) {
       if (error.name === 'ValidationError') {
         return res.status(400).json({

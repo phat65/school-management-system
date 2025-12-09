@@ -15,7 +15,7 @@ const closeModalBtn = document.getElementById("closeModal");
 const cancelBtn = document.getElementById("cancelBtn");
 const saveBtn = document.getElementById("saveBtn");
 
-// Action modal elements (for admin only)
+// Action modal elements (for assistant only)
 const actionModal = document.getElementById("actionModal");
 const actionModalTitle = document.getElementById("actionModalTitle");
 const actionModalMessage = document.getElementById("actionModalMessage");
@@ -46,7 +46,7 @@ const API_ENDPOINT = "/api/schedules";
 
 // Get user role from window (set in HTML)
 const USER_ROLE = window.USER_ROLE || 'student';
-const IS_ADMIN = USER_ROLE === 'admin';
+const IS_ASSISTANT = USER_ROLE === 'assistant';
 
 let cachedClasses = []; // Lưu cache để không phải gọi API nhiều lần
 let currentDate = new Date();
@@ -548,7 +548,7 @@ const displayScheduleDetail = (date) => {
     // Build action buttons
     let actionButtons = '';
     
-    if (IS_ADMIN) {
+    if (IS_ASSISTANT) {
       if (isRecurring) {
         // Nút Cancel/Restore hiển thị dựa trên trạng thái thực tế
         actionButtons = `
@@ -808,7 +808,7 @@ if (isOnlineCheckbox) {
   isOnlineCheckbox.addEventListener("change", toggleOnlineUrlState);
 }
 
-// Action modal listeners (admin only)
+// Action modal listeners (assistant only)
 if (closeActionModal) {
   closeActionModal.addEventListener("click", closeActionModalFn);
 }

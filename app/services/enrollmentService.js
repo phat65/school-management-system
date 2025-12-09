@@ -57,7 +57,6 @@ class EnrollmentService {
                 class_id: enrollmentData.class?.class_id,
                 class_code: enrollmentData.class?.class_code,
                 class_name: enrollmentData.class?.class_name,
-                class_type: enrollmentData.class?.class_type,
                 max_capacity: enrollmentData.class?.max_capacity,
                 current_enrollment: enrollmentData.class?.current_enrollment
             },
@@ -76,8 +75,7 @@ class EnrollmentService {
                 semester_code: enrollmentData.class.semester.semester_code,
                 semester_name: enrollmentData.class.semester.semester_name,
                 academic_year: enrollmentData.class.semester.academic_year,
-                start_date: enrollmentData.class.semester.start_date,
-                end_date: enrollmentData.class.semester.end_date
+                enrollment_date: enrollmentData.class.semester.enrollment_date,
             },
             notes: enrollmentData.notes,
             created_at: enrollmentData.created_at,

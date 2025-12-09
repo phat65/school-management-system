@@ -13,11 +13,11 @@ module.exports = (sequelize, DataTypes) => {
         },
         major_id: {
             type: DataTypes.INTEGER,
-            allowNull:false
+            allowNull:false,
         },
         admission_year: {
             type: DataTypes.INTEGER,
-            allowNull: false
+            allowNull: false,
         },
         expected_graduation_year: {
             type: DataTypes.INTEGER,

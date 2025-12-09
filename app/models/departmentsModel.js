@@ -50,6 +50,12 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
+        Departments.hasMany(models.Assistants, {
+            foreignKey: 'department_id',
+            as: 'assistants',
+            onDelete: 'RESTRICT',
+            onUpdate: 'CASCADE'
+        });
         Departments.hasMany(models.Lecturers, {
             foreignKey: 'department_id',
             as: 'lecturers',
@@ -67,7 +73,13 @@ module.exports = (sequelize, DataTypes) => {
             as: 'courses',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
-        })
+        });
+        Departments.hasMany(models.Announcements, {
+            foreignKey: 'department_id',
+            as: 'announcements',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        });
     }
     return Departments
 }

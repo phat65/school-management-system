@@ -12,30 +12,27 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
     */
-    await queryInterface.bulkInsert('Students', [
-      {
-        user_id: 3,
-        student_code: 'student1',
-        major_id: '1',
-        admission_year: '2022',
-        expected_graduation_year: '2026',
-        student_status: 'active',
-        academic_advisor_id: 2,
+    const students = [];
+    
+    for (let i = 0; i < 100; i++) {
+      const year = 2021 + (i % 4); // 2021-2024
+      const majorId = (i % 9) + 1; // Majors 1-9
+      const advisorId = 7 + (i % 20); // Lecturers 7-26
+      
+      students.push({
+        user_id: 27 + i, // Students start from user_id 27
+        student_code: `${year}${String(i + 1).padStart(4, '0')}`,
+        major_id: majorId,
+        admission_year: year,
+        expected_graduation_year: year + 4,
+        student_status: i < 90 ? 'active' : (i < 95 ? 'suspended' : 'graduated'),
+        academic_advisor_id: advisorId,
         created_at: new Date(),
         updated_at: new Date()
-      },
-      {
-        user_id: 4,
-        student_code: 'student2',
-        major_id: '2',
-        admission_year: '2022',
-        expected_graduation_year: '2026',
-        student_status: 'active',
-        academic_advisor_id: 2,
-        created_at: new Date(),
-        updated_at: new Date()
-      }
-    ])
+      });
+    }
+    
+    await queryInterface.bulkInsert('Students', students, {});
   },
 
   async down (queryInterface, Sequelize) {

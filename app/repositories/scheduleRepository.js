@@ -2,6 +2,7 @@
 
 const { Op } = require("sequelize");
 const db = require("../models");
+const { lecturer } = require("../config/navigation");
 
 class ScheduleRepository {
   /**
@@ -97,13 +98,15 @@ class ScheduleRepository {
         classWhere = {}, 
         courseWhere = {},
         studentId = null,
+        lecturerId = null,
         order = [['day_of_week', 'ASC'], ['start_time', 'ASC']]
       } = filters;
 
       const includeOptions = this._buildScheduleInclude({ 
           classWhere, 
           courseWhere, 
-          studentId 
+          studentId,
+          lecturerId
       });
 
       return await db.Schedules.findAll({
@@ -160,7 +163,7 @@ class ScheduleRepository {
    */
   async findByMonthYear(month, year, options = {}) {
     try {
-      const { includeInactive = false, studentId } = options;
+      const { includeInactive = false, studentId, lecturerId } = options;
 
       const scheduleWhere = {};
       
@@ -184,7 +187,8 @@ class ScheduleRepository {
 
       return await this.findAll({ 
         scheduleWhere,
-        studentId: studentId
+        studentId,
+        lecturerId
       });
     } catch (error) {
       throw new Error(`Repository Error - findByMonthYear: ${error.message}`);
@@ -221,16 +225,29 @@ class ScheduleRepository {
    * Build include options for associations
    * @private
    */
-  _buildScheduleInclude({ classWhere, courseWhere, studentId } = {}) {
+  _buildScheduleInclude({ classWhere, courseWhere, studentId, lecturerId } = {}) {
     const resolvedClassWhere = classWhere && Object.keys(classWhere).length ? classWhere : undefined;
     const resolvedCourseWhere = courseWhere && Object.keys(courseWhere).length ? courseWhere : undefined;
-
+    // 1. Cấu hình Include cho Lecturer
+    const lecturerInclude = {
+        model: db.Lecturers,
+        as: "lecturer",
+        attributes: ["user_id", "lecturer_code"],
+        include: [{ model: db.Users, as: "user", attributes: ["full_name"] }],
+        required: false, // Mặc định: Lấy schedule kể cả khi chưa có giảng viên (hoặc lấy tất cả)
+    };
+    // LOGIC LỌC: Nếu có lecturerId -> Thêm điều kiện WHERE và đổi thành Inner Join
+    if (lecturerId) {
+        lecturerInclude.where = { user_id: lecturerId };
+        lecturerInclude.required = true; 
+    }
+    // 2. Cấu hình Include cho Class
     const classInclude = {
         model: db.Classes,
         as: "class",
         attributes: ["class_id", "class_code", "class_name", "class_type", "semester_id"],
         where: resolvedClassWhere,
-        required: true, // Inner Join để lọc schedule theo class
+        required: true, 
         include: [
           {
             model: db.Courses,
@@ -239,31 +256,22 @@ class ScheduleRepository {
             where: resolvedCourseWhere,
             required: false,
           },
-          {
-            model: db.Lecturers,
-            as: "lecturer",
-            attributes: ["user_id", "lecturer_code"],
-            include: [{ model: db.Users, as: "user", attributes: ["full_name"] }],
-            required: false,
-          },
+          lecturerInclude, 
         ],
     };
-
-    // Nếu có studentId, kẹp thêm bảng Enrollment vào Class ---
+    // 3. Logic lọc cho Student (Giữ nguyên của bạn)
     if (studentId) {
         classInclude.include.push({
-            model: db.Enrollment, // Model Enrollment bạn đã gửi
+            model: db.Enrollment, 
             as: 'enrollment',
-            attributes: [], // Không cần lấy dữ liệu enrollment, chỉ cần để lọc
+            attributes: [], 
             where: { 
                 student_id: studentId,
-                enrollment_status: 'enrolled' // Chỉ lấy lớp đang học
+                enrollment_status: 'enrolled' 
             },
-            required: true // Bắt buộc phải có enrollment mới lấy class này
+            required: true 
         });
     }
-    // -----------------------------------------------------------------------
-
     return [classInclude];
   }
 }

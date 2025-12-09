@@ -55,7 +55,7 @@ module.exports = (sequelize, DataTypes) => {
         online_meeting_url: DataTypes.STRING(255),
 
         notes: DataTypes.TEXT,
-        // 
+ 
         cancelled_dates: {
             type: DataTypes.JSON,
             allowNull: true,
@@ -68,6 +68,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: null,
         comment: 'Array of deleted dates in YYYY-MM-DD format for recurring schedules'
         },
+
     }, {
         tableName: 'Schedules',
         timestamps: true,
@@ -76,6 +77,10 @@ module.exports = (sequelize, DataTypes) => {
             {
                 fields: ['class_id', 'day_of_week', 'is_active'],
                 name: 'idx_schedules_class_day',
+            },
+            {
+                fields: ['class_id', 'schedule_id'],
+                name: 'idx_schedules_class_schedule'
             },
             {
                 fields: ['class_id', 'effective_from', 'effective_to'],

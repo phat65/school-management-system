@@ -2,30 +2,36 @@
 
 const express = require("express");
 const router = express.Router();
+const authMiddleware = require('../middlewares/authMiddleware');
 const scheduleController = require("../controllers/scheduleController");
 
-// ========== VIEW ROUTES ==========
-// These will be accessed via /admin/timetable, /lecturer/timetable, /student/timetable
-// Register in respective role routes (adminRoute.js, lecturerRoute.js, studentRoute.js)
-
 // ========== API ROUTES ==========
-// Base: /api/schedules
+// Base URL được định nghĩa trong indexRoute là: /api/schedules
 
-// Standard CRUD routes
-router.get("/", scheduleController.listPublicSchedules);
-router.get("/options/classes", scheduleController.getClassOptions);
-router.post("/", scheduleController.createSchedule);
-router.put("/:scheduleId", scheduleController.updateSchedule);
-router.delete("/:scheduleId", scheduleController.deleteSchedule);
+// 1. GET LIST SCHEDULES (QUAN TRỌNG NHẤT)
+// Phải có authMiddleware để controller nhận diện được ai là sinh viên
+router.get("/", authMiddleware, scheduleController.listPublicSchedules);
 
-// Toggle status (all occurrences or single date)
-router.patch("/:scheduleId/cancel", scheduleController.toggleScheduleStatus);
+// 2. GET CLASS OPTIONS
+router.get("/options/classes", authMiddleware, scheduleController.getClassOptions);
 
-// Single occurrence operations
-router.patch("/:scheduleId/occurrence/:date", scheduleController.editSingleOccurrence);
-router.delete("/:scheduleId/occurrence/:date", scheduleController.deleteSingleOccurrence);
+// 3. CREATE SCHEDULE
+router.post("/", authMiddleware, scheduleController.createSchedule);
 
-router.get("/", scheduleController.listPublicSchedules);
-router.get("/admin/timetable", scheduleController.getAdminTimetable);
+// 4. UPDATE SCHEDULE
+router.put("/:scheduleId", authMiddleware, scheduleController.updateSchedule);
+
+// 5. DELETE SCHEDULE
+router.delete("/:scheduleId", authMiddleware, scheduleController.deleteSchedule);
+
+// 6. TOGGLE STATUS (Cancel/Restore)
+router.patch("/:scheduleId/cancel", authMiddleware, scheduleController.toggleScheduleStatus);
+
+// 7. SINGLE OCCURRENCE OPERATIONS (Sửa/Xóa lịch lẻ)
+router.patch("/:scheduleId/occurrence/:date", authMiddleware, scheduleController.editSingleOccurrence);
+router.delete("/:scheduleId/occurrence/:date", authMiddleware, scheduleController.deleteSingleOccurrence);
+
+// 8. VIEW ROUTE
+router.get("/assistant/timetable", authMiddleware, scheduleController.getAssistantTimetable);
 
 module.exports = router;
