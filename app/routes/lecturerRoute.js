@@ -20,4 +20,12 @@ router.get('/schedule', LecturerController.getSchedule);
 // GET: Change password page
 router.get('/change_password', LecturerController.getChangePassword);
 
+// API ROUTES
+
+// -----------------CLASS
+// GET: Get all classes taught by the lecturer
+router.get('/api/lecturer/classes', LecturerController.getLecturerClasses);
+
+// GET: Get all students in lecturer's class
+router.get('/api/lecturer/classes/:classId/students', LecturerController.getLecturerClassStudents);
 module.exports = router;

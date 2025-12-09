@@ -1,4 +1,5 @@
 const navigation = require('../config/navigation');
+const ClassService = require('../services/classService');
 
 const lecturerController = {
     index: (req, res) => {
@@ -54,6 +55,87 @@ const lecturerController = {
             navItems: navigation.admin,
             user: req.user
         });
+    },
+
+    async getLecturerClasses(req, res) {
+        try {
+            const lecturerId = req.user?.user_id;
+            const userRole = req.user?.role;
+
+            if (!lecturerId || userRole !== 'lecturer') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. Lecturer only'
+                });
+            }
+
+            const { semester_id, class_status } = req.query;
+
+            const options = {
+                semester_id: semester_id ? parseInt(semester_id) : null,
+                class_status: class_status || null
+            };
+
+            const result = await ClassService.getClassesByLecturer(
+                lecturerId,
+                options
+            );
+
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getLecturerClasses:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    },
+
+    async getLecturerClassStudents(req, res) {
+        try {
+            const classId = parseInt(req.params.classId);
+            const lecturerId = req.user?.user_id;
+            const userRole = req.user?.role;
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            if (!lecturerId || userRole !== 'lecturer') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. Lecturer only'
+                });
+            }
+
+            const result = await ClassService.getStudentsInClass(
+                classId,
+                null,
+                lecturerId
+            );
+
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getLecturerClassStudents:', error);
+
+            if (error.message.includes('not found') ||
+                error.message.includes('Access denied')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
     },
 };
 

@@ -27,14 +27,15 @@ router.get('/grade', AssistantController.getGrade);
 router.get('/change_password', AssistantController.getChangePassword);
 
 // API ROUTES
-// --LECTURER
+
+// -----------------LECTURER
 // GET: Get all lecturers (API)
 router.get('/api/lecturers', AssistantController.getLecturers);
 
 // GET: Get lecturer by ID (API)
 router.get('/api/lecturers/:userId', AssistantController.getLecturerById);
 
-// --STUDENT
+// ----------------STUDENT
 // GET: Get all students (API)
 router.get('/api/students', AssistantController.getStudents);
 
@@ -49,5 +50,30 @@ router.put('/api/students/:userId', AssistantController.updateStudent);
 
 // DELETE: Soft delete student (API)
 router.delete('/api/students/:userId', AssistantController.deleteStudent);
+
+// ----------------CLASS
+// GET: Get all classes in department
+router.get('/api/classes', AssistantController.getClasses);
+
+// GET: Get class by ID
+router.get('/api/classes/:classId', AssistantController.getClassById);
+
+// POST: Create new class
+router.post('/api/classes', AssistantController.createClass);
+
+// PUT: Update class
+router.put('/api/classes/:classId', AssistantController.updateClass);
+
+// DELETE: Delete class (soft delete - change status to cancelled)
+router.delete('/api/classes/:classId', AssistantController.deleteClass);
+
+// GET: Get all students in a class
+router.get('/api/classes/:classId/students', AssistantController.getStudentsInClass);
+
+// POST: Add student to class (enrollment)
+router.post('/api/classes/:classId/students', AssistantController.addStudentToClass);
+
+// DELETE: Remove student from class
+router.delete('/api/classes/:classId/students/:studentId', AssistantController.removeStudentFromClass);
 
 module.exports = router;

@@ -1,5 +1,6 @@
 const navigation = require('../config/navigation');
 const enrollmentService = require('../services/enrollmentService');
+const ClassService = require('../services/classService');
 
 const studentController = {
     index: (req, res) => {
@@ -86,6 +87,40 @@ const studentController = {
 
         } catch (error) {
             console.error('Error in getEnrollmentsByStudent:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    },
+    async getStudentClasses(req, res) {
+        try {
+            const studentId = req.user?.user_id;
+            const userRole = req.user?.role;
+
+            if (!studentId || userRole !== 'student') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. Student only'
+                });
+            }
+
+            const { semester_id, enrollment_status } = req.query;
+
+            const options = {
+                semester_id: semester_id ? parseInt(semester_id) : null,
+                enrollment_status: enrollment_status || 'enrolled'
+            };
+
+            const result = await ClassManagementService.getClassesByStudent(
+                studentId,
+                options
+            );
+
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getStudentClasses:', error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',

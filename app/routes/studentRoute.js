@@ -10,8 +10,6 @@ router.get('/results', StudentController.getResults);
 router.get('/change_password', StudentController.getChangePassword);
 
 // API route
-router.get('/api/:studentId/enrollmentStudent', (req, res) => 
-    StudentController.getEnrollmentsByStudent(req, res)
-);
-
+router.get('/api/:studentId/enrollmentStudent', StudentController.getEnrollmentsByStudent);
+router.get('/api/student/classes', StudentController.getStudentClasses);
 module.exports = router;
