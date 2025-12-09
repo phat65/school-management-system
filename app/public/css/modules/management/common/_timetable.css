@@ -1,0 +1,683 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100&display=swap");
+
+:root {
+    /* --- SYNC WITH FOOTER COLORS --- */
+    --primary-color: #4A90E2;
+    --primary-hover: #357ABD;
+    --bg-white: #ffffff;
+    --bg-light: #f8f9fa;
+    --bg-darker: #f0f2f5;
+    
+    --text-heading: #333333;
+    --text-body: #555555;
+    --text-muted: #888888;
+    
+    --border-color: #e0e0e0;
+
+    /* Status Colors */
+    --danger-color: #f44336;
+    --danger-bg: #ffebee;
+    --warning-color: #FF9800;
+    --success-color: #4CAF50;
+    --info-color: #2196F3;
+    --info-bg: #e3f2fd;
+
+    /* Dimensions */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --calendar-width: 380px;
+    --detail-width: 600px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+
+body {
+    min-height: 100vh;
+    display: block;
+    background: var(--bg-white);
+    color: var(--text-body);
+}
+
+/* --- Layout Main Container --- */
+.main-container {
+    padding-top: 100px;
+    display: flex;
+    justify-content: center; 
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 30px;
+    
+    transition: margin-left 0.3s ease; 
+}
+
+body.sidebar-collapsed .main-container {
+    margin-left: 70px;
+}
+
+.calendar {
+    width: 100%;
+    max-width: var(--calendar-width);
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.monthYear {
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-heading);
+    width: 150px;
+    font-size: 1.1rem;
+}
+
+/* Navigation Buttons */
+.calendar .header button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.3s ease;
+    color: var(--text-body);
+}
+
+.calendar .header button:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--bg-white);
+}
+
+.calendar .header button i {
+    font-size: 12px;
+    color: inherit;
+}
+
+/* Days Grid */
+.days, .dates {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.days {
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+.dates {
+    height: 264px;
+}
+
+.day {
+    text-align: center;
+    padding: 5px;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+    cursor: pointer;
+    font-weight: 500;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    transition: all 0.3s ease;
+    position: relative;
+    border: 1px solid transparent;
+    color: var(--text-body);
+}
+
+.date:hover {
+    background: var(--bg-light);
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Date States */
+.date.active {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: var(--bg-white);
+    font-weight: 700;
+}
+
+.date.selected {
+    background: var(--primary-color);
+    color: var(--bg-white);
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 6px rgba(74, 144, 226, 0.4);
+}
+
+.date.inactive {
+    color: #e0e0e0;
+}
+
+.date.inactive:hover {
+    color: var(--text-muted);
+    background: transparent;
+    border-color: transparent;
+}
+
+/* Indicators */
+.date.has-schedule::after,
+.date.has-cancelled::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+}
+
+.date.has-schedule::after {
+    background: var(--danger-color);
+}
+
+.date.has-cancelled::after {
+    background: var(--warning-color);
+}
+
+/* --- Schedule Detail Component --- */
+.schedule-detail {
+    width: 100%;
+    max-width: var(--detail-width);
+    height: 420px;
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.detail-header h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-heading);
+}
+
+.detail-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.schedule-list {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.schedule-list::-webkit-scrollbar {
+    width: 6px;
+}
+.schedule-list::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+    border-radius: 3px;
+}
+
+.no-schedule {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+
+.no-schedule i {
+    font-size: 40px;
+    margin-bottom: 15px;
+    color: #d1d1d1;
+}
+
+/* --- Schedule Card --- */
+.schedule-card {
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-color);
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-md);
+    transition: all 0.3s ease;
+}
+
+.schedule-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+    border-color: #d0d0d0;
+}
+
+.schedule-card.cancelled {
+    background: var(--danger-bg);
+    border-left-color: var(--danger-color);
+    border-color: #ffcdd2;
+    opacity: 0.9;
+}
+
+.schedule-card h4 {
+    color: var(--primary-color);
+    margin-bottom: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.schedule-card.cancelled h4 {
+    color: var(--danger-color);
+    text-decoration: line-through;
+}
+
+.schedule-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--text-body);
+    line-height: 1.4;
+}
+
+.info-item i {
+    width: 16px;
+    color: var(--primary-color);
+    margin-top: 3px;
+}
+
+.schedule-card.cancelled .info-item,
+.schedule-card.cancelled .info-item i {
+    color: var(--text-muted);
+}
+
+/* Badges */
+.cancelled-badge, .type-badge {
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin-left: 8px;
+    letter-spacing: 0.5px;
+}
+
+.cancelled-badge {
+    background: var(--danger-color);
+    font-weight: 600;
+}
+
+.type-badge {
+    background: var(--info-color);
+    font-weight: 500;
+}
+
+/* Action Buttons within Card */
+.schedule-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e6e6e6;
+    flex-wrap: wrap;
+}
+
+.schedule-actions button {
+    padding: 6px 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: 0.3s;
+    color: var(--bg-white);
+    font-weight: 500;
+}
+
+.schedule-actions .btn-edit { background: var(--info-color); }
+.schedule-actions .btn-edit:hover { background: #1976D2; }
+
+.schedule-actions .btn-delete { background: var(--danger-color); }
+.schedule-actions .btn-delete:hover { background: #d32f2f; }
+
+.schedule-actions .btn-cancel-schedule { background: var(--warning-color); }
+.schedule-actions .btn-cancel-schedule:hover { background: #F57C00; }
+
+.schedule-actions .btn-restore { background: var(--success-color); }
+.schedule-actions .btn-restore:hover { background: #388E3C; }
+
+/* --- Buttons --- */
+.add-btn {
+    background: var(--primary-color);
+    color: var(--bg-white);
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: 0.3s;
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.3);
+}
+
+.add-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.btn-primary, .btn-secondary {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: var(--bg-white);
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn-secondary {
+    background: #e0e0e0;
+    color: var(--text-heading);
+}
+
+.btn-secondary:hover {
+    background: #d0d0d0;
+}
+
+/* --- Modals --- */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1050;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    animation: fadeIn 0.3s;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    animation: slideDown 0.3s;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+    border: 1px solid var(--border-color);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-light);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: var(--text-heading);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+}
+
+.close-btn:hover {
+    color: var(--danger-color);
+    background-color: rgba(244, 67, 54, 0.1);
+}
+
+.modal-body {
+    padding: 25px;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 15px 25px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    background-color: var(--bg-light);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+/* Form Elements */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-body);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    color: var(--text-heading);
+    background: var(--bg-white);
+    transition: 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Checkbox */
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    color: var(--text-body);
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+
+.online-option-group {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Info Boxes */
+.recurring-options {
+    margin-top: 15px;
+    padding: 15px;
+    background: var(--bg-light);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.single-date-info {
+    margin-top: 15px;
+    padding: 12px;
+    background: var(--info-bg);
+    border-left: 4px solid var(--info-color);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #1565C0;
+}
+
+/* Action Modal Specifics */
+#actionThisDay, #actionAllDays {
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+#actionThisDay {
+    background: var(--info-color);
+    color: var(--bg-white);
+}
+
+#actionThisDay:hover {
+    background: #1976D2;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(33, 150, 243, 0.25);
+}
+
+#actionAllDays {
+    background: var(--bg-light);
+    color: var(--text-body);
+    border-color: var(--border-color);
+}
+
+#actionAllDays:hover {
+    background: #ebebeb;
+    border-color: #ccc;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    /* Khi màn hình nhỏ, reset margin để full width */
+    body {
+        display: block;
+    }
+    
+    .main-container {
+        margin-left: 0; /* Xóa margin-left để không bị lệch */
+        flex-direction: column;
+        align-items: center;
+        padding: 15px;
+    }
+
+    .calendar, .schedule-detail {
+        width: 100%;
+        max-width: 100%;
+    }
+}

@@ -47,7 +47,7 @@ module.exports = {
             text: 'Trang chủ' 
         },
         { 
-            href: '/assistant/schedule', 
+            href: '/assistant/timetable', 
             icon: 'fa-solid fa-calendar-days', 
             i18nKey: 'schedule_manage', 
             text: 'Lịch học' 
@@ -111,7 +111,7 @@ module.exports = {
             text: 'Điểm danh' 
         },
         { 
-            href: '/lecturer/schedule', 
+            href: '/lecturer/timetable', 
             icon: 'fa-solid fa-calendar-days', 
             i18nKey: 'schedule_manage', 
             text: 'Lịch giảng dạy' 

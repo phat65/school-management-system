@@ -1,11 +1,18 @@
+'use strict';
+
 const navigation = require('../config/navigation');
 const LecturerManagementService = require('../services/lecturerManagementService');
 const StudentDepartmentManagementService = require('../services/studentDepartmentManagementService');
 const ClassService = require('../services/classService');
 
-const assistantController = {
-    // ========== VIEWS ==========
-    index: (req, res) => {
+class AssistantController {
+    constructor() {
+        this.lecturerService = LecturerManagementService;
+        this.studentService = StudentDepartmentManagementService;
+        this.classService = ClassService;
+    }
+
+    index(req, res) {
         res.render('management/assistant/index', {
             layout: 'layouts/management',
             title: 'Assistant Dashboard',
@@ -18,19 +25,19 @@ const assistantController = {
                 roleText: 'Assistant Department'
             }
         });
-    },
+    }
 
-    getSchedule: (req, res) => {
-        res.render('management/assistant/schedule', {
+    getSchedule(req, res) {
+        res.render('management/assistant/timetable', {
             layout: 'layouts/management',
             title: 'Schedule Manage',
             role: 'assistant',
             navItems: navigation.assistant,
             user: req.user
         });
-    },
+    }
 
-    getClass: (req, res) => {
+    getClass(req, res) {
         res.render('management/assistant/class', {
             layout: 'layouts/management',
             title: 'Class Manage',
@@ -38,9 +45,9 @@ const assistantController = {
             navItems: navigation.assistant,
             user: req.user
         });
-    },
+    }
 
-    getLecturerPage: (req, res) => {
+    getLecturerPage(req, res) {
         res.render('management/assistant/lecturer', {
             layout: 'layouts/management',
             title: 'Lecturer Manage',
@@ -48,9 +55,9 @@ const assistantController = {
             navItems: navigation.assistant,
             user: req.user
         });
-    },
+    }
 
-    getStudent: (req, res) => {
+    getStudent(req, res) {
         res.render('management/assistant/student', {
             layout: 'layouts/management',
             title: 'Student Manage',
@@ -58,9 +65,9 @@ const assistantController = {
             navItems: navigation.assistant,
             user: req.user
         });
-    },
+    }
 
-    getGrade: (req, res) => {
+    getGrade(req, res) {
         res.render('management/assistant/grade', {
             layout: 'layouts/management',
             title: 'Grade Manage',
@@ -68,9 +75,9 @@ const assistantController = {
             navItems: navigation.assistant,
             user: req.user
         });
-    },
+    }
 
-    getChangePassword: (req, res) => {
+    getChangePassword(req, res) {
         res.render('components/change_password', {
             layout: 'layouts/management',
             title: 'Change Password',
@@ -78,12 +85,11 @@ const assistantController = {
             navItems: navigation.assistant,
             user: req.user
         });
-    },
+    }
 
-    // LECTURER MANAGEMENT (VIEW ONLY)
     async getLecturers(req, res) {
         try {
-            // departmentId đã được middleware set
+            // departmentId đã được middleware set (giữ nguyên logic cũ)
             const departmentId = req.departmentId;
 
             const { page, limit, search, is_active, academic_rank } = req.query;
@@ -95,7 +101,7 @@ const assistantController = {
                 academic_rank: academic_rank || null
             };
 
-            const result = await LecturerManagementService.getLecturersByDepartment(
+            const result = await this.lecturerService.getLecturersByDepartment(
                 departmentId,
                 options
             );
@@ -108,7 +114,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async getLecturerById(req, res) {
         try {
@@ -129,9 +135,8 @@ const assistantController = {
                 });
             }
 
-            const result = await LecturerManagementService.getLecturerById(userId);
+            const result = await this.lecturerService.getLecturerById(userId);
 
-            // Verify lecturer belongs to same department
             if (result.data.lecturer.department_id !== departmentId) {
                 return res.status(403).json({
                     success: false,
@@ -156,9 +161,8 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
-    //STUDENT MANAGEMENT (FULL CRUD)
     async getStudents(req, res) {
         try {
             const departmentId = req.user?.Assistant?.department_id;
@@ -190,7 +194,7 @@ const assistantController = {
                 is_active: is_active !== undefined ? is_active === 'true' : null
             };
 
-            const result = await StudentDepartmentManagementService.getStudentsByDepartment(
+            const result = await this.studentService.getStudentsByDepartment(
                 departmentId,
                 options
             );
@@ -203,7 +207,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async getStudentById(req, res) {
         try {
@@ -224,7 +228,7 @@ const assistantController = {
                 });
             }
 
-            const result = await StudentDepartmentManagementService.getStudentById(
+            const result = await this.studentService.getStudentById(
                 userId,
                 departmentId
             );
@@ -245,7 +249,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async createStudent(req, res) {
         try {
@@ -267,7 +271,7 @@ const assistantController = {
                 });
             }
 
-            const result = await StudentDepartmentManagementService.createStudent(
+            const result = await this.studentService.createStudent(
                 userData,
                 studentData,
                 departmentId
@@ -292,7 +296,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async updateStudent(req, res) {
         try {
@@ -322,7 +326,7 @@ const assistantController = {
                 });
             }
 
-            const result = await StudentDepartmentManagementService.updateStudent(
+            const result = await this.studentService.updateStudent(
                 userId,
                 userData,
                 studentData,
@@ -355,7 +359,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async deleteStudent(req, res) {
         try {
@@ -376,7 +380,7 @@ const assistantController = {
                 });
             }
 
-            const result = await StudentDepartmentManagementService.deleteStudent(
+            const result = await this.studentService.deleteStudent(
                 userId,
                 departmentId
             );
@@ -406,9 +410,8 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
-    //CLASS MANAGEMENT(FULL CRUD)
     async getClasses(req, res) {
         try {
             const departmentId = req.user?.Assistant?.department_id;
@@ -440,7 +443,7 @@ const assistantController = {
                 course_id: course_id ? parseInt(course_id) : null
             };
 
-            const result = await ClassService.getClassesByDepartment(
+            const result = await this.classService.getClassesByDepartment(
                 departmentId,
                 options
             );
@@ -454,7 +457,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async getClassById(req, res) {
         try {
@@ -475,7 +478,7 @@ const assistantController = {
                 });
             }
 
-            const result = await ClassService.getClassById(
+            const result = await this.classService.getClassById(
                 classId,
                 departmentId
             );
@@ -498,7 +501,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async createClass(req, res) {
         try {
@@ -521,7 +524,7 @@ const assistantController = {
                 });
             }
 
-            const result = await ClassService.createClass(
+            const result = await this.classService.createClass(
                 classData,
                 createdBy,
                 departmentId
@@ -547,7 +550,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async updateClass(req, res) {
         try {
@@ -577,7 +580,7 @@ const assistantController = {
                 });
             }
 
-            const result = await ClassService.updateClass(
+            const result = await this.classService.updateClass(
                 classId,
                 classData,
                 departmentId
@@ -610,7 +613,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async deleteClass(req, res) {
         try {
@@ -631,7 +634,7 @@ const assistantController = {
                 });
             }
 
-            const result = await ClassService.deleteClass(
+            const result = await this.classService.deleteClass(
                 classId,
                 departmentId
             );
@@ -661,7 +664,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async addStudentToClass(req, res) {
         try {
@@ -690,7 +693,7 @@ const assistantController = {
                 });
             }
 
-            const result = await ClassService.addStudentToClass(
+            const result = await this.classService.addStudentToClass(
                 classId,
                 student_id,
                 { enrollment_type: enrollment_type || 'regular' },
@@ -724,7 +727,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async removeStudentFromClass(req, res) {
         try {
@@ -753,7 +756,7 @@ const assistantController = {
                 });
             }
 
-            const result = await ClassService.removeStudentFromClass(
+            const result = await this.classService.removeStudentFromClass(
                 classId,
                 studentId,
                 departmentId
@@ -777,7 +780,7 @@ const assistantController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async getStudentsInClass(req, res) {
         try {
@@ -798,7 +801,7 @@ const assistantController = {
                 });
             }
 
-            const result = await ClassService.getStudentsInClass(
+            const result = await this.classService.getStudentsInClass(
                 classId,
                 departmentId
             );
@@ -822,6 +825,6 @@ const assistantController = {
             });
         }
     }
-};
+}
 
-module.exports = assistantController;
+module.exports = new AssistantController();

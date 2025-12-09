@@ -21,7 +21,7 @@
     "express": "^5.2.1",
     "express-ejs-layouts": "^2.5.1",
     "express-useragent": "^2.0.2",
-    "jsonwebtoken": "^9.0.2",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.18.2",
     "mysql": "^2.18.1",
     "mysql2": "^3.15.3",
@@ -36,5 +36,6 @@
   "bugs": {
     "url": "https://github.com/Hoangvu2911/school-management-system/issues"
   },
-  "homepage": "https://github.com/Hoangvu2911/school-management-system#readme"
+  "homepage": "https://github.com/Hoangvu2911/school-management-system#readme",
+  "type": "commonjs"
 }

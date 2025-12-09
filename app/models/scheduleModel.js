@@ -65,8 +65,9 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.JSON,
             allowNull: true,
             defaultValue: null,
-            comment: "Array of deleted dates in YYYY-MM-DD format for recurring schedules"
+            comment: 'Array of deleted dates in YYYY-MM-DD format for recurring schedules'
         },
+
     }, {
         tableName: 'Schedules',
         timestamps: true,
