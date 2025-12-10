@@ -55,17 +55,18 @@ class LecturerController {
     });
   }
 
-  getChangePassword = (req, res) => {
-    res.render('components/change_password', {
-      layout: 'layouts/management',
-      title: 'Change Password',
-      role: 'lecturer',
-      navItems: navigation.lecturer,
-      user: req.user
-    });
-  }
-
-  getLecturerClasses = async (req, res) => {
+  getChangePassword(req, res) {
+        res.render('components/change_password', {
+            layout: 'layouts/management',
+            title: 'Change Password',
+            pageJS: '/js/components/change_password.js',
+            PageCSS: '/css/modules/auth/change_password.css',
+            role: 'lecturer',
+            navItems: navigation.lecturer,
+            user: req.user
+        });
+    }
+  async getLecturerClasses(req, res) {
     try {
       const lecturerId = req.user?.user_id;
       const userRole = req.user?.role;
@@ -137,7 +138,6 @@ class LecturerController {
           message: error.message
         });
       }
-
       return res.status(500).json({
         success: false,
         message: 'Internal server error',

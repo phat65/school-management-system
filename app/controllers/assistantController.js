@@ -81,6 +81,8 @@ class AssistantController {
         res.render('components/change_password', {
             layout: 'layouts/management',
             title: 'Change Password',
+            pageJS: '/js/components/change_password.js',
+            PageCSS: '/css/modules/auth/change_password.css',
             role: 'assistant',
             navItems: navigation.assistant,
             user: req.user
