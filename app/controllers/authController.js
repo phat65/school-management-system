@@ -200,9 +200,13 @@ class AuthController {
 // user change password by themself
     putChangePassword = async(req, res) => {
         try {
-            const { oldPassword, newPassword } = req.body;
+            const { oldPassword, newPassword, nowEmail} = req.body;
+            if (!nowEmail) {
+                throw new Error('Please enter your email to validate.'); 
+            }
             const out = await this.authSvc.changePassword({
             userId: req.user.sub,
+            email: nowEmail,
             oldPassword,
             newPassword,
             });

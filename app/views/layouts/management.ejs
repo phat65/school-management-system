@@ -1,24 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title || 'USTH Management Portal' %></title>
+    <title>
+        <%= title || 'USTH Management Portal' %>
+    </title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-    
+
     <link rel="stylesheet" href="/css/base/reset.css">
     <link rel="stylesheet" href="/css/base/variable.css">
-    
+
     <link rel="stylesheet" href="/css/components/button.css">
     <link rel="stylesheet" href="/css/components/input.css">
     <link rel="stylesheet" href="/css/components/logo.css">
-    
+
     <link rel="stylesheet" href="/css/layouts/base.css">
-    
+
     <!-- Notification CSS -->
     <link rel="stylesheet" href="/css/components/notification.css">
-    
+
     <!-- Management Common CSS -->
     <% if (locals.role) { %>
         <link rel="stylesheet" href="/css/modules/management/common/_base.css">
@@ -28,58 +31,70 @@
         <link rel="stylesheet" href="/css/modules/management/common/_home-page.css">
         <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
         <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
-        
-        <!-- Role-specific CSS -->
-        <% if (role === 'lecturer') { %>
-            <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
-            <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
-        <% } else if (role === 'student') { %>
-            <link rel="stylesheet" href="/css/modules/management/student/_results.css">
-            <link rel="stylesheet" href="/css/modules/management/student/_complaint.css">
-        <% } else if (role === 'admin') { %>
-            <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
-        <% } %>
-    <% } %>
-    
-    <!-- Additional CSS -->
-    
-    <% if (locals.additionalCSS) { %>
-        <% additionalCSS.forEach(css => { %>
-            <link rel="stylesheet" href="<%= css %>">
-        <% }); %>
-    <% } %>
+        <link rel="stylesheet" href="/css/modules/auth/change_password.css">
+
+        <!--  change pasword css  -->
+        <% if (locals.pageCSS) { %>
+            <link rel="stylesheet" href="<%= pageCSS %>">
+            <% } %>
+                <!-- Role-specific CSS -->
+                <% if (role==='lecturer' ) { %>
+                    <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
+                    <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
+                    <% } else if (role==='student' ) { %>
+                        <link rel="stylesheet" href="/css/modules/management/student/_results.css">
+                        <link rel="stylesheet" href="/css/modules/management/student/_complaint.css">
+                        <% } else if (role==='admin' ) { %>
+                            <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
+                            <% } %>
+                                <% } %>
+
+                                    <!-- Additional CSS -->
+
+                                    <% if (locals.additionalCSS) { %>
+                                        <% additionalCSS.forEach(css=> { %>
+                                            <link rel="stylesheet" href="<%= css %>">
+                                            <% }); %>
+                                                <% } %>
 </head>
+
 <body>
     <!-- Flash messages container -->
     <%- include('../shared/notification') %>
 
-    <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
-    
-    <main class="main-content">
-        <%- include('../partials/header', { user: locals.user || {} }) %>
-        <%- body %>
-    </main>
+        <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
 
-    <%- include('../partials/footer') %>
-    
-    <!-- Notification JS -->
-    <script src="/js/components/notification.js"></script>
-    
-    <!-- Base Scripts -->
-    <script src="/js/fa-eye.js"></script>
-    
-    <!-- Role-specific Scripts -->
-    <% if (locals.role) { %>
-        <script src="/js/components/role_layouts.js"></script>
-    <% } %>
-    
-    <!-- Additional Scripts -->
-    
-    <% if (locals.additionalJS) { %>
-        <% additionalJS.forEach(js => { %>
-            <script src="<%= js %>"></script>
-        <% }); %>
-    <% } %>
+            <main class="main-content">
+                <%- include('../partials/header', { user: locals.user || {} }) %>
+                    <%- body %>
+            </main>
+
+            <%- include('../partials/footer') %>
+
+                <!-- Notification JS -->
+                <script src="/js/components/notification.js"></script>
+
+                <!-- Base Scripts -->
+                <!-- <script src="/js/fa-eye.js"></script> -->
+
+                <!-- Role-specific Scripts -->
+                <% if (locals.role) { %>
+                    <script src="/js/components/role_layouts.js"></script>
+                    <% } %>
+
+
+                        <!-- Page-specific Scripts -->
+                        <% if (locals.pageJS) { %>
+                            <script src="<%= pageJS %>"></script>
+                            <% } %>
+                                <!-- Additional Scripts -->
+
+                                <% if (locals.additionalJS) { %>
+                                    <% additionalJS.forEach(js=> { %>
+                                        <script src="<%= js %>"></script>
+                                        <% }); %>
+                                            <% } %>
 
 </body>
+
 </html>

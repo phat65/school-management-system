@@ -1,60 +1,28 @@
 <div class="page-content active">
-<div id="home-content" class="page-content active">
-    
     <% try { %>
         <%- include('../../components/banner') %>
     <% } catch(e) { %>
-        <div class="alert alert-warning">⚠️ Thiếu Component: Banner</div>
+        <div style="padding: 20px; background: #fff; border-radius: 8px; margin-bottom: 20px;">
+            <h2>Welcome Banner</h2>
+            <p>Banner component will be displayed here.</p>
+        </div>
     <% } %>
     
     <% try { %>
         <%- include('../../components/stats') %>
     <% } catch(e) { %>
-        <div class="alert alert-warning">⚠️ Thiếu Component: Stats</div>
+        <div style="padding: 20px; background: #fff; border-radius: 8px; margin-bottom: 20px;">
+            <h3>Statistics</h3>
+            <p>Stats component will be displayed here.</p>
+        </div>
     <% } %>
     
     <% try { %>
         <%- include('../../components/news') %>
     <% } catch(e) { %>
-        <div class="alert alert-warning">⚠️ Thiếu Component: News</div>
+        <div style="padding: 20px; background: #fff; border-radius: 8px;">
+            <h3>News & Events</h3>
+            <p>News component will be displayed here.</p>
+        </div>
     <% } %>
 </div>
-
-<div id="management-department-content" class="page-content">
-    <%- include('./department.ejs') %>
-</div>
-
-
-<div id="announcement_content" class="page-content">
-    <% try { %> <%- include('../../components/announcement') %> <% } catch(e) {} %>
-</div>
-<!-- <div id="management-assistant-department-content" class="page-content">
-    <%- include('./assistant_dept.ejs') %>
-</div> -->
-
-<!-- <div id="announcement_content" class="page-content">
-    <%- include('../../components/announcement') %>
-</div> -->
-
-<div id="question_content" class="page-content">
-    <% try { %> <%- include('../../components/question') %> <% } catch(e) {} %>
-</div>
-
-<div id="introduction_content" class="page-content">
-    <% try { %> <%- include('../../components/introduction') %> <% } catch(e) {} %>
-</div>
-
-<div id="change_password_content" class="page-content">
-    <% try { %> <%- include('../../components/change_password') %> <% } catch(e) {} %>
-    <%- include('../../components/introduction') %>
-</div>
-
-<div id="logout" class="page-content">
-    <%- include('../../components/logout.ejs') %>
-</div>
-
-<div id="change_password_content" class="page-content">
-    <%- include('../../components/change_password.ejs') %>
-</div>
-
-<script src="/js/script.js"></script>
