@@ -61,6 +61,8 @@ class AdminController {
     getChangePassword = (req, res) => {
         res.render('components/change_password', {
             layout: 'layouts/management',
+            pageJS: '/js/components/change_password.js',
+            PageCSS: '/css/modules/auth/change_password.css',
             title: 'Change Password',
             role: 'admin',
             navItems: navigation.admin,

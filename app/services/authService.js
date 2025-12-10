@@ -33,7 +33,6 @@ class AuthService {
             if (!identifier || !password) {
                 throw new ValidationError('Identifier and password are required');
             }
-
             const loginType = identifyLoginType(identifier);
             let user;
 
@@ -181,14 +180,21 @@ class AuthService {
         }
     }
 
+
     // Change password (revokes all refresh tokens)
-    async changePassword({ userId, oldPassword, newPassword }) {
+    async changePassword({ userId,email, oldPassword, newPassword }) {
         try {
             if (!userId || !oldPassword || !newPassword) {
                 throw new ValidationError('All fields are required');
             }
             if (newPassword.length < 10) {
                 throw new ValidationError('New password must be at least 10 characters long');
+            }
+            const submittedEmail = email ? email.toLowerCase() : null;
+            const userEmail = user.email ? user.email.toLowerCase() : null;
+
+            if (!submittedEmail || userEmail !== submittedEmail) {
+                throw new UnauthorizedError("Email is not correct.");
             }
 
             const user = await this.userRepository.findById(userId);

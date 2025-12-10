@@ -61,9 +61,9 @@ module.exports = async (req, res, next) => {
                 JOIN Roles r ON rp.role_id = r.role_id
                 JOIN UserRoles ur ON r.role_id = ur.role_id
                 WHERE ur.user_id = :uid
-                  AND ur.is_active = true
-                  AND r.is_active = true
-                  AND p.is_active = true
+                    AND ur.is_active = true
+                    AND r.is_active = true
+                    AND p.is_active = true
                 `,
                 {
                     replacements: { uid: userId },
@@ -81,7 +81,7 @@ module.exports = async (req, res, next) => {
                                 attributes: ['department_id', 'department_code', 'department_name'],
                             },
                         ],
-                  })
+                })
                 : null,
 
             db.Students
@@ -94,7 +94,7 @@ module.exports = async (req, res, next) => {
                                 attributes: ['major_id', 'major_code', 'major_name', 'department_id'],
                             },
                         ],
-                  })
+                })
                 : null,
 
             db.Admins ? db.Admins.findOne({ where: { user_id: userId } }) : null,
@@ -109,7 +109,7 @@ module.exports = async (req, res, next) => {
                                 attributes: ['department_id', 'department_code', 'department_name'],
                             },
                         ],
-                  })
+                })
                 : null,
         ]);
 
@@ -153,8 +153,8 @@ module.exports = async (req, res, next) => {
             FROM Roles r
             JOIN UserRoles ur ON r.role_id = ur.role_id
             WHERE ur.user_id = :uid
-              AND ur.is_active = true
-              AND r.is_active = true
+                AND ur.is_active = true
+                AND r.is_active = true
             `,
             {
                 replacements: { uid: userId },

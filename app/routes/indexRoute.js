@@ -16,6 +16,5 @@ module.exports = function registerRoutes(app){
     app.use("/lecturer", lecturerRouter);
     app.use('/api/schedules', scheduleRouter);
     app.use('/classes', studentClassRoute);
-
     app.use("/", userRouter);
 };
