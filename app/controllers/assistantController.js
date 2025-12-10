@@ -38,7 +38,7 @@ class AssistantController {
     }
 
     getClass = (req, res) => {
-        res.render('management/assistant/class', {
+        res.render('management/assistant/classes', {
             layout: 'layouts/management',
             title: 'Class Manage',
             role: 'assistant',

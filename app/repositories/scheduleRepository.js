@@ -19,10 +19,22 @@ class ScheduleRepository {
     }
   }
 
-  async getAllClassesSimple() {
+  async getAllClassesSimple(filters = {}) {
     try {
+      const { departmentId } = filters;
+      const includeOptions = [];
+      if (departmentId) {
+          includeOptions.push({
+              model: db.Courses,
+              as: 'course', 
+              attributes: [], 
+              where: { department_id: departmentId },
+              required: true 
+          });
+      }
       return await db.Classes.findAll({
         attributes: ['class_id', 'class_code', 'class_name'],
+        include: includeOptions,
         where: {},
         order: [['class_code', 'ASC']]
       });
@@ -63,8 +75,10 @@ class ScheduleRepository {
         where: whereClause,
         attributes: ['schedule_id', 'class_id', 'start_time', 'end_time', 'cancelled_dates'],
         include: [
-            { model: db.Classes, as: 'class', attributes: ['class_code', 'class_name'] }
-        ]
+            { model: db.Classes, 
+              as: 'class', 
+              attributes: ['class_code', 'class_name'] 
+            }]
       });
     } catch (error) {
       throw new Error(`Repository Error - findConflict: ${error.message}`);
@@ -80,6 +94,7 @@ class ScheduleRepository {
         courseWhere = {},
         studentId = null,
         lecturerId = null,
+        departmentId = null,
         order = [['day_of_week', 'ASC'], ['start_time', 'ASC']]
       } = filters;
 
@@ -87,7 +102,8 @@ class ScheduleRepository {
           classWhere, 
           courseWhere, 
           studentId,
-          lecturerId
+          lecturerId,
+          departmentId
       });
 
       return await db.Schedules.findAll({
@@ -136,7 +152,7 @@ class ScheduleRepository {
   // Find schedules by month/year
   async findByMonthYear(month, year, options = {}) {
     try {
-      const { includeInactive = false, studentId, lecturerId } = options;
+      const { includeInactive = false, studentId, lecturerId, departmentId } = options;
 
       const scheduleWhere = {};
       
@@ -160,7 +176,8 @@ class ScheduleRepository {
       return await this.findAll({ 
         scheduleWhere,
         studentId,
-        lecturerId
+        lecturerId,
+        departmentId
       });
     } catch (error) {
       throw new Error(`Repository Error - findByMonthYear: ${error.message}`);
@@ -190,21 +207,40 @@ class ScheduleRepository {
   }
 
   // Build include options for associations
-  _buildScheduleInclude({ classWhere, courseWhere, studentId, lecturerId } = {}) {
+  _buildScheduleInclude({ classWhere, courseWhere, studentId, lecturerId, departmentId } = {}) {
     const resolvedClassWhere = classWhere && Object.keys(classWhere).length ? classWhere : undefined;
     const resolvedCourseWhere = courseWhere && Object.keys(courseWhere).length ? courseWhere : undefined;
     
     const lecturerInclude = {
         model: db.Lecturers,
         as: "lecturer",
-        attributes: ["user_id", "lecturer_code"],
-        include: [{ model: db.Users, as: "user", attributes: ["full_name"] }],
+        attributes: ["user_id", "lecturer_code", "academic_rank", "degree"],
+        include: [{ 
+          model: db.Users, 
+          as: "user", 
+          attributes: ["full_name", "email"] }],
         required: false,
     };
     
     if (lecturerId) {
         lecturerInclude.where = { user_id: lecturerId };
         lecturerInclude.required = true; 
+    }
+
+    const courseInclude = {
+        model: db.Courses,
+        as: "course",
+        attributes: ["course_id", "course_code", "course_name", "department_id"],
+        required: false,
+        where: resolvedCourseWhere
+    };
+
+    if (departmentId) {
+        courseInclude.where = { 
+            ...courseInclude.where, 
+            department_id: departmentId 
+        };
+        courseInclude.required = true;
     }
     
     const classInclude = {
@@ -214,13 +250,7 @@ class ScheduleRepository {
         where: resolvedClassWhere,
         required: true, 
         include: [
-          {
-            model: db.Courses,
-            as: "course",
-            attributes: ["course_id", "course_code", "course_name"],
-            where: resolvedCourseWhere,
-            required: false,
-          },
+          courseInclude,
           lecturerInclude, 
         ],
     };
