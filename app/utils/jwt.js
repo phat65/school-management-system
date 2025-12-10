@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const UnauthorizedError = require("../errors/UnauthorizedError");
 
+
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || 'secret_key_access';
 const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || 'secret_key_refresh';
 const ACCESS_TOKEN_EXP = process.env.ACCESS_TOKEN_EXP || '1h';
