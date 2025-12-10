@@ -12,7 +12,7 @@ class AssistantController {
         this.classService = ClassService;
     }
 
-    index(req, res) {
+    index = (req, res) => {
         res.render('management/assistant/index', {
             layout: 'layouts/management',
             title: 'Assistant Dashboard',
@@ -27,7 +27,7 @@ class AssistantController {
         });
     }
 
-    getSchedule(req, res) {
+    getSchedule = (req, res) => {
         res.render('management/assistant/timetable', {
             layout: 'layouts/management',
             title: 'Schedule Manage',
@@ -37,7 +37,7 @@ class AssistantController {
         });
     }
 
-    getClass(req, res) {
+    getClass = (req, res) => {
         res.render('management/assistant/class', {
             layout: 'layouts/management',
             title: 'Class Manage',
@@ -47,7 +47,7 @@ class AssistantController {
         });
     }
 
-    getLecturerPage(req, res) {
+    getLecturerPage = (req, res) => {
         res.render('management/assistant/lecturer', {
             layout: 'layouts/management',
             title: 'Lecturer Manage',
@@ -57,7 +57,7 @@ class AssistantController {
         });
     }
 
-    getStudent(req, res) {
+    getStudent = (req, res) => {
         res.render('management/assistant/student', {
             layout: 'layouts/management',
             title: 'Student Manage',
@@ -67,7 +67,7 @@ class AssistantController {
         });
     }
 
-    getGrade(req, res) {
+    getGrade = (req, res) => {
         res.render('management/assistant/grade', {
             layout: 'layouts/management',
             title: 'Grade Manage',
@@ -77,7 +77,7 @@ class AssistantController {
         });
     }
 
-    getChangePassword(req, res) {
+    getChangePassword = (req, res) => {
         res.render('components/change_password', {
             layout: 'layouts/management',
             title: 'Change Password',
@@ -87,9 +87,9 @@ class AssistantController {
         });
     }
 
-    async getLecturers(req, res) {
+    getLecturers = async (req, res) => {
         try {
-            // departmentId đã được middleware set (giữ nguyên logic cũ)
+            // departmentId đã được middleware set
             const departmentId = req.departmentId;
 
             const { page, limit, search, is_active, academic_rank } = req.query;
@@ -116,7 +116,7 @@ class AssistantController {
         }
     }
 
-    async getLecturerById(req, res) {
+    getLecturerById = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
             const departmentId = req.user?.Assistant?.department_id;
@@ -163,7 +163,7 @@ class AssistantController {
         }
     }
 
-    async getStudents(req, res) {
+    getStudents = async (req, res) => {
         try {
             const departmentId = req.user?.Assistant?.department_id;
 
@@ -209,7 +209,7 @@ class AssistantController {
         }
     }
 
-    async getStudentById(req, res) {
+    getStudentById = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
             const departmentId = req.user?.Assistant?.department_id;
@@ -251,7 +251,7 @@ class AssistantController {
         }
     }
 
-    async createStudent(req, res) {
+    createStudent = async (req, res) => {
         try {
             const departmentId = req.user?.Assistant?.department_id;
 
@@ -298,7 +298,7 @@ class AssistantController {
         }
     }
 
-    async updateStudent(req, res) {
+    updateStudent = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
             const departmentId = req.user?.Assistant?.department_id;
@@ -361,7 +361,7 @@ class AssistantController {
         }
     }
 
-    async deleteStudent(req, res) {
+    deleteStudent = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
             const departmentId = req.user?.Assistant?.department_id;
@@ -412,7 +412,7 @@ class AssistantController {
         }
     }
 
-    async getClasses(req, res) {
+    getClasses = async (req, res) => {
         try {
             const departmentId = req.user?.Assistant?.department_id;
 
@@ -459,7 +459,7 @@ class AssistantController {
         }
     }
 
-    async getClassById(req, res) {
+    getClassById = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
             const departmentId = req.user?.Assistant?.department_id;
@@ -503,7 +503,7 @@ class AssistantController {
         }
     }
 
-    async createClass(req, res) {
+    createClass = async (req, res) => {
         try {
             const departmentId = req.user?.Assistant?.department_id;
             const createdBy = req.user?.user_id;
@@ -552,7 +552,7 @@ class AssistantController {
         }
     }
 
-    async updateClass(req, res) {
+    updateClass = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
             const departmentId = req.user?.Assistant?.department_id;
@@ -615,7 +615,7 @@ class AssistantController {
         }
     }
 
-    async deleteClass(req, res) {
+    deleteClass = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
             const departmentId = req.user?.Assistant?.department_id;
@@ -666,7 +666,7 @@ class AssistantController {
         }
     }
 
-    async addStudentToClass(req, res) {
+    addStudentToClass = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
             const departmentId = req.user?.Assistant?.department_id;
@@ -729,7 +729,7 @@ class AssistantController {
         }
     }
 
-    async removeStudentFromClass(req, res) {
+    removeStudentFromClass = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
             const studentId = parseInt(req.params.studentId);
@@ -782,7 +782,7 @@ class AssistantController {
         }
     }
 
-    async getStudentsInClass(req, res) {
+    getStudentsInClass = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
             const departmentId = req.user?.Assistant?.department_id;

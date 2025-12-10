@@ -4,9 +4,12 @@ const enrollmentService = require('../services/enrollmentService');
 const classManagementService = require('../services/classService');
 
 class StudentController {
+    constructor() {
+        this.enrollmentService = enrollmentService;
+        this.classService = classManagementService;
+    }
 
-
-    index(req, res) {
+    index = (req, res) => {
         res.render('management/student/index', {
             layout: 'layouts/management',
             title: 'Student Dashboard',
@@ -22,7 +25,7 @@ class StudentController {
         });
     }
 
-    getTimetable(req, res) {
+    getTimetable = (req, res) => {
         res.render('management/student/timetable', {
             layout: 'layouts/management',
             title: 'Timetable',
@@ -32,7 +35,7 @@ class StudentController {
         });
     }
 
-    getResults(req, res) {
+    getResults = (req, res) => {
         res.render('management/student/results', {
             layout: 'layouts/management',
             title: 'Results',
@@ -42,7 +45,7 @@ class StudentController {
         });
     }
 
-    getChangePassword(req, res) {
+    getChangePassword = (req, res) => {
         res.render('components/change_password', {
             layout: 'layouts/management',
             title: 'Change Password',
@@ -52,7 +55,7 @@ class StudentController {
         });
     }
 
-    async getEnrollmentsByStudent(req, res) {
+    getEnrollmentsByStudent = async (req, res) => {
         try {
             const studentId = parseInt(req.params.studentId);
             const semesterId = req.query.semesterId ? parseInt(req.query.semesterId) : null;
@@ -71,7 +74,7 @@ class StudentController {
                 });
             }
 
-            const result = await enrollmentService.getEnrollmentsByStudent(studentId, semesterId);
+            const result = await this.enrollmentService.getEnrollmentsByStudent(studentId, semesterId);
 
             return res.status(200).json({
                 success: true,
@@ -88,7 +91,7 @@ class StudentController {
         }
     }
 
-    async getStudentClasses(req, res) {
+    getStudentClasses = async (req, res) => {
         try {
             const studentId = req.user?.user_id;
             const userRole = req.user?.role;
@@ -113,7 +116,7 @@ class StudentController {
                 enrollment_status: enrollment_status || 'enrolled',
             };
 
-            const result = await classManagementService.getClassesByStudent(studentId, options);
+            const result = await this.classService.getClassesByStudent(studentId, options);
 
             return res.status(200).json(result);
         } catch (error) {
@@ -126,7 +129,7 @@ class StudentController {
         }
     }
 
-    async getProfile(req, res) {
+    getProfile = async (req, res) => {
         try {
             const studentId = req.user?.user_id;
 
