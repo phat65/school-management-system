@@ -28,12 +28,7 @@
         <link rel="stylesheet" href="/css/modules/management/common/_home-page.css">
         <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
         <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
-        <link rel="stylesheet" href="/css/modules/auth/change_password.css">
         
-        <!--  change pasword css  -->
-        <% if (locals.pageCSS) { %>
-        <link rel="stylesheet" href="<%= pageCSS %>">
-        <% } %>
         <!-- Role-specific CSS -->
         <% if (role === 'lecturer') { %>
             <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
@@ -45,7 +40,7 @@
             <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
         <% } %>
     <% } %>
-   
+    
     <!-- Additional CSS -->
     
     <% if (locals.additionalCSS) { %>
@@ -71,18 +66,13 @@
     <script src="/js/components/notification.js"></script>
     
     <!-- Base Scripts -->
-    <!-- <script src="/js/fa-eye.js"></script> -->
+    <script src="/js/fa-eye.js"></script>
     
     <!-- Role-specific Scripts -->
     <% if (locals.role) { %>
         <script src="/js/components/role_layouts.js"></script>
     <% } %>
-
-    <!-- Page-specific Scripts -->
-    <% if (locals.pageJS) { %>
-        <script src="<%= pageJS %>"></script>
-    <% } %>
-
+    
     <!-- Additional Scripts -->
     
     <% if (locals.additionalJS) { %>

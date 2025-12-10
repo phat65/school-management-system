@@ -142,17 +142,12 @@ class AuthService {
     }
   }
 
-  async changePassword({ userId, email, oldPassword, newPassword }) {
+  async changePassword({ userId, oldPassword, newPassword }) {
         const user = await this.userRepository.findById(userId); 
         if (!user) {
             throw new NotFoundError("User not found");
         }
-        const submittedEmail = email ? email.toLowerCase() : null;
-        const userEmail = user.email ? user.email.toLowerCase() : null;
-
-        if (!submittedEmail || userEmail !== submittedEmail) {
-        throw new UnauthorizedError("Email is not correct.");
-      }
+        
         const isoldPasswordCorrect = await bcryptjs.compare(oldPassword, user.password_hash);
         if (!isoldPasswordCorrect) {
             throw new UnauthorizedError("Old password incorrect");

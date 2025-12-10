@@ -56,10 +56,8 @@ const studentController = {
         res.render('components/change_password', {
             layout: 'layouts/management',
             title: 'Change Password',
-            pageCSS: '/css/modules/auth/change_password.css',
-            pageJS: '/js/components/change_password.js',
-            role: 'student',
-            navItems: navigation.student,
+            role: 'admin',
+            navItems: navigation.admin,
             user: req.user
         });
     },
