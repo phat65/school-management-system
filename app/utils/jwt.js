@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const UnauthorizedError = require("../errors/UnauthorizedError");
 
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || "secret_key_access";
 const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || "secret_key_refresh";
@@ -23,9 +24,20 @@ exports.generateRefreshToken = (payload) => {
 };
 
 exports.verifyAccessToken = (token) => {
-  return jwt.verify(token, ACCESS_TOKEN_SECRET);
+  try{
+      return jwt.verify(token, ACCESS_TOKEN_SECRET);
+
+  }catch(err){
+    if(err.name === 'TokenExpiredError') throw err;
+      throw new UnauthorizedError('Invalid or expired access token');
+  }
 };
 
 exports.verifyRefreshToken = (token) => {
-  return jwt.verify(token, REFRESH_TOKEN_SECRET);
+  try{
+    return jwt.verify(token, REFRESH_TOKEN_SECRET);
+  }catch(err){
+    if (err.name === 'TokenExpiredError') throw err;
+    throw new UnauthorizedError('Invalid or expired refresh token');
+  }
 };

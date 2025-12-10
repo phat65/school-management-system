@@ -52,9 +52,11 @@ const lecturerController = {
     getChangePassword: (req, res) => {
         res.render('components/change_password', {
             layout: 'layouts/management',
+            pageCSS: '/css/modules/auth/change_password.css',
+            pageJS: '/js/components/change_password.js',
             title: 'Change Password',
-            role: 'admin',
-            navItems: navigation.admin,
+            role: 'lecturer',
+            navItems: navigation.lecturer,
             user: req.user
         });
     },
