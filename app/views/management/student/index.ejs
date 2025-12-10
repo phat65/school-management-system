@@ -4,7 +4,37 @@
     <%- include('../../components/news') %>
 </div>
 
-<script>
+<!-- <script>
   window.__APP__ = window.__APP__ || {};
   window.__APP__.currentStudentId = "<%= user && user.user_id ? user.user_id : '' %>";
-</script>
+</script> -->
+<div id="timetable_content" class="page-content">
+    <%- include('./timetable') %>
+    
+</div>
+
+<div id="study_result_content" class="page-content">
+    <%- include('./results') %>
+</div>
+
+<!-- <div id="announcement_content" class="page-content">
+    <%- include('../../components/announcement') %>
+</div>
+
+
+
+<div id="introduction_content" class="page-content">
+    <%- include('../../components/introduction') %>
+</div> -->
+
+<div id="logout" class="page-content">
+    <%- include('../../components/logout.ejs') %>
+</div>
+
+<div id="change_password_content" class="page-content">
+    <%- include('../../components/change_password') %>
+</div>
+<div id="question_content" class="page-content">
+    <%- include('../../components/complaint_form') %>
+</div>
+<input type="hidden" id="current-student-id" value="<%= (user && user.user_id) ? user.user_id : '3' %>">

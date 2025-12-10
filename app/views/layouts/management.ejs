@@ -4,19 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= title || 'USTH Management Portal' %></title>
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     
-    <!-- Base CSS -->
     <link rel="stylesheet" href="/css/base/reset.css">
     <link rel="stylesheet" href="/css/base/variable.css">
     
-    <!-- Component CSS -->
     <link rel="stylesheet" href="/css/components/button.css">
     <link rel="stylesheet" href="/css/components/input.css">
     <link rel="stylesheet" href="/css/components/logo.css">
     
-    <!-- Layout CSS -->
     <link rel="stylesheet" href="/css/layouts/base.css">
     
     <!-- Notification CSS -->
@@ -39,19 +36,21 @@
         <% } %>
         <!-- Role-specific CSS -->
         <% if (role === 'lecturer') { %>
-        <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
-        <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
+            <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
+            <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
         <% } else if (role === 'student') { %>
-        <link rel="stylesheet" href="/css/modules/management/student/_results.css">
+            <link rel="stylesheet" href="/css/modules/management/student/_results.css">
+            <link rel="stylesheet" href="/css/modules/management/student/_complaint.css">
         <% } else if (role === 'admin') { %>
-        <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
+            <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
         <% } %>
     <% } %>
    
     <!-- Additional CSS -->
+    
     <% if (locals.additionalCSS) { %>
         <% additionalCSS.forEach(css => { %>
-        <link rel="stylesheet" href="<%= css %>">
+            <link rel="stylesheet" href="<%= css %>">
         <% }); %>
     <% } %>
 </head>
@@ -85,10 +84,12 @@
     <% } %>
 
     <!-- Additional Scripts -->
+    
     <% if (locals.additionalJS) { %>
         <% additionalJS.forEach(js => { %>
-        <script src="<%= js %>"></script>
+            <script src="<%= js %>"></script>
         <% }); %>
     <% } %>
+
 </body>
 </html>
