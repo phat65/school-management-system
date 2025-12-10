@@ -236,11 +236,13 @@ const toggleRecurringOptions = () => {
     recurringOptions.style.display = "block";
     singleDateInfo.style.display = "none";
     effectiveFromInput.required = true;
+    effectiveToInput.required = true;
     dayOfWeekSelect.disabled = false;
   } else {
     recurringOptions.style.display = "none";
     singleDateInfo.style.display = "flex";
     effectiveFromInput.required = false;
+    effectiveToInput.required = false;
     dayOfWeekSelect.value = getDayOfWeekValue(selectedDate);
     dayOfWeekSelect.disabled = true;
     updateSelectedDateInfo();
@@ -434,7 +436,7 @@ const fetchClassOptions = async () => {
 const buildPayloadFromForm = () => {
   const isRecurring = isRecurringCheckbox.checked;
   const payload = {
-    class_id: classSelect.value ? Number(classSelect.value) : null,
+    class_id: classSelect.value,
     room: roomInput.value,
     building: buildingInput.value,
     campus: campusInput.value,
@@ -486,6 +488,12 @@ const displayScheduleDetail = (date) => {
     const isException = cancelledDates.includes(currentDateKey);
     const isEffectiveActive = schedule.is_active ? !isException : isException;
     const cardClass = isEffectiveActive ? "" : "cancelled";
+    const degree = schedule.lecturer_degree ? `${schedule.lecturer_degree}. ` : '';
+    const emailStr = schedule.lecturer_email ? ` (${schedule.lecturer_email})` : '';
+    const fullName = `${degree}${schedule.instructor_name}${emailStr}`;
+    const classDisplay = schedule.class_code 
+        ? `${schedule.class_code} - ${schedule.course_name} - ${schedule.class_name}`
+        : schedule.course_name;
 
     let statusBadge = "";
     if (!isEffectiveActive) {
@@ -556,7 +564,7 @@ const displayScheduleDetail = (date) => {
 
     schedulesHTML += `
       <div class="schedule-card ${cardClass}">
-          <h4>${schedule.course_name}${typeBadge}${recurringBadge}${statusBadge}</h4>
+          <h4>${classDisplay}${typeBadge}${recurringBadge}${statusBadge}</h4>
           <div class="schedule-info">
               <div class="info-item">
                   <i class="fa-regular fa-clock"></i>
@@ -568,11 +576,11 @@ const displayScheduleDetail = (date) => {
               </div>
               <div class="info-item">
                   <i class="fa-solid fa-user"></i>
-                  <span>${schedule.instructor_name}</span>
+                  <span>${fullName}</span>
               </div>
               
               ${schedule.notes ? `
-              <div class="info-item" style="color: #555; font-style: italic; align-items: flex-start;">
+              <div class="info-item">
                   <i class="fa-regular fa-note-sticky" style="margin-top: 3px;"></i>
                   <span>${schedule.notes}</span>
               </div>
@@ -581,7 +589,7 @@ const displayScheduleDetail = (date) => {
               ${isRecurring ? `
               <div class="info-item" style="color: #9C27B0;">
                   <i class="fa-solid fa-calendar-days"></i>
-                  <span>From ${schedule.effective_from} ${schedule.effective_to ? "to " + schedule.effective_to : "(ongoing)"}</span>
+                  <span>${schedule.effective_from} --> ${schedule.effective_to}</span>
               </div>
               ` : ""}
           </div>

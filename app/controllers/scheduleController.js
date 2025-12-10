@@ -46,6 +46,12 @@ class ScheduleController {
         else if (req.user.Lecturer) {
           filters.lecturerId = req.user.Lecturer.user_id || req.user.user_id;
         }
+        else if (req.user.Assistant) {
+          const deptId = req.user.Assistant.department_id;
+          if (deptId) {
+              filters.departmentId = deptId;
+          } 
+        }
       } else {
         if (req.query.studentId) filters.studentId = req.query.studentId;
         if (req.query.lecturerId) filters.lecturerId = req.query.lecturerId;
@@ -105,7 +111,14 @@ class ScheduleController {
 
   getClassOptions = async (req, res, next) => {
     try {
-      const result = await this.service.getClassOptions();
+      const filters = {};
+      if (req.user && req.user.Assistant) {
+          const deptId = req.user.Assistant.department_id;
+          if (deptId) {
+              filters.departmentId = deptId;
+          }
+      }
+      const result = await this.service.getClassOptions(filters);
       return res.json({
         status: 'success',
         data: result.data

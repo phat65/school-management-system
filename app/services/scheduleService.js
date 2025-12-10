@@ -19,7 +19,7 @@ class ScheduleService {
    */
   async getSchedules(filters = {}) {
     try {
-      const { month, year, classCode, classId, courseCode, semesterId, includeInactive, studentId, lecturerId } = filters;
+      const { month, year, classCode, classId, courseCode, semesterId, includeInactive, studentId, lecturerId, departmentId } = filters;
 
       const scheduleWhere = {};
       const classWhere = {};
@@ -48,7 +48,8 @@ class ScheduleService {
         const schedules = await this.repository.findByMonthYear(numericMonth, numericYear, { 
           includeInactive: includeInactive === 'true',
           studentId: studentId,
-          lecturerId: lecturerId
+          lecturerId: lecturerId,
+          departmentId: departmentId
         });
 
         // Apply additional filters
@@ -103,8 +104,9 @@ class ScheduleService {
         scheduleWhere,
         classWhere,
         courseWhere,
-        studentId: studentId,
-        lecturerId: lecturerId
+        studentId,
+        lecturerId,
+        departmentId
       });
 
       return {
@@ -158,9 +160,9 @@ class ScheduleService {
   /**
    * Get class options for dropdown
    */
-  async getClassOptions() {
+  async getClassOptions(filters = {}) {
     try {
-      const classes = await this.repository.getAllClassesSimple();
+      const classes = await this.repository.getAllClassesSimple(filters);
       return {
         success: true,
         data: classes
@@ -624,6 +626,9 @@ class ScheduleService {
       is_active: schedule.is_active,
       is_online: schedule.is_online,
       online_meeting_url: schedule.online_meeting_url,
+      lecturer_rank: lecturerData.academic_rank || '', 
+      lecturer_degree: lecturerData.degree || '',
+      lecturer_email: lecturerUser.email || '',
       instructor_name: instructorName,
       notes: schedule.notes,
       cancelled_dates: schedule.cancelled_dates || [],

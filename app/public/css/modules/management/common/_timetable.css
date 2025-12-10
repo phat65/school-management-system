@@ -474,6 +474,7 @@ body.sidebar-collapsed .main-container {
     flex-direction: column;
     max-height: 85vh;
     border: 1px solid var(--border-color);
+    overflow: hidden;
 }
 
 .modal-header {
@@ -516,6 +517,17 @@ body.sidebar-collapsed .main-container {
 .modal-body {
     padding: 25px;
     overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
 }
 
 .modal-footer {
@@ -649,6 +661,14 @@ body.sidebar-collapsed .main-container {
 #actionAllDays:hover {
     background: #ebebeb;
     border-color: #ccc;
+}
+
+#scheduleForm {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 /* Animations */
