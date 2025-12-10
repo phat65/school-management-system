@@ -9,11 +9,13 @@ class ScheduleController {
   }
 
   getAssistantTimetable = (req, res) => {
+    const assistantDeptId = (req.user && req.user.Assistant) ? req.user.Assistant.department_id : null;
     res.render('management/assistant/timetable', {
       layout: 'layouts/management',
       title: 'Timetable Management - Assistant',
       role: 'assistant',
-      navItems: navigation.assistant
+      navItems: navigation.assistant,
+      userDeptId: assistantDeptId
     });
   };
 
@@ -45,6 +47,8 @@ class ScheduleController {
         }
         else if (req.user.Lecturer) {
           filters.lecturerId = req.user.Lecturer.user_id || req.user.user_id;
+        }
+        else if (req.user.Assistant) {
         }
       } else {
         if (req.query.studentId) filters.studentId = req.query.studentId;
@@ -105,7 +109,14 @@ class ScheduleController {
 
   getClassOptions = async (req, res, next) => {
     try {
-      const result = await this.service.getClassOptions();
+      const filters = {};
+      if (req.user && req.user.Assistant) {
+          const deptId = req.user.Assistant.department_id;
+          if (deptId) {
+              filters.departmentId = deptId;
+          }
+      }
+      const result = await this.service.getClassOptions(filters);
       return res.json({
         status: 'success',
         data: result.data
