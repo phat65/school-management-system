@@ -613,6 +613,7 @@ class ScheduleService {
       course_id: courseData.course_id || null,
       course_code: courseData.course_code || null,
       course_name: courseData.course_name || classData.class_name || "Untitled class",
+      department_id: courseData.department_id || null,
       semester_id: classData.semester_id || null,
       day_of_week: schedule.day_of_week,
       start_time: schedule.start_time,

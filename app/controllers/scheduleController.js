@@ -9,11 +9,13 @@ class ScheduleController {
   }
 
   getAssistantTimetable = (req, res) => {
+    const assistantDeptId = (req.user && req.user.Assistant) ? req.user.Assistant.department_id : null;
     res.render('management/assistant/timetable', {
       layout: 'layouts/management',
       title: 'Timetable Management - Assistant',
       role: 'assistant',
-      navItems: navigation.assistant
+      navItems: navigation.assistant,
+      userDeptId: assistantDeptId
     });
   };
 
@@ -47,10 +49,6 @@ class ScheduleController {
           filters.lecturerId = req.user.Lecturer.user_id || req.user.user_id;
         }
         else if (req.user.Assistant) {
-          const deptId = req.user.Assistant.department_id;
-          if (deptId) {
-              filters.departmentId = deptId;
-          } 
         }
       } else {
         if (req.query.studentId) filters.studentId = req.query.studentId;

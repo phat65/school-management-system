@@ -499,7 +499,7 @@ const displayScheduleDetail = (date) => {
     if (!isEffectiveActive) {
       statusBadge = '<span class="cancelled-badge">CANCELLED</span>';
     } else if (!schedule.is_active && isException) {
-      statusBadge = '<span class="type-badge" style="background: #4CAF50;">RESTORED</span>';
+      statusBadge = '<span class="restored-badge">RESTORED</span>';
     }
 
     const timeDisplay = `${schedule.start_time.substring(0, 5)} - ${schedule.end_time.substring(0, 5)}`;
@@ -507,7 +507,7 @@ const displayScheduleDetail = (date) => {
 
     const isOnline = schedule.is_online && schedule.online_meeting_url;
     const locationOrOnlineDisplay = isOnline ?
-      `<a href="${schedule.online_meeting_url}" target="_blank" style="color: #2196F3; text-decoration: none;">${schedule.online_meeting_url}</a> <span style="background: #4CAF50; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 5px;">ONLINE</span>` :
+      `<a href="${schedule.online_meeting_url}" target="_blank" class="online-meeting-link">${schedule.online_meeting_url}</a> <span class="online-badge">ONLINE</span>` :
       locationDisplay;
 
     const typeLabels = {
@@ -521,44 +521,52 @@ const displayScheduleDetail = (date) => {
 
     const isRecurring = !(schedule.effective_from && schedule.effective_to && schedule.effective_from === schedule.effective_to);
     const recurringBadge = isRecurring ?
-      '<span style="background: #9C27B0; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; margin-left: 8px;"><i class="fa-solid fa-repeat"></i> Recurring</span>' :
+      '<span class="recurring-badge"><i class="fa-solid fa-repeat"></i> Recurring</span>' :
       "";
 
     let actionButtons = '';
 
     if (IS_ASSISTANT) {
-      if (isRecurring) {
-        actionButtons = `
-          <button class="btn-edit" onclick="handleEditRecurring(${schedule.schedule_id}, '${currentDateKey}')">
-            <i class="fa-solid fa-pen"></i> Edit
-          </button>
-          
-          <button class="${isEffectiveActive ? 'btn-cancel-schedule' : 'btn-restore'}" 
-                  onclick="handleCancelRecurring(${schedule.schedule_id}, '${currentDateKey}')">
-            ${isEffectiveActive 
-              ? '<i class="fa-solid fa-ban"></i> Cancel' 
-              : '<i class="fa-solid fa-rotate-left"></i> Restore'}
-          </button>
-          
-          <button class="btn-delete" onclick="handleDeleteRecurring(${schedule.schedule_id}, '${currentDateKey}')">
-            <i class="fa-solid fa-trash"></i> Delete
-          </button>
-        `;
-      } else {
-        actionButtons = `
-          <button class="btn-edit" onclick="handleEditSchedule(${schedule.schedule_id})">
-            <i class="fa-solid fa-pen"></i> Edit
-          </button>
-          <button class="${schedule.is_active ? 'btn-cancel-schedule' : 'btn-restore'}" 
-                  onclick="handleToggleSchedule(${schedule.schedule_id})">
-            ${schedule.is_active 
-              ? '<i class="fa-solid fa-ban"></i> Cancel' 
-              : '<i class="fa-solid fa-rotate-left"></i> Restore'}
-          </button>
-          <button class="btn-delete" onclick="handleDeleteSchedule(${schedule.schedule_id})">
-            <i class="fa-solid fa-trash"></i> Delete
-          </button>
-        `;
+      // Lấy ID khoa của user (từ biến global)
+      const myDeptId = window.MY_DEPT_ID;
+      // Lấy ID khoa của lịch (từ API)
+      const scheduleDeptId = schedule.department_id;
+      // So sánh: Nếu không có khoa (lịch rác) hoặc KHÁC khoa -> Chỉ xem
+      const canEdit = myDeptId && scheduleDeptId && (myDeptId === scheduleDeptId);
+      if (canEdit) {
+        if (isRecurring) {
+          actionButtons = `
+            <button class="btn-edit" onclick="handleEditRecurring(${schedule.schedule_id}, '${currentDateKey}')">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            
+            <button class="${isEffectiveActive ? 'btn-cancel-schedule' : 'btn-restore'}" 
+                    onclick="handleCancelRecurring(${schedule.schedule_id}, '${currentDateKey}')">
+              ${isEffectiveActive 
+                ? '<i class="fa-solid fa-ban"></i> Cancel' 
+                : '<i class="fa-solid fa-rotate-left"></i> Restore'}
+            </button>
+            
+            <button class="btn-delete" onclick="handleDeleteRecurring(${schedule.schedule_id}, '${currentDateKey}')">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          `;
+        } else {
+          actionButtons = `
+            <button class="btn-edit" onclick="handleEditSchedule(${schedule.schedule_id})">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button class="${schedule.is_active ? 'btn-cancel-schedule' : 'btn-restore'}" 
+                    onclick="handleToggleSchedule(${schedule.schedule_id})">
+              ${schedule.is_active 
+                ? '<i class="fa-solid fa-ban"></i> Cancel' 
+                : '<i class="fa-solid fa-rotate-left"></i> Restore'}
+            </button>
+            <button class="btn-delete" onclick="handleDeleteSchedule(${schedule.schedule_id})">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          `;
+        }
       }
     }
 
@@ -587,7 +595,7 @@ const displayScheduleDetail = (date) => {
               ` : ""}
 
               ${isRecurring ? `
-              <div class="info-item" style="color: #9C27B0;">
+              <div class="info-item date-range-info">
                   <i class="fa-solid fa-calendar-days"></i>
                   <span>${schedule.effective_from} --> ${schedule.effective_to}</span>
               </div>
