@@ -61,9 +61,10 @@
     <main class="main-content">
         <%- include('../partials/header', { user: locals.user || {} }) %>
         <%- body %>
+        <%- include('../partials/footer') %>
     </main>
 
-    <%- include('../partials/footer') %>
+    
     
     <!-- Notification JS -->
     <script src="/js/components/notification.js"></script>

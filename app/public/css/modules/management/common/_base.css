@@ -1,28 +1,91 @@
-body {
-    margin: 0;
+/* ==========================================================================
+   1. RESET & GLOBAL STYLES
+   ========================================================================== */
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+    height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: #f9f9f9;
+    background-color: #f5f7fa; /* Màu nền xám nhẹ chuẩn dashboard */
     overflow-x: hidden;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   2. MAIN CONTENT LAYOUT (KHUNG SƯỜN CHÍNH)
+   ========================================================================== */
+
+.main-content {
+    /* --- BỐ CỤC FLEXBOX (Bắt buộc để Footer dính đáy) --- */
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-}
-
-.main-content {
-    margin-left: 250px !important;
-    width: calc(100% - 250px) !important;
-    padding: 20px;
-    box-sizing: border-box;
-    display: block;
+    
+    /* --- XỬ LÝ SIDEBAR --- */
+    margin-left: 250px; 
+    transition: margin-left 0.3s ease;
+    
+    /* --- QUAN TRỌNG: KHÔNG ĐƯỢC CÓ PADDING Ở ĐÂY --- */
+    /* Nếu để padding ở đây, Footer sẽ bị hở trắng xung quanh */
+    padding: 0 !important; 
+    
     position: relative;
-    transition: all 0.3s ease;
-    flex: 1;
+    width: calc(100% - 250px);
 }
 
+/* Xử lý khi thu nhỏ Sidebar */
 body.sidebar-collapsed .main-content {
-    margin-left: 80px !important;
-    width: calc(100% - 80px) !important;
+    margin-left: 70px !important;
+    width: calc(100% - 70px) !important;
 }
+
+/* ==========================================================================
+   3. XỬ LÝ NỘI DUNG (FIX LỖI TRANG CHỦ BỊ DÍNH LỀ)
+   ========================================================================== */
+
+/* Logic: Chọn tất cả các phần tử con trực tiếp của Main Content 
+   (Trừ Header và Footer) để thêm khoảng cách (Margin) cho đẹp.
+*/
+.main-content > *:not(header):not(.main-footer):not(.main-header) {
+    /* Tạo khoảng cách 20px xung quanh các khối nội dung (Banner, Bảng...) */
+    margin-left: 20px;
+    margin-right: 20px;
+    width: auto; /* Để margin hoạt động đúng */
+}
+
+/* Riêng phần tử đầu tiên của nội dung (thường là banner hoặc tiêu đề) cần cách Header ra */
+.main-content > *:not(header):not(.main-footer):not(.main-header):first-of-type {
+    margin-top: 20px;
+}
+
+/* Phần tử cuối cùng của nội dung cần cách Footer ra */
+.main-content > *:not(header):not(.main-footer):not(.main-header):last-of-type {
+    margin-bottom: 20px;
+}
+
+/* Đảm bảo Header và Footer luôn full màn hình */
+header, .main-header, .main-footer {
+    width: 100% !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+}
+
+/* Phần nội dung ở giữa phải giãn ra để đẩy Footer xuống đáy */
+.main-content > *:not(header):not(.main-footer) {
+    flex-grow: 1; 
+    /* Lưu ý: flex-grow này giúp đẩy footer, nhưng nếu có nhiều thẻ div con 
+       thì có thể cần wrapper. Tuy nhiên với cấu trúc hiện tại vẫn ổn. */
+}
+
+
+/* ==========================================================================
+   4. CÁC COMPONENT CHUNG (Button, Colors, Table...)
+   (Giữ nguyên code cũ của bạn ở dưới đây)
+   ========================================================================== */
 
 .btn {
     display: inline-block;
@@ -33,6 +96,7 @@ body.sidebar-collapsed .main-content {
     font-size: 0.9rem;
     border: 2px solid transparent;
     transition: all 0.3s ease;
+    cursor: pointer;
 }
 
 .btn-primary {
@@ -58,6 +122,7 @@ body.sidebar-collapsed .main-content {
     transform: translateY(-2px);
 }
 
+/* Màu sắc tiện ích */
 .icon-blue { background-color: #4A90E2; }
 .icon-red { background-color: #FF5A60; }
 .icon-green { background-color: #34D399; }
@@ -68,6 +133,7 @@ body.sidebar-collapsed .main-content {
 .text-green { color: #34D399; }
 .text-pink { color: #F472B6; }
 
+/* Style cho bảng điểm/học kỳ (Semester) */
 .semester-block {
     background-color: #ffffff;
     border-radius: 12px;
@@ -131,4 +197,18 @@ body.sidebar-collapsed .main-content {
 
 .grade-list strong {
     color: #000;
+}
+
+/* Responsive cho Mobile */
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+    
+    
+    .main-content > *:not(header):not(.main-footer) {
+        margin-left: 10px;
+        margin-right: 10px;
+    }
 }
