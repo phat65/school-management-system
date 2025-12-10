@@ -38,63 +38,60 @@
             <link rel="stylesheet" href="<%= pageCSS %>">
             <% } %>
                 <!-- Role-specific CSS -->
-                <% if (role==='lecturer' ) { %>
-                    <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
-                    <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
-                    <% } else if (role==='student' ) { %>
-                        <link rel="stylesheet" href="/css/modules/management/student/_results.css">
-                        <link rel="stylesheet" href="/css/modules/management/student/_complaint.css">
-                        <% } else if (role==='admin' ) { %>
-                            <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
-                            <% } %>
-                                <% } %>
-
-                                    <!-- Additional CSS -->
-
-                                    <% if (locals.additionalCSS) { %>
-                                        <% additionalCSS.forEach(css=> { %>
-                                            <link rel="stylesheet" href="<%= css %>">
-                                            <% }); %>
-                                                <% } %>
+            <% if (role==='lecturer' ) { %>
+                <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
+                <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
+            <% } else if (role==='student' ) { %>
+                <link rel="stylesheet" href="/css/modules/management/student/_results.css">
+                <link rel="stylesheet" href="/css/modules/management/student/_complaint.css">
+            <% } else if (role==='admin' ) { %>
+                <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
+            <% } %>
+        <% } %>
+        <!-- Additional CSS -->
+        <% if (locals.additionalCSS) { %>
+            <% additionalCSS.forEach(css=> { %>
+                <link rel="stylesheet" href="<%= css %>">
+                <% }); %>
+            <% } %>
 </head>
 
 <body>
-    <!-- Flash messages container -->
     <%- include('../shared/notification') %>
 
-        <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
+    <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
 
-            <main class="main-content">
-                <%- include('../partials/header', { user: locals.user || {} }) %>
-                    <%- body %>
-            </main>
+    <main class="main-content">
+        <%- include('../partials/header', { user: locals.user || {} }) %>
+        <%- body %>
+    </main>
 
-            <%- include('../partials/footer') %>
+    <%- include('../partials/footer') %>
 
-                <!-- Notification JS -->
-                <script src="/js/components/notification.js"></script>
+    <script src="/js/components/notification.js"></script>
 
-                <!-- Base Scripts -->
-                <!-- <script src="/js/fa-eye.js"></script> -->
+    <script src="/js/fa-eye.js"></script>
 
-                <!-- Role-specific Scripts -->
-                <% if (locals.role) { %>
-                    <script src="/js/components/role_layouts.js"></script>
-                    <% } %>
+    <% if (locals.role) { %>
+        <script src="/js/components/role_layouts.js"></script>
+        
+        <% if (role === 'admin') { %>
+            <script src="/js/admin-functions.js"></script>
+        <% } %>
+        <% if (role === 'assistant' || role === 'lecturer' || role === 'student') { %>
+            <script src="/js/modules/common/timetable.js"></script>
+        <% } %>
+    <% } %>
 
+    <% if (locals.pageJS) { %>
+        <script src="<%= pageJS %>"></script>
+    <% } %>
 
-                        <!-- Page-specific Scripts -->
-                        <% if (locals.pageJS) { %>
-                            <script src="<%= pageJS %>"></script>
-                            <% } %>
-                                <!-- Additional Scripts -->
-
-                                <% if (locals.additionalJS) { %>
-                                    <% additionalJS.forEach(js=> { %>
-                                        <script src="<%= js %>"></script>
-                                        <% }); %>
-                                            <% } %>
-
+    <% if (locals.additionalJS) { %>
+        <% additionalJS.forEach(js => { %>
+            <script src="<%= js %>"></script>
+        <% }); %>
+    <% } %>
 </body>
 
 </html>

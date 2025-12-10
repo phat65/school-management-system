@@ -82,10 +82,22 @@ module.exports = {
         type: Sequelize.DATE
       },
       cancelled_dates: {
-        type: Sequelize.JSON
+        type: Sequelize.JSON,
+
+        defaultValue: false,
+        allowNull: true
       },
       deleted_dates: {
-        type: Sequelize.JSON
+        type: Sequelize.JSON,
+        defaultValue: false,
+        allowNull: true,
+        defaultValue: null
+      },
+      deleted_dates: {
+        type: Sequelize.JSON,
+        allowNull: true,
+        defaultValue: null
+
       },
     });
 

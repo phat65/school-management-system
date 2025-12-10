@@ -1,10 +1,18 @@
+'use strict';
+
 const navigation = require('../config/navigation');
 const AssistantManagementService = require('../services/assistantManagementService');
 const LecturerManagementService = require('../services/lecturerManagementService');
 
-const adminController = {
-    index: (req, res) => {
-        const adminId = req.params.userId;
+class AdminController {
+    constructor() {
+        this.assistantService = AssistantManagementService;
+        this.lecturerService = LecturerManagementService;
+    }
+
+    index(req, res) {
+        const adminId = req.user ? req.user.user_id : req.params.userId;
+        
         res.render('management/admin/index', {
             layout: 'layouts/management',
             title: 'Admin Dashboard',
@@ -18,10 +26,9 @@ const adminController = {
                 id: adminId,
             }
         });
-    },
+    }
 
-    // ========== VIEW PAGES ==========
-    getDepartment: (req, res) => {
+    getDepartment(req, res) {
         res.render('management/admin/department', {
             layout: 'layouts/management',
             title: 'Manage Department',
@@ -29,9 +36,9 @@ const adminController = {
             navItems: navigation.admin,
             user: req.user
         });
-    },
+    }
 
-    getAssistant: (req, res) => {
+    getAssistant(req, res) {
         res.render('management/admin/assistant', {
             layout: 'layouts/management',
             title: 'Assistant Manage',
@@ -39,9 +46,9 @@ const adminController = {
             navItems: navigation.admin,
             user: req.user
         });
-    },
+    }
 
-    getLecturerPage: (req, res) => {
+    getLecturerPage(req, res) {
         res.render('management/admin/lecturer', {
             layout: 'layouts/management',
             title: 'Lecturer Manage',
@@ -49,9 +56,9 @@ const adminController = {
             navItems: navigation.admin,
             user: req.user
         });
-    },
+    }
 
-    getChangePassword: (req, res) => {
+    getChangePassword(req, res) {
         res.render('components/change_password', {
             layout: 'layouts/management',
             pageJS: '/js/components/change_password.js',
@@ -61,34 +68,11 @@ const adminController = {
             navItems: navigation.admin,
             user: req.user
         });
-    },
+    }
 
-    // // ========== ADMIN MANAGEMENT ==========
-    // async getAdmins(req, res) {
-    //     try {
-    //         const { page, limit, search } = req.query;
-    //         const options = {
-    //             page: parseInt(page) || 1,
-    //             limit: parseInt(limit) || 20,
-    //             search: search || null,
-    //         };
-    //         const result = await AccountManagementService.getAdmins(options);
-    
-    //         return res.status(200).json(result);
-    //     } catch (error) {
-    //         console.error('Controller Error - getAdmins:', error);
-    //         return res.status(500).json({
-    //             success: false,
-    //             message: 'Internal server error',
-    //             error: error.message
-    //         });
-    //     }
-    // },
-
-    // ASSISTANT MANAGEMENT
     async getAssistants(req, res) {
         try {
-            const { page, limit, search, department_id, is_active } = req.query;
+            const { page, limit, department_id, is_active, search } = req.query;
             const options = {
                 page: parseInt(page) || 1,
                 limit: parseInt(limit) || 20,
@@ -97,7 +81,8 @@ const adminController = {
                 is_active: is_active !== undefined ? is_active === 'true' : null
             };
             
-            const result = await AssistantManagementService.getAllAssistants(options);
+            // Call service via 'this'
+            const result = await this.assistantService.getAllAssistants(options);
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getAssistants:', error);
@@ -107,7 +92,7 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async getAssistantById(req, res) {
         try {
@@ -120,7 +105,7 @@ const adminController = {
                 });
             }
 
-            const result = await AssistantManagementService.getAssistantById(userId);
+            const result = await this.assistantService.getAssistantById(userId);
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getAssistantById:', error);
@@ -138,7 +123,7 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async createAssistant(req, res) {
         try {
@@ -151,7 +136,7 @@ const adminController = {
                 });
             }
 
-            const result = await AssistantManagementService.createAssistant(userData, assistantData);
+            const result = await this.assistantService.createAssistant(userData, assistantData);
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createAssistant:', error);
@@ -171,7 +156,7 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async updateAssistant(req, res) {
         try {
@@ -193,7 +178,7 @@ const adminController = {
                 });
             }
 
-            const result = await AssistantManagementService.updateAssistant(
+            const result = await this.assistantService.updateAssistant(
                 userId, 
                 userData, 
                 assistantData
@@ -224,7 +209,7 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async deleteAssistant(req, res) {
         try {
@@ -237,7 +222,7 @@ const adminController = {
                 });
             }
 
-            const result = await AssistantManagementService.deleteAssistant(userId);
+            const result = await this.assistantService.deleteAssistant(userId);
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteAssistant:', error);
@@ -255,9 +240,8 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
-    // LECTURER MANAGEMENT
     async getLecturers(req, res) {
         try {
             const { page, limit, search, department_id, is_active, academic_rank } = req.query;
@@ -270,7 +254,7 @@ const adminController = {
                 academic_rank: academic_rank || null
             };
             
-            const result = await LecturerManagementService.getAllLecturers(options);
+            const result = await this.lecturerService.getAllLecturers(options);
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getLecturers:', error);
@@ -280,7 +264,7 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async getLecturerById(req, res) {
         try {
@@ -293,7 +277,7 @@ const adminController = {
                 });
             }
 
-            const result = await LecturerManagementService.getLecturerById(userId);
+            const result = await this.lecturerService.getLecturerById(userId);
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getLecturerById:', error);
@@ -311,7 +295,7 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async createLecturer(req, res) {
         try {
@@ -324,7 +308,7 @@ const adminController = {
                 });
             }
 
-            const result = await LecturerManagementService.createLecturer(userData, lecturerData);
+            const result = await this.lecturerService.createLecturer(userData, lecturerData);
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createLecturer:', error);
@@ -344,7 +328,7 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async updateLecturer(req, res) {
         try {
@@ -366,7 +350,7 @@ const adminController = {
                 });
             }
 
-            const result = await LecturerManagementService.updateLecturer(
+            const result = await this.lecturerService.updateLecturer(
                 userId, 
                 userData, 
                 lecturerData
@@ -399,7 +383,7 @@ const adminController = {
                 error: error.message
             });
         }
-    },
+    }
 
     async deleteLecturer(req, res) {
         try {
@@ -412,7 +396,7 @@ const adminController = {
                 });
             }
 
-            const result = await LecturerManagementService.deleteLecturer(userId);
+            const result = await this.lecturerService.deleteLecturer(userId);
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteLecturer:', error);
@@ -439,6 +423,5 @@ const adminController = {
             });
         }
     }
-};
-
-module.exports = adminController;
+}
+module.exports = new AdminController();
