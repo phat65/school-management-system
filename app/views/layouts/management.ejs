@@ -42,6 +42,8 @@
         <link rel="stylesheet" href="/css/modules/management/student/_results.css">
         <% } else if (role === 'admin') { %>
         <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
+        <link rel="stylesheet" href="/css/modules/management/admin/_lecturer.css">
+        <link rel="stylesheet" href="/css/modules/management/admin/_assistant.css">
         <% } %>
     <% } %>
     
@@ -59,9 +61,12 @@
     <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
     
     <main class="main-content">
-        <%- include('../partials/header', { user: locals.user || {} }) %>
+    <%- include('../partials/header', { user: locals.user || {} }) %>
+    
+    <div class="page-container">
         <%- body %>
-        <%- include('../partials/footer') %>
+    </div>
+    <%- include('../partials/footer') %>
     </main>
 
     
@@ -76,7 +81,8 @@
     <% if (locals.role) { %>
         <script src="/js/components/role_layouts.js"></script>
         <% if (role === 'admin') { %>
-            <script src="/js/admin-functions.js"></script>
+            <script src="/js/modules/admin/assistant.js"></script>
+            <script src="/js/modules/admin/lecturer.js"></script>
             <% } %>
         <% if (role==='assistant' ) { %>
             <script src="/js/modules/common/timetable.js"></script>

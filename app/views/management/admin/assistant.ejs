@@ -1,1 +1,190 @@
-<h1>aaaa</h1>
+<%
+    /* ==========================================================================
+       DỮ LIỆU GIẢ LẬP (MOCK DATA)
+       Lưu ý: Format ngày sinh trong data nên để chuẩn YYYY-MM-DD để form sửa nhận diện được.
+       Khi hiển thị ra bảng, ta sẽ format lại sau.
+       ========================================================================== */
+    const assistants = [
+        { 
+            id: 1, 
+            full_name: "Trần Thị B", 
+            staff_code: "TL001", 
+            email: "b.tranthi@usth.edu.vn", 
+            dob: "1995-05-15", 
+            gender: "Nữ", 
+            phone: "0987654321", 
+            address: "123 Đường ABC, Quận 1, TP. HCM", 
+            room: "P. A1-201", 
+            department: "Công nghệ sinh học", 
+            major: "CNSH Dược học" 
+        },
+        { 
+            id: 2, 
+            full_name: "Lê Văn C", 
+            staff_code: "TL002", 
+            email: "c.levan@usth.edu.vn", 
+            dob: "1992-10-20", 
+            gender: "Nam", 
+            phone: "0123456789", 
+            address: "456 Đường XYZ, Hà Nội", 
+            room: "P. B2-305", 
+            department: "Vật lý kỹ thuật", 
+            major: "Vật lý Năng lượng" 
+        },
+        { 
+            id: 3, 
+            full_name: "Phạm Thị D", 
+            staff_code: "TL003", 
+            email: "d.phamthi@usth.edu.vn", 
+            dob: "1998-03-01", 
+            gender: "Nữ", 
+            phone: "0912345678", 
+            address: "789 Đường DEF, Đà Nẵng", 
+            room: "P. C1-112", 
+            department: "Hóa học", 
+            major: "Hóa học Phân tích" 
+        }
+    ];
+
+    // Helper function để format ngày ra bảng (YYYY-MM-DD -> DD/MM/YYYY)
+    function formatDateView(dateString) {
+        if(!dateString) return '';
+        const [year, month, day] = dateString.split('-');
+        return `${day}/${month}/${year}`;
+    }
+%>
+
+<div class="page-header-block">
+    <div class="header-left">
+        <h2 class="page-title">Danh sách trợ lý khoa</h2>
+    </div>
+    <div class="header-right">
+        <button onclick="openAssistantModal('add')" class="btn-primary-add">
+            <i class="fa-solid fa-plus"></i> Thêm mới
+        </button>
+    </div>
+</div>
+
+<div class="main-card mt-20">
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Họ và tên</th>
+                    <th>Mã trợ lý</th>
+                    <th>Email</th>
+                    <th>Ngày sinh</th>
+                    <th>Giới tính</th>
+                    <th>Số điện thoại</th>
+                    <th>Địa chỉ</th>
+                    <th>Phòng</th>
+                    <th>Khoa</th>
+                    <th>Chuyên ngành</th>
+                    <th class="text-end" style="min-width: 80px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (assistants && assistants.length > 0) { %>
+                    <% assistants.forEach(function(item) { %>
+                    <tr>
+                        <td class="fw-bold"><%= item.full_name %></td>
+                        <td><span class="code-badge"><%= item.staff_code %></span></td>
+                        <td><%= item.email %></td>
+                        <td><%= formatDateView(item.dob) %></td> <td><%= item.gender %></td>
+                        <td><%= item.phone %></td>
+                        <td class="truncate-cell" title="<%= item.address %>"><%= item.address %></td>
+                        <td><%= item.room %></td>
+                        <td><%= item.department %></td>
+                        <td><%= item.major %></td>
+                        
+                        <td class="text-end">
+                            <a href="javascript:void(0)" class="action-link" 
+   onclick='openAssistantModal("edit", <%- JSON.stringify(item) %>)'> Sửa
+</a>
+                        </td>
+                    </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr><td colspan="11" class="text-center">Chưa có dữ liệu.</td></tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="assistantModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal-btn" onclick="closeAssistantModal()">&times;</span>
+        
+        <h3 id="modalTitle" class="modal-title">Thêm mới trợ lý</h3>
+
+        <form id="assistantForm" action="/admin/assistants/store" method="POST">
+            <input type="hidden" id="assistantId" name="id">
+
+            <div class="form-grid-layout">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label>Họ và tên <span class="text-red">*</span></label>
+                        <input type="text" name="full_name" id="full_name" class="form-control" required placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="form-group">
+                        <label>Mã trợ lý <span class="text-red">*</span></label>
+                        <input type="text" name="staff_code" id="staff_code" class="form-control" required placeholder="TL001">
+                    </div>
+                    <div class="form-group">
+                        <label>Ngày sinh</label>
+                        <input type="date" name="dob" id="dob" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Giới tính</label>
+                        <select name="gender" id="gender" class="form-control">
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Số điện thoại</label>
+                        <input type="tel" name="phone" id="phone" class="form-control" placeholder="09xxxx">
+                    </div>
+                </div>
+
+                <div class="form-col">
+                    <div class="form-group">
+                        <label>Email <span class="text-red">*</span></label>
+                        <input type="email" name="email" id="email" class="form-control" required placeholder="example@usth.edu.vn">
+                    </div>
+                    <div class="form-group">
+                        <label>Khoa</label>
+                        <select name="department" id="department" class="form-control">
+                            <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+                            <option value="Khoa học Vật liệu">Khoa học Vật liệu</option>
+                            <option value="Công nghệ sinh học">Công nghệ sinh học</option>
+                            <option value="Hóa học">Hóa học</option>
+                            <option value="Vật lý kỹ thuật">Vật lý kỹ thuật</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Chuyên ngành</label>
+                        <input type="text" name="major" id="major" class="form-control" placeholder="VD: Khoa học dữ liệu">
+                    </div>
+                    <div class="form-group">
+                        <label>Phòng làm việc</label>
+                        <input type="text" name="room" id="room" class="form-control" placeholder="VD: P. 601">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Địa chỉ</label>
+                <input type="text" name="address" id="address" class="form-control" placeholder="Số nhà, đường, quận/huyện...">
+            </div>
+
+            <div class="modal-actions-footer">
+                <button type="button" onclick="closeAssistantModal()" class="btn-cancel">Hủy</button>
+                <button type="submit" class="btn-save">Lưu lại</button>
+            </div>
+        </form>
+    </div>
+</div>
+

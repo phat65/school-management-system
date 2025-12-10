@@ -1,0 +1,286 @@
+/* =========================================================
+   STYLES QUẢN LÝ TRỢ LÝ KHOA (ASSISTANT MANAGEMENT) - FINAL
+   ========================================================= */
+
+/* 1. Header Styles (Tiêu đề & Nút thêm) */
+.page-header-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.page-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.btn-primary-add {
+    background-color: #2F54EB;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(47, 84, 235, 0.2);
+}
+
+.btn-primary-add:hover {
+    background-color: #1d39c4;
+    transform: translateY(-1px);
+}
+
+/* 2. Table Container (Khung chứa bảng) */
+.main-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    padding: 24px;
+    border: 1px solid #edf2f7;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto; /* Cho phép cuộn ngang nếu màn hình bé */
+}
+
+/* 3. Table Base Styles */
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1300px; /* Đảm bảo bảng đủ rộng để không bị co chữ */
+}
+
+.custom-table th {
+    background-color: #f8f9fa;
+    color: #5e6e82;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 2px solid #eef2f6;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+}
+
+.custom-table td {
+    padding: 14px 12px;
+    font-size: 13px;
+    color: #2d3748;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle; /* Căn giữa theo chiều dọc */
+    line-height: 1.5;
+}
+
+/* 4. CĂN CHỈNH TỪNG CỘT (COLUMN BALANCING) - QUAN TRỌNG */
+
+/* Cột 2: Mã trợ lý (Căn giữa) */
+.custom-table th:nth-child(2),
+.custom-table td:nth-child(2) {
+    text-align: center;
+    width: 90px;
+}
+
+/* Cột 3: Email (Giới hạn độ rộng để không đẩy bảng) */
+.custom-table th:nth-child(3),
+.custom-table td:nth-child(3) {
+    width: 180px;
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Hiện dấu ... nếu dài */
+}
+
+/* Cột 4 (Ngày sinh) & Cột 5 (Giới tính) -> Căn giữa */
+.custom-table th:nth-child(4), .custom-table td:nth-child(4),
+.custom-table th:nth-child(5), .custom-table td:nth-child(5) {
+    text-align: center;
+    width: 100px;
+}
+
+/* Cột 6: Số điện thoại */
+.custom-table th:nth-child(6),
+.custom-table td:nth-child(6) {
+    width: 120px;
+}
+
+/* Cột 7: Địa chỉ (Cắt bớt nếu quá dài) */
+.custom-table th:nth-child(7),
+.custom-table td:nth-child(7) {
+    width: 200px;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Cột 9: Khoa */
+.custom-table th:nth-child(9),
+.custom-table td:nth-child(9) {
+    width: 150px;
+}
+
+/* Cột cuối: Hành động (Căn giữa tuyệt đối) */
+.custom-table th:last-child,
+.custom-table td:last-child {
+    text-align: center !important;
+    width: 100px;
+    white-space: nowrap;
+}
+
+/* 5. Utility Classes & Badges */
+.fw-bold { font-weight: 600; }
+.text-red { color: #e63946; }
+
+.code-badge {
+    background-color: #f1f5f9;
+    color: #475569;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid #e2e8f0;
+    display: inline-block;
+}
+
+/* 6. Action Buttons */
+.action-link {
+    color: #2F54EB;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.action-link:hover { 
+    color: #102693; 
+    text-decoration: underline; 
+}
+
+/* --- Style cho Modal (Giữ nguyên cho đẹp) --- */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(2px); /* Làm mờ nền sau lưng */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-content {
+    background: white;
+    width: 750px;
+    max-width: 95%;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.close-modal-btn {
+    position: absolute;
+    top: 20px; right: 25px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #94a3b8;
+    line-height: 1;
+    transition: color 0.2s;
+}
+.close-modal-btn:hover { color: #e63946; }
+
+.modal-title {
+    margin-top: 0;
+    color: #1e293b;
+    margin-bottom: 25px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 15px;
+}
+
+/* Form Styles */
+.form-grid-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.form-group { margin-bottom: 16px; }
+.form-group.full-width { grid-column: 1 / -1; }
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s;
+    background-color: #fff;
+}
+.form-control:focus {
+    border-color: #2F54EB;
+    box-shadow: 0 0 0 3px rgba(47, 84, 235, 0.1);
+    outline: none;
+}
+
+/* Footer Actions */
+.modal-actions-footer {
+    margin-top: 25px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.btn-cancel {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    padding: 9px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+.btn-cancel:hover { background: #f8fafc; border-color: #94a3b8; }
+
+.btn-save {
+    background: #2F54EB;
+    color: white;
+    border: none;
+    padding: 9px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+.btn-save:hover { background: #1d39c4; }
