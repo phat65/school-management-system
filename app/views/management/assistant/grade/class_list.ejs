@@ -1,0 +1,77 @@
+<style>
+  .wide-table td, 
+  .wide-table th {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+
+  .col-class-name {
+    width: 32%;
+  }
+
+  .col-code {
+    width: 18%;
+  }
+
+  .col-students {
+    width: 18%;
+    text-align: center;
+  }
+
+  .col-action {
+    width: 16%;
+    text-align: center;
+  }
+</style>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0 wide-table">
+
+      <thead class="table-light">
+        <tr>
+          <th style="width: 5%">No</th>
+          <th class="col-class-name">Lớp học</th>
+          <th class="col-code">Mã lớp</th>
+          <th class="col-students">Số sinh viên</th>
+          <th class="col-action">Hành động</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% classes.forEach((c, idx) => { %>
+          <tr>
+            <td><%= idx + 1 %></td>
+
+            <td class="fw-semibold">
+              <%= c.class_name %>
+              <div class="text-muted small">
+                <%= c.course?.course_name || "" %>
+              </div>
+            </td>
+
+            <td>
+              <span class="badge bg-secondary px-3 py-2">
+                <%= c.class_code || "-" %>
+              </span>
+            </td>
+
+            <td class="text-center">
+              <span class="badge bg-info text-dark px-3 py-2">
+                <%= c.student_count ?? 0 %> 
+              </span>
+            </td>
+
+            <td class="text-center">
+              <a href="/assistant/<%= c.class_id %>/grades"
+                 class="btn btn-primary btn-sm px-3 shadow-sm">
+                Nhập điểm
+              </a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+
+    </table>
+  </div>
+</div>
