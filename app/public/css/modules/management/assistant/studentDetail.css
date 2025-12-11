@@ -1,0 +1,105 @@
+    /* ====== Palette & base ====== */
+:root{
+    --bg:#f6f8fc;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --border:#e6e9f2;
+    --shadow:0 8px 24px rgba(2,6,23,.06);
+
+    --primary:#4A90E2;
+    --primary-soft:#e9f2ff;
+    --primary-strong:#1d4ed8;
+
+    --radius:14px;
+}
+
+    /* Wrapper */
+#student-detail-page{
+    padding: 32px 24px 72px;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+}
+
+    /* Title */
+#student-detail-page .page-title{
+    font-size: 38px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+    /* Container */
+#student-detail-page .student-index-container{
+    background: var(--card);
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px 26px;
+    max-width: 900px;
+}
+
+    /* Detail card */
+.detail-card{
+    padding: 20px 22px;
+    border:1px solid var(--border);
+    background:#fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.detail-card .loading{
+    font-size: 16px;
+    color: var(--muted);
+}
+
+/* Key-value layout */
+.detail-row{
+    display:flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom:1px solid var(--border);
+}
+
+.detail-row:last-child{
+    border-bottom:none;
+}
+
+.detail-label{
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.detail-value{
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Actions */
+.detail-actions{
+    margin-top: 18px;
+}
+
+.back-btn{
+    display:inline-block;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary-strong);
+    font-weight:700;
+    text-decoration:none;
+    transition:.15s;
+}
+
+.back-btn:hover{
+    background: var(--primary);
+    color:#fff;
+}
+
+/* Responsive */
+@media (max-width: 768px){
+    .detail-row{
+        flex-direction: column;
+        gap:6px;
+    }
+}

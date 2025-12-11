@@ -10,6 +10,38 @@ class AssistantController {
         this.lecturerService = LecturerManagementService;
         this.studentService = StudentDepartmentManagementService;
         this.classService = ClassService;
+
+        
+    // bind handler
+    this.index = this.index.bind(this);
+    this.getSchedule = this.getSchedule.bind(this);
+    this.getClass = this.getClass.bind(this);
+    this.getLecturerPage = this.getLecturerPage.bind(this);
+    this.getStudent = this.getStudent.bind(this);
+    this.getStudentCreatePage = this.getStudentCreatePage.bind(this);
+    this.getStudentDetailPage = this.getStudentDetailPage.bind(this);
+    this.getStudentEditPage = this.getStudentEditPage.bind(this);
+    this.getGrade = this.getGrade.bind(this);
+    this.getChangePassword = this.getChangePassword.bind(this);
+
+    this.getLecturers = this.getLecturers.bind(this);
+    this.getLecturerById = this.getLecturerById.bind(this);
+
+    this.getStudents = this.getStudents.bind(this);
+    this.getStudentById = this.getStudentById.bind(this);
+    this.createStudent = this.createStudent.bind(this);
+    this.updateStudent = this.updateStudent.bind(this);
+    this.deleteStudent = this.deleteStudent.bind(this);
+
+    this.getClasses = this.getClasses.bind(this);
+    this.getClassById = this.getClassById.bind(this);
+    this.createClass = this.createClass.bind(this);
+    this.updateClass = this.updateClass.bind(this);
+    this.deleteClass = this.deleteClass.bind(this);
+
+    this.addStudentToClass = this.addStudentToClass.bind(this);
+    this.removeStudentFromClass = this.removeStudentFromClass.bind(this);
+    this.getStudentsInClass = this.getStudentsInClass.bind(this);
     }
 
     index(req, res) {
@@ -26,6 +58,7 @@ class AssistantController {
             }
         });
     }
+
 
     getSchedule(req, res) {
         res.render('management/assistant/timetable', {
@@ -63,9 +96,50 @@ class AssistantController {
             title: 'Student Manage',
             role: 'assistant',
             navItems: navigation.assistant,
+            PageCSS: '/css/modules/management/assistant/studentmanage.css',
+            PageJS: '/js/modules/assistant/studentmanage.js',
             user: req.user
         });
     }
+
+    getStudentCreatePage(req, res) {
+    res.render('management/assistant/student_create', {
+        layout: 'layouts/management',
+        title: 'Create Student',
+        role: 'assistant',
+        navItems: navigation.assistant,
+        PageCSS: '/css/modules/management/assistant/studentCreate.css',
+        PageJS: '/js/modules/assistant/studentCreate.js',
+        user: req.user
+        });
+}
+
+  // ====== STUDENT - DETAIL VIEW ======
+getStudentDetailPage(req, res) {
+    res.render('management/assistant/student_detail', {
+        layout: 'layouts/management',
+        title: 'Student Detail',
+        role: 'assistant',
+        navItems: navigation.assistant,
+        PageJS: '/js/modules/assistant/studentDetail.js',
+        PageCSS: '/css/modules/management/assistant/studentDetail.css',
+        user: req.user
+        });
+  }
+
+  // ====== STUDENT - EDIT VIEW ======
+  getStudentEditPage(req, res) {
+    res.render('management/assistant/student_edit', {
+        layout: 'layouts/management',
+        title: 'Edit Student',
+        role: 'assistant',
+        navItems: navigation.assistant,
+        PageCSS: '/css/modules/management/assistant/studentEdit.css',
+        PageJS: '/js/modules/assistant/studentEdit.js',
+        user: req.user
+        });
+  }
+  
 
     getGrade(req, res) {
         res.render('management/assistant/grade', {
@@ -81,7 +155,7 @@ class AssistantController {
         res.render('components/change_password', {
             layout: 'layouts/management',
             title: 'Change Password',
-            pageJS: '/js/components/change_password.js',
+            PageJS: '/js/components/change_password.js',
             PageCSS: '/css/modules/auth/change_password.css',
             role: 'assistant',
             navItems: navigation.assistant,
@@ -168,6 +242,7 @@ class AssistantController {
     async getStudents(req, res) {
         try {
             const departmentId = req.user?.Assistant?.department_id;
+    
 
             if (!departmentId) {
                 return res.status(403).json({
@@ -181,6 +256,7 @@ class AssistantController {
                 limit, 
                 search, 
                 major_id, 
+                major_code,
                 admission_year, 
                 student_status,
                 is_active 
@@ -191,6 +267,7 @@ class AssistantController {
                 limit: parseInt(limit) || 20,
                 search: search || null,
                 major_id: major_id ? parseInt(major_id) : null,
+                major_code: major_code || null,                       
                 admission_year: admission_year ? parseInt(admission_year) : null,
                 student_status: student_status || null,
                 is_active: is_active !== undefined ? is_active === 'true' : null

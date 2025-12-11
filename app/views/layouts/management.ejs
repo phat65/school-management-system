@@ -10,17 +10,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 
+    <!-- Base CSS -->
     <link rel="stylesheet" href="/css/base/reset.css">
     <link rel="stylesheet" href="/css/base/variable.css">
-
     <link rel="stylesheet" href="/css/components/button.css">
     <link rel="stylesheet" href="/css/components/input.css">
     <link rel="stylesheet" href="/css/components/logo.css">
-
     <link rel="stylesheet" href="/css/layouts/base.css">
-
-    <!-- Notification CSS -->
-    <link rel="stylesheet" href="/css/components/notification.css">
+    <!-- <link rel="stylesheet" href="/css/components/notification.css"> -->
 
     <!-- Management Common CSS -->
     <% if (locals.role) { %>
@@ -31,13 +28,10 @@
         <link rel="stylesheet" href="/css/modules/management/common/_home-page.css">
         <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
         <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
-        <link rel="stylesheet" href="/css/modules/auth/change_password.css">
         <link rel="stylesheet" href="/css/modules/management/common/_timetable.css">
-        <!--  change pasword css  -->
-        <% if (locals.pageCSS) { %>
-            <link rel="stylesheet" href="<%= pageCSS %>">
-            <% } %>
-                <!-- Role-specific CSS -->
+        <!-- <link rel="stylesheet" href="/css/modules/auth/change_password.css"> -->
+
+        <!-- Role-specific CSS -->
             <% if (role==='lecturer' ) { %>
                 <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
                 <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
@@ -48,17 +42,49 @@
                 <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
             <% } %>
         <% } %>
-        <!-- Additional CSS -->
-        <% if (locals.additionalCSS) { %>
-            <% additionalCSS.forEach(css=> { %>
-                <link rel="stylesheet" href="<%= css %>">
-                <% }); %>
+
+        <!-- Page-specific CSS (string hoặc array) -->
+            <!-- <% if (typeof PageCSS !== 'undefined') { %>
+                <% if (Array.isArray(PageCSS)) { PageCSS.forEach(href => { %>
+                <link rel="stylesheet" href="<%= href %>">
+                <% }) } else { %>
+                <link rel="stylesheet" href="<%= PageCSS %>">
             <% } %>
+        <% } %> -->
+        <% if (typeof PageCSS !== 'undefined') { %>
+        <% if (Array.isArray(PageCSS)) { %>
+            <% PageCSS.forEach(href => { %>
+                <link rel="stylesheet" href="<%= href %>">?v=<%= Date.now() %>
+            <% }) %>
+        <% } else { %>
+            <link rel="stylesheet" href="<%= PageCSS %>">
+        <% } %>
+    <% } %>
+
+
+        <!-- Additional CSS -->
+            <!-- <% if (locals.additionalCSS) { %>
+                <% additionalCSS.forEach(css=> { %>
+                    <link rel="stylesheet" href="<%= css %>">
+            <% }); %>
+        <% } %> -->
+        <!--  change pasword css  -->
+            <!-- <% if (locals.pageCSS) { %>
+                <link rel="stylesheet" href="<%= pageCSS %>">
+            <% } %> -->
+        <!-- Student Page CSS in assistant -->
+        <!-- <% if (typeof StudentPageCSS !== 'undefined') { %>
+            <% if (Array.isArray(StudentPageCSS)) { StudentPageCSS.forEach(css => { %>
+                <link rel="stylesheet" href="<%= css %>">
+            <% }) } else { %>
+                <link rel="stylesheet" href="<%= StudentPageCSS %>">
+            <% } %>
+        <% } %> -->
+
 </head>
 
 <body>
     <%- include('../shared/notification') %>
-
     <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
 
     <main class="main-content">
@@ -68,9 +94,9 @@
 
     <%- include('../partials/footer') %>
 
-    <script src="/js/components/notification.js"></script>
-
-    <script src="/js/fa-eye.js"></script>
+    <!-- Common JS -->
+    <!-- <script src="/js/components/notification.js"></script> -->
+    <script src="/js/components/fa-eye.js"></script>
 
     <% if (locals.role) { %>
         <script src="/js/components/role_layouts.js"></script>
@@ -82,16 +108,42 @@
             <script src="/js/modules/common/timetable.js"></script>
         <% } %>
     <% } %>
-
-    <% if (locals.pageJS) { %>
-        <script src="<%= pageJS %>"></script>
+    
+     <!-- Page-specific JS (string hoặc array) -->
+    <% if (typeof PageJS !== 'undefined') { %>
+        <% if (Array.isArray(PageJS)) { PageJS.forEach(src => { %>
+        <script defer src="<%= src %>"></script>
+        <% }) } else { %>
+        <script defer src="<%= PageJS %>"></script>
+        <% } %>
     <% } %>
 
-    <% if (locals.additionalJS) { %>
-        <% additionalJS.forEach(js => { %>
-            <script src="<%= js %>"></script>
-        <% }); %>
-    <% } %>
+    <!-- Optional extras -->
+    <% if (locals.additionalJS) { additionalJS.forEach(src => { %>
+        <script defer src="<%= src %>"></script>
+    <% }) } %>
+
+    
+    <!-- change password -->
+        <!-- <% if (locals.pageJS) { %>
+            <script src="<%= pageJS %>"></script>
+        <% } %>
+
+        <% if (locals.additionalJS) { %>
+            <% additionalJS.forEach(js => { %>
+                <script src="<%= js %>"></script>
+            <% }); %>
+        <% } %> -->
+
+    <!-- Student Page JS in assistant -->
+        <!-- <% if (typeof StudentPageJS !== 'undefined') { %>
+            <% if (Array.isArray(StudentPageJS)) { StudentPageJS.forEach(js => { %>
+                <script defer src="<%= js %>"></script>
+            <% }) } else { %>
+                <script defer src="<%= StudentPageJS %>"></script>
+            <% } %>
+        <% } %> -->
+
 </body>
 
 </html>

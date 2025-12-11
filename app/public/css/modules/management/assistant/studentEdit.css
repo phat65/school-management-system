@@ -1,0 +1,130 @@
+/* ====== Palette & base ====== */
+:root{
+    --bg:#f6f8fc;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --border:#e6e9f2;
+    --shadow:0 8px 24px rgba(2,6,23,.06);
+
+    --primary:#4A90E2;
+    --primary-weak:#e9f0ff;
+    --primary-strong:#1d4ed8;
+
+    --danger:#ef4444;
+    --radius:14px;
+}
+
+/* Wrapper */
+#student-edit-page{
+    padding: 32px 24px 72px;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+}
+
+/* Title */
+#student-edit-page .page-title{
+    font-size: 38px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+/* Container */
+#student-edit-page .student-index-container{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 24px 18px;
+    max-width: 980px;
+}
+
+/* Form grid */
+#student-edit-page form{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 20px;
+}
+
+/* Section title */
+#student-edit-page form h3{
+    grid-column: 1 / -1;
+    margin: 8px 0 4px;
+    font-size: 20px;
+    font-weight: 800;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+}
+
+/* Field groups */
+#student-edit-page form > div{
+    display:flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#student-edit-page label{
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* Inputs */
+#student-edit-page input{
+    height: 46px;
+    padding: 10px 14px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    outline:none;
+    background:#fff;
+    font-size:16px;
+}
+#student-edit-page input:focus{
+    border-color: var(--primary);
+    box-shadow:0 0 0 4px var(--primary-weak);
+}
+
+/* Actions */
+#student-edit-page .form-actions{
+    grid-column: 1 / -1;
+    display:flex;
+    justify-content:flex-end;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+#student-edit-page .create-new-btn{
+    background: var(--primary);
+    color:#fff;
+    padding: 12px 18px;
+    border-radius:12px;
+    border:0;
+    cursor:pointer;
+    font-weight:700;
+    transition:.15s;
+}
+
+#student-edit-page .create-new-btn:hover{
+    background: var(--primary-strong);
+}
+
+#student-edit-page .link-back{
+    color: var(--primary-strong);
+    font-weight:600;
+    text-decoration:none;
+    align-items: center;
+}
+#student-edit-page .link-back:hover{
+    text-decoration:underline;
+}
+
+/* Responsive */
+@media (max-width: 900px){
+#student-edit-page form{
+    grid-template-columns:1fr;
+}
+#student-edit-page .create-new-btn{
+    width:100%;
+}
+}

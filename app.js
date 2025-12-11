@@ -21,7 +21,6 @@ app.use(expressLayouts);
 
 // Static files
 app.use(express.static(path.join(__dirname, "app", "public")));
-
 // Set messages empty for EJS 
 app.use((req, res, next) => {
   res.locals.messages = [];
