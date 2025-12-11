@@ -9,8 +9,6 @@
     const ITEMS_PER_PAGE = 20;
 
     document.addEventListener('DOMContentLoaded', async function() {
-        console.log('=== LECTURER JS LOADED (FIXED) ===');
-        
         try {
             await loadDepartments();
         } catch (e) {
@@ -46,15 +44,12 @@
     }
 
     async function loadDepartments() {
-        console.log('=== LOADING DEPARTMENTS ===');
         try {
             const response = await fetch('/admin/api/departments?is_active=true'); 
-            
             if (!response.ok) {
                 console.warn('API Department trả về lỗi:', response.status);
                 return;
             }
-            
             const contentType = response.headers.get("content-type");
             if (!contentType || !contentType.includes("application/json")) {
                 console.warn("API không trả về JSON!");
@@ -62,7 +57,6 @@
             }
 
             const result = await response.json();
-            
             if (result.success && result.data) {
                 departments = result.data;
                 populateDepartmentDropdowns();
@@ -95,8 +89,6 @@
     }
 
     async function loadLecturers(page) {
-        console.log('=== LOADING LECTURERS ===');
-        
         if (typeof page === 'number') {
             currentPage = page;
         }
@@ -104,7 +96,7 @@
         const tbody = document.getElementById('lecturerTableBody');
         if (!tbody) return;
         
-        tbody.innerHTML = '<tr><td colspan="11" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>';
         
         try {
             const params = buildQueryParams();
@@ -132,7 +124,7 @@
             
         } catch (error) {
             console.error('Lỗi tải giảng viên:', error);
-            tbody.innerHTML = `<tr><td colspan="11" class="text-center text-danger">Không thể tải dữ liệu: ${error.message}. <br>Vui lòng kiểm tra Console (F12).</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="12" class="text-center text-danger">Không thể tải dữ liệu: ${escapeHtml(error.message || String(error))}. <br>Vui lòng kiểm tra Console (F12).</td></tr>`;
         }
     }
 
@@ -154,21 +146,31 @@
         return params;
     }
 
+    function getStatusBadge(isActive) {
+        const active = (isActive === true || isActive === 'true' || isActive === 1 || isActive === '1');
+        if (active) {
+            return `<span class="status-badge status-active">Đang hoạt động</span>`;
+        } else {
+            return `<span class="status-badge status-inactive">Ngừng hoạt động</span>`;
+        }
+    }
+
     function renderTable(data) {
         const tbody = document.getElementById('lecturerTableBody');
         if (!tbody) return;
         
         if (!data || data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="11" class="text-center">Không tìm thấy giảng viên nào</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="12" class="text-center">Không tìm thấy giảng viên nào</td></tr>';
             return;
         }
         
         tbody.innerHTML = data.map(item => {
             const lec = item.lecturer || {};
+            const statusHtml = getStatusBadge(item.is_active);
             
             return `
                 <tr>
-                    <td class="fw-bold">${escapeHtml(item.full_name || (item.last_name + ' ' + item.first_name))}</td>
+                    <td class="fw-bold">${escapeHtml(item.full_name || (item.last_name + ' ' + item.first_name) || '')}</td>
                     <td><span class="code-badge">${escapeHtml(lec.lecturer_code || 'N/A')}</span></td>
                     <td>${escapeHtml(item.email || '')}</td>
                     <td>${formatDate(item.date_of_birth)}</td>
@@ -177,6 +179,7 @@
                     <td><span class="degree-badge">${escapeHtml(lec.degree || '')}</span></td>
                     <td>${escapeHtml(lec.academic_rank || '')}</td>
                     <td>${escapeHtml(lec.department_name || '')}</td>
+                    <td>${statusHtml}</td>
                     <td>${escapeHtml(lec.office_room || '')}</td>
                     <td class="text-center">
                         <button type="button" class="btn-action btn-edit" title="Sửa"

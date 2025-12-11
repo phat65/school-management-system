@@ -37,6 +37,8 @@
         <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
         <% } else if (role === 'student') { %>
         <link rel="stylesheet" href="/css/modules/management/student/_results.css">
+        <% } else if (role === 'assistant') { %>
+        <link rel="stylesheet" href="/css/modules/management/assistant/_lecturer.css">
         <% } else if (role === 'admin') { %>
         <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
         <link rel="stylesheet" href="/css/modules/management/admin/_lecturer.css">
@@ -80,13 +82,12 @@
             <script src="/js/modules/admin/lecturer.js"></script>
             <% } %>
         <% if (role==='assistant' ) { %>
-            <script src="/js/admin-functions.js"></script>
+            <script src="/js/modules/assistant/lecturer.js"></script>
         <% } %>
         <% if (role === 'assistant' || role === 'lecturer' || role === 'student') { %>
             <script src="/js/modules/common/timetable.js"></script>
         <% } %>
         <% if (role==='lecturer' ) { %>
-
         <% } %>
         <% if (role==='student' ) { %>
 
