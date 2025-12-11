@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Class Attendance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#334D9A",
+                        "background-light": "#F8FAFC",
+                        "background-dark": "#18181B",
+                    },
+                    fontFamily: {
+                        display: ["Roboto", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings:
+            'FILL' 0,
+            'wght' 400,
+            'GRAD' 0,
+            'opsz' 24
+        }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-700 dark:text-slate-300">
+<div class="min-h-screen bg-background-light dark:bg-background-dark text-slate-700 dark:text-slate-300">
+  <div class="max-w-6xl mx-auto p-6">
+<main class="flex-1 p-6 overflow-y-auto">
+<div class="flex items-center justify-between mb-6">
+<div>
+<h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100">Điểm danh <% if (classInfo) { %>- <%= classInfo.name || classInfo.class_name || 'Lớp không xác định' %><% } %></h1>
+<p class="text-sm text-slate-500 dark:text-slate-400 mt-1"> Cập nhật:
+    <% 
+        const now = new Date();
+        const day = now.getDate();
+        const month = now.getMonth() + 1;
+        const year = now.getFullYear();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+    %>
+    Ngày <%= day %> tháng <%= month %>, <%= year %> - <%= hours %>:<%= minutes %>
+</p>
+</div>
+<div class="flex items-center space-x-3">
+            <!-- Session selector (editable) -->
+            <div class="mr-4">
+                <label for="sessionSelect" class="text-sm text-slate-600 dark:text-slate-300 mr-2">Buổi:</label>
+                <select id="sessionSelect" class="px-2 py-1 rounded border bg-white dark:bg-zinc-800 text-sm">
+                    <option value="">Chọn buổi</option>
+                    <% if (Array.isArray(sessionOptions) && sessionOptions.length > 0) { %>
+                        <% sessionOptions.forEach(function(s) { %>
+                            <option value="<%= s %>" <%= (String(sessionNumber) === String(s)) ? 'selected' : '' %>><%= s %></option>
+                        <% }) %>
+                    <% } %>
+                </select>
+                <div id="sessionHint" class="text-xs text-slate-400 mt-1">Nhập số buổi mới để tạo buổi, hoặc chọn buổi hiện có để xem lịch sử.</div>
+                </div>
+<button type="button" id="saveAttendanceBtn" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-lg hover:opacity-90 flex items-center space-x-2">
+<span class="material-symbols-outlined text-base">save</span>
+<span>Lưu thay đổi</span>
+</button>
+</div>
+</div>
+<div class="bg-white dark:bg-zinc-900 rounded-lg shadow-sm border border-slate-200 dark:border-zinc-800">
+<div class="overflow-x-auto">
+<table class="w-full text-sm text-left">
+<thead class="bg-slate-50 dark:bg-zinc-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+<tr>
+<th class="px-6 py-3 font-medium" scope="col">STT</th>
+<th class="px-6 py-3 font-medium" scope="col">Họ và tên</th>
+<th class="px-6 py-3 font-medium" scope="col">Mã sinh viên</th>
+<th class="px-6 py-3 font-medium" scope="col">Trạng thái</th>
+</tr>
+</thead>
+<tbody>
+    <% 
+        let studentsList = [];
+        if (typeof students !== 'undefined' && Array.isArray(students) && students.length > 0) {
+            studentsList = students;
+        }
+    %>
+
+    <% if (!studentsList || studentsList.length === 0) { %>
+        <tr>
+            <td colspan="4" class="px-6 py-4 text-center text-slate-500">Không có sinh viên trong lớp.</td>
+        </tr>
+    <% } else { %>
+        <% studentsList.forEach(function(enrollment, idx) { 
+            // enrollment object structure from repository: 
+            // { enrollment_id, student_id, student: { user_id, student_code, user: { user_id, first_name, last_name, email } }, class: {...}, attendance_records: [...], attendance: [...] }
+            const student = enrollment.student || {};
+            const user = student.user || {};
+            const firstName = user.first_name || '';
+            const lastName = user.last_name || '';
+            const fullName = (firstName + ' ' + lastName).trim() || 'N/A';
+            const studentCode = student.student_code || 'N/A';
+
+            // try to find an existing attendance record that matches the requested schedule/session or today's date
+            const recs = enrollment.attendance_records || enrollment.attendance || [];
+            let matched = null;
+            try {
+                const sId = typeof scheduleId !== 'undefined' && scheduleId ? String(scheduleId) : null;
+                const sess = typeof sessionNumber !== 'undefined' && sessionNumber ? String(sessionNumber) : null;
+                // Use local date YYYY-MM-DD to avoid timezone mismatches
+                const _now_loc = new Date();
+                const todayStr = `${_now_loc.getFullYear()}-${String(_now_loc.getMonth()+1).padStart(2,'0')}-${String(_now_loc.getDate()).padStart(2,'0')}`;
+
+                // Collect candidate matches and pick the most recent by attendance_id
+                try {
+                    const candidates = [];
+                    for (let i = 0; i < recs.length; i++) {
+                        const a = recs[i];
+                        if (!a) continue;
+                        const aSched = a.schedule_id !== undefined && a.schedule_id !== null ? String(a.schedule_id) : null;
+                        const aSess = a.session_number !== undefined && a.session_number !== null ? String(a.session_number) : null;
+                        const aDateRaw = a.attendance_date || null;
+                        let aDate = null;
+                        try {
+                            if (aDateRaw && typeof aDateRaw === 'string' && aDateRaw.length >= 10) aDate = aDateRaw.slice(0,10);
+                            else if (aDateRaw) aDate = (new Date(aDateRaw)).toISOString().slice(0,10);
+                        } catch (e) { aDate = null; }
+
+                        if (sId && sess) {
+                            if (aSched === sId && aSess === sess) { candidates.push(a); }
+                        } else if (sId) {
+                            if (aSched === sId) { candidates.push(a); }
+                        } else if (sess) {
+                            if (aSess === sess) { candidates.push(a); }
+                        } else {
+                            if (aDate === todayStr) { candidates.push(a); }
+                        }
+                    }
+
+                    if (candidates.length === 1) {
+                        matched = candidates[0];
+                    } else if (candidates.length > 1) {
+                        // choose the candidate with the highest attendance_id (most recent)
+                        candidates.sort((x,y)=>{
+                            const xi = x && x.attendance_id ? Number(x.attendance_id) : 0;
+                            const yi = y && y.attendance_id ? Number(y.attendance_id) : 0;
+                            return yi - xi;
+                        });
+                        matched = candidates[0];
+                    }
+                } catch (e) {
+                    // fallback: leave matched null
+                    matched = null;
+                }
+
+                // Fallback: try to match by schedule + today's date or by today's date alone
+                if (!matched) {
+                    try {
+                        for (let i = 0; i < recs.length; i++) {
+                            const a = recs[i];
+                            if (!a) continue;
+                            const aDateRaw = a.attendance_date || null;
+                            let aDate2 = null;
+                            try {
+                                if (aDateRaw && typeof aDateRaw === 'string' && aDateRaw.length >= 10) aDate2 = aDateRaw.slice(0,10);
+                                else if (aDateRaw) aDate2 = (new Date(aDateRaw)).toISOString().slice(0,10);
+                            } catch (e) { aDate2 = null; }
+                            const aSched = a.schedule_id !== undefined && a.schedule_id !== null ? String(a.schedule_id) : null;
+                            if (sId && aSched === sId && aDate2 === todayStr) { matched = a; break; }
+                            if (!sId && aDate2 === todayStr) { matched = a; break; }
+                        }
+                    } catch (e) {
+                        // ignore
+                    }
+                }
+            } catch (e) {
+                matched = null;
+            }
+        %>
+            <tr class="border-b dark:border-zinc-800">
+                <td class="px-6 py-4"><%= idx + 1 %></td>
+                <td class="px-6 py-4 font-medium text-slate-900 dark:text-white"><%= fullName %></td>
+                <td class="px-6 py-4"><%= studentCode %></td>
+                <td class="px-6 py-4">
+                    <select class="status-select px-2 py-1 rounded text-sm border border-slate-200 dark:border-zinc-700" 
+                        data-student-id="<%= enrollment.student_id %>" 
+                        data-enrollment-id="<%= enrollment.enrollment_id %>" 
+                        data-attendance-id="<%= matched ? matched.attendance_id : '' %>" 
+                        data-attendance-date="<%= matched ? matched.attendance_date : '' %>"
+                        data-session-number="<%= matched && matched.session_number !== undefined && matched.session_number !== null ? matched.session_number : (typeof sessionNumber !== 'undefined' && sessionNumber ? sessionNumber : '') %>">
+                        <option value="present" <%= (!matched || matched.status === 'present') ? 'selected' : '' %>>Có mặt</option>
+                        <option value="absent" <%= (matched && matched.status === 'absent') ? 'selected' : '' %>>Vắng mặt</option>
+                        <option value="late" <%= (matched && matched.status === 'late') ? 'selected' : '' %>>Đi trễ</option>
+                        <option value="excused" <%= (matched && matched.status === 'excused') ? 'selected' : '' %>>Xin phép</option>
+                    </select>
+                </td>
+            </tr>
+        <% }) %>
+    <% } %>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+</div>
+</div>
+
+<!-- Server-injected config for the attendance script (JSON inside a script tag to avoid attribute quoting issues) -->
+<script id="attendance-config" type="application/json">
+<%- JSON.stringify({
+    classId: (typeof classId !== 'undefined' ? classId : (classInfo && (classInfo.class_id || classInfo.id) ? (classInfo.class_id || classInfo.id) : '')),
+    scheduleId: (typeof scheduleId !== 'undefined' ? scheduleId : ''),
+    sessionNumber: (typeof sessionNumber !== 'undefined' ? sessionNumber : ''),
+    sessionOptions: (typeof sessionOptions !== 'undefined' ? sessionOptions : []),
+    currentUserId: (typeof currentUserId !== 'undefined' && currentUserId !== null ? String(currentUserId) : ''),
+    apiBaseUrl: '/classes'
+}) %>
+</script>
+
+<script>
+    (function(){ 
+        // Parse config from embedded JSON 
+        let config = {};
+        try {
+            const node = document.getElementById('attendance-config');
+            if (node) {
+                const txt = node.textContent || node.innerText || '';
+                if (txt) config = JSON.parse(txt);
+            }
+        } catch (e) {
+            console.warn('Failed to parse attendance-config JSON, falling back to defaults', e);
+            config = { classId: '', scheduleId: '', sessionNumber: '', sessionOptions: [], currentUserId: '', apiBaseUrl: '/classes' };
+        }
+        // normalize names used elsewhere
+        config._currentUserIdStr = config.currentUserId || '';
+
+        // parse currentUserId into a number or null
+        if (config._currentUserIdStr && config._currentUserIdStr !== '') {
+            config.currentUserId = Number(config._currentUserIdStr);
+        } else {
+            config.currentUserId = null;
+        }
+        delete config._currentUserIdStr;
+
+        // DEV convenience: when running on localhost, allow forcing a developer user id
+        try {
+            if ((!config.currentUserId || Number.isNaN(config.currentUserId)) && window && window.location && window.location.hostname === 'localhost') {
+                console.warn('[DEV] No currentUserId available; forcing recorded_by=1 for local development. Remove this in production.');
+                config.currentUserId = 1; // developer test user id
+            }
+        } catch (e) {
+        }
+
+        // Track original values to detect changes
+        let originalStates = {};
+
+        function updateSelectStyle(sel){
+            sel.classList.remove('bg-green-100','text-green-700','bg-red-100','text-red-700','bg-orange-100','text-orange-700');
+            var v = sel.value;
+            if(v === 'present'){
+                sel.classList.add('bg-green-100','text-green-700');
+            } else if(v === 'absent'){
+                sel.classList.add('bg-red-100','text-red-700');
+            } else if(v === 'late'){
+                sel.classList.add('bg-orange-100','text-orange-700');
+            } else if (v === 'excused') {
+                sel.classList.add('bg-blue-100','text-blue-700');
+            }
+        }
+
+        // Save initial state of all selects
+        function captureInitialState() {
+            const selects = document.querySelectorAll('.status-select');
+            selects.forEach(function(sel) {
+                const key = sel.getAttribute('data-student-id') + '-' + sel.getAttribute('data-enrollment-id');
+                originalStates[key] = {
+                    value: sel.value,
+                    attendance_id: sel.getAttribute('data-attendance-id') || '',
+                    attendance_date: sel.getAttribute('data-attendance-date') || '',
+                    session_number: sel.getAttribute('data-session-number') || ''
+                };
+            });
+            console.log('[DEBUG] Initial states captured:', originalStates);
+        }
+
+        // Ensure session option exists in the session select; inserts it if missing
+        function ensureSessionOption(sessionNum) {
+            if (!sessionNum) return false;
+            const sessionSelectEl = document.getElementById('sessionSelect');
+            if (!sessionSelectEl) return false;
+            const existing = sessionSelectEl.querySelector(`option[value="${sessionNum}"]`);
+            if (existing) {
+                sessionSelectEl.value = sessionNum;
+                return false;
+            }
+            const newOpt = document.createElement('option');
+            newOpt.value = String(sessionNum);
+            newOpt.text = String(sessionNum); 
+            sessionSelectEl.value = String(sessionNum);
+            return true;
+        }
+
+        // Populate session select from an array of session numbers
+        function populateSessionSelectFromArray(sessions) {
+            const sel = document.getElementById('sessionSelect');
+            if (!sel) return;
+            const placeholder = sel.querySelector('option[value=""]');
+            sel.innerHTML = '';
+            if (placeholder) sel.appendChild(placeholder);
+            if (Array.isArray(sessions) && sessions.length > 0) {
+                sessions.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = String(s);
+                    opt.text = String(s);
+                    sel.appendChild(opt);
+                });
+            }
+        }
+
+        // Load session numbers from the attendance endpoint (client-side extraction)
+        function loadSessionOptionsFromAttendance() {
+            const url = new URL(`${config.apiBaseUrl}/${config.classId}/students/attendance`, window.location.origin);
+            if (config.scheduleId && config.scheduleId !== 'null') url.searchParams.set('scheduleId', config.scheduleId);
+            return fetch(url.toString(), { method: 'GET', headers: { 'Content-Type': 'application/json' } })
+            .then(r => r.json())
+            .then(data => {
+                if (!data || !data.success || !Array.isArray(data.data)) return [];
+                const sessionSet = new Set();
+                data.data.forEach(enr => {
+                    const all = enr.attendance_all || [];
+                    if (Array.isArray(all)) {
+                        all.forEach(a => {
+                            if (a && a.session_number !== undefined && a.session_number !== null) {
+                                const n = Number(a.session_number);
+                                if (!Number.isNaN(n)) sessionSet.add(n);
+                            }
+                        });
+                    }
+                });
+                const arr = Array.from(sessionSet).sort((a,b)=>a-b);
+                if (arr.length > 0) populateSessionSelectFromArray(arr);
+                return arr;
+            }).catch(err => {
+                console.warn('Failed to load session options from attendance endpoint', err);
+                return [];
+            });
+        }
+
+        // Get changed records
+        function getChangedRecords() {
+            const selects = document.querySelectorAll('.status-select');
+            const changed = [];
+            const _now = new Date();
+            const yyyy = _now.getFullYear();
+            const mm = String(_now.getMonth() + 1).padStart(2, '0');
+            const dd = String(_now.getDate()).padStart(2, '0');
+            const today = `${yyyy}-${mm}-${dd}`;
+            
+            selects.forEach(function(sel) {
+                const key = sel.getAttribute('data-student-id') + '-' + sel.getAttribute('data-enrollment-id');
+                const currentValue = sel.value;
+
+                const orig = originalStates[key] ? originalStates[key].value : undefined;
+                if (orig !== currentValue && currentValue !== '') {
+                    const attDate = sel.getAttribute('data-attendance-date');
+                    const sess = sel.getAttribute('data-session-number');
+                    changed.push({
+                        student_id: parseInt(sel.getAttribute('data-student-id')),
+                        enrollment_id: parseInt(sel.getAttribute('data-enrollment-id')),
+                        status: currentValue,
+                        attendance_id: sel.getAttribute('data-attendance-id') ? parseInt(sel.getAttribute('data-attendance-id')) : null,
+                        session_number: (sess && sess !== '') ? Number(sess) : null,
+                        attendance_date: (config && config.sessionNumber) ? null : ((attDate && attDate !== '') ? attDate : today)
+                    });
+                }
+            });
+            
+            console.log('[DEBUG] Changed records:', changed);
+            return changed;
+        }
+
+        // Get all records for bulk save
+        function getAllRecords() {
+            const selects = document.querySelectorAll('.status-select');
+            const records = [];
+            // Use local date (YYYY-MM-DD) to avoid UTC shift
+            const _now2 = new Date();
+            const yyyy2 = _now2.getFullYear();
+            const mm2 = String(_now2.getMonth() + 1).padStart(2, '0');
+            const dd2 = String(_now2.getDate()).padStart(2, '0');
+            const today = `${yyyy2}-${mm2}-${dd2}`;
+            
+            selects.forEach(function(sel) {
+                const status = sel.value;
+                if (status !== '') {
+                    records.push({
+                        student_id: parseInt(sel.getAttribute('data-student-id')),
+                        status: status,
+                        attendance_date: (config && config.sessionNumber) ? null : today,
+                        session_number: (config && config.sessionNumber) ? Number(config.sessionNumber) : (sel.getAttribute('data-session-number') ? Number(sel.getAttribute('data-session-number')) : null),
+                        schedule_id: (config && config.scheduleId && config.scheduleId !== 'null') ? Number(config.scheduleId) : (sel.getAttribute('data-schedule-id') ? Number(sel.getAttribute('data-schedule-id')) : null)
+                    });
+                }
+            });
+            
+            return records;
+        }
+
+        // Save all attendance records (POST /classes/:classId/attendance/bulk)
+        function saveBulkAttendance() {
+            if (!config.currentUserId) {
+                alert('Vui lòng đăng nhập để lưu điểm danh (recorded_by required)');
+                return;
+            }
+            const records = getAllRecords();
+            
+            if (records.length === 0) {
+                alert('Vui lòng chọn trạng thái cho ít nhất một sinh viên');
+                return;
+            }
+
+            // Use local date here as well
+            const _now3 = new Date();
+            const yyyy3 = _now3.getFullYear();
+            const mm3 = String(_now3.getMonth() + 1).padStart(2, '0');
+            const dd3 = String(_now3.getDate()).padStart(2, '0');
+            const today = `${yyyy3}-${mm3}-${dd3}`;
+
+            // Build payload: include per-record session_id/schedule_id; avoid top-level attendance_date
+            const payload = {
+                class_id: parseInt(config.classId),
+                recorded_by: config.currentUserId,
+                attendanceArray: records
+            };
+
+            // Keep top-level session/schedule when present for server convenience
+            if (config.scheduleId && config.scheduleId !== 'null') payload.schedule_id = parseInt(config.scheduleId);
+            if (config.sessionNumber && config.sessionNumber !== 'null') payload.session_number = parseInt(config.sessionNumber);
+
+            console.log('[FRONTEND] Saving bulk attendance:', payload);
+
+            fetch(`${config.apiBaseUrl}/${config.classId}/attendance/bulk`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('[FRONTEND] Response:', data);
+                if (data && data.success === true) {
+                    // Success — show confirmation then reload to reflect authoritative data
+                    alert('Lưu điểm danh thành công!');
+                    location.reload();
+                    return;
+                } else {
+                    alert('Lỗi: ' + (data.message || data.error || 'Không thể lưu'));
+                }
+            })
+            .catch(error => {
+                console.error('[FRONTEND] Error:', error);
+                alert('Lỗi kết nối: ' + error.message);
+            });
+        }
+
+        // Update individual attendance records (PATCH /classes/:classId/attendance)
+        function updateChangedRecords() {
+            const changed = getChangedRecords();
+            
+            if (changed.length === 0) {
+                alert('Không có thay đổi nào để lưu');
+                return;
+            }
+
+            if (!config.currentUserId) {
+                alert('Vui lòng đăng nhập để cập nhật điểm danh (recorded_by required)');
+                return;
+            }
+
+            console.log('[DEBUG] Updating changed records:', changed);
+            
+            // Update each changed record
+            const promises = changed.map(record => {
+                // If we have an attendance_id, prefer sending it (simpler for backend lookup)
+                const payload = {
+                    status: record.status
+                };
+
+                // always include recorded_by so backend can create record when missing
+                payload.recorded_by = config.currentUserId;
+
+                if (record.attendance_id) {
+                    payload.attendance_id = record.attendance_id;
+                    console.log('[DEBUG] Using attendance_id for update:', record.attendance_id, 'Status:', record.status);
+                } else {
+                    // composite keys (class_id, student_id, attendance_date or session_number, schedule_id)
+                    payload.student_id = record.student_id;
+                    payload.class_id = parseInt(config.classId);
+                    // prefer session_number 
+                    if (record.session_number !== null && record.session_number !== undefined) {
+                        payload.session_number = Number(record.session_number);
+                    } else {
+                        payload.attendance_date = record.attendance_date;
+                    }
+                    if (config.scheduleId && config.scheduleId !== 'null') payload.schedule_id = parseInt(config.scheduleId);
+                    console.log('[DEBUG] Using composite keys for update (preferring session):', payload);
+                }
+
+                return fetch(`${config.apiBaseUrl}/${config.classId}/attendance`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('[DEBUG] Update response:', data);
+                    return data;
+                });
+            });
+
+            Promise.all(promises)
+            .then(results => {
+                const hasErrors = results.some(r => !(r && r.success === true));
+                if (!hasErrors) {
+                    // On success, reload to reflect server state
+                    alert('Cập nhật điểm danh thành công!');
+                    location.reload();
+                    return;
+                } else {
+                    alert('Có lỗi xảy ra khi cập nhật một số bản ghi');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Lỗi kết nối: ' + error.message);
+            });
+        }
+
+        // Load attendance for a specific session via AJAX and update the DOM
+        function loadSession(sessionNumber) {
+            const url = new URL(`${config.apiBaseUrl}/${config.classId}/students/attendance`, window.location.origin);
+            if (sessionNumber !== null && sessionNumber !== undefined && sessionNumber !== '') url.searchParams.set('sessionNumber', sessionNumber);
+            if (config.scheduleId && config.scheduleId !== 'null') url.searchParams.set('scheduleId', config.scheduleId);
+
+            console.log('[FRONTEND] Loading session data from', url.toString());
+            fetch(url.toString(), { method: 'GET', headers: { 'Content-Type': 'application/json' } })
+            .then(r => r.json())
+            .then(data => {
+                if (!data || !data.success) {
+                    console.warn('Failed to load session data', data);
+                    return;
+                }
+                // data.data is array of enrollments with attendance_records filtered
+                const enrollments = data.data || [];
+                const existingSelects = document.querySelectorAll('.status-select');
+                if (!existingSelects || existingSelects.length === 0) {
+                    // Render table rows dynamically when server didn't render students
+                    const tbody = document.querySelector('table tbody');
+                    if (!tbody) return;
+                    if (!enrollments || enrollments.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-slate-500">Không có sinh viên trong lớp.</td></tr>';
+                    } else {
+                        let rows = '';
+                        enrollments.forEach((enrollment, idx) => {
+                            const student = enrollment.student || {};
+                            const user = student.user || {};
+                            const firstName = user.first_name || '';
+                            const lastName = user.last_name || '';
+                            const fullName = (firstName + ' ' + lastName).trim() || 'N/A';
+                            const studentCode = student.student_code || 'N/A';
+                            const recs = enrollment.attendance_records || enrollment.attendance || [];
+                            let matched = null;
+                            if (recs && recs.length > 0) matched = recs[0];
+
+                            if (!matched && enrollment.attendance_all && enrollment.attendance_all.length > 0 && sessionNumber) {
+                                const sNum = Number(sessionNumber);
+                                matched = enrollment.attendance_all.find(a => a && a.session_number !== undefined && a.session_number !== null && Number(a.session_number) === sNum) || null;
+                            }
+                            const attendanceId = matched && matched.attendance_id ? matched.attendance_id : '';
+                            const attendanceDate = matched && matched.attendance_date ? (typeof matched.attendance_date === 'string' ? matched.attendance_date.slice(0,10) : '') : '';
+                            const sessNum = matched && matched.session_number !== undefined && matched.session_number !== null ? matched.session_number : (sessionNumber || '');
+                            const status = matched && matched.status ? matched.status : 'present';
+
+                            rows += `<tr class="border-b dark:border-zinc-800">`;
+                            rows += `<td class="px-6 py-4">${idx + 1}</td>`;
+                            rows += `<td class="px-6 py-4 font-medium text-slate-900 dark:text-white">${fullName}</td>`;
+                            rows += `<td class="px-6 py-4">${studentCode}</td>`;
+                            rows += `<td class="px-6 py-4">`;
+                            rows += `<select class="status-select px-2 py-1 rounded text-sm border border-slate-200 dark:border-zinc-700" data-student-id="${enrollment.student_id}" data-enrollment-id="${enrollment.enrollment_id}" data-attendance-id="${attendanceId}" data-attendance-date="${attendanceDate}" data-session-number="${sessNum}">`;
+                            rows += `<option value="present" ${status === 'present' ? 'selected' : ''}>Có mặt</option>`;
+                            rows += `<option value="absent" ${status === 'absent' ? 'selected' : ''}>Vắng mặt</option>`;
+                            rows += `<option value="late" ${status === 'late' ? 'selected' : ''}>Đi trễ</option>`;
+                            rows += `<option value="excused" ${status === 'excused' ? 'selected' : ''}>Xin phép</option>`;
+                            rows += `</select>`;
+                            rows += `</td>`;
+                            rows += `</tr>`;
+                        });
+                        tbody.innerHTML = rows;
+
+                        // attach listeners and style to the newly created selects
+                        const newSelects = document.querySelectorAll('.status-select');
+                        newSelects.forEach(function(s){
+                            updateSelectStyle(s);
+                            s.addEventListener('change', function(){ updateSelectStyle(s); });
+                        });
+                        captureInitialState();
+                    }
+                } else {
+                    // existing logic: update existing selects
+                    enrollments.forEach(enrollment => {
+                        const studentId = enrollment.student_id;
+                        const enrollmentId = enrollment.enrollment_id;
+                        let rec = null;
+                        const recs = enrollment.attendance_records || [];
+                        if (recs && recs.length > 0) {
+                            rec = recs[0];
+                        } else {
+                            // fallback: server may include full attendance in `attendance_all`
+                            const all = enrollment.attendance_all || [];
+                            if (all && all.length > 0 && sessionNumber) {
+                                const sNum = Number(sessionNumber);
+                                let found = all.find(a => a && a.session_number !== undefined && a.session_number !== null && Number(a.session_number) === sNum);
+                                rec = found || null;
+                            }
+                        }
+                        let sel = document.querySelector(`.status-select[data-student-id="${studentId}"][data-enrollment-id="${enrollmentId}"]`);
+                            if (!sel) {
+                                // fallback: try to find by student id only
+                                const selByStudent = document.querySelector(`.status-select[data-student-id="${studentId}"]`);
+                                if (selByStudent) {
+                                    console.debug('[FRONTEND] Selector fallback: found by student id only for', studentId);
+                                    sel = selByStudent;
+                                } else {
+                                    console.warn('[FRONTEND] No select found for student', studentId, 'enrollment', enrollmentId);
+                                    return;
+                                }
+                            }
+
+                            if (rec) {
+                                // set value from db status (or default present)
+                                sel.value = rec.status || 'present';
+                                sel.setAttribute('data-attendance-id', rec.attendance_id || '');
+                                sel.setAttribute('data-attendance-date', rec.attendance_date || '');
+                                sel.setAttribute('data-session-number', rec.session_number !== undefined && rec.session_number !== null ? rec.session_number : (sessionNumber || ''));
+                            } else {
+                                // no record for this session -> default to present
+                                sel.value = 'present';
+                                sel.setAttribute('data-attendance-id', '');
+                                sel.setAttribute('data-attendance-date', '');
+                                sel.setAttribute('data-session-number', sessionNumber || '');
+                            }
+
+                            // ensure style and trigger any change listeners
+                            updateSelectStyle(sel);
+                            try { sel.dispatchEvent(new Event('change')); } catch (e) {}
+                    });
+                }
+
+                // after loading, reset original states to the freshly loaded values
+                captureInitialState();
+            }).catch(err => {
+                console.error('[FRONTEND] Error loading session data', err);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+            // Handle session selection change
+            const sessionSelect = document.getElementById('sessionSelect');
+            if (sessionSelect) {
+                sessionSelect.addEventListener('change', function(){
+                    const raw = sessionSelect.value;
+                    const val = raw !== undefined && raw !== null && raw !== '' ? String(raw).trim() : '';
+
+                    // If a session was chosen, navigate to the URL with sessionNumber so the server renders authoritative view
+                    if (val && val !== '') {
+                        try {
+                            const u = new URL(window.location.href);
+                            u.searchParams.set('sessionNumber', val);
+                            if (config.scheduleId && config.scheduleId !== 'null') u.searchParams.set('scheduleId', config.scheduleId);
+                            window.location.href = u.toString();
+                            return;
+                        } catch (e) {
+                            // fallback to AJAX load if URL building fails
+                            console.warn('Navigation failed, falling back to AJAX load', e);
+                            config.sessionNumber = val;
+                            loadSession(val);
+                            const hint = document.getElementById('sessionHint');
+                            if (hint) hint.textContent = 'Buổi đã có trong hệ thống — chọn để xem lịch sử điểm danh.';
+                            return;
+                        }
+                    }
+
+                    // If cleared, load unfiltered
+                    config.sessionNumber = '';
+                    loadSession(null);
+                });
+            }
+            // Initialize all selects
+            const selects = document.querySelectorAll('.status-select');
+            selects.forEach(function(s){
+                updateSelectStyle(s);
+                s.addEventListener('change', function(){ updateSelectStyle(s); });
+            });
+
+            // Capture initial state
+            captureInitialState();
+
+            // If no selects were rendered server-side, attempt to load session data via AJAX
+            if (document.querySelectorAll('.status-select').length === 0) {
+                try { loadSession(null); } catch (e) { console.warn('auto loadSession failed', e); }
+            }
+
+            // If server provided a sessionNumber, first try to fetch session options from attendance data
+            if (config.sessionNumber && config.sessionNumber !== 'null' && config.sessionNumber !== '') {
+                try {
+                    loadSessionOptionsFromAttendance().then((sessions) => {
+                        try { ensureSessionOption(config.sessionNumber); } catch (e) { /* ignore */ }
+                        loadSession(config.sessionNumber);
+                    }).catch(() => {
+                        try { ensureSessionOption(config.sessionNumber); } catch (e) { /* ignore */ }
+                        loadSession(config.sessionNumber);
+                    });
+                } catch (e) { console.warn('loadSession failed', e); }
+            }
+
+            // Handle save button: partition changed records into creates vs updates
+            const saveBtn = document.getElementById('saveAttendanceBtn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    if (!config.currentUserId) {
+                        alert('Vui lòng đăng nhập để lưu điểm danh (recorded_by required)');
+                        return;
+                    }
+
+                    const changed = getChangedRecords();
+                    if (!changed || changed.length === 0) {
+                        alert('Không có thay đổi nào để lưu.');
+                        return;
+                    }
+
+                    // Partition into records that already have attendance_id (update) and those that don't (create)
+                    const toUpdate = changed.filter(r => r.attendance_id && Number(r.attendance_id) > 0);
+                    const toCreate = changed.filter(r => !r.attendance_id || r.attendance_id === null);
+
+                    // POST attendance array (creates) to bulk endpoint
+                    function postCreates(recordsToCreate) {
+                        if (!recordsToCreate || recordsToCreate.length === 0) return Promise.resolve({ success: true });
+                        const _now = new Date();
+                        const yyyy = _now.getFullYear();
+                        const mm = String(_now.getMonth() + 1).padStart(2, '0');
+                        const dd = String(_now.getDate()).padStart(2, '0');
+                        const today = `${yyyy}-${mm}-${dd}`;
+
+                        // Ensure each record has attendance_date unless session_number is provided
+                        const payloadRecords = recordsToCreate.map(rec => ({
+                            student_id: rec.student_id,
+                            status: rec.status,
+                            // When page is scoped to a session, do not set attendance_date per-record
+                            attendance_date: (config && config.sessionNumber) ? undefined : (rec.attendance_date || today),
+                            // prefer session_number from page config; fall back to per-record
+                            session_number: (config && config.sessionNumber) ? Number(config.sessionNumber) : (rec.session_number !== null ? rec.session_number : undefined),
+                            // include schedule_id per-record when available to avoid NULL mismatch
+                            schedule_id: (config && config.scheduleId && config.scheduleId !== 'null') ? Number(config.scheduleId) : (rec.schedule_id !== null ? rec.schedule_id : undefined),
+                            recorded_by: config.currentUserId
+                        }));
+
+                        const payload = {
+                            class_id: parseInt(config.classId),
+                            recorded_by: config.currentUserId,
+                            attendanceArray: payloadRecords
+                        };
+                        if (config.scheduleId && config.scheduleId !== 'null') payload.schedule_id = parseInt(config.scheduleId);
+                        if (config.sessionNumber && config.sessionNumber !== 'null') payload.session_number = parseInt(config.sessionNumber);
+
+                        console.log('[FRONTEND] Creating attendance records (bulk):', payload);
+
+                        return fetch(`${config.apiBaseUrl}/${config.classId}/attendance/bulk`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        }).then(r => r.json()).then(data => {
+                            console.log('[FRONTEND] Bulk create response:', data);
+                            return data;
+                        });
+                    }
+
+                    // PATCH updates (attendance_id preferred)
+                    function patchUpdates(recordsToUpdate) {
+                        if (!recordsToUpdate || recordsToUpdate.length === 0) return Promise.resolve([]);
+                        const promises = recordsToUpdate.map(record => {
+                            const payload = { status: record.status, recorded_by: config.currentUserId };
+                            if (record.attendance_id) {
+                                payload.attendance_id = record.attendance_id;
+                            } else {
+                                payload.student_id = record.student_id;
+                                payload.class_id = parseInt(config.classId);
+                                if (record.session_number !== null && record.session_number !== undefined) payload.session_number = Number(record.session_number);
+                                else payload.attendance_date = record.attendance_date;
+                                if (config.scheduleId && config.scheduleId !== 'null') payload.schedule_id = parseInt(config.scheduleId);
+                            }
+
+                            console.log('[FRONTEND] Patching attendance:', payload);
+
+                            return fetch(`${config.apiBaseUrl}/${config.classId}/attendance`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            }).then(r => r.json()).then(data => {
+                                console.log('[FRONTEND] Patch response:', data);
+                                return data;
+                            });
+                        });
+                        return Promise.all(promises);
+                    }
+
+                    // Run creates first, then updates.
+                    Promise.resolve()
+                    .then(() => postCreates(toCreate))
+                    .then(createResult => {
+                        if (createResult && createResult.success === false) {
+                            throw new Error(createResult.message || 'Bulk create failed');
+                        }
+                        return patchUpdates(toUpdate);
+                    })
+                    .then(patchResults => {
+                        // Determine if any patch failed
+                        const anyFailed = Array.isArray(patchResults) && patchResults.some(r => !(r && r.success === true));
+                        if (anyFailed) {
+                            alert('Có lỗi xảy ra khi cập nhật một số bản ghi');
+                            return;
+                        }
+                        alert('Lưu điểm danh thành công!');
+                        location.reload();
+                    })
+                    .catch(err => {
+                        console.error('Save error:', err);
+                        alert('Lỗi khi lưu điểm danh: ' + (err.message || err));
+                    });
+                });
+            }
+        });
+    })();
+</script>
+
+</body></html>
