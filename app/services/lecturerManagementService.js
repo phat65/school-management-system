@@ -248,7 +248,6 @@ class LecturerManagementService {
 
     async getStudentsByClassWithGrades(classId) {
         if (!classId) throw new Error("Class ID is required");
-
         const classQuery = `
             SELECT 
                 c.class_id,
@@ -300,21 +299,27 @@ class LecturerManagementService {
             ]
         });
 
-        const students = enrollments.map(e => ({
-            enrollment_id: e.enrollment_id,
-            student_code: e.student?.student_code,
-            full_name: e.student?.user?.full_name,
-            date_of_birth: e.student?.user?.date_of_birth,
-            major: e.student?.major?.major_name,
+        const students = enrollments.map((e) => {
+            const attendance = e.attendance_rate ?? 0;
 
-            attendance: e.attendance_rate ?? 0,
-            midterm: e.midterm_grade ?? "",
-            final: e.final_grade ?? "",
-            total: e.total_grade ?? "",
-            letter: e.letter_grade ?? "",
-            gpa: e.gpa_value ?? "",
-            notes: e.notes ?? ""
-        }));
+            return {
+                enrollment_id: e.enrollment_id,
+                student_code: e.student?.student_code || "",
+                full_name: e.student?.user?.full_name || "",
+                date_of_birth: e.student?.user?.date_of_birth || "",
+                major: e.student?.major?.major_name || "",
+
+                attendance,
+                attendance_score: attendance * 0.2,
+
+                midterm: e.midterm_grade ?? "",
+                final: e.final_grade ?? "",
+                total: e.total_grade ?? "",
+                letter: e.letter_grade ?? "",
+                gpa: e.gpa_value ?? "",
+                notes: e.notes ?? ""
+            };
+        });
 
         return {
             success: true,
@@ -322,6 +327,7 @@ class LecturerManagementService {
             students
         };
     }
+
 
 }
 module.exports = new LecturerManagementService();

@@ -840,7 +840,7 @@ class AssistantController {
     // CLASS MANAGEMENT FOR SCORE
     async getAllClassesForGrade(req, res) {
     try {
-        const assistantId = req.user.user_id;  // Đây là khóa chính của Assistants
+        const assistantId = req.user.user_id;
 
         const classes = await assistantManagementService.getClassesByAssistant(assistantId);
 
@@ -905,181 +905,180 @@ class AssistantController {
     }
 
     // EXPORT GRADES TO EXCEL
-async exportGradesTemplate(req, res) {
-    try {
-        const classId = req.params.classId;
+    async exportGradesTemplate(req, res) {
+        try {
+            const classId = req.params.classId;
 
-        const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
-        const data = result.data;
+            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+            const data = result.data;
 
-        if (!data || data.length === 0) {
-            return res.status(404).send("No student data found");
-        }
+            if (!data || data.length === 0) {
+                return res.status(404).send("No student data found");
+            }
 
-        let className = data[0]?.class?.class_name || "class";
-        className = className.replace(/[\r\n\t]/g, "");
-        className = className.replace(/[\/\\?%*:|"<>]/g, "_");
+            let className = data[0]?.class?.class_name || "class";
+            className = className.replace(/[\r\n\t]/g, "");
+            className = className.replace(/[\/\\?%*:|"<>]/g, "_");
 
-        const encodedFileName = encodeURIComponent(className) + ".xlsx";
-        const asciiFallback = className.replace(/[^\x00-\x7F]/g, "_") + ".xlsx";
+            const encodedFileName = encodeURIComponent(className) + ".xlsx";
+            const asciiFallback = className.replace(/[^\x00-\x7F]/g, "_") + ".xlsx";
 
-        const wb = new ExcelJS.Workbook();
-        const ws = wb.addWorksheet("Grade Template");
+            const wb = new ExcelJS.Workbook();
+            const ws = wb.addWorksheet("Grade Template");
 
-        // === NEW: Write classId metadata to A1 ===
-        ws.getCell("A1").value = `CLASS_ID=${classId}`;
-        ws.getCell("A1").font = { bold: true };
+            // === NEW: Write classId metadata to A1 ===
+            ws.getCell("A1").value = `CLASS_ID=${classId}`;
+            ws.getCell("A1").font = { bold: true };
 
-        ws.addRow([]); // empty row
+            ws.addRow([]); 
 
-        // Header row (now row 3)
-        ws.addRow([
-            "STT", "Họ và tên", "Mã sinh viên", "Ngày sinh", "Chuyên ngành",
-            "Điểm chuyên cần", "Điểm giữa kỳ", "Điểm cuối kỳ",
-            "Điểm trung bình", "Điểm chữ", "GPA", "Ghi chú"
-        ]);
-
-        let index = 1;
-        data.forEach(s => {
             ws.addRow([
-                index++,
-                `${s.student.user.first_name} ${s.student.user.last_name}`,
-                s.student.student_code,
-                s.student.user.date_of_birth || "",
-                s.student.major?.major_name || "",
-                s.attendance_score ?? "",
-                s.grades_summary?.midterm ?? "",
-                s.grades_summary?.final ?? "",
-                s.grades_summary?.total ?? "",
-                s.grades_summary?.letter ?? "",
-                s.grades_summary?.gpa ?? "",
-                s.notes ?? ""
+                "STT", "Họ và tên", "Mã sinh viên", "Ngày sinh", "Chuyên ngành",
+                "Điểm chuyên cần", "Điểm giữa kỳ", "Điểm cuối kỳ",
+                "Điểm trung bình", "Điểm chữ", "GPA", "Ghi chú"
             ]);
-        });
 
-        res.setHeader("Cache-Control", "no-store");
-        res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            let index = 1;
+            data.forEach(s => {
+                ws.addRow([
+                    index++,
+                    `${s.student.user.first_name} ${s.student.user.last_name}`,
+                    s.student.student_code,
+                    s.student.user.date_of_birth || "",
+                    s.student.major?.major_name || "",
+                    s.attendance_score ?? "",
+                    s.grades_summary?.midterm ?? "",
+                    s.grades_summary?.final ?? "",
+                    s.grades_summary?.total ?? "",
+                    s.grades_summary?.letter ?? "",
+                    s.grades_summary?.gpa ?? "",
+                    s.notes ?? ""
+                ]);
+            });
 
-        res.setHeader(
-            "Content-Disposition",
-            `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedFileName}`
-        );
+            res.setHeader("Cache-Control", "no-store");
+            res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-        await wb.xlsx.write(res);
-        res.end();
+            res.setHeader(
+                "Content-Disposition",
+                `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedFileName}`
+            );
 
-    } catch (err) {
-        console.error(err);
-        res.status(500).send("Export failed: " + err.message);
+            await wb.xlsx.write(res);
+            res.end();
+
+        } catch (err) {
+            console.error(err);
+            res.status(500).send("Export failed: " + err.message);
+        }
     }
-}
 
 
     // IMPORT GRADES FROM EXCEL
-async importGradesFromExcel(req, res) {
-    try {
-        const classId = req.params.classId;
+    async importGradesFromExcel(req, res) {
+        try {
+            const classId = req.params.classId;
 
-        const workbook = new ExcelJS.Workbook();
-        await workbook.xlsx.readFile(req.file.path);
-        const sheet = workbook.getWorksheet(1);
+            const workbook = new ExcelJS.Workbook();
+            await workbook.xlsx.readFile(req.file.path);
+            const sheet = workbook.getWorksheet(1);
 
-        // === NEW: Check classId from Excel ===
-        const firstCell = sheet.getCell("A1").value;
+            // === NEW: Check classId from Excel ===
+            const firstCell = sheet.getCell("A1").value;
 
-        if (!firstCell || typeof firstCell !== "string" || !firstCell.startsWith("CLASS_ID=")) {
-            return res.status(400).send("Invalid file: Missing CLASS_ID metadata.");
-        }
+            if (!firstCell || typeof firstCell !== "string" || !firstCell.startsWith("CLASS_ID=")) {
+                return res.status(400).send("Invalid file: Missing CLASS_ID metadata.");
+            }
 
-        const fileClassId = firstCell.split("=")[1];
+            const fileClassId = firstCell.split("=")[1];
 
-        if (String(fileClassId) !== String(classId)) {
+            if (String(fileClassId) !== String(classId)) {
 
-    const classData = await db.Classes.findOne({
-        where: { class_id: classId },
-        attributes: ["class_id", "class_name"]
-    });
+        const classData = await db.Classes.findOne({
+            where: { class_id: classId },
+            attributes: ["class_id", "class_name"]
+        });
 
-    const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
-    const data = result.data;
-
-    return res.status(400).render("management/assistant/grade/grades", {
-        layout: "layouts/management",
-        title: `Grades - ${classData.class_name}`,
-        role: "assistant",
-        navItems: navigation.assistant,
-        user: req.user,
-        classId,
-        className: classData.class_name,
-        data,
-        classInfo: data[0]?.class || {},
-        errorMessage: `Invalid file: This Excel belongs to class ${fileClassId}, not class ${classId}.`
-    });
-}
-
-        // === Load existing students ===
         const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
         const data = result.data;
 
-        const mapCodeToId = {};
-        data.forEach(s => {
-            mapCodeToId[s.student.student_code] = s.student_id;
+        return res.status(400).render("management/assistant/grade/grades", {
+            layout: "layouts/management",
+            title: `Grades - ${classData.class_name}`,
+            role: "assistant",
+            navItems: navigation.assistant,
+            user: req.user,
+            classId,
+            className: classData.class_name,
+            data,
+            classInfo: data[0]?.class || {},
+            errorMessage: `Invalid file: This Excel belongs to class ${fileClassId}, not class ${classId}.`
         });
-
-        const cleanValue = (val, type = "number") => {
-            if (
-                val === null || val === undefined || val === "" ||
-                val === "N/A" || val === "NA" || val === "-"
-            ) return null;
-
-            if (type === "number") {
-                const num = parseFloat(val);
-                return isNaN(num) ? null : num;
-            }
-
-            if (type === "string") {
-                return String(val).trim().slice(0, 5);
-            }
-
-            return null;
-        };
-
-        const updates = [];
-
-        sheet.eachRow((row, rowIndex) => {
-            if (rowIndex <= 2) return; // Skip metadata + header
-
-            const studentCode = row.getCell(3).value;
-            const studentId = mapCodeToId[studentCode];
-
-            if (!studentId) return;
-
-            updates.push({
-                studentId,
-                attendance: cleanValue(row.getCell(6).value, "number"),
-                midterm:    cleanValue(row.getCell(7).value, "number"),
-                final:      cleanValue(row.getCell(8).value, "number"),
-                average:    cleanValue(row.getCell(9).value, "number"),
-                letter:     cleanValue(row.getCell(10).value, "string"),
-                gpa:        cleanValue(row.getCell(11).value, "number"),
-                comment:    cleanValue(row.getCell(12).value, "string")
-            });
-        });
-
-        await assistantManagementService.updateStudentGrades(classId, updates);
-
-        return res.redirect(`/assistant/${classId}/grades`);
-
-    } catch (err) {
-        console.error(err);
-return res.render("assistant/grades", { 
-    classId,
-    className: "Tên lớp",  // gửi đúng tên bạn đang render
-    data: result?.data || [],
-    errorMessage: `Invalid file: This Excel belongs to class ${fileClassId}, not class ${classId}.`
-});
     }
-}
+
+            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+            const data = result.data;
+
+            const mapCodeToId = {};
+            data.forEach(s => {
+                mapCodeToId[s.student.student_code] = s.student_id;
+            });
+
+            const cleanValue = (val, type = "number") => {
+                if (
+                    val === null || val === undefined || val === "" ||
+                    val === "N/A" || val === "NA" || val === "-"
+                ) return null;
+
+                if (type === "number") {
+                    const num = parseFloat(val);
+                    return isNaN(num) ? null : num;
+                }
+
+                if (type === "string") {
+                    return String(val).trim(); 
+                }
+
+                return null;
+            };
+
+
+            const updates = [];
+
+            sheet.eachRow((row, rowIndex) => {
+                if (rowIndex <= 2) return; 
+
+                const studentCode = row.getCell(3).value;
+                const studentId = mapCodeToId[studentCode];
+
+                if (!studentId) return;
+
+                updates.push({
+                    studentId,
+                    attendance: cleanValue(row.getCell(6).value, "number"),
+                    midterm:    cleanValue(row.getCell(7).value, "number"),
+                    final:      cleanValue(row.getCell(8).value, "number"),
+                    average:    cleanValue(row.getCell(9).value, "number"),
+                    letter:     cleanValue(row.getCell(10).value, "string"),
+                    gpa:        cleanValue(row.getCell(11).value, "number"),
+                    comment:    cleanValue(row.getCell(12).value, "string")
+                });
+            });
+
+            await assistantManagementService.updateStudentGrades(classId, updates);
+
+            return res.redirect(`/assistant/${classId}/grades`);
+
+        } catch (err) {
+            console.error(err);
+        return res.render("assistant/grades", { 
+            classId,
+            className: "Tên lớp", 
+            data: result?.data || [],
+            errorMessage: `Invalid file: This Excel belongs to class ${fileClassId}, not class ${classId}.`
+            });
+        }
+    }
 
 
     // UPDATE A SINGLE GRADE
