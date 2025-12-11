@@ -834,11 +834,11 @@ class AssistantController {
     // CLASS MANAGEMENT FOR SCORE
     async getAllClassesForGrade(req, res) {
     try {
-        const assistantId = req.user.user_id;
+        const assistantId = req.user.user_id;  // Đây là khóa chính của Assistants
 
         const classes = await assistantManagementService.getClassesByAssistant(assistantId);
 
-        res.render("management/assistant/grade/class_list", {
+        return res.render("management/assistant/grade/class_list", {
             layout: "layouts/management",
             title: "Class List - Grade Management",
             role: "assistant",
@@ -851,7 +851,7 @@ class AssistantController {
     } catch (error) {
         console.error("Error loading class list for grades:", error);
 
-        res.render("management/assistant/grade/class_list", {
+        return res.render("management/assistant/grade/class_list", {
             layout: "layouts/management",
             title: "Class List - Grade Management",
             role: "assistant",
@@ -862,6 +862,7 @@ class AssistantController {
         });
     }
 }
+
 
     // RENDER PAGE
     async renderGradeImportPage(req, res) {
