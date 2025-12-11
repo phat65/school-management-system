@@ -47,7 +47,7 @@
 
     async function loadDepartments() {
         try {
-            const response = await fetch('/api/departments?is_active=true');
+            const response = await fetch('/admin/api/departments?is_active=true');
             
             if (!response.ok) {
                 console.warn('API Department trả về lỗi:', response.status);
