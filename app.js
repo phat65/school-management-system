@@ -5,10 +5,13 @@ const registerRoutes = require("./app/routes/indexRoute");
 const { sequelize, initDatabase } = require("./app/config/db");
 const useragent = require("express-useragent");
 
+
 const app = express();
+const cookieParser = require('cookie-parser');
+app.use(cookieParser());
 
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true })); // Quan trọng để đọc dữ liệu form
 app.use(useragent.express());
 
 // Setup Ejs
@@ -30,10 +33,11 @@ app.use((req, res, next) => {
   if (req.path.startsWith("/api/auth")) {
     app.set("layout", "layouts/auth");
   } else {
-    app.set("layout", "layouts/index");
+    app.set("layout", "layouts/management"); 
   }
   next();
 });
+
 
 // Database
 (async () => {

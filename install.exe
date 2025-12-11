@@ -1,21 +1,21 @@
 //setup extension for project
 npm init -y
-npm install express ejs express-ejs-layouts         //connect with server
+npm install express ejs express-ejs-layouts         
 
-npm install dotenv                                  //define enviroment sql 
-npm install mysql2                                  //for mysql
-npm install bootstrap                               //for bootstrap
-npm install sequelize sequelize-cli                 //define code sql using javascript instead sql base
-npx sequelize-cli init                              //initzation migrations, seeders
-npm install jsonwebtoken                            // create and verify token
-npm install bcryptjs                                // hash and check passwork
-npm install express-useragent                       // get information of user + browser in Express 
+npm install dotenv                                  
+npm install mysql2                                 
+npm install bootstrap                               
+npm install sequelize sequelize-cli                 
+npx sequelize-cli init                              
+npm install jsonwebtoken                           
+npm install bcryptjs                               
+npm install express-useragent                       
 npm install connect-ensure-login
-
+npm install cookie-parser
 
 //Run
 npm start
-npx sequelize-cli db:migrate            
+npx sequelize-cli db:migrate             
 npx sequelize-cli db:seed:all            
 
 //Update migrate and seeder new

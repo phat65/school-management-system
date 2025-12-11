@@ -1,0 +1,920 @@
+const monthYearElement = document.getElementById("monthYear");
+const datesElement = document.getElementById("dates");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const refreshScheduleBtn = document.getElementById("refreshScheduleBtn");
+const addScheduleBtn = document.getElementById("addScheduleBtn");
+
+const selectedDateElement = document.getElementById("selectedDate");
+const scheduleListElement = document.getElementById("scheduleList");
+
+const modal = document.getElementById("scheduleModal");
+const modalTitle = document.getElementById("modalTitle");
+const scheduleForm = document.getElementById("scheduleForm");
+const closeModalBtn = document.getElementById("closeModal");
+const cancelBtn = document.getElementById("cancelBtn");
+const saveBtn = document.getElementById("saveBtn");
+
+const actionModal = document.getElementById("actionModal");
+const actionModalTitle = document.getElementById("actionModalTitle");
+const actionModalMessage = document.getElementById("actionModalMessage");
+const actionThisDay = document.getElementById("actionThisDay");
+const actionAllDays = document.getElementById("actionAllDays");
+const closeActionModal = document.getElementById("closeActionModal");
+
+const classSelect = document.getElementById("classSelect");
+const roomInput = document.getElementById("scheduleRoom");
+const buildingInput = document.getElementById("scheduleBuilding");
+const campusInput = document.getElementById("scheduleCampus");
+const scheduleTypeInput = document.getElementById("scheduleType");
+const startTimeInput = document.getElementById("scheduleStartTime");
+const endTimeInput = document.getElementById("scheduleEndTime");
+const isRecurringCheckbox = document.getElementById("isRecurring");
+const recurringOptions = document.getElementById("recurringOptions");
+const singleDateInfo = document.getElementById("singleDateInfo");
+const selectedDateText = document.getElementById("selectedDateText");
+const effectiveFromInput = document.getElementById("effectiveFrom");
+const effectiveToInput = document.getElementById("effectiveTo");
+const dayOfWeekSelect = document.getElementById("dayOfWeek");
+const isOnlineCheckbox = document.getElementById("isOnline");
+const onlineMeetingUrlInput = document.getElementById("onlineMeetingUrl");
+const onlineUrlGroup = document.getElementById("onlineUrlGroup");
+const notesInput = document.getElementById("scheduleNotes");
+
+const API_ENDPOINT = "/api/schedules";
+
+const USER_ROLE = window.USER_ROLE || 'student';
+const IS_ASSISTANT = USER_ROLE === 'assistant';
+
+let cachedClasses = [];
+let currentDate = new Date();
+let selectedDate = new Date();
+let schedules = {};
+let allSchedules = [];
+let isLoadingSchedules = false;
+let editingScheduleId = null;
+let editingOccurrenceDate = null;
+let pendingAction = null;
+let pendingSchedule = null;
+let pendingDateKey = null;
+
+const showStatusMessage = (message, icon = "fa-regular fa-calendar") => {
+  scheduleListElement.innerHTML = `
+    <div class="no-schedule">
+      <i class="${icon}"></i>
+      <p>${message}</p>
+    </div>
+  `;
+};
+
+const showCalendarLoading = () => {
+  datesElement.innerHTML = `
+    <div class="no-schedule">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <p>Loading calendar...</p>
+    </div>
+  `;
+};
+
+const getDateKey = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const getSchedulesForDate = (date) => {
+  const key = getDateKey(date);
+  return schedules[key] || [];
+};
+
+const getDayOfWeekValue = (date) => {
+  const day = date.getDay();
+  return day === 0 ? 7 : day;
+};
+
+const requestJson = async (url, options = {}) => {
+  const response = await fetch(url, options);
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch (err) {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    const message = payload?.message || "Request failed";
+    throw new Error(message);
+  }
+
+  return payload;
+};
+
+const fetchSchedulesFromApi = async () => {
+  const params = new URLSearchParams({
+    month: currentDate.getMonth() + 1,
+    year: currentDate.getFullYear(),
+    includeInactive: "true",
+  });
+
+  const payload = await requestJson(`${API_ENDPOINT}?${params.toString()}`);
+  return payload.data || [];
+};
+
+const createScheduleRequest = (payload) =>
+  requestJson(API_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+const updateScheduleRequest = (scheduleId, payload) =>
+  requestJson(`${API_ENDPOINT}/${scheduleId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+const deleteScheduleRequest = (scheduleId) =>
+  requestJson(`${API_ENDPOINT}/${scheduleId}`, {
+    method: "DELETE"
+  });
+
+const toggleScheduleRequest = (scheduleId, isActive, cancelledDate = null) => {
+  const body = {};
+
+  if (cancelledDate) {
+    body.cancelled_date = cancelledDate;
+  } else if (isActive !== null && isActive !== undefined) {
+    body.is_active = isActive;
+  }
+
+  return requestJson(`${API_ENDPOINT}/${scheduleId}/cancel`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+};
+
+const editSingleOccurrenceRequest = (scheduleId, date, payload) =>
+  requestJson(`${API_ENDPOINT}/${scheduleId}/occurrence/${date}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+const deleteSingleOccurrenceRequest = (scheduleId, date) =>
+  requestJson(`${API_ENDPOINT}/${scheduleId}/occurrence/${date}`, {
+    method: "DELETE"
+  });
+
+const getScheduleById = (scheduleId) =>
+  allSchedules.find((schedule) => schedule.schedule_id === Number(scheduleId));
+
+const buildCalendarSchedules = () => {
+  schedules = {};
+  const currentMonth = currentDate.getMonth();
+  const currentYear = currentDate.getFullYear();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = new Date(currentYear, currentMonth, day);
+    const dayOfWeek = getDayOfWeekValue(date);
+    const dateKey = getDateKey(date);
+
+    const daySchedules = allSchedules.filter((schedule) => {
+      const dateStr = dateKey;
+
+      const deletedDates = schedule.deleted_dates || [];
+      if (deletedDates.includes(dateStr)) {
+        return false;
+      }
+
+      const effectiveFromStr = schedule.effective_from;
+      const effectiveToStr = schedule.effective_to;
+
+      if (effectiveFromStr && effectiveToStr && effectiveFromStr === effectiveToStr) {
+        return dateStr === effectiveFromStr;
+      }
+
+      if (schedule.day_of_week !== dayOfWeek) {
+        return false;
+      }
+
+      if (effectiveFromStr && dateStr < effectiveFromStr) {
+        return false;
+      }
+
+      if (effectiveToStr && dateStr > effectiveToStr) {
+        return false;
+      }
+
+      return true;
+    });
+
+    if (daySchedules.length > 0) {
+      schedules[dateKey] = daySchedules.map((schedule) => ({ ...schedule }));
+    }
+  }
+};
+
+const updateSelectedDateInfo = () => {
+  if (!selectedDateText) return;
+
+  const options = {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  };
+  selectedDateText.textContent = selectedDate.toLocaleDateString("en-US", options);
+};
+
+const toggleRecurringOptions = () => {
+  const isRecurring = isRecurringCheckbox.checked;
+  if (isRecurring) {
+    recurringOptions.style.display = "block";
+    singleDateInfo.style.display = "none";
+    effectiveFromInput.required = true;
+    effectiveToInput.required = true;
+    dayOfWeekSelect.disabled = false;
+  } else {
+    recurringOptions.style.display = "none";
+    singleDateInfo.style.display = "flex";
+    effectiveFromInput.required = false;
+    effectiveToInput.required = false;
+    dayOfWeekSelect.value = getDayOfWeekValue(selectedDate);
+    dayOfWeekSelect.disabled = true;
+    updateSelectedDateInfo();
+  }
+};
+
+const toggleOnlineUrlState = () => {
+  const isOnline = isOnlineCheckbox.checked;
+
+  if (onlineUrlGroup) {
+    onlineUrlGroup.style.display = isOnline ? "block" : "none";
+  }
+  onlineMeetingUrlInput.disabled = !isOnline;
+
+  if (!isOnline) {
+    onlineMeetingUrlInput.value = "";
+  }
+};
+
+const resetForm = () => {
+  scheduleForm.reset();
+  scheduleTypeInput.value = "lecture";
+
+  dayOfWeekSelect.value = getDayOfWeekValue(selectedDate);
+  effectiveFromInput.value = getDateKey(selectedDate);
+  effectiveToInput.value = getDateKey(selectedDate);
+  notesInput.value = "";
+  isRecurringCheckbox.checked = false;
+  isOnlineCheckbox.checked = false;
+  onlineMeetingUrlInput.disabled = true;
+  updateSelectedDateInfo();
+  toggleRecurringOptions();
+  toggleOnlineUrlState();
+};
+
+const populateFormForEdit = (schedule, occurrenceDate = null) => {
+  classSelect.value = schedule.class_id;
+  roomInput.value = schedule.room || "";
+  buildingInput.value = schedule.building || "";
+  campusInput.value = schedule.campus || "";
+  scheduleTypeInput.value = schedule.schedule_type || "lecture";
+  startTimeInput.value = schedule.start_time?.substring(0, 5) || "";
+  endTimeInput.value = schedule.end_time?.substring(0, 5) || "";
+  notesInput.value = schedule.notes || "";
+  isOnlineCheckbox.checked = Boolean(schedule.is_online);
+  onlineMeetingUrlInput.value = schedule.online_meeting_url || "";
+  toggleOnlineUrlState();
+
+  if (occurrenceDate) {
+    isRecurringCheckbox.checked = false;
+    isRecurringCheckbox.disabled = true;
+
+    effectiveFromInput.value = occurrenceDate;
+    effectiveToInput.value = occurrenceDate;
+
+    const [y, m, d] = occurrenceDate.split("-");
+    selectedDate = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
+    updateSelectedDateInfo();
+  } else {
+    isRecurringCheckbox.disabled = false;
+
+    const isSingleDay = Boolean(
+      schedule.effective_from && schedule.effective_to && schedule.effective_from === schedule.effective_to
+    );
+    isRecurringCheckbox.checked = !isSingleDay;
+
+    effectiveFromInput.value = schedule.effective_from || "";
+    effectiveToInput.value = schedule.effective_to || schedule.effective_from || "";
+
+    if (isSingleDay) {
+      const [y, m, d] = schedule.effective_from.split("-");
+      selectedDate = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
+      updateSelectedDateInfo();
+    }
+  }
+
+  dayOfWeekSelect.value = schedule.day_of_week;
+  toggleRecurringOptions();
+};
+
+const openModal = (isEdit = false, schedule = null, occurrenceDate = null) => {
+  modal.classList.add("show");
+
+  if (isEdit && schedule) {
+    modalTitle.textContent = occurrenceDate ? "Edit Single Occurrence" : "Edit Schedule";
+    saveBtn.textContent = "Update";
+    editingScheduleId = schedule.schedule_id;
+    editingOccurrenceDate = occurrenceDate;
+
+    populateFormForEdit(schedule, occurrenceDate);
+  } else {
+    modalTitle.textContent = "Add new schedule";
+    saveBtn.textContent = "Save";
+    editingScheduleId = null;
+    editingOccurrenceDate = null;
+    resetForm();
+  }
+};
+
+const closeModal = () => {
+  modal.classList.remove("show");
+  editingScheduleId = null;
+  editingOccurrenceDate = null;
+
+  if (isRecurringCheckbox) isRecurringCheckbox.disabled = false;
+};
+
+const openActionModal = (action, schedule, dateKey) => {
+  if (!actionModal) return;
+
+  pendingAction = action;
+  pendingSchedule = schedule;
+  pendingDateKey = dateKey;
+
+  const date = new Date(dateKey);
+  const dateStr = date.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+
+  actionThisDay.style.display = 'flex';
+  actionThisDay.className = 'btn-primary';
+  actionAllDays.style.width = 'auto';
+
+  if (action === 'edit') {
+    actionModalTitle.textContent = 'Edit Schedule';
+    actionModalMessage.textContent = `Do you want to edit only ${dateStr}, or all occurrences of this recurring schedule?`;
+    actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> Edit this day';
+    actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> Edit all';
+
+  } else if (action === 'delete') {
+    actionModalTitle.textContent = 'Delete Schedule';
+    actionModalMessage.textContent = `Do you want to delete only ${dateStr}, or all occurrences of this recurring schedule?`;
+    actionThisDay.className = 'btn-delete';
+    actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> Delete this day';
+    actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> Delete all';
+
+  } else if (action === 'cancel') {
+    actionModalTitle.textContent = 'Cancel Schedule';
+    actionModalMessage.textContent = `Do you want to CANCEL only ${dateStr}, or all occurrences?`;
+    actionThisDay.style.background = '#FF9800';
+    actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> Cancel this day';
+    actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> Cancel all';
+  } else if (action === 'restore') {
+    actionModalTitle.textContent = 'Restore Schedule';
+    actionModalMessage.textContent = `This schedule is globally inactive. Restoring will re-activate ALL occurrences.`;
+
+    actionThisDay.style.display = 'none';
+
+    actionAllDays.style.width = '100%';
+    actionAllDays.className = 'btn-restore';
+    actionAllDays.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Restore All Occurrences';
+  }
+
+  actionModal.classList.add("show");
+};
+
+const closeActionModalFn = () => {
+  if (!actionModal) return;
+  actionModal.classList.remove("show");
+  pendingAction = null;
+  pendingSchedule = null;
+  pendingDateKey = null;
+};
+
+const fetchClassOptions = async () => {
+  if (cachedClasses.length > 0) return;
+
+  try {
+    const payload = await requestJson('/api/schedules/options/classes');
+    cachedClasses = payload.data || [];
+
+    let optionsHTML = '<option value="">-- Select a class --</option>';
+    cachedClasses.forEach(cls => {
+      optionsHTML += `<option value="${cls.class_id}">${cls.class_code} - ${cls.class_name}</option>`;
+    });
+
+    if (classSelect) {
+      classSelect.innerHTML = optionsHTML;
+    }
+  } catch (error) {
+    console.error("Failed to load classes", error);
+    if (classSelect) {
+      classSelect.innerHTML = '<option value="">Error loading classes</option>';
+    }
+  }
+};
+
+const buildPayloadFromForm = () => {
+  const isRecurring = isRecurringCheckbox.checked;
+  const payload = {
+    class_id: classSelect.value,
+    room: roomInput.value,
+    building: buildingInput.value,
+    campus: campusInput.value,
+    schedule_type: scheduleTypeInput.value,
+    start_time: startTimeInput.value,
+    end_time: endTimeInput.value,
+    is_online: isOnlineCheckbox.checked,
+    online_meeting_url: onlineMeetingUrlInput.value,
+    notes: notesInput.value,
+    is_single_day: !isRecurring,
+  };
+
+  if (isRecurring) {
+    payload.day_of_week = dayOfWeekSelect.value;
+    payload.effective_from = effectiveFromInput.value;
+    payload.effective_to = effectiveToInput.value || null;
+  } else {
+    payload.single_date = effectiveFromInput.value;
+  }
+
+  return payload;
+};
+
+const displayScheduleDetail = (date) => {
+  selectedDate = date;
+  window.CURRENT_DATE_KEY = getDateKey(date);
+
+  const options = {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  };
+  selectedDateElement.textContent = date.toLocaleDateString("en-US", options);
+  updateSelectedDateInfo();
+
+  const daySchedules = getSchedulesForDate(date);
+
+  if (daySchedules.length === 0) {
+    showStatusMessage("No schedule for this day");
+    return;
+  }
+
+  const currentDateKey = getDateKey(date);
+  let schedulesHTML = "";
+
+  daySchedules.forEach((schedule) => {
+    const cancelledDates = schedule.cancelled_dates || [];
+    const isException = cancelledDates.includes(currentDateKey);
+    const isEffectiveActive = schedule.is_active ? !isException : isException;
+    const cardClass = isEffectiveActive ? "" : "cancelled";
+    const degree = schedule.lecturer_degree ? `${schedule.lecturer_degree}. ` : '';
+    const emailStr = schedule.lecturer_email ? ` (${schedule.lecturer_email})` : '';
+    const fullName = `${degree}${schedule.instructor_name}${emailStr}`;
+    const classDisplay = schedule.class_code 
+        ? `${schedule.class_code} - ${schedule.course_name} - ${schedule.class_name}`
+        : schedule.course_name;
+
+    let statusBadge = "";
+    if (!isEffectiveActive) {
+      statusBadge = '<span class="cancelled-badge">CANCELLED</span>';
+    } else if (!schedule.is_active && isException) {
+      statusBadge = '<span class="restored-badge">RESTORED</span>';
+    }
+
+    const timeDisplay = `${schedule.start_time.substring(0, 5)} - ${schedule.end_time.substring(0, 5)}`;
+    const locationDisplay = schedule.building ? `${schedule.room} - ${schedule.building}` : schedule.room;
+
+    const isOnline = schedule.is_online && schedule.online_meeting_url;
+    const locationOrOnlineDisplay = isOnline ?
+      `<a href="${schedule.online_meeting_url}" target="_blank" class="online-meeting-link">${schedule.online_meeting_url}</a> <span class="online-badge">ONLINE</span>` :
+      locationDisplay;
+
+    const typeLabels = {
+      lecture: "Lecture",
+      lab: "Lab",
+      tutorial: "Tutorial",
+      exam: "Exam",
+      review: "Review",
+    };
+    const typeBadge = `<span class="type-badge">${typeLabels[schedule.schedule_type] || schedule.schedule_type}</span>`;
+
+    const isRecurring = !(schedule.effective_from && schedule.effective_to && schedule.effective_from === schedule.effective_to);
+    const recurringBadge = isRecurring ?
+      '<span class="recurring-badge"><i class="fa-solid fa-repeat"></i> Recurring</span>' :
+      "";
+
+    let actionButtons = '';
+
+    if (IS_ASSISTANT) {
+      // Lấy ID khoa của user (từ biến global)
+      const myDeptId = window.MY_DEPT_ID;
+      // Lấy ID khoa của lịch (từ API)
+      const scheduleDeptId = schedule.department_id;
+      // So sánh: Nếu không có khoa (lịch rác) hoặc KHÁC khoa -> Chỉ xem
+      const canEdit = myDeptId && scheduleDeptId && (myDeptId === scheduleDeptId);
+      if (canEdit) {
+        if (isRecurring) {
+          actionButtons = `
+            <button class="btn-edit" onclick="handleEditRecurring(${schedule.schedule_id}, '${currentDateKey}')">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            
+            <button class="${isEffectiveActive ? 'btn-cancel-schedule' : 'btn-restore'}" 
+                    onclick="handleCancelRecurring(${schedule.schedule_id}, '${currentDateKey}')">
+              ${isEffectiveActive 
+                ? '<i class="fa-solid fa-ban"></i> Cancel' 
+                : '<i class="fa-solid fa-rotate-left"></i> Restore'}
+            </button>
+            
+            <button class="btn-delete" onclick="handleDeleteRecurring(${schedule.schedule_id}, '${currentDateKey}')">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          `;
+        } else {
+          actionButtons = `
+            <button class="btn-edit" onclick="handleEditSchedule(${schedule.schedule_id})">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button class="${schedule.is_active ? 'btn-cancel-schedule' : 'btn-restore'}" 
+                    onclick="handleToggleSchedule(${schedule.schedule_id})">
+              ${schedule.is_active 
+                ? '<i class="fa-solid fa-ban"></i> Cancel' 
+                : '<i class="fa-solid fa-rotate-left"></i> Restore'}
+            </button>
+            <button class="btn-delete" onclick="handleDeleteSchedule(${schedule.schedule_id})">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          `;
+        }
+      }
+    }
+
+    schedulesHTML += `
+      <div class="schedule-card ${cardClass}">
+          <h4>${classDisplay}${typeBadge}${recurringBadge}${statusBadge}</h4>
+          <div class="schedule-info">
+              <div class="info-item">
+                  <i class="fa-regular fa-clock"></i>
+                  <span>${timeDisplay}</span>
+              </div>
+              <div class="info-item">
+                  <i class="fa-solid fa-location-dot"></i>
+                  <span>${locationOrOnlineDisplay}</span>
+              </div>
+              <div class="info-item">
+                  <i class="fa-solid fa-user"></i>
+                  <span>${fullName}</span>
+              </div>
+              
+              ${schedule.notes ? `
+              <div class="info-item">
+                  <i class="fa-regular fa-note-sticky" style="margin-top: 3px;"></i>
+                  <span>${schedule.notes}</span>
+              </div>
+              ` : ""}
+
+              ${isRecurring ? `
+              <div class="info-item date-range-info">
+                  <i class="fa-solid fa-calendar-days"></i>
+                  <span>${schedule.effective_from} --> ${schedule.effective_to}</span>
+              </div>
+              ` : ""}
+          </div>
+          ${actionButtons ? `<div class="schedule-actions">${actionButtons}</div>` : ''}
+      </div>
+    `;
+  });
+
+  scheduleListElement.innerHTML = schedulesHTML;
+};
+
+const updateCalendar = () => {
+  const currentYear = currentDate.getFullYear();
+  const currentMonth = currentDate.getMonth();
+  const firstDay = new Date(currentYear, currentMonth, 0);
+  const lastDay = new Date(currentYear, currentMonth + 1, 0);
+  const totalDays = lastDay.getDate();
+  const firstDayIndex = firstDay.getDay();
+  const lastDayIndex = lastDay.getDay();
+
+  const monthYearString = currentDate.toLocaleDateString("default", {
+    month: "long",
+    year: "numeric",
+  });
+  monthYearElement.textContent = monthYearString;
+
+  buildCalendarSchedules();
+
+  let datesHTML = "";
+
+  for (let i = firstDayIndex; i > 0; i -= 1) {
+    const prevDate = new Date(currentYear, currentMonth, 0 - i + 1);
+    datesHTML += `<div class="date inactive">${prevDate.getDate()}</div>`;
+  }
+
+  for (let i = 1; i <= totalDays; i += 1) {
+    const date = new Date(currentYear, currentMonth, i);
+    const activeClass = date.toDateString() === new Date().toDateString() ? "active" : "";
+    const daySchedules = getSchedulesForDate(date);
+
+    let scheduleClass = "";
+    if (daySchedules.length > 0) {
+      const dateKey = getDateKey(date);
+
+      let hasRealActive = false;
+      let hasRealCancelled = false;
+
+      daySchedules.forEach(sch => {
+        const exc = (sch.cancelled_dates || []).includes(dateKey);
+        const isEffActive = sch.is_active ? !exc : exc;
+        if (isEffActive) hasRealActive = true;
+        else hasRealCancelled = true;
+      });
+
+      if (hasRealActive) {
+        scheduleClass = "has-schedule";
+      } else if (hasRealCancelled) {
+        scheduleClass = "has-cancelled";
+      }
+    }
+
+    datesHTML += `<div class="date ${activeClass} ${scheduleClass}" data-date="${getDateKey(date)}">${i}</div>`;
+  }
+
+  for (let i = 1; i <= 7 - lastDayIndex; i += 1) {
+    const nextDate = new Date(currentYear, currentMonth + 1, i);
+    datesHTML += `<div class="date inactive">${nextDate.getDate()}</div>`;
+  }
+
+  datesElement.innerHTML = datesHTML;
+
+  const dateElements = datesElement.querySelectorAll(".date:not(.inactive)");
+  dateElements.forEach((dateEl) => {
+    dateEl.addEventListener("click", () => {
+      const dateKey = dateEl.getAttribute("data-date");
+      const [year, month, day] = dateKey.split("-");
+      const clickedDate = new Date(year, month - 1, day);
+      displayScheduleDetail(clickedDate);
+
+      dateElements.forEach((el) => el.classList.remove("selected"));
+      dateEl.classList.add("selected");
+    });
+  });
+
+  const selectedKey = getDateKey(selectedDate);
+  const selectedEl = Array.from(dateElements).find((el) => el.getAttribute("data-date") === selectedKey);
+  if (selectedEl) {
+    selectedEl.classList.add("selected");
+  }
+};
+
+const refreshSchedules = async () => {
+  if (isLoadingSchedules) {
+    return;
+  }
+
+  isLoadingSchedules = true;
+  showCalendarLoading();
+  showStatusMessage("Loading schedule...");
+
+  try {
+    allSchedules = await fetchSchedulesFromApi();
+    updateCalendar();
+    displayScheduleDetail(selectedDate);
+  } catch (error) {
+    console.error("Unable to load schedules", error);
+    showStatusMessage("Unable to load schedules. Please try again later.", "fa-solid fa-triangle-exclamation");
+  } finally {
+    isLoadingSchedules = false;
+  }
+};
+
+const moveMonth = async (delta) => {
+  currentDate.setMonth(currentDate.getMonth() + delta);
+  selectedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+  await refreshSchedules();
+};
+
+if (scheduleForm) {
+  scheduleForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = buildPayloadFromForm();
+
+    try {
+      if (editingScheduleId) {
+        if (editingOccurrenceDate) {
+          await editSingleOccurrenceRequest(editingScheduleId, editingOccurrenceDate, payload);
+        } else {
+          await updateScheduleRequest(editingScheduleId, payload);
+        }
+      } else {
+        await createScheduleRequest(payload);
+      }
+
+      closeModal();
+      await refreshSchedules();
+    } catch (error) {
+      alert(error.message || "Unable to save schedule.");
+    }
+  });
+}
+
+prevBtn.addEventListener("click", () => {
+  moveMonth(-1);
+});
+
+nextBtn.addEventListener("click", () => {
+  moveMonth(1);
+});
+
+refreshScheduleBtn.addEventListener("click", () => {
+  refreshSchedules();
+});
+
+if (addScheduleBtn) {
+  addScheduleBtn.addEventListener("click", () => {
+    openModal(false);
+  });
+}
+
+if (closeModalBtn) {
+  closeModalBtn.addEventListener("click", closeModal);
+}
+
+if (cancelBtn) {
+  cancelBtn.addEventListener("click", closeModal);
+}
+
+if (modal) {
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) {
+      closeModal();
+    }
+  });
+}
+
+if (isRecurringCheckbox) {
+  isRecurringCheckbox.addEventListener("change", toggleRecurringOptions);
+}
+
+if (isOnlineCheckbox) {
+  isOnlineCheckbox.addEventListener("change", toggleOnlineUrlState);
+}
+
+if (closeActionModal) {
+  closeActionModal.addEventListener("click", closeActionModalFn);
+}
+
+if (actionModal) {
+  actionModal.addEventListener("click", (event) => {
+    if (event.target === actionModal) {
+      closeActionModalFn();
+    }
+  });
+}
+
+if (actionThisDay) {
+  actionThisDay.addEventListener("click", async () => {
+    const action = pendingAction;
+    const schedule = pendingSchedule;
+    const dateKey = pendingDateKey;
+
+    closeActionModalFn();
+
+    if (action === 'edit') {
+      openModal(true, schedule, dateKey);
+
+    } else if (action === 'delete') {
+      if (!confirm(`Are you sure you want to delete the schedule for ${dateKey} only?`)) return;
+
+      try {
+        await deleteSingleOccurrenceRequest(schedule.schedule_id, dateKey);
+        await refreshSchedules();
+      } catch (error) {
+        alert(error.message || "Unable to delete single occurrence.");
+      }
+
+    } else if (action === 'cancel' || action === 'restore') {
+      try {
+        await toggleScheduleRequest(schedule.schedule_id, null, dateKey);
+        await refreshSchedules();
+      } catch (error) {
+        alert(error.message || "Unable to update single occurrence.");
+      }
+    }
+  });
+}
+
+if (actionAllDays) {
+  actionAllDays.addEventListener("click", async () => {
+    const action = pendingAction;
+    const schedule = pendingSchedule;
+    closeActionModalFn();
+
+    if (action === 'edit') {
+      openModal(true, schedule);
+    } else if (action === 'delete') {
+      handleDeleteSchedule(schedule.schedule_id);
+    } else if (action === 'cancel') {
+      handleToggleSchedule(schedule.schedule_id);
+    } else if (action === 'restore') {
+      await toggleScheduleRequest(schedule.schedule_id, true);
+      await refreshSchedules();
+    }
+  });
+}
+
+window.handleEditSchedule = (scheduleId) => {
+  const schedule = getScheduleById(scheduleId);
+  if (!schedule) return;
+  openModal(true, schedule);
+};
+
+window.handleEditRecurring = (scheduleId, dateKey) => {
+  const schedule = getScheduleById(scheduleId);
+  if (!schedule) return;
+  openActionModal('edit', schedule, dateKey);
+};
+
+window.handleDeleteSchedule = async (scheduleId) => {
+  if (!confirm("Are you sure you want to delete this schedule?")) return;
+  try {
+    await deleteScheduleRequest(scheduleId);
+    await refreshSchedules();
+  } catch (error) {
+    alert(error.message || "Unable to delete schedule.");
+  }
+};
+
+window.handleDeleteRecurring = (scheduleId, dateKey) => {
+  const schedule = getScheduleById(scheduleId);
+  if (!schedule) return;
+  openActionModal('delete', schedule, dateKey);
+};
+
+window.handleToggleSchedule = async (scheduleId) => {
+  const schedule = getScheduleById(scheduleId);
+  if (!schedule) return;
+  try {
+    await toggleScheduleRequest(scheduleId, !schedule.is_active);
+    await refreshSchedules();
+  } catch (error) {
+    alert(error.message || "Unable to update schedule status.");
+  }
+};
+
+window.handleCancelRecurring = async (scheduleId, dateKey) => {
+  const schedule = getScheduleById(scheduleId);
+  if (!schedule) return;
+
+  const cancelledDates = schedule.cancelled_dates || [];
+  const isCancelledToday = cancelledDates.includes(dateKey);
+
+  if (isCancelledToday) {
+    try {
+      await toggleScheduleRequest(scheduleId, null, dateKey);
+      await refreshSchedules();
+    } catch (error) {
+      alert(error.message || "Unable to restore single occurrence.");
+    }
+    return;
+  }
+
+  if (!schedule.is_active) {
+    try {
+      await toggleScheduleRequest(scheduleId, null, dateKey);
+      await refreshSchedules();
+    } catch (error) {
+      alert(error.message || "Unable to restore single occurrence.");
+    }
+    return;
+  }
+
+  openActionModal('cancel', schedule, dateKey);
+};
+
+(async () => {
+  await fetchClassOptions()
+  await refreshSchedules();
+})();

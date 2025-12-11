@@ -14,6 +14,8 @@ class UserRepository {
         sequelize.fn("LOWER", sequelize.col("email")),
         identifier.toLowerCase()
       ),
+      include: [{ model: Students, as: "Student", attributes: ["student_code"] }],
+
     });
   }
 
@@ -38,6 +40,12 @@ class UserRepository {
     return await Users.findOne({
       where: { username: identifier },
     });
+  }
+  async updatePasswordHash(userId, newPasswordHash, transaction = null) {
+    return await Users.update(
+      { password_hash: newPasswordHash, updated_at: new Date() },
+      { where: { user_id: userId }, transaction }
+    );
   }
 
   async getUserRoles(userId) {
@@ -89,7 +97,7 @@ class UserRepository {
 
       await t.commit();
       return user.user_id;
-    } catch (error) {
+    } catch (error) { 
       await t.rollback();
       throw error;
     }
@@ -120,7 +128,9 @@ class UserRepository {
       {
         user_id: userId,
         student_code: studentCode,
-        // major_id: 1,
+        major_id: 1,
+        admission_year: 2022,
+        expected_graduation_year: 2026,
         student_status: "active",
         created_at: new Date(),
         updated_at: new Date(),
@@ -129,7 +139,7 @@ class UserRepository {
     );
   }
 
-  async assignDefaultRole(userId, transaction) {
+  async assignDefaultRole(userId,transaction) {
     const role = await Roles.findOne({
       where: { role_name: "student" },
       transaction,
@@ -147,5 +157,7 @@ class UserRepository {
     }
   }
 }
+
+
 
 module.exports = new  UserRepository();

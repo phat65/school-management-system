@@ -250,15 +250,6 @@
         }
         delete config._currentUserIdStr;
 
-        // DEV convenience: when running on localhost, allow forcing a developer user id
-        try {
-            if ((!config.currentUserId || Number.isNaN(config.currentUserId)) && window && window.location && window.location.hostname === 'localhost') {
-                console.warn('[DEV] No currentUserId available; forcing recorded_by=1 for local development. Remove this in production.');
-                config.currentUserId = 1; // developer test user id
-            }
-        } catch (e) {
-        }
-
         // Track original values to detect changes
         let originalStates = {};
 
