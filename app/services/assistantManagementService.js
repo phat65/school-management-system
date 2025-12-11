@@ -1,5 +1,6 @@
 const AssistantManagementRepository = require('../repositories/assistantManagementRepository');
 const db = require("../models");
+const { Assistants, Courses, Classes } = require('../models');
 
 class AssistantManagementService {
     constructor() {
@@ -336,6 +337,42 @@ class AssistantManagementService {
         });
         
         return true;
+    }
+    async getClassesByAssistant(assistantId) {
+        // Lấy thông tin assistant + department
+        const assistant = await Assistants.findOne({
+            where: { user_id: assistantId }
+        });
+
+        if (!assistant) {
+            throw new Error("Assistant not found");
+        }
+
+        const departmentId = assistant.department_id;
+
+        // Lấy tất cả khóa học thuộc khoa
+        const courses = await Courses.findAll({
+            where: { department_id: departmentId },
+            attributes: ['course_id']
+        });
+
+        const courseIds = courses.map(c => c.course_id);
+
+        // Lấy tất cả lớp thuộc những khóa học đó
+        const classes = await Classes.findAll({
+            where: {
+                course_id: courseIds
+            },
+            include: [
+                {
+                    model: Courses,
+                    as: 'course',
+                    attributes: ['course_name', 'course_code']
+                }
+            ]
+        });
+
+        return classes;
     }
 }
 

@@ -31,7 +31,8 @@ class LecturerController {
       title: 'Class Manage',
       role: 'lecturer',
       navItems: navigation.lecturer,
-      user: req.user
+      user: req.user,
+      pageJS: '/js/modules/lecturer/classes.js'
     });
   }
 

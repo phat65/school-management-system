@@ -1,0 +1,42 @@
+<div class="page-header">
+	<div class="page-title">Danh sách lớp</div>
+	<div class="page-controls">
+		<div class="filter-row">
+			<select id="semesterFilter" class="input-select">
+				<option value="">Tất cả học kỳ</option>
+			</select>
+
+			<select id="statusFilter" class="input-select">
+				<option value="">Tất cả trạng thái</option>
+				<option value="planning">Planning</option>
+				<option value="active">Active</option>
+				<option value="cancelled">Cancelled</option>
+			</select>
+
+			<button id="btnRefresh" class="btn btn-primary">Làm mới</button>
+		</div>
+	</div>
+</div>
+
+<div id="classGrid" class="class-grid-container">
+	<!-- Class cards will be injected here -->
+</div>
+
+<script type="text/template" id="classCardTemplate">
+	<div class="class-card">
+		<div class="card-header-row">
+			<div>
+				<div class="class-name">{{class_name}}</div>
+				<div class="class-code">{{course_code}} · {{semester_name}}</div>
+			</div>
+			<div>
+				<span class="year-tag year-1">{{credits}} tín chỉ</span>
+			</div>
+		</div>
+		<div class="class-details">
+			<div class="detail-item"><i class="fa fa-user"></i> {{lecturer_name}}</div>
+			<div class="detail-item"><i class="fa fa-calendar"></i> {{start_date}} - {{end_date}}</div>
+		</div>
+	</div>
+</script>
+

@@ -2,6 +2,18 @@
   <div class="grade-page">
     <div class="grade-container">
        <h2 class="class-title"><%= className %></h2>
+      <% if (errorMessage) { %>
+        <div class="alert" style="
+            background:#ffcccc;
+            color:#b30000;
+            padding:10px 15px;
+            border-radius:6px;
+            margin-bottom:15px;
+            border:1px solid #ff9999;
+            font-weight:600;">
+          <%= errorMessage %>
+        </div>
+      <% } %>
 
       <!-- DOWNLOAD EXCEL TEMPLATE -->
       <button onclick="window.location='/assistant/<%= classId %>/students/grades/export'" class="button">
