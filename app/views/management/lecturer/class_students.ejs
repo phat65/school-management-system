@@ -1,0 +1,76 @@
+<div class="page-content active">
+  <div class="grade-page">
+    <div class="grade-container">
+      
+      <h2 class="class-title"><%= className %></h2>
+
+      <% if (errorMessage) { %>
+        <div class="alert" style="
+            background:#ffcccc;
+            color:#b30000;
+            padding:10px 15px;
+            border-radius:6px;
+            margin-bottom:15px;
+            border:1px solid #ff9999;
+            font-weight:600;">
+          <%= errorMessage %>
+        </div>
+      <% } %>
+
+      <!-- TABLE -->
+      <div class="grade-table-wrapper">
+        <table class="grade-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Họ và tên</th>
+              <th>Mã sinh viên</th>
+              <th>Ngày sinh</th>
+              <th>Chuyên ngành</th>
+
+              <!-- Các cột điểm -->
+              <th>Chuyên cần</th>
+              <th>Giữa kỳ</th>
+              <th>Cuối kỳ</th>
+              <th>Trung bình</th>
+              <th>Điểm chữ</th>
+              <th>GPA</th>
+              <th>Ghi chú</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% students.forEach((s, index) => { 
+                 const fullName = `${s.student?.user?.first_name || ""} ${s.student?.user?.last_name || ""}`;
+            %>
+              <tr>
+                <td class="center"><%= index + 1 %></td>
+                <td class="left"><%= fullName %></td>
+                <td class="center"><%= s.student?.student_code || "" %></td>
+                <td class="center"><%= s.student?.user?.date_of_birth || "—" %></td>
+                <td class="left"><%= s.student?.major?.major_name || "—" %></td>
+
+                <td class="center"><%= (s.attendance_score ?? 0).toFixed(2) %></td>
+
+                <td class="center"><%= s.grades_summary?.midterm ?? "" %></td>
+                <td class="center"><%= s.grades_summary?.final ?? "" %></td>
+                <td class="center"><%= s.grades_summary?.total ?? "" %></td>
+                <td class="center"><%= s.grades_summary?.letter ?? "N/A" %></td>
+                <td class="center"><%= s.grades_summary?.gpa ?? "" %></td>
+                <td class="left"><%= s.notes ?? "" %></td>
+
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px; border: 1px solid #ccc; }
+  .center { text-align: center; }
+</style>

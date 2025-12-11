@@ -12,6 +12,7 @@ router.get('/home', LecturerController.index);
 router.get('/class', LecturerController.getClass);
 router.get('/attendance', LecturerController.getAttendance);
 router.get('/change_password', LecturerController.getChangePassword);
+router.get('/class/:classId/students', LecturerController.getLecturerClassStudents);
 
 // API ROUTES
 router.get('/api/lecturer/classes', LecturerController.getLecturerClasses);

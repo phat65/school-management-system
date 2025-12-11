@@ -1,7 +1,7 @@
 const { Op } = require('sequelize');
 const { Users, Lecturers, Departments, Roles, UserRoles, Classes, Students, sequelize } = require('../models');
 const bcrypt = require('bcryptjs');
-
+const db = require("../models");
 class LecturerManagementRepository {
      async getAllLecturers(options = {}) {
         try {
@@ -480,5 +480,109 @@ class LecturerManagementRepository {
             throw new Error(`Repository Error - getLecturersByDepartment: ${error.message}`);
         }
     }
+     async getClassInfo(classId) {
+        return await db.Class.findOne({
+            where: { id: classId },
+            raw: true
+        });
+    }
+
+     async getStudentsByClass(classId) {
+        return await db.StudentClass.findAll({
+            where: { class_id: classId },
+            include: [
+                {
+                    model: db.Student,
+                    attributes: ["student_id", "full_name", "email"]
+                }
+            ],
+            raw: true,
+            nest: true
+        });
+    }
+    async getClassById(classId) {
+        const query = `
+            SELECT 
+                c.class_id,
+                c.class_name,
+                c.lecturer_id,
+                c.course_id,
+                co.course_code,
+                co.course_name,
+                s.semester_name
+            FROM Classes c
+            JOIN Courses co ON co.course_id = c.course_id
+            JOIN Semesters s ON s.semester_id = c.semester_id
+            WHERE c.class_id = ?
+        `;
+
+        const result = await db.sequelize.query(query, {
+            replacements: [classId],
+            type: db.Sequelize.QueryTypes.SELECT
+        });
+
+        return result[0] || null;
+    }
+
+    // Lấy danh sách sinh viên trong lớp
+    async getStudentsInClass(classId) {
+    try {
+        const query = `
+            SELECT 
+                -- User info
+                u.user_id AS student_id,
+                u.first_name,
+                u.last_name,
+                u.full_name,
+                u.date_of_birth,
+                u.email,
+
+                -- Student info
+                s.student_code,
+                m.major_name,
+
+                -- Attendance from Enrollment
+                e.attendance_rate,
+                e.total_sessions,
+                e.attended_sessions,
+
+                -- Grades
+                g.midterm_grade AS midterm,
+                g.final_grade AS final,
+                g.total_grade AS total,
+                g.letter_grade AS letter,
+                g.gpa_value AS gpa,
+                e.notes
+
+            FROM Enrollment e
+            JOIN Students s ON s.user_id = e.student_id
+            JOIN Users u ON u.user_id = s.user_id
+            LEFT JOIN Majors m ON m.major_id = s.major_id
+            LEFT JOIN Grades g ON g.enrollment_id = e.enrollment_id
+
+            WHERE e.class_id = :class_id
+        `;
+
+        const [results] = await db.sequelize.query(query, {
+            replacements: { class_id: classId },
+        });
+
+        return {
+            success: true,
+            className: "Class " + classId,
+            data: results
+        };
+
+    } catch (error) {
+        console.error("Repository Error - getStudentsInClass:", error);
+        return {
+            success: false,
+            message: error.message,
+            data: []
+        };
+    }
+}
+
+
 }
 module.exports = new LecturerManagementRepository()

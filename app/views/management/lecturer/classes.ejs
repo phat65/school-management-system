@@ -1,42 +1,73 @@
-<div class="page-header">
-	<div class="page-title">Danh sách lớp</div>
-	<div class="page-controls">
-		<div class="filter-row">
-			<select id="semesterFilter" class="input-select">
-				<option value="">Tất cả học kỳ</option>
-			</select>
+<h2 class="mb-4">Danh sách lớp giảng dạy</h2>
 
-			<select id="statusFilter" class="input-select">
-				<option value="">Tất cả trạng thái</option>
-				<option value="planning">Planning</option>
-				<option value="active">Active</option>
-				<option value="cancelled">Cancelled</option>
-			</select>
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
 
-			<button id="btnRefresh" class="btn btn-primary">Làm mới</button>
-		</div>
-	</div>
+<div class="row">
+  <% if (classes.length === 0) { %>
+    <div class="col-12 text-center text-muted py-5">
+      <h5>Không có lớp học nào.</h5>
+    </div>
+  <% } %>
+
+  <% classes.forEach(cls => { %>
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+
+          <h5 class="card-title fw-bold">
+            <%= cls.class_name %>
+          </h5>
+
+          <p class="text-secondary mb-1">
+            Mã lớp: <strong><%= cls.class_code %></strong>
+          </p>
+
+          <p class="mb-1">
+            Môn học: <strong><%= cls.course?.course_code %></strong>
+          </p>
+
+          <p class="mb-1">
+            Học kỳ: <span class="fw-semibold"><%= cls.semester?.semester_name %></span>
+          </p>
+
+          <p class="mb-1">
+            Tín chỉ: 
+            <strong><%= cls.course?.credits || 'N/A' %></strong>
+          </p>
+
+          <p class="mb-1">
+            Thời gian: <br>
+            <span class="text-muted">
+              <%= new Date(cls.start_date).toLocaleDateString('vi-VN') %> →
+              <%= new Date(cls.end_date).toLocaleDateString('vi-VN') %>
+            </span>
+          </p>
+
+          <p class="mt-2">
+            Trạng thái:
+            <% 
+              const statusColor = {
+                'planning': 'secondary',
+                'ongoing': 'success',
+                'finished': 'danger'
+              }[cls.class_status] || 'dark';
+            %>
+
+            <span class="badge bg-<%= statusColor %>">
+              <%= (cls.class_status || "Unknown").toUpperCase() %>
+            </span>
+          </p>
+
+        </div>
+
+        <div class="card-footer bg-light d-flex justify-content-between">
+          <a href="/lecturer/class/<%= cls.class_id %>/students" class="btn btn-sm btn-primary">
+            Xem sinh viên
+          </a>
+        </div>
+      </div>
+    </div>
+  <% }) %>
 </div>
-
-<div id="classGrid" class="class-grid-container">
-	<!-- Class cards will be injected here -->
-</div>
-
-<script type="text/template" id="classCardTemplate">
-	<div class="class-card">
-		<div class="card-header-row">
-			<div>
-				<div class="class-name">{{class_name}}</div>
-				<div class="class-code">{{course_code}} · {{semester_name}}</div>
-			</div>
-			<div>
-				<span class="year-tag year-1">{{credits}} tín chỉ</span>
-			</div>
-		</div>
-		<div class="class-details">
-			<div class="detail-item"><i class="fa fa-user"></i> {{lecturer_name}}</div>
-			<div class="detail-item"><i class="fa fa-calendar"></i> {{start_date}} - {{end_date}}</div>
-		</div>
-	</div>
-</script>
-

@@ -1,234 +1,234 @@
-<div class="page-content active">
-  <div class="grade-page">
-    <div class="grade-container">
-       <h2 class="class-title"><%= className %></h2>
-      <% if (errorMessage) { %>
-        <div class="alert" style="
-            background:#ffcccc;
-            color:#b30000;
-            padding:10px 15px;
-            border-radius:6px;
-            margin-bottom:15px;
-            border:1px solid #ff9999;
-            font-weight:600;">
-          <%= errorMessage %>
-        </div>
-      <% } %>
+  <div class="page-content active">
+    <div class="grade-page">
+      <div class="grade-container">
+        <h2 class="class-title"><%= className %></h2>
+        <% if (errorMessage) { %>
+          <div class="alert" style="
+              background:#ffcccc;
+              color:#b30000;
+              padding:10px 15px;
+              border-radius:6px;
+              margin-bottom:15px;
+              border:1px solid #ff9999;
+              font-weight:600;">
+            <%= errorMessage %>
+          </div>
+        <% } %>
 
-      <!-- DOWNLOAD EXCEL TEMPLATE -->
-      <button onclick="window.location='/assistant/<%= classId %>/students/grades/export'" class="button">
-        Tải file Excel mẫu
-      </button>
+        <!-- DOWNLOAD EXCEL TEMPLATE -->
+        <button onclick="window.location='/assistant/<%= classId %>/students/grades/export'" class="button">
+          Tải file Excel mẫu
+        </button>
 
-      <!-- UPLOAD EXCEL -->
-      <form action="/assistant/<%= classId %>/students/grades/import" 
-            method="POST" 
-            enctype="multipart/form-data" 
-            class="upload-form">
+        <!-- UPLOAD EXCEL -->
+        <form action="/assistant/<%= classId %>/students/grades/import" 
+              method="POST" 
+              enctype="multipart/form-data" 
+              class="upload-form">
 
-        <input type="file" name="file" accept=".xlsx" required />
-        <button type="submit" class="button">Upload Excel cập nhật điểm</button>
-      </form>
+          <input type="file" name="file" accept=".xlsx" required />
+          <button type="submit" class="button">Upload Excel cập nhật điểm</button>
+        </form>
 
-      <!-- TABLE -->
-      <div class="grade-table-wrapper">
-        <table class="grade-table">
-          <thead>
-            <tr>
-              <th>STT</th>
-              <th>Họ và tên</th>
-              <th>Mã sinh viên</th>
-              <th>Ngày sinh</th>
-              <th>Chuyên ngành</th>
-              <th>Chuyên cần</th>
-              <th>Giữa kỳ</th>
-              <th>Cuối kỳ</th>
-              <th>Trung bình</th>
-              <th>Điểm chữ</th>
-              <th>GPA</th>
-              <th>Ghi chú</th>
-              <th>Sửa</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <% data.forEach((s, index) => { 
-                 const fullName = `${s.student?.user?.first_name || ""} ${s.student?.user?.last_name || ""}`;
-            %>
+        <!-- TABLE -->
+        <div class="grade-table-wrapper">
+          <table class="grade-table">
+            <thead>
               <tr>
-                <td class="center"><%= index + 1 %></td>
-                <td class="left"><%= fullName %></td>
-                <td class="center"><%= s.student?.student_code || "" %></td>
-                <td class="center"><%= s.student?.user?.date_of_birth || "—" %></td>
-                <td class="left"><%= s.student?.major?.major_name || "—" %></td>
-                <td class="center"><%= (s.attendance_score ?? 0).toFixed(2) %></td>
-
-                <td class="center"><%= s.grades_summary?.midterm ?? "" %></td>
-                <td class="center"><%= s.grades_summary?.final ?? "" %></td>
-                <td class="center"><%= s.grades_summary?.total ?? "" %></td>
-                <td class="center"><%= s.grades_summary?.letter ?? "N/A" %></td>
-                <td class="center"><%= s.grades_summary?.gpa ?? "" %></td>
-                <td class="left"><%= s.notes ?? "" %></td>
-
-                <!-- BUTTON EDIT -->
-                <td class="center">
-                  <button
-                    class="edit-btn"
-                    onclick="openEditPopup(this)"
-                    data-enrollment-id="<%= s.enrollment_id %>"
-                    data-name="<%= fullName %>"
-                    data-midterm="<%= s.grades_summary?.midterm ?? '' %>"
-                    data-final="<%= s.grades_summary?.final ?? '' %>"
-                    data-total="<%= s.grades_summary?.total ?? '' %>"
-                    data-letter="<%= s.grades_summary?.letter ?? '' %>"
-                    data-gpa="<%= s.grades_summary?.gpa ?? '' %>"
-                    data-notes="<%= (s.notes || '').replace(/\"/g, '&quot;') %>"
-                  >
-                    Sửa
-                  </button>
-                </td>
+                <th>STT</th>
+                <th>Họ và tên</th>
+                <th>Mã sinh viên</th>
+                <th>Ngày sinh</th>
+                <th>Chuyên ngành</th>
+                <th>Chuyên cần</th>
+                <th>Giữa kỳ</th>
+                <th>Cuối kỳ</th>
+                <th>Trung bình</th>
+                <th>Điểm chữ</th>
+                <th>GPA</th>
+                <th>Ghi chú</th>
+                <th>Sửa</th>
               </tr>
-            <% }) %>
-          </tbody>
-        </table>
-      </div>
+            </thead>
 
+            <tbody>
+              <% data.forEach((s, index) => { 
+                  const fullName = `${s.student?.user?.first_name || ""} ${s.student?.user?.last_name || ""}`;
+              %>
+                <tr>
+                  <td class="center"><%= index + 1 %></td>
+                  <td class="left"><%= fullName %></td>
+                  <td class="center"><%= s.student?.student_code || "" %></td>
+                  <td class="center"><%= s.student?.user?.date_of_birth || "—" %></td>
+                  <td class="left"><%= s.student?.major?.major_name || "—" %></td>
+                  <td class="center"><%= (s.attendance_score ?? 0).toFixed(2) %></td>
+
+                  <td class="center"><%= s.grades_summary?.midterm ?? "" %></td>
+                  <td class="center"><%= s.grades_summary?.final ?? "" %></td>
+                  <td class="center"><%= s.grades_summary?.total ?? "" %></td>
+                  <td class="center"><%= s.grades_summary?.letter ?? "N/A" %></td>
+                  <td class="center"><%= s.grades_summary?.gpa ?? "" %></td>
+                  <td class="left"><%= s.notes ?? "" %></td>
+
+                  <!-- BUTTON EDIT -->
+                  <td class="center">
+                    <button
+                      class="edit-btn"
+                      onclick="openEditPopup(this)"
+                      data-enrollment-id="<%= s.enrollment_id %>"
+                      data-name="<%= fullName %>"
+                      data-midterm="<%= s.grades_summary?.midterm ?? '' %>"
+                      data-final="<%= s.grades_summary?.final ?? '' %>"
+                      data-total="<%= s.grades_summary?.total ?? '' %>"
+                      data-letter="<%= s.grades_summary?.letter ?? '' %>"
+                      data-gpa="<%= s.grades_summary?.gpa ?? '' %>"
+                      data-notes="<%= (s.notes || '').replace(/\"/g, '&quot;') %>"
+                    >
+                      Sửa
+                    </button>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
     </div>
   </div>
-</div>
 
-<!-- POPUP -->
-<div id="editPopup" class="popup hidden">
-  <div class="popup-content">
-    <h3 id="popupStudentName" class="popup-title"></h3>
+  <!-- POPUP -->
+  <div id="editPopup" class="popup hidden">
+    <div class="popup-content">
+      <h3 id="popupStudentName" class="popup-title"></h3>
 
-    <form id="editForm" method="POST">
-      <div class="form-grid">
-        <div class="form-item">
-          <label>Giữa kỳ</label>
-          <input type="number" step="0.01" id="edit_midterm" name="midterm"/>
+      <form id="editForm" method="POST">
+        <div class="form-grid">
+          <div class="form-item">
+            <label>Giữa kỳ</label>
+            <input type="number" step="0.01" id="edit_midterm" name="midterm"/>
+          </div>
+
+          <div class="form-item">
+            <label>Cuối kỳ</label>
+            <input type="number" step="0.01" id="edit_final" name="final"/>
+          </div>
+
+          <div class="form-item">
+            <label>Trung bình</label>
+            <input type="number" step="0.01" id="edit_total" name="total"/>
+          </div>
+
+          <div class="form-item">
+            <label>Điểm chữ</label>
+            <input type="text" id="edit_letter" name="letter"/>
+          </div>
+
+          <div class="form-item">
+            <label>GPA</label>
+            <input type="number" step="0.01" id="edit_gpa" name="gpa"/>
+          </div>
         </div>
 
-        <div class="form-item">
-          <label>Cuối kỳ</label>
-          <input type="number" step="0.01" id="edit_final" name="final"/>
+        <label>Ghi chú</label>
+        <textarea id="edit_notes" name="notes"></textarea>
+
+        <div class="popup-actions">
+          <button type="submit" class="save-btn">Lưu</button>
+          <button type="button" class="cancel-btn" onclick="closePopup()">Hủy</button>
         </div>
-
-        <div class="form-item">
-          <label>Trung bình</label>
-          <input type="number" step="0.01" id="edit_total" name="total"/>
-        </div>
-
-        <div class="form-item">
-          <label>Điểm chữ</label>
-          <input type="text" id="edit_letter" name="letter"/>
-        </div>
-
-        <div class="form-item">
-          <label>GPA</label>
-          <input type="number" step="0.01" id="edit_gpa" name="gpa"/>
-        </div>
-      </div>
-
-      <label>Ghi chú</label>
-      <textarea id="edit_notes" name="notes"></textarea>
-
-      <div class="popup-actions">
-        <button type="submit" class="save-btn">Lưu</button>
-        <button type="button" class="cancel-btn" onclick="closePopup()">Hủy</button>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
-</div>
 
-<script>
-function openEditPopup(btn) {
-  const classId = "<%= classId %>";
-  const enrollmentId = btn.dataset.enrollmentId;
+  <script>
+  function openEditPopup(btn) {
+    const classId = "<%= classId %>";
+    const enrollmentId = btn.dataset.enrollmentId;
 
-  // student name
-  document.getElementById("popupStudentName").innerText =
-    "Chỉnh sửa: " + btn.dataset.name;
+    // student name
+    document.getElementById("popupStudentName").innerText =
+      "Chỉnh sửa: " + btn.dataset.name;
 
-  // Fill form
-  document.getElementById("edit_midterm").value = btn.dataset.midterm;
-  document.getElementById("edit_final").value = btn.dataset.final;
-  document.getElementById("edit_total").value = btn.dataset.total;
-  document.getElementById("edit_letter").value = btn.dataset.letter;
-  document.getElementById("edit_gpa").value = btn.dataset.gpa;
-  document.getElementById("edit_notes").value = btn.dataset.notes;
+    // Fill form
+    document.getElementById("edit_midterm").value = btn.dataset.midterm;
+    document.getElementById("edit_final").value = btn.dataset.final;
+    document.getElementById("edit_total").value = btn.dataset.total;
+    document.getElementById("edit_letter").value = btn.dataset.letter;
+    document.getElementById("edit_gpa").value = btn.dataset.gpa;
+    document.getElementById("edit_notes").value = btn.dataset.notes;
 
-  // SET ACTION
-  const actionUrl = `/assistant/${classId}/grades/edit/${enrollmentId}`;
-  document.getElementById("editForm").action = actionUrl;
+    // SET ACTION
+    const actionUrl = `/assistant/${classId}/grades/edit/${enrollmentId}`;
+    document.getElementById("editForm").action = actionUrl;
 
-  document.getElementById("editPopup").classList.remove("hidden");
-}
-
-function closePopup() {
-  document.getElementById("editPopup").classList.add("hidden");
-}
-</script>
-
-<style>
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 8px; border: 1px solid #ccc; }
-  .center { text-align: center; }
-
-  .popup {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 999;
+    document.getElementById("editPopup").classList.remove("hidden");
   }
 
-  .popup.hidden { display: none !important; }
-
-  .popup-content {
-    background: white;
-    width: 420px;
-    padding: 22px;
-    border-radius: 10px;
+  function closePopup() {
+    document.getElementById("editPopup").classList.add("hidden");
   }
+  </script>
 
-  .popup-title {
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 16px;
-  }
+  <style>
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px; border: 1px solid #ccc; }
+    .center { text-align: center; }
 
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
+    .popup {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
 
-  .form-item label { font-weight: 600; }
+    .popup.hidden { display: none !important; }
 
-  textarea {
-    width: 100%;
-    height: 70px;
-    margin-top: 4px;
-  }
+    .popup-content {
+      background: white;
+      width: 420px;
+      padding: 22px;
+      border-radius: 10px;
+    }
 
-  .popup-actions {
-    margin-top: 14px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
+    .popup-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
 
-  .save-btn, .cancel-btn {
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-  }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
 
-  .save-btn { background: #28a745; color: white; }
-  .cancel-btn { background: #dc3545; color: white; }
-</style>
+    .form-item label { font-weight: 600; }
+
+    textarea {
+      width: 100%;
+      height: 70px;
+      margin-top: 4px;
+    }
+
+    .popup-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .save-btn, .cancel-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .save-btn { background: #28a745; color: white; }
+    .cancel-btn { background: #dc3545; color: white; }
+  </style>
