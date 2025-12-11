@@ -94,8 +94,14 @@ class AssistantController {
 
     getLecturers = async (req, res) => {
         try {
-            // departmentId đã được middleware set
-            const departmentId = req.departmentId;
+            const departmentId = req.user?.Assistant?.department_id || null;
+
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Department information not found'
+                });
+            }
 
             const { page, limit, search, is_active, academic_rank } = req.query;
             const options = {

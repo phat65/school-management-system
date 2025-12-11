@@ -29,4 +29,6 @@ router.post('/api/lecturers', AdminController.createLecturer);
 router.put('/api/lecturers/:userId', AdminController.updateLecturer);
 router.delete('/api/lecturers/:userId', AdminController.deleteLecturer);
 
+router.get('/api/departments', AdminController.getDepartmentsApi);
+
 module.exports = router;
