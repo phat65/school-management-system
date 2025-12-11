@@ -1,76 +1,92 @@
-<div class="page-content active">
-  <div class="grade-page">
-    <div class="grade-container">
-      
-      <h2 class="class-title"><%= className %></h2>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách sinh viên – Lớp <%= className %></title>
 
-      <% if (errorMessage) { %>
-        <div class="alert" style="
-            background:#ffcccc;
-            color:#b30000;
-            padding:10px 15px;
-            border-radius:6px;
-            margin-bottom:15px;
-            border:1px solid #ff9999;
-            font-weight:600;">
-          <%= errorMessage %>
-        </div>
-      <% } %>
+    <style>
+        body { font-family: Arial; background: #f5f5f5; padding: 20px; }
+        table {
+            width: 100%; border-collapse: collapse; background: white;
+            border-radius: 8px; overflow: hidden;
+        }
+        th, td {
+            border: 1px solid #ddd; padding: 10px; text-align: center;
+        }
+        th { background: #0066cc; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        .search-box {
+            margin-bottom: 15px;
+        }
+        .search-box input {
+            padding: 8px; width: 250px; border-radius: 5px; border: 1px solid #aaa;
+        }
+    </style>
+</head>
 
-      <!-- TABLE -->
-      <div class="grade-table-wrapper">
-        <table class="grade-table">
-          <thead>
-            <tr>
-              <th>STT</th>
-              <th>Họ và tên</th>
-              <th>Mã sinh viên</th>
-              <th>Ngày sinh</th>
-              <th>Chuyên ngành</th>
+<body>
 
-              <!-- Các cột điểm -->
-              <th>Chuyên cần</th>
-              <th>Giữa kỳ</th>
-              <th>Cuối kỳ</th>
-              <th>Trung bình</th>
-              <th>Điểm chữ</th>
-              <th>GPA</th>
-              <th>Ghi chú</th>
-            </tr>
-          </thead>
+<h2>Danh sách sinh viên – Lớp <%= className %></h2>
 
-          <tbody>
-            <% students.forEach((s, index) => { 
-                 const fullName = `${s.student?.user?.first_name || ""} ${s.student?.user?.last_name || ""}`;
-            %>
-              <tr>
-                <td class="center"><%= index + 1 %></td>
-                <td class="left"><%= fullName %></td>
-                <td class="center"><%= s.student?.student_code || "" %></td>
-                <td class="center"><%= s.student?.user?.date_of_birth || "—" %></td>
-                <td class="left"><%= s.student?.major?.major_name || "—" %></td>
-
-                <td class="center"><%= (s.attendance_score ?? 0).toFixed(2) %></td>
-
-                <td class="center"><%= s.grades_summary?.midterm ?? "" %></td>
-                <td class="center"><%= s.grades_summary?.final ?? "" %></td>
-                <td class="center"><%= s.grades_summary?.total ?? "" %></td>
-                <td class="center"><%= s.grades_summary?.letter ?? "N/A" %></td>
-                <td class="center"><%= s.grades_summary?.gpa ?? "" %></td>
-                <td class="left"><%= s.notes ?? "" %></td>
-
-              </tr>
-            <% }) %>
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-  </div>
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Tìm kiếm sinh viên...">
 </div>
 
-<style>
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 8px; border: 1px solid #ccc; }
-  .center { text-align: center; }
-</style>
+<table id="studentsTable">
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>Họ và tên</th>
+        <th>MSSV</th>
+        <th>Ngày sinh</th>
+        <th>Chuyên ngành</th>
+        <th>Chuyên cần</th>
+        <th>Giữa kỳ</th>
+        <th>Cuối kỳ</th>
+        <th>Trung bình</th>
+        <th>Điểm chữ</th>
+        <th>GPA</th>
+        <th>Ghi chú</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <% if (students && students.length > 0) { %>
+        <% students.forEach((s, i) => { %>
+            <tr>
+                <td><%= i + 1 %></td>
+                <td><%= s.full_name %></td>
+                <td><%= s.student_code %></td>
+                <td><%= s.date_of_birth %></td>
+                <td><%= s.major %></td>
+                <td><%= s.attendance %></td>
+                <td><%= s.midterm %></td>
+                <td><%= s.final %></td>
+                <td><%= s.total %></td>
+                <td><%= s.letter %></td>
+                <td><%= s.gpa %></td>
+                <td><%= s.notes %></td>
+            </tr>
+        <% }) %>
+    <% } else { %>
+        <tr>
+            <td colspan="12" style="color:red;">Không có sinh viên nào.</td>
+        </tr>
+    <% } %>
+    </tbody>
+</table>
+
+<script>
+    document.getElementById("searchInput").addEventListener("keyup", function () {
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll("#studentsTable tbody tr");
+
+        rows.forEach(row => {
+            let text = row.innerText.toLowerCase();
+            row.style.display = text.includes(filter) ? "" : "none";
+        });
+    });
+</script>
+
+</body>
+</html>

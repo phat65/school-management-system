@@ -174,44 +174,85 @@ class LecturerManagementService {
             updated_at: userData.updated_at
         };
     }
+
+    // LECTURER CLASSES & STUDENTS WITH GRADES
     async getLecturerClasses(lecturerId) {
-    try {
-        const query = `
-            SELECT 
-                c.class_id,
-                c.class_name,
-                c.start_date,
-                c.end_date,
-                c.class_status,
-                co.course_code,
-                co.credits,
-                s.semester_name
-            FROM Classes c
-            JOIN Courses co ON co.course_id = c.course_id
-            JOIN Semesters s ON s.semester_id = c.semester_id
-            WHERE c.lecturer_id = ?
-        `;
+        try {
+            const query = `
+                SELECT 
+                    c.class_id,
+                    c.class_name,
+                    c.start_date,
+                    c.class_code,
+                    c.end_date,
+                    c.class_status,
+                    co.course_id,
+                    co.course_code,
+                    co.course_name,
+                    co.credits,
+                    s.semester_id,
+                    s.semester_name
+                FROM Classes c
+                JOIN Courses co ON co.course_id = c.course_id
+                JOIN Semesters s ON s.semester_id = c.semester_id
+                WHERE c.lecturer_id = ?
+            `;
 
-        const classes = await db.sequelize.query(query, {
-            replacements: [lecturerId],
-            type: db.Sequelize.QueryTypes.SELECT
-        });
+            const classes = await db.sequelize.query(query, {
+                replacements: [lecturerId],
+                type: db.Sequelize.QueryTypes.SELECT
+            });
 
-        return classes;
+            return {
+                success: true,
+                data: classes
+            };
 
-    } catch (error) {
-        console.error("Error in LecturerService.getLecturerClasses:", error);
-        throw error;
+        } catch (error) {
+            console.error("Error in LecturerService.getLecturerClasses:", error);
+            return {
+                success: false,
+                message: "Error while loading lecturer classes"
+            };
+        }
     }
-}
-async getClassById(classId) {
-    try {
-        const query = `
+
+    async getClassById(classId) {
+        try {
+            const query = `
+                SELECT 
+                    c.class_id,
+                    c.class_name,
+                    c.lecturer_id,
+                    c.course_id,
+                    co.course_code,
+                    s.semester_name
+                FROM Classes c
+                JOIN Courses co ON co.course_id = c.course_id
+                JOIN Semesters s ON s.semester_id = c.semester_id
+                WHERE c.class_id = ?
+            `;
+
+            const result = await db.sequelize.query(query, {
+                replacements: [classId],
+                type: db.Sequelize.QueryTypes.SELECT
+            });
+
+            return result[0] || null;
+
+        } catch (error) {
+            console.error("Service Error - getClassById:", error);
+            throw error;
+        }
+    }
+
+    async getStudentsByClassWithGrades(classId) {
+        if (!classId) throw new Error("Class ID is required");
+
+        const classQuery = `
             SELECT 
                 c.class_id,
                 c.class_name,
-                c.lecturer_id,
-                c.course_id,
                 co.course_code,
                 s.semester_name
             FROM Classes c
@@ -220,118 +261,67 @@ async getClassById(classId) {
             WHERE c.class_id = ?
         `;
 
-        const result = await db.sequelize.query(query, {
+        const classResult = await db.sequelize.query(classQuery, {
             replacements: [classId],
             type: db.Sequelize.QueryTypes.SELECT
         });
 
-        return result[0] || null;
+        if (!classResult[0]) {
+            return { success: false, message: "Class not found" };
+        }
 
-    } catch (error) {
-        console.error("Service Error - getClassById:", error);
-        throw error;
-    }
-}
-async getStudentsInClass(classId) {
-    try {
-        const query = `
-            SELECT 
-                u.user_id,
-                u.first_name,
-                u.last_name,
-                u.full_name,
-                u.date_of_birth,
-                u.email,
+        const classInfo = {
+            class_id: classResult[0].class_id,
+            class_name: classResult[0].class_name,
+            course_code: classResult[0].course_code,
+            semester_name: classResult[0].semester_name
+        };
 
-                s.student_id,
-                s.student_code,
-
-                m.major_name,
-
-                e.attendance_score,
-
-                g.midterm_score AS midterm,
-                g.final_score AS final,
-                g.total_score AS total,
-                g.letter_grade AS letter,
-                g.gpa,
-                g.notes
-            FROM Enrollment e
-            JOIN Students s ON s.student_id = e.student_id
-            JOIN Users u ON u.user_id = s.user_id
-            LEFT JOIN Majors m ON m.major_id = s.major_id
-            LEFT JOIN Grades g ON g.enrollment_id = e.enrollment_id
-            WHERE e.class_id = :class_id
-        `;
-
-        const [rows] = await db.sequelize.query(query, {
-            replacements: { class_id: classId }
+        const enrollments = await db.Enrollment.findAll({
+            where: { class_id: classId },
+            include: [
+                {
+                    model: db.Students,
+                    as: "student",
+                    attributes: ["user_id", "student_code"],
+                    include: [
+                        {
+                            model: db.Users,
+                            as: "user",
+                            attributes: ["full_name", "date_of_birth"]
+                        },
+                        {
+                            model: db.Majors,
+                            as: "major",
+                            attributes: ["major_name"]
+                        }
+                    ]
+                }
+            ]
         });
 
-        // Map đúng cấu trúc EJS cần
-        const parsed = rows.map(r => ({
-            student: {
-                user: {
-                    first_name: r.first_name,
-                    last_name: r.last_name,
-                    full_name: r.full_name,
-                    date_of_birth: r.date_of_birth,
-                    email: r.email,
-                },
-                student_code: r.student_code,
-                major: {
-                    major_name: r.major_name
-                }
-            },
-            attendance_score: r.attendance_score ?? 0,
-            grades_summary: {
-                midterm: r.midterm ?? "",
-                final: r.final ?? "",
-                total: r.total ?? "",
-                letter: r.letter ?? "N/A",
-                gpa: r.gpa ?? ""
-            },
-            notes: r.notes ?? ""
+        const students = enrollments.map(e => ({
+            enrollment_id: e.enrollment_id,
+            student_code: e.student?.student_code,
+            full_name: e.student?.user?.full_name,
+            date_of_birth: e.student?.user?.date_of_birth,
+            major: e.student?.major?.major_name,
+
+            attendance: e.attendance_rate ?? 0,
+            midterm: e.midterm_grade ?? "",
+            final: e.final_grade ?? "",
+            total: e.total_grade ?? "",
+            letter: e.letter_grade ?? "",
+            gpa: e.gpa_value ?? "",
+            notes: e.notes ?? ""
         }));
 
         return {
             success: true,
-            className: "Class " + classId,
-            data: parsed
-        };
-
-    } catch (error) {
-        console.error("Repository Error - getStudentsInClass:", error);
-        return {
-            success: false,
-            message: error.message,
-            data: []
+            class: classInfo,
+            students
         };
     }
-}
-
-
-
-async getLecturerClassStudents(classId) {
-    try {
-        const result = await LecturerManagementRepository.getStudentsInClass(classId);
-
-        if (!result.success) {
-            throw new Error(result.message);
-        }
-
-        return {
-            success: true,
-            students: result.data      
-        };
-
-    } catch (error) {
-        console.error("Service Error - getLecturerClassStudents:", error);
-        return { success: false, students: [] };
-    }
-}
-
-
 
 }
 module.exports = new LecturerManagementService();

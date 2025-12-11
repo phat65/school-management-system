@@ -26,38 +26,37 @@
     }
 
     async getClass(req, res) {
-    try {
-        if (!req.user || !req.user.Lecturer) {
-            throw new Error("Lecturer profile not found");
-        }
+      try {
+          if (!req.user || !req.user.Lecturer) {
+              throw new Error("Lecturer profile not found");
+          }
 
-        const lecturerId = req.user.Lecturer.user_id;
+          const lecturerId = req.user.Lecturer.user_id;
 
-        const classes = await LecturerService.getLecturerClasses(lecturerId);
+          const result = await LecturerService.getLecturerClasses(lecturerId);
+          const classes = Array.isArray(result?.data) ? result.data : [];
 
-        return res.render('management/lecturer/classes', {
-            title: "Danh sách lớp",
-            classes,
-            error: null, 
-            layout: 'layouts/management',
-            navItems: navigation.lecturer,
-            user: req.user
-        });
+          return res.render('management/lecturer/classes', {
+              title: "Danh sách lớp",
+              classes,
+              error: null, 
+              layout: 'layouts/management',
+              navItems: navigation.lecturer,
+              user: req.user
+          });
 
-    } catch (error) {
-        console.error("Error loading lecturer classes:", error);
-        return res.render('management/lecturer/classes', {
-            title: "Danh sách lớp",
-            classes: [],
-            error: "Lỗi server", 
-            layout: 'layouts/management',
-            navItems: navigation.lecturer,
-            user: req.user
-        });
-    }
-}
-
-
+      } catch (error) {
+          console.error("Error loading lecturer classes:", error);
+          return res.render('management/lecturer/classes', {
+              title: "Danh sách lớp",
+              classes: [],
+              error: "Lỗi server", 
+              layout: 'layouts/management',
+              navItems: navigation.lecturer,
+              user: req.user
+          });
+      }
+  }
 
     getAttendance = (req, res) => {
       res.render('management/lecturer/attendance', {
@@ -90,6 +89,7 @@
               user: req.user
           });
       }
+
     async getLecturerClasses(req, res) {
       try {
         const lecturerId = req.user?.user_id;
@@ -109,7 +109,6 @@
           class_status: class_status || null
         };
 
-        // 'this' now correctly refers to the class instance
         const result = await this.classService.getClassesByLecturer(
           lecturerId,
           options
@@ -126,43 +125,48 @@
       }
     }
 
-    // Lấy danh sách sinh viên trong lớp
- // Lấy danh sách sinh viên trong lớp
-async getLecturerClassStudents(req, res) {
-    try {
-        const classId = req.params.classId;
+  async getClassStudents(req, res) {
+      try {
+          const classId = req.params.classId;
 
-        const result = await LecturerService.getStudentsInClass(classId);
+          const result = await LecturerService.getStudentsByClassWithGrades(classId);
 
-        // Đảm bảo luôn trả về array
-        const students = Array.isArray(result?.data) ? result.data : [];
+          if (!result.success) {
+              return res.render("management/lecturer/class_students", {
+                  layout: "layouts/management",
+                  navItems: navigation.lecturer,
+                  user: req.user,
 
-        return res.render('management/lecturer/class_students', {
-            layout: 'layouts/management',
-            navItems: navigation.lecturer,
-            user: req.user,
+                  className: "Không tìm thấy lớp",
+                  students: [],
+                  errorMessage: "Lớp không tồn tại hoặc không có dữ liệu."
+              });
+          }
 
-            students: students,
-            className: result?.className || ("Class " + classId),
-            errorMessage: null
-        });
+          return res.render("management/lecturer/class_students", {
+              layout: "layouts/management",
+              navItems: navigation.lecturer,
+              user: req.user,
 
-    } catch (err) {
-        console.error("Error getLecturerClassStudents:", err);
+              className: result.class.class_name,   
+              students: result.students,            
+              errorMessage: null
+          });
 
-        return res.render('management/lecturer/class_students', {
-            layout: 'layouts/management',
-            navItems: navigation.lecturer,
-            user: req.user,
+      } catch (error) {
+          console.error("Controller Error - getClassStudents:", error);
 
-            students: [],
-            className: "Unknown class",
-            errorMessage: "Error loading student list"
-        });
-    }
-}
+          return res.render("management/lecturer/class_students", {
+              layout: "layouts/management",
+              navItems: navigation.lecturer,
+              user: req.user,
 
-
+              className: "Không xác định",
+              students: [],
+              errorMessage: "Lỗi khi tải danh sách sinh viên."
+          });
+      }
   }
+}
 
   module.exports = new LecturerController();

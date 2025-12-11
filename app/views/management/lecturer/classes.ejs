@@ -25,16 +25,16 @@
           </p>
 
           <p class="mb-1">
-            Môn học: <strong><%= cls.course?.course_code %></strong>
+            Môn học: <strong><%= cls.course_code %> - <%= cls.course_name %></strong>
           </p>
 
           <p class="mb-1">
-            Học kỳ: <span class="fw-semibold"><%= cls.semester?.semester_name %></span>
+            Học kỳ: <span class="fw-semibold"><%= cls.semester_name %></span>
           </p>
 
           <p class="mb-1">
             Tín chỉ: 
-            <strong><%= cls.course?.credits || 'N/A' %></strong>
+            <strong><%= cls.credits || 'N/A' %></strong>
           </p>
 
           <p class="mb-1">
