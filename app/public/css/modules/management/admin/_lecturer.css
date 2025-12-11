@@ -1,8 +1,4 @@
-/* =========================================================
-   STYLES CHO QUẢN LÝ GIẢNG VIÊN & TRỢ LÝ (LECTURER & ASSISTANT)
-   ========================================================= */
 
-/* 1. Header Styles */
 .page-header-block {
     display: flex;
     justify-content: space-between;
@@ -18,7 +14,7 @@
 }
 
 .btn-primary-add {
-    background-color: #2F54EB; /* Màu xanh dương chuẩn */
+    background-color: #2F54EB;
     color: #fff;
     border: none;
     padding: 10px 20px;
@@ -30,12 +26,8 @@
     gap: 8px;
     transition: background 0.2s;
 }
+.btn-primary-add:hover { background-color: #1d39c4; }
 
-.btn-primary-add:hover {
-    background-color: #1d39c4;
-}
-
-/* 2. Table Styles */
 .main-card {
     background: #fff;
     border-radius: 8px;
@@ -44,15 +36,12 @@
     border: 1px solid #eee;
 }
 
-.table-responsive {
-    width: 100%;
-    overflow-x: auto;
-}
+.table-responsive { width: 100%; overflow-x: auto; }
 
 .custom-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 1200px; /* Đảm bảo bảng ko bị co khi nhiều cột */
+    min-width: 1200px;
 }
 
 .custom-table th {
@@ -113,7 +102,6 @@
     text-overflow: ellipsis;
 }
 
-/* 3. Modal Styles (Cửa sổ Pop-up) */
 .modal-overlay {
     position: fixed;
     top: 0; left: 0;
@@ -127,13 +115,13 @@
 
 .modal-content {
     background: white;
-    width: 750px; /* Độ rộng vừa phải cho 2 cột */
+    width: 750px;
     max-width: 95%;
     border-radius: 10px;
     padding: 25px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.15);
     position: relative;
-    max-height: 90vh; /* Tránh bị tràn màn hình dọc */
+    max-height: 90vh;
     overflow-y: auto;
 }
 
@@ -155,7 +143,6 @@
     padding-bottom: 10px;
 }
 
-/* Form Grid System */
 .form-grid-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -186,7 +173,6 @@
     outline: none;
 }
 
-/* Footer Actions */
 .modal-actions-footer {
     margin-top: 20px;
     display: flex;
@@ -215,45 +201,55 @@
 }
 .btn-save:hover { background: #1d39c4; }
 
-
-/* =========================================================
-   4. CĂN CHỈNH CỘT HÀNH ĐỘNG (ACTION COLUMN - FIXED)
-   ========================================================= */
-
-/* Tự động chọn cột cuối cùng của bảng để căn giữa tuyệt đối */
 .custom-table th:last-child,
 .custom-table td:last-child {
     text-align: center !important;
     vertical-align: middle !important;
-    white-space: nowrap; /* Đảm bảo các nút nằm trên 1 hàng */
+    white-space: nowrap;
 }
 
-/* Style cho nút Sửa (Màu đỏ đậm) */
 .action-edit-red {
-    color: #e63946 !important; /* Màu đỏ */
+    color: #e63946 !important;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    margin-right: 8px; /* Khoảng cách với nút Xem */
+    margin-right: 8px;
     transition: color 0.2s;
 }
-
 .action-edit-red:hover {
-    color: #d00000 !important; /* Đỏ đậm hơn khi hover */
+    color: #d00000 !important;
     text-decoration: underline;
 }
 
-/* Style cho nút Xem (Màu xanh có gạch ngăn cách) */
 .action-view-blue {
     color: #457b9d !important;
     font-weight: 500;
     text-decoration: none;
     padding-left: 10px;
-    border-left: 1px solid #ccc; /* Đường gạch dọc ngăn cách */
+    border-left: 1px solid #ccc;
     transition: color 0.2s;
 }
-
 .action-view-blue:hover {
     color: #1d3557 !important;
     text-decoration: underline;
+}
+
+/* Status badge */
+.status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.status-active {
+    background: #e6ffed;
+    color: #237804;
+    border: 1px solid #b7eb8f;
+}
+.status-inactive {
+    background: #fff2f0;
+    color: #a8071a;
+    border: 1px solid #ffa39e;
 }
