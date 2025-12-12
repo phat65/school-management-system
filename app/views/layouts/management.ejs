@@ -4,102 +4,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title || 'USTH Management Portal' %></title>
-    
+    <title>
+        <%= title || 'USTH Management Portal' %>
+    </title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 
     <link rel="stylesheet" href="/css/base/reset.css">
     <link rel="stylesheet" href="/css/base/variable.css">
+
     <link rel="stylesheet" href="/css/components/button.css">
     <link rel="stylesheet" href="/css/components/input.css">
     <link rel="stylesheet" href="/css/components/logo.css">
+
     <link rel="stylesheet" href="/css/layouts/base.css">
 
-    <link rel="stylesheet" href="/css/modules/management/common/_base.css">
-    <link rel="stylesheet" href="/css/modules/management/common/_header.css">
-    <link rel="stylesheet" href="/css/modules/management/common/_sidebar.css">
-    <link rel="stylesheet" href="/css/modules/management/common/_footer.css">
-    <link rel="stylesheet" href="/css/modules/management/common/_home-page.css">
-    <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
-    <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
-    <link rel="stylesheet" href="/css/modules/management/common/_timetable.css">
-    <link rel="stylesheet" href="/css/modules/auth/change_password.css">
-
+    <!-- Management Common CSS -->
     <% if (locals.role) { %>
+        <link rel="stylesheet" href="/css/modules/management/common/_base.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_header.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_sidebar.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_footer.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_home-page.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
+        <link rel="stylesheet" href="/css/modules/auth/change_password.css">
+        <link rel="stylesheet" href="/css/modules/management/common/_timetable.css">
+        
+        <!-- Role-specific CSS -->
         <% if (role === 'lecturer') { %>
-            <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
-            <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
+        <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
+        <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
         <% } else if (role === 'student') { %>
-            <link rel="stylesheet" href="/css/modules/management/student/_results.css">
-            <link rel="stylesheet" href="/css/modules/management/student/_complaint.css">
+        <link rel="stylesheet" href="/css/modules/management/student/_results.css">
         <% } else if (role === 'assistant') { %>
-            <link rel="stylesheet" href="/css/modules/management/assistant/_lecturer.css">
+        <link rel="stylesheet" href="/css/modules/management/assistant/_lecturer.css">
         <% } else if (role === 'admin') { %>
-            <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
-            <link rel="stylesheet" href="/css/modules/management/admin/_lecturer.css">
-            <link rel="stylesheet" href="/css/modules/management/admin/_assistant.css">
+        <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
+        <link rel="stylesheet" href="/css/modules/management/admin/_lecturer.css">
+        <link rel="stylesheet" href="/css/modules/management/admin/_assistant.css">
+
         <% } %>
-    <% } %>
-
-    <% if (typeof PageCSS !== 'undefined') { %>
-        <% if (Array.isArray(PageCSS)) { %>
-            <% PageCSS.forEach(href => { %>
-                <link rel="stylesheet" href="<%= href %>?v=<%= Date.now() %>">
-            <% }) %>
-        <% } else { %>
-            <link rel="stylesheet" href="<%= PageCSS %>">
+        <!-- Additional CSS -->
+        <% if (locals.additionalCSS) { %>
+            <% additionalCSS.forEach(css=> { %>
+                <link rel="stylesheet" href="<%= css %>">
+                <% }); %>
+            <% } %>
         <% } %>
-    <% } %>
-
-    <% if (locals.additionalCSS) { %>
-        <% additionalCSS.forEach(css=> { %>
-            <link rel="stylesheet" href="<%= css %>">
-        <% }); %>
-    <% } %>
-
-    <% if (locals.pageCSS && typeof locals.pageCSS === 'string') { %>
-        <link rel="stylesheet" href="<%= pageCSS %>">
-    <% } %>
-
-    <% if (typeof StudentPageCSS !== 'undefined') { %>
-        <% if (Array.isArray(StudentPageCSS)) { StudentPageCSS.forEach(css => { %>
-            <link rel="stylesheet" href="<%= css %>">
-        <% }) } else { %>
-            <link rel="stylesheet" href="<%= StudentPageCSS %>">
-        <% } %>
-    <% } %>
 </head>
 
 <body>
     <%- include('../shared/notification') %>
+
     <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
 
     <main class="main-content">
-        <%- include('../partials/header', { user: locals.user || {} }) %>
-        
-        <div class="page-container <%= (typeof PageCSS !== 'undefined' || typeof StudentPageCSS !== 'undefined') ? 'custom-layout-mode' : '' %>">
-            <%- body %>
-        </div>
 
-        <%- include('../partials/footer') %>
+    <%- include('../partials/header', { user: locals.user || {} }) %>
+    
+    <div class="page-container">
+        <%- body %>
+    </div>
+    <%- include('../partials/footer') %>
     </main>
     
+    <!-- Base Scripts -->
     <script src="/js/components/fa-eye.js"></script>
     
+    <!-- Role-specific Scripts -->
+
     <% if (locals.role) { %>
         <script src="/js/components/role_layouts.js"></script>
         
         <% if (role === 'admin') { %>
             <script src="/js/modules/admin/assistant.js"></script>
             <script src="/js/modules/admin/lecturer.js"></script>
-            <script src="/js/admin-functions.js"></script>
-        <% } %>
-        <% if (role === 'assistant') { %>
+            <% } %>
+        <% if (role==='assistant' ) { %>
             <script src="/js/modules/assistant/lecturer.js"></script>
         <% } %>
         <% if (role === 'assistant' || role === 'lecturer' || role === 'student') { %>
             <script src="/js/modules/common/timetable.js"></script>
+        <% } %>
+        <% if (role==='lecturer' ) { %>
+        <% } %>
+        <% if (role==='student' ) { %>
+
         <% } %>
     <% } %>
 
@@ -112,22 +103,6 @@
             <script src="<%= js %>"></script>
         <% }); %>
     <% } %>
-
-    <% if (typeof PageJS !== 'undefined') { %>
-        <% if (Array.isArray(PageJS)) { PageJS.forEach(src => { %>
-            <script defer src="<%= src %>"></script>
-        <% }) } else { %>
-            <script defer src="<%= PageJS %>"></script>
-        <% } %>
-    <% } %>
-
-    <% if (typeof StudentPageJS !== 'undefined') { %>
-        <% if (Array.isArray(StudentPageJS)) { StudentPageJS.forEach(js => { %>
-            <script defer src="<%= js %>"></script>
-        <% }) } else { %>
-            <script defer src="<%= StudentPageJS %>"></script>
-        <% } %>
-    <% } %>
-
 </body>
+
 </html>
