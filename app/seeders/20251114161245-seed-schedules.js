@@ -13,7 +13,6 @@ module.exports = {
      * }], {});
     */
    const schedules = [];
-    let scheduleId = 1;
     
     const rooms = ['A101', 'A102', 'A103', 'A201', 'A202', 'B101', 'B102', 'B201', 'C101', 'C102'];
     const buildings = ['Building A', 'Building B', 'Building C'];
@@ -24,24 +23,34 @@ module.exports = {
       { start: '15:00:00', end: '16:50:00' }
     ];
     
+    // Lấy thông tin lecturer_id từ Classes
+    const classes = await queryInterface.sequelize.query(
+      `SELECT class_id, lecturer_id FROM Classes LIMIT 30;`,
+      { type: queryInterface.sequelize.QueryTypes.SELECT }
+    );
+    
     // Create schedules for each class (30 classes)
-    for (let classId = 1; classId <= 30; classId++) {
-      // Each class has 2 sessions per week (e.g., Monday + Thursday)
+    for (let i = 0; i < classes.length; i++) {
+      const classData = classes[i];
+      const classId = classData.class_id;
+      const lecturerId = classData.lecturer_id;
+      
+      // Each class has 2 sessions per week
       const days = [
         [1, 4], // Monday + Thursday
         [2, 5], // Tuesday + Friday
         [3, 6]  // Wednesday + Saturday
       ];
       
-      const dayPair = days[classId % 3];
-      const timeSlot = timeSlots[classId % 4];
-      const room = rooms[classId % 10];
-      const building = buildings[Math.floor((classId % 10) / 4)];
+      const dayPair = days[i % 3];
+      const timeSlot = timeSlots[i % 4];
+      const room = rooms[i % 10];
+      const building = buildings[Math.floor((i % 10) / 4)];
       
       dayPair.forEach(day => {
         schedules.push({
-          schedule_id: scheduleId++,
           class_id: classId,
+          lecturer_id: lecturerId, // THÊM MỚI theo schema
           day_of_week: day,
           start_time: timeSlot.start,
           end_time: timeSlot.end,
@@ -52,8 +61,8 @@ module.exports = {
           campus: 'Main Campus',
           schedule_type: 'lecture',
           is_active: true,
-          is_online: classId % 5 === 0, // Every 5th class is online
-          online_meeting_url: classId % 5 === 0 ? `https://meet.university.edu/class-${classId}` : null,
+          is_online: i % 5 === 0,
+          online_meeting_url: i % 5 === 0 ? `https://meet.university.edu/class-${classId}` : null,
           created_at: new Date(),
           updated_at: new Date()
         });

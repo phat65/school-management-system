@@ -15,12 +15,17 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.INTEGER,
             allowNull: false,
         },
-        position: DataTypes.STRING(50),
+        academic_rank: {
+            type: DataTypes.STRING(50)
+        },
+        degree: DataTypes.STRING(50),
         office_room: DataTypes.STRING(50),
         office_hours: DataTypes.STRING(255),
-        is_active: { 
-            type: DataTypes.BOOLEAN, 
-            defaultValue: true
+
+        bio: DataTypes.TEXT,
+        is_active: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: true,
         }
     }, {
         tableName: 'Assistants',

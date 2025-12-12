@@ -75,6 +75,12 @@ module.exports = (sequelize, DataTypes) => {
             as: 'classes',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
+        });
+        Lecturers.hasMany(models.Schedules, {
+            foreignKey: 'lecturer_id',
+            as: 'schedules',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
         })
     };
     return Lecturers;

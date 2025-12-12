@@ -35,7 +35,10 @@ module.exports = {
         onDelete: 'RESTRICT', 
         onUpdate: 'CASCADE'   
       },
-      position: {
+      academic_rank: {
+        type: Sequelize.STRING(50)
+      },
+      degree: {
         type: Sequelize.STRING(50)
       },
       office_room: {
@@ -43,6 +46,9 @@ module.exports = {
       },
       office_hours: {
         type: Sequelize.STRING(255)
+      },
+      bio: {
+        type: Sequelize.TEXT
       },
       is_active: {
         type: Sequelize.BOOLEAN,
@@ -61,14 +67,6 @@ module.exports = {
     await queryInterface.addIndex('Assistants', ['assistant_code'], {
       unique: true,
       name: 'uq_assistants_code'
-    });
-
-    await queryInterface.addIndex('Assistants', ['department_id'], {
-      name: 'idx_assistants_dept'
-    });
-
-    await queryInterface.addIndex('Assistants', ['is_active'], {
-      name: 'idx_assistants_active'
     });
   },
 
