@@ -1,0 +1,49 @@
+<div class="assistant-student-page" id="student-edit-page">
+  <div class="page-title">Student Eddition</div>
+
+  <div class="student-index-container">
+    <form id="edit-student-form" autocomplete="off" novalidate>
+
+      <h3>Student Information</h3>
+
+      <div>
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" placeholder="Ngọc Anh" />
+      </div>
+
+      <div>
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" placeholder="Nguyễn" />
+      </div>
+
+      <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="student@usth.edu.vn" />
+      </div>
+
+      <h3>Thông tin sinh viên</h3>
+
+      <div>
+        <label for="student_code">Student code</label>
+        <input id="student_code" name="student_code" placeholder="USTH22ABC123" />
+      </div>
+
+      <div>
+        <label for="major_id">Major ID</label>
+        <input id="major_id" name="major_id" type="number" min="1" />
+      </div>
+
+      <div>
+        <label for="admission_year">Admission year</label>
+        <input id="admission_year" name="admission_year" type="number" min="2000" max="2100" />
+      </div>
+
+      <!-- nút -->
+      <div class="form-actions">
+        <button type="submit" class="create-new-btn">Save Change</button>
+        <a class="link-back" href="/assistant/student">Return to student list</a>
+      </div>
+
+    </form>
+  </div>
+</div>

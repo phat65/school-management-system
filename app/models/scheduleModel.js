@@ -67,6 +67,10 @@ module.exports = (sequelize, DataTypes) => {
             defaultValue: null,
             comment: 'Array of deleted dates in YYYY-MM-DD format for recurring schedules'
         },
+        lecturer_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true, 
+        },
 
     }, {
         tableName: 'Schedules',
@@ -105,6 +109,12 @@ module.exports = (sequelize, DataTypes) => {
         Schedules.hasMany(models.Attendance, {
             foreignKey: 'schedule_id',
             as: 'attendance',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
+        Schedules.belongsTo(models.Lecturers, {
+            foreignKey: 'lecturer_id',
+            as: 'schedule_lecturer',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });

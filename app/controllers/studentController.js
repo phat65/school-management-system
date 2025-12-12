@@ -28,6 +28,8 @@ class StudentController {
     getTimetable = (req, res) => {
         res.render('management/student/timetable', {
             layout: 'layouts/management',
+            pageJS: '/js/modules/common/timetable.js', 
+            pageCSS: '/css/modules/management/common/_timetable.css',
             title: 'Timetable',
             role: 'student',
             navItems: navigation.student,
@@ -38,6 +40,8 @@ class StudentController {
     getResults = (req, res) => {
         res.render('management/student/results', {
             layout: 'layouts/management',
+            pageJS: '/js/modules/student/results.js',
+            pageCSS: '/css/modules/management/student/_results.css',
             title: 'Results',
             role: 'student',
             navItems: navigation.student,
@@ -50,7 +54,7 @@ class StudentController {
             layout: 'layouts/management',
             title: 'Change Password',
             pageJS: '/js/components/change_password.js',
-            PageCSS: '/css/modules/auth/change_password.css',
+            pageCSS: '/css/modules/auth/change_password.css',
             role: 'student',
             navItems: navigation.student,
             user: req.user

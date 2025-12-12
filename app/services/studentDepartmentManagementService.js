@@ -158,7 +158,9 @@ class StudentDepartmentManagementService {
                 department_code: userData.Student?.major?.department?.department_code || null,
                 department_name: userData.Student?.major?.department?.department_name || null,
                 academic_advisor_id: userData.Student?.academic_advisor_id || null,
-                academic_advisor_name: userData.Student?.academicAdvisor?.user?.full_name || null
+                // academic_advisor_name: userData.Student?.academicAdvisor?.user?.full_name || null
+                academic_advisor_name: userData.Student?.lecturer?.user?.full_name || null
+
             },
             role: userData.user_role?.role?.role_name || 'student',
             is_active: userData.is_active,

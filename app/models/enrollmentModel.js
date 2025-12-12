@@ -39,6 +39,9 @@ module.exports = (sequelize, DataTypes) => {
         },
 
         //grade
+        mini_test_grade: DataTypes.DECIMAL(4, 2),
+        assignment_grade: DataTypes.DECIMAL(4, 2),
+        lab_work_grade: DataTypes.DECIMAL(4, 2),
         midterm_grade: DataTypes.DECIMAL(4, 2),
         final_grade: DataTypes.DECIMAL(4, 2),
         total_grade: DataTypes.DECIMAL(4, 2),

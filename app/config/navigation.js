@@ -13,16 +13,10 @@ module.exports = {
             text: 'Khoa' 
         },
         { 
-            href: '/admin/assistant', 
+            href: '/admin/staff', 
             icon: 'fa-solid fa-user-tie', 
-            i18nKey: 'quản_lý_trợ_lý', 
-            text: 'Trợ lý khoa' 
-        },
-        { 
-            href: '/admin/lecturer', 
-            icon: 'fa-solid fa-chalkboard-user', 
-            i18nKey: 'lecturer_manage', 
-            text: 'Giảng viên' 
+            i18nKey: 'quản_lý_nhân_sự', 
+            text: 'Nhân sự' 
         },
         { 
             href: '/auth/logout', 

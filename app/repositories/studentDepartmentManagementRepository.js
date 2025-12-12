@@ -1,4 +1,4 @@
-const { Op } = require('sequelize');
+const { Op,col,where} = require('sequelize');
 const { Users, Students, Majors, Departments, Lecturers, Roles, UserRoles, Enrollment, sequelize } = require('../models');
 const bcrypt = require('bcryptjs');
 
@@ -10,6 +10,7 @@ class StudentDepartmentManagementRepository {
                 limit = 10, 
                 search = null,
                 major_id = null,
+                major_code = null, 
                 admission_year = null,
                 student_status = null,
                 is_active = null
@@ -19,17 +20,31 @@ class StudentDepartmentManagementRepository {
 
             const whereConditions = { is_deleted: false };
 
-            if (search) {
+            if (search && search.trim()) {
+                const q = `%${search.trim()}%`;
                 whereConditions[Op.or] = [
-                    { first_name: { [Op.iLike]: `%${search}%` } },
-                    { last_name: { [Op.iLike]: `%${search}%` } },
-                    { email: { [Op.iLike]: `%${search}%` } }
+                { first_name: { [Op.like]: q } },   
+                { last_name:  { [Op.like]: q } },
+                { full_name:  { [Op.like]: q } },
+                { email:      { [Op.like]: q } },
+                where(col('Student.student_code'),   { [Op.like]: q }),
+                where(col('Student->major.major_code'), { [Op.like]: q }),
+                where(col('Student->major.major_name'), { [Op.like]: q }),
                 ];
             }
 
             if (is_active !== null) {
                 whereConditions.is_active = is_active;
             }
+
+            const studentWhere = {};
+            if (major_id)       studentWhere.major_id = major_id;
+            if (admission_year) studentWhere.admission_year = admission_year;
+            if (student_status) studentWhere.student_status = student_status;
+            
+            const majorWhere = {};
+            if (major_code) majorWhere.major_code = major_code;
+            if (departmentId) majorWhere.department_id = departmentId; 
 
             const studentInclude = {
                 model: Students,
@@ -45,6 +60,7 @@ class StudentDepartmentManagementRepository {
                     'created_at',
                     'updated_at'
                 ],
+                ...(Object.keys(studentWhere).length ? { where: studentWhere } : {}),
                 include: [
                     {
                         model: Majors,
@@ -57,20 +73,23 @@ class StudentDepartmentManagementRepository {
                             'degree_type',
                             'required_credits'
                         ],
+                        ...(Object.keys(majorWhere).length ? { where: majorWhere } : {}),
                         include: [{
                             model: Departments,
                             as: 'department',
-                            where: { department_id: departmentId },
+                            // where: { department_id: departmentId },
                             attributes: [
                                 'department_id',
                                 'department_code',
                                 'department_name'
-                            ]
+                            ],
+                            required: false, 
                         }]
                     },
                     {
                         model: Lecturers,
-                        as: 'academicAdvisor',
+                        // as: 'academicAdvisor',
+                        as: 'lecturer',
                         required: false,
                         attributes: ['lecturer_code'],
                         include: [{
@@ -83,14 +102,17 @@ class StudentDepartmentManagementRepository {
             };
 
             // Build student where conditions
-            const studentWhere = {};
-            if (major_id) studentWhere.major_id = major_id;
-            if (admission_year) studentWhere.admission_year = admission_year;
-            if (student_status) studentWhere.student_status = student_status;
+            // const studentWhere = {};
+            // if (major_id) studentWhere.major_id = major_id;
+            // if (admission_year) studentWhere.admission_year = admission_year;
+            // if (student_status) studentWhere.student_status = student_status;
             
-            if (Object.keys(studentWhere).length > 0) {
-                studentInclude.where = studentWhere;
-            }
+            // const majorWhere = {};
+            // if (major_code) majorWhere.major_code = major_code; 
+
+            // if (Object.keys(studentWhere).length > 0) {
+            //     studentInclude.where = studentWhere;
+            // }
 
             const { count, rows } = await Users.findAndCountAll({
                 where: whereConditions,
@@ -180,12 +202,12 @@ class StudentDepartmentManagementRepository {
                                     'department_id',
                                     'department_code',
                                     'department_name'
-                                ]
+                                ],
                             }]
                         },
                         {
                             model: Lecturers,
-                            as: 'academicAdvisor',
+                            as: 'lecturer',                            
                             required: false,
                             attributes: ['lecturer_code'],
                             include: [{
