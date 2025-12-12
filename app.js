@@ -11,7 +11,7 @@ const cookieParser = require('cookie-parser');
 app.use(cookieParser());
 
 app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // Quan trọng để đọc dữ liệu form
+app.use(express.urlencoded({ extended: true }));
 app.use(useragent.express());
 
 // Setup Ejs
@@ -21,7 +21,6 @@ app.use(expressLayouts);
 
 // Static files
 app.use(express.static(path.join(__dirname, "app", "public")));
-
 // Set messages empty for EJS 
 app.use((req, res, next) => {
   res.locals.messages = [];
