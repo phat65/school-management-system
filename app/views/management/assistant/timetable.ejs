@@ -3,14 +3,30 @@
         <!-- calendar -->
         <div class="calendar">
             <div class="header">
-                <button id="todayBtn" class="today-btn" title="Go to Today">
-                    Today
-                </button>
+                <button id="todayBtn" class="today-btn" title="Go to Today">Today</button>
         
                 <div class="nav-group">
                     <button id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
                     <div class="monthYear clickable" id="monthYear"></div>
                     <button id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+            
+            <div class="filter-toolbar">
+                <div class="filter-group">
+                    <i class="fa-solid fa-book filter-icon"></i>
+                    <select id="courseFilterSelect" class="filter-select">
+                        <option value="">All Courses</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down custom-arrow"></i>
+                </div>
+            
+                <div class="filter-group">
+                    <i class="fa-solid fa-filter filter-icon"></i>
+                    <select id="classFilterSelect" class="filter-select">
+                        <option value="">All Classes</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down custom-arrow"></i>
                 </div>
             </div>
         

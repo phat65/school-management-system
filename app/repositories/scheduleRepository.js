@@ -23,6 +23,12 @@ class ScheduleRepository {
     try {
       const { departmentId } = filters;
       const includeOptions = [];
+      includeOptions.push({
+          model: db.Courses,
+          as: 'course', 
+          attributes: ['course_name', 'course_code'],
+          required: true 
+      });
       if (departmentId) {
           includeOptions.push({
               model: db.Courses,
@@ -39,7 +45,7 @@ class ScheduleRepository {
           include: [{ model: db.Users, as: 'user', attributes: ['full_name'] }]
       });
       return await db.Classes.findAll({
-        attributes: ['class_id', 'class_code', 'class_name', 'lecturer_id'],
+        attributes: ['class_id', 'class_code', 'class_name', 'lecturer_id', 'course_id'],
         include: includeOptions,
         order: [['class_code', 'ASC']]
       });

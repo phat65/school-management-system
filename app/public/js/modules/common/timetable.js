@@ -47,6 +47,8 @@ const isOnlineCheckbox = document.getElementById("isOnline");
 const onlineMeetingUrlInput = document.getElementById("onlineMeetingUrl");
 const onlineUrlGroup = document.getElementById("onlineUrlGroup");
 const notesInput = document.getElementById("scheduleNotes");
+const classFilterSelect = document.getElementById("classFilterSelect");
+const courseFilterSelect = document.getElementById("courseFilterSelect");
 
 const API_ENDPOINT = "/api/schedules";
 
@@ -120,10 +122,15 @@ const requestJson = async (url, options = {}) => {
 };
 
 const fetchSchedulesFromApi = async () => {
+  const selectedClassId = classFilterSelect ? classFilterSelect.value : "";
+  const selectedCourseCode = courseFilterSelect ? courseFilterSelect.value : "";
+
   const params = new URLSearchParams({
     month: currentDate.getMonth() + 1,
     year: currentDate.getFullYear(),
     includeInactive: "true",
+    ...(selectedClassId && { classId: selectedClassId }),
+    ...(selectedCourseCode && { courseCode: selectedCourseCode })
   });
 
   const payload = await requestJson(`${API_ENDPOINT}?${params.toString()}`);
@@ -536,6 +543,47 @@ const closeActionModalFn = () => {
   pendingDateKey = null;
 };
 
+const renderClassOptions = (filterByCourseCode = null) => {
+    // Điền vào Modal (Luôn hiện tất cả hoặc lọc theo khoa nếu có)
+    if (classSelect) {
+        // Giữ lại giá trị đang chọn (nếu có) để không bị reset khi render lại
+        const currentValue = classSelect.value;
+        
+        let optionsHTML = '<option value="">-- Select a class --</option>';
+        cachedClasses.forEach(cls => {
+             optionsHTML += `<option value="${cls.class_id}" data-default-lecturer="${cls.lecturer_id}">
+                ${cls.class_code} - ${cls.class_name}
+            </option>`;
+        });
+        classSelect.innerHTML = optionsHTML;
+        
+        // Restore value
+        if (currentValue) classSelect.value = currentValue;
+    }
+
+    // Điền vào Filter Class (Phụ thuộc vào Course đang chọn)
+    if (classFilterSelect) {
+        let filterHTML = '<option value="">All Classes</option>';
+        
+        // Nếu filterByCourseCode có giá trị -> Lọc. Nếu null/rỗng -> Lấy hết
+        const filteredList = filterByCourseCode 
+            ? cachedClasses.filter(cls => cls.course && cls.course.course_code === filterByCourseCode)
+            : cachedClasses;
+
+        filteredList.forEach(cls => {
+            const courseName = cls.course ? cls.course.course_name : '';
+            // Kiểm tra null an toàn
+            const code = cls.class_code || '';
+            const name = cls.class_name || '';
+            
+            filterHTML += `<option value="${cls.class_id}">
+                ${code} - ${courseName} - ${name}
+            </option>`;
+        });
+        classFilterSelect.innerHTML = filterHTML;
+    }
+};
+
 const fetchClassOptions = async () => {
   if (cachedClasses.length > 0) return;
 
@@ -543,21 +591,37 @@ const fetchClassOptions = async () => {
     const payload = await requestJson('/api/schedules/options/classes');
     cachedClasses = payload.data || [];
 
-    let optionsHTML = '<option value="">-- Select a class --</option>';
-    cachedClasses.forEach(cls => {
-      optionsHTML += `<option value="${cls.class_id}" data-default-lecturer="${cls.lecturer_id}">
-        ${cls.class_code} - ${cls.class_name}
-      </option>`;
-    });
+    // Điền dữ liệu cho ô lọc Course (Unique)
+    if (courseFilterSelect) {
+        const courseMap = new Map();
+        const uniqueCourses = [];
 
-    if (classSelect) {
-      classSelect.innerHTML = optionsHTML;
+        cachedClasses.forEach(cls => {
+            if (cls.course && cls.course.course_code && !courseMap.has(cls.course.course_code)) {
+                courseMap.set(cls.course.course_code, true);
+                uniqueCourses.push({
+                    code: cls.course.course_code,
+                    name: cls.course.course_name
+                });
+            }
+        });
+        
+        // Sắp xếp tên môn cho đẹp
+        uniqueCourses.sort((a, b) => a.code.localeCompare(b.code));
+
+        let courseHTML = '<option value="">All Courses</option>';
+        uniqueCourses.forEach(c => {
+            courseHTML += `<option value="${c.code}">${c.code} - ${c.name}</option>`;
+        });
+        courseFilterSelect.innerHTML = courseHTML;
     }
+
+    // Gọi hàm render Class (Mặc định hiển thị tất cả)
+    renderClassOptions(); 
+
   } catch (error) {
     console.error("Failed to load classes", error);
-    if (classSelect) {
-      classSelect.innerHTML = '<option value="">Error loading classes</option>';
-    }
+    if (classSelect) classSelect.innerHTML = '<option value="">Error loading classes</option>';
   }
 };
 
@@ -1060,6 +1124,22 @@ window.handleCancelRecurring = async (scheduleId, dateKey) => {
   openActionModal('cancel', schedule, dateKey);
 };
 
+// Sự kiện khi chọn Course -> Lọc lại danh sách Class -> Refresh Lịch
+if (courseFilterSelect) {
+    courseFilterSelect.addEventListener("change", () => {
+        const courseCode = courseFilterSelect.value;
+        renderClassOptions(courseCode);
+        refreshSchedules();
+    });
+}
+
+// Sự kiện khi chọn Class -> Refresh Lịch
+if (classFilterSelect) {
+    classFilterSelect.addEventListener("change", () => {
+        refreshSchedules();
+    });
+}
+
 document.addEventListener("click", (e) => {
     // Nếu picker chưa mở thì thôi
     if (!monthPicker || !monthPicker.classList.contains("active")) return;
@@ -1071,9 +1151,75 @@ document.addEventListener("click", (e) => {
         closePicker();
     }
 });
+const showNotification = (message) => {
+    // Tạo thẻ div thông báo
+    const toast = document.createElement("div");
+    toast.className = "toast-notification";
+    toast.innerHTML = `<i class="fa-solid fa-bell"></i> <span>${message}</span>`;
+    document.body.appendChild(toast);
+
+    requestAnimationFrame(() => {
+        toast.classList.add("show");
+    });
+
+    // Tự động ẩn sau 5 giây
+    setTimeout(() => {
+        toast.classList.remove("show");
+        // Xóa khỏi DOM sau khi ẩn xong
+        setTimeout(() => toast.remove(), 500);
+    }, 5000);
+};
+
+const checkTomorrowSchedule = () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowKey = getDateKey(tomorrow); // YYYY-MM-DD
+
+    // Lọc lịch của ngày mai từ danh sách allSchedules đã tải
+    const tomorrowSchedules = allSchedules.filter(sch => {
+        // Check ngày bị xóa
+        const deletedDates = sch.deleted_dates || [];
+        if (deletedDates.includes(tomorrowKey)) return false;
+
+        // Check logic lặp lại (giống hàm buildCalendar)
+        const dayOfW = getDayOfWeekValue(tomorrow);
+        
+        let isMatch = false;
+        // Nếu là Single Day
+        if (sch.effective_from && sch.effective_to && sch.effective_from === sch.effective_to) {
+            if (sch.effective_from === tomorrowKey) isMatch = true;
+        } 
+        // Nếu là Recurring
+        else {
+            if (sch.day_of_week === dayOfW && 
+                tomorrowKey >= sch.effective_from && 
+                (!sch.effective_to || tomorrowKey <= sch.effective_to)) {
+                isMatch = true;
+            }
+        }
+
+        if (!isMatch) return false;
+
+        // Check Active/Cancel exceptions
+        const cancelledDates = sch.cancelled_dates || [];
+        const isException = cancelledDates.includes(tomorrowKey);
+        // Lịch phải đang Active thực sự (Active gốc + ko bị hủy, hoặc Inactive gốc + được restore)
+        return sch.is_active ? !isException : isException;
+    });
+
+    // Nếu có lịch -> Hiện thông báo
+    if (tomorrowSchedules.length > 0) {
+        const plural = tomorrowSchedules.length > 1 ? "classes" : "class";
+        showNotification(`Reminder: You have <strong>${tomorrowSchedules.length} ${plural}</strong> tomorrow (${tomorrow.toLocaleDateString()})`);
+    }
+};
 
 (async () => {
   await fetchClassOptions();
   await fetchLecturerOptions();
   await refreshSchedules();
+  if (!IS_ASSISTANT) {
+      checkTomorrowSchedule();
+  }
 })();
+

@@ -199,7 +199,7 @@ body.sidebar-collapsed .main-container {
 }
 
 .today-btn:hover {
-    background: #de3163!important;
+    background: var(--primary-color);
     color: var(--bg-white);
     box-shadow: 0 4px 8px rgba(74, 144, 226, 0.2);
 }
@@ -306,12 +306,121 @@ body.sidebar-collapsed .main-container {
 .date.has-cancelled::after {
     background: var(--warning-color);
 }
+/* --- Toast Notification --- */
+.toast-notification {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    background: #323232; 
+    color: #ffffff;
+    padding: 16px 24px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 9999; /* Luôn nổi lên trên cùng */
+    font-size: 0.95rem;
+    border-left: 5px solid var(--warning-color); 
+    /* Animation trượt từ phải sang */
+    opacity: 0;
+    transform: translateX(50px);
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.toast-notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast-notification i {
+    font-size: 1.2rem;
+    color: var(--warning-color);
+}
+
+/* --- Filter Toolbar --- */
+.filter-toolbar {
+    display: flex;
+    gap: 15px;
+    padding: 10px 15px;
+    background-color: var(--bg-light);
+    /* Màu nền nhẹ để tách biệt */
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 10px;
+}
+
+/* Style chung cho ô lọc (Update từ code cũ) */
+.filter-group {
+    position: relative;
+    flex: 1;
+    /* Chia đều chiều rộng */
+    display: flex;
+    align-items: center;
+}
+
+.filter-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--primary-color);
+    font-size: 0.9rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 8px 30px 8px 36px;
+    /* Chừa chỗ cho icon */
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    /* Bo tròn */
+    font-size: 0.85rem;
+    color: var(--text-heading);
+    background-color: var(--bg-white);
+    cursor: pointer;
+    outline: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.2s;
+}
+
+.filter-select:hover {
+    border-color: var(--primary-color);
+}
+
+.custom-arrow {
+    position: absolute;
+    right: 12px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+/* Responsive: Trên mobile thì cho nó full dòng */
+@media (max-width: 600px) {
+    .header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .filter-group {
+        max-width: 100%;
+        order: 3;
+        /* Đẩy xuống dưới cùng của header */
+    }
+}
 
 /* --- Schedule Detail Component --- */
 .schedule-detail {
     width: 100%;
     max-width: var(--detail-width);
-    height: 420px;
+    height: auto;
+    max-height: 840px;
     background: var(--bg-white);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-color);
