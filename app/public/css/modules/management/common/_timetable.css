@@ -265,6 +265,11 @@ body.sidebar-collapsed .main-container {
     background: var(--bg-white);
     font-weight: 700;
 }
+.date.active:hover {
+    background: var(--primary-color);
+    color: var(--bg-white);
+    border-color: var(--primary-color);
+}
 
 .date.selected {
     background: var(--primary-color);
@@ -870,14 +875,14 @@ body.sidebar-collapsed .main-container {
 }
 /* 2k */
 @media (min-width: 1921px) {
-    body {
+    .main-container {
         zoom: 1.15;
     }
 }
 
 /* 4K (Width > 2560px) */
 @media (min-width: 2561px) {
-    body {
-        zoom: 1.6;
+    .main-container {
+        zoom: 1.2;
     }
 }
