@@ -1,4 +1,6 @@
 const AssistantManagementRepository = require('../repositories/assistantManagementRepository');
+const db = require("../models");
+
 class AssistantManagementService {
     constructor() {
         this.repository = AssistantManagementRepository;
@@ -152,6 +154,188 @@ class AssistantManagementService {
             created_at: userData.created_at,
             updated_at: userData.updated_at
         };
+    }
+    // GET ALL CLASSES FOR GRADE PAGE
+    async getAllClasses() {
+        try {
+            const classes = await db.Classes.findAll({
+                attributes: {
+                    include: [
+                        [
+                            db.sequelize.literal(`(
+                                SELECT COUNT(*)
+                                FROM Enrollment AS e
+                                WHERE e.class_id = Classes.class_id
+                                AND e.enrollment_status = 'enrolled'
+                            )`),
+                            "student_count"
+                        ]
+                    ]
+                },
+                include: [
+                    {
+                        model: db.Courses,
+                        as: "course",
+                        attributes: ["course_code", "course_name"]
+                    },
+                    {
+                        model: db.Lecturers,
+                        as: "lecturer",
+                        include: [
+                            {
+                                model: db.Users,
+                                as: "user",
+                                attributes: ["first_name", "last_name"]
+                            }
+                        ]
+                    }
+                ],
+                raw: true
+            });
+
+            return { success: true, data: classes };
+
+        } catch (err) {
+            throw new Error("Service Error - getAllClasses: " + err.message);
+        }
+    }
+
+    // GRADE MANAGEMENT
+    async getAllClassesForGrade(req, res) {
+        try {
+            const result = await assistantManagementService.getAllClasses();
+
+            res.render("management/assistant/grade/class_list", {
+                title: "Danh sách lớp",
+                classes: result.data
+            });
+        } catch (e) {
+            res.render("management/assistant/grade/class_list", {
+                title: "Danh sách lớp",
+                classes: [],
+                message: "Error loading class list"
+            });
+        }
+    }
+    // Class Students with Grades
+    async getStudentsByClassWithGrades(classId) {
+        if (!classId) throw new Error("Class ID is required");
+    
+        const enrollments = await db.Enrollment.findAll({
+          where: { class_id: classId },
+          attributes: [
+            "enrollment_id",
+            "student_id",
+            "class_id",
+            "notes",
+            "attendance_rate",
+            "midterm_grade",
+            "final_grade",
+            "total_grade",
+            "letter_grade",
+            "gpa_value"
+          ],
+    
+          include: [
+            {
+              model: db.Students,
+              as: "student",
+              attributes: ["user_id", "student_code"],
+              include: [
+                { model: db.Users, as: "user" },
+                { model: db.Majors, as: "major" }
+              ]
+            },
+            {
+              model: db.Classes,
+              as: "class"
+            }
+          ]
+        });
+    
+        const data = enrollments.map(e => ({
+          enrollment_id: e.enrollment_id,
+          student_id: e.student_id,
+          class_id: e.class_id,
+    
+          student: e.student,
+          class: e.class,
+    
+          grades_summary: {
+            midterm: e.midterm_grade ?? "",
+            final: e.final_grade ?? "",
+            total: e.total_grade ?? "",
+            letter: e.letter_grade ?? "N/A",
+            gpa: e.gpa_value ?? ""
+          },
+    
+          notes: e.notes ?? "",
+          attendance_score: e.attendance_rate
+            ? Number(e.attendance_rate) * 0.2
+            : 0
+        }));
+    
+        return { success: true, data, count: data.length };
+    }
+    
+    // IMPORT EXCEL
+    async updateStudentGrades(classId, updates) {
+        for (const u of updates) {
+          await db.Enrollment.update(
+            {
+              midterm_grade: u.midterm ?? null,
+              final_grade: u.final ?? null,
+              total_grade: u.average ?? null,
+              letter_grade: u.letter ?? null,
+              gpa_value: u.gpa ?? null,
+              notes: u.comment ?? null
+            },
+            {
+              where: {
+                class_id: classId,
+                student_id: u.studentId
+              }
+            }
+          );
+        }
+    }
+    
+    // UPDATE POPUP
+    async updateSingleGrade(data) {
+        const {
+            enrollment_id,
+            midterm,
+            final,
+            total,
+            letter,
+            gpa,
+            notes
+        } = data;
+        
+        const normalize = (v) => {
+            if (v === undefined || v === null) return null;
+            if (typeof v === "string") {
+            v = v.trim();       
+            if (v === "") return null;
+            }
+            return v;
+        };
+        
+        
+        const updateData = {
+            midterm_grade: normalize(midterm),
+            final_grade: normalize(final),
+            total_grade: normalize(total),
+            letter_grade: normalize(letter),
+            gpa_value: normalize(gpa),
+            notes: normalize(notes)
+        };
+        
+        await db.Enrollment.update(updateData, {
+            where: { enrollment_id }
+        });
+        
+        return true;
     }
 }
 
