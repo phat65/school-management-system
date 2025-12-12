@@ -2,6 +2,8 @@
 
 const ScheduleService = require('../services/scheduleService');
 const navigation = require('../config/navigation');
+// Import models để check quyền trưởng khoa
+const db = require('../models');
 
 class ScheduleController {
   constructor() {
@@ -19,13 +21,38 @@ class ScheduleController {
     });
   };
 
-  getLecturerTimetable = (req, res) => {
-    res.render('management/lecturer/timetable', {
-      layout: 'layouts/management',
-      title: 'My Timetable - Lecturer',
-      role: 'lecturer',
-      navItems: navigation.lecturer
-    });
+  // --- UPDATED: Hàm này đã thêm logic check Trưởng Khoa ---
+  getLecturerTimetable = async (req, res) => {
+    try {
+        const userId = req.user.user_id; // Hoặc req.user.Lecturer.user_id
+        
+        // 1. Kiểm tra xem giảng viên này có phải Trưởng khoa không
+        let isHead = false;
+        let headDeptId = null;
+
+        if (req.user && req.user.Lecturer) {
+            const department = await db.Departments.findOne({
+                where: { head_lecturer_id: userId }
+            });
+            if (department) {
+                isHead = true;
+                headDeptId = department.department_id;
+            }
+        }
+
+        res.render('management/lecturer/timetable', {
+            layout: 'layouts/management',
+            title: 'My Timetable - Lecturer',
+            role: 'lecturer',
+            navItems: navigation.lecturer,
+            // Truyền biến xuống View
+            isHeadLecturer: isHead,
+            headDeptId: headDeptId
+        });
+    } catch (error) {
+        console.error("Error in getLecturerTimetable:", error);
+        res.status(500).render('error', { message: 'Server Error', error });
+    }
   };
 
   getStudentTimetable = (req, res) => {
@@ -37,6 +64,7 @@ class ScheduleController {
     });
   };
 
+  // --- UPDATED: Hàm này đã thêm logic lọc lịch cho Trưởng Khoa ---
   listPublicSchedules = async (req, res, next) => {
     try {
       const filters = { ...req.query };
@@ -46,9 +74,34 @@ class ScheduleController {
           filters.studentId = req.user.Student.user_id || req.user.user_id;
         }
         else if (req.user.Lecturer) {
-          filters.lecturerId = req.user.Lecturer.user_id || req.user.user_id;
+          const lecturerId = req.user.Lecturer.user_id || req.user.user_id;
+          
+          // Logic: Check Trưởng Khoa
+          const headDept = await db.Departments.findOne({ where: { head_lecturer_id: lecturerId } });
+
+          // Nếu là Trưởng khoa VÀ (không có filter riêng hoặc đang muốn xem all)
+          // Lưu ý: Logic này cho phép Trưởng khoa mặc định xem hết, trừ khi họ lọc cụ thể
+          if (headDept) {
+              // Là trưởng khoa -> Được phép xem theo Khoa
+              // Nếu frontend gửi departmentId (do lọc) thì dùng, không thì lấy khoa của họ
+              filters.departmentId = filters.departmentId || headDept.department_id;
+              
+              // QUAN TRỌNG: Nếu đang xem với tư cách trưởng khoa (toàn bộ), thì KHÔNG lọc theo lecturerId
+              // Trừ khi họ muốn lọc chính mình
+              if (!req.query.lecturerId) {
+                  delete filters.lecturerId; 
+              } else {
+                  filters.lecturerId = req.query.lecturerId;
+              }
+          } else {
+              // Giảng viên thường -> Chỉ xem của mình
+              filters.lecturerId = lecturerId;
+          }
         }
         else if (req.user.Assistant) {
+             if (req.user.Assistant.department_id) {
+                 filters.departmentId = req.user.Assistant.department_id;
+             }
         }
       } else {
         if (req.query.studentId) filters.studentId = req.query.studentId;
@@ -123,9 +176,24 @@ class ScheduleController {
       const filters = {};
       if (req.user && req.user.Assistant) {
           const deptId = req.user.Assistant.department_id;
-          if (deptId) {
-              filters.departmentId = deptId;
+          if (deptId) filters.departmentId = deptId;
+      }
+      
+      if (req.user && req.user.Lecturer) {
+          const lecturerId = req.user.Lecturer.user_id || req.user.user_id;
+          const headDept = await db.Departments.findOne({ where: { head_lecturer_id: lecturerId } });
+          
+          if (headDept) {
+              // Trưởng khoa: Lấy hết lớp trong khoa
+              filters.departmentId = headDept.department_id;
+          } else {
+              // Giảng viên thường: Chỉ lấy lớp mình dạy
+              filters.lecturerId = lecturerId;
           }
+      }
+
+      if (req.user && req.user.Student) {
+          filters.studentId = req.user.Student.user_id || req.user.user_id;
       }
       const result = await this.service.getClassOptions(filters);
       return res.json({

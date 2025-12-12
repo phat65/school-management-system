@@ -1,6 +1,6 @@
 'use strict';
 
-const { Op } = require("sequelize");
+const { Op, where } = require("sequelize");
 const db = require("../models");
 const { lecturer } = require("../config/navigation");
 
@@ -21,13 +21,14 @@ class ScheduleRepository {
 
   async getAllClassesSimple(filters = {}) {
     try {
-      const { departmentId } = filters;
+      const { departmentId, lecturerId, studentId } = filters;
       const includeOptions = [];
       includeOptions.push({
           model: db.Courses,
           as: 'course', 
           attributes: ['course_name', 'course_code'],
-          required: true 
+          required: true,
+          ...(departmentId && { where: { department_id: departmentId } })
       });
       if (departmentId) {
           includeOptions.push({
@@ -44,7 +45,24 @@ class ScheduleRepository {
           attributes: ['user_id', 'lecturer_code'],
           include: [{ model: db.Users, as: 'user', attributes: ['full_name'] }]
       });
+      if (studentId) {
+          includeOptions.push({
+              model: db.Enrollment,
+              as: 'enrollment',
+              attributes: [],
+              where: { 
+                  student_id: studentId,
+              },
+              required: true
+          });
+      }
+      const whereClause = {};
+      
+      if (lecturerId) {
+          whereClause.lecturer_id = lecturerId;
+      }
       return await db.Classes.findAll({
+        where: whereClause,
         attributes: ['class_id', 'class_code', 'class_name', 'lecturer_id', 'course_id'],
         include: includeOptions,
         order: [['class_code', 'ASC']]
