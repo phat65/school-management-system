@@ -39,23 +39,15 @@ class AdminController {
         });
     }
 
-    getAssistant = (req, res) => {
-        res.render('management/admin/assistant', {
+    getStaffPage = (req, res) => {
+        res.render('management/admin/staff', {
             layout: 'layouts/management',
-            title: 'Assistant Manage',
+            pageJS: '/js/modules/admin/staff.js', 
+            pageCSS: '/css/modules/management/admin/staff.css',
+            title: 'Quản lý Nhân sự',
             role: 'admin',
             navItems: navigation.admin,
-            user: req.user
-        });
-    }
-
-    getLecturerPage = (req, res) => {
-        res.render('management/admin/lecturer', {
-            layout: 'layouts/management',
-            title: 'Lecturer Manage',
-            role: 'admin',
-            navItems: navigation.admin,
-            user: req.user
+            user: req.user,       
         });
     }
 
@@ -63,7 +55,7 @@ class AdminController {
         res.render('components/change_password', {
             layout: 'layouts/management',
             pageJS: '/js/components/change_password.js',
-            PageCSS: '/css/modules/auth/change_password.css',
+            pageCSS: '/css/modules/auth/change_password.css',
             title: 'Change Password',
             role: 'admin',
             navItems: navigation.admin,
@@ -76,7 +68,7 @@ class AdminController {
             const { page, limit, department_id, is_active, search } = req.query;
             const options = {
                 page: parseInt(page) || 1,
-                limit: parseInt(limit) || 20,
+                limit: parseInt(limit) || 10,
                 search: search || null,
                 department_id: department_id ? parseInt(department_id) : null,
                 is_active: is_active !== undefined ? is_active === 'true' : null
@@ -247,7 +239,7 @@ class AdminController {
             const { page, limit, search, department_id, is_active, academic_rank } = req.query;
             const options = {
                 page: parseInt(page) || 1,
-                limit: parseInt(limit) || 20,
+                limit: parseInt(limit) || 10,
                 search: search || null,
                 department_id: department_id ? parseInt(department_id) : null,
                 is_active: is_active !== undefined ? is_active === 'true' : null,

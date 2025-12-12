@@ -7,7 +7,8 @@
     <title>
         <%= title || 'USTH Management Portal' %>
     </title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 
     <link rel="stylesheet" href="/css/base/reset.css">
@@ -19,7 +20,6 @@
 
     <link rel="stylesheet" href="/css/layouts/base.css">
 
-    <!-- Management Common CSS -->
     <% if (locals.role) { %>
         <link rel="stylesheet" href="/css/modules/management/common/_base.css">
         <link rel="stylesheet" href="/css/modules/management/common/_header.css">
@@ -28,80 +28,47 @@
         <link rel="stylesheet" href="/css/modules/management/common/_home-page.css">
         <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
         <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
-        <link rel="stylesheet" href="/css/modules/auth/change_password.css">
-        <link rel="stylesheet" href="/css/modules/management/common/_timetable.css">
         
-        <!-- Role-specific CSS -->
-        <% if (role === 'lecturer') { %>
-        <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
-        <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
-        <% } else if (role === 'student') { %>
-        <link rel="stylesheet" href="/css/modules/management/student/_results.css">
-        <% } else if (role === 'assistant') { %>
-        <link rel="stylesheet" href="/css/modules/management/assistant/_lecturer.css">
-        <% } else if (role === 'admin') { %>
-        <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
-        <link rel="stylesheet" href="/css/modules/management/admin/_lecturer.css">
-        <link rel="stylesheet" href="/css/modules/management/admin/_assistant.css">
-
-        <% } %>
-        <!-- Additional CSS -->
         <% if (locals.additionalCSS) { %>
-            <% additionalCSS.forEach(css=> { %>
+            <% additionalCSS.forEach(css => { %>
                 <link rel="stylesheet" href="<%= css %>">
-                <% }); %>
-            <% } %>
+            <% }); %>
         <% } %>
+    <% } %>
+
+    <% if(typeof pageCSS !== 'undefined' && pageCSS){ %>
+        <link rel="stylesheet" href="<%= pageCSS %>">
+    <% } %>
 </head>
 
 <body>
-    <%- include('../shared/notification') %>
-
     <%- include('../partials/sidebar', { navItems: locals.navItems || [] }) %>
 
     <main class="main-content">
+        <%- include('../partials/header', { user: locals.user || {} }) %>
+        
+        <div class="page-container">
+            <%- body %>
+        </div>
 
-    <%- include('../partials/header', { user: locals.user || {} }) %>
-    
-    <div class="page-container">
-        <%- body %>
-    </div>
-    <%- include('../partials/footer') %>
+        <%- include('../partials/footer') %>
     </main>
     
-    <!-- Base Scripts -->
     <script src="/js/components/fa-eye.js"></script>
     
-    <!-- Role-specific Scripts -->
-
     <% if (locals.role) { %>
         <script src="/js/components/role_layouts.js"></script>
         
-        <% if (role === 'admin') { %>
-            <script src="/js/modules/admin/assistant.js"></script>
-            <script src="/js/modules/admin/lecturer.js"></script>
-            <% } %>
-        <% if (role==='assistant' ) { %>
-            <script src="/js/modules/assistant/lecturer.js"></script>
         <% } %>
-        <% if (role === 'assistant' || role === 'lecturer' || role === 'student') { %>
-            <script src="/js/modules/common/timetable.js"></script>
-        <% } %>
-        <% if (role==='lecturer' ) { %>
-        <% } %>
-        <% if (role==='student' ) { %>
-
-        <% } %>
-    <% } %>
-
-    <% if (locals.pageJS) { %>
-        <script src="<%= pageJS %>"></script>
-    <% } %>
 
     <% if (locals.additionalJS) { %>
         <% additionalJS.forEach(js => { %>
             <script src="<%= js %>"></script>
         <% }); %>
+    <% } %>
+
+    <% if(typeof pageJS !== 'undefined' && pageJS){ %>
+      <script src="<%- pageJS %>"></script>
     <% } %>
 </body>
 

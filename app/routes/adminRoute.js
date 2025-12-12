@@ -9,8 +9,7 @@ router.use(AuthMiddleware);
 router.get('/', AdminController.index);
 router.get('/home', AdminController.index);
 router.get('/department', AdminController.getDepartment);
-router.get('/assistant', AdminController.getAssistant);
-router.get('/lecturer', AdminController.getLecturerPage);
+router.get('/staff', AdminController.getStaffPage);
 router.get('/change_password', AdminController.getChangePassword);
 
 // API ROUTES 

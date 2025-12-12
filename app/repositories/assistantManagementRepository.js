@@ -34,9 +34,11 @@ class AssistantManagementReporsitory {
                 attributes: [
                     'assistant_code',
                     'department_id',
-                    'position',
+                    'academic_rank',
+                    'degree',
                     'office_room',
                     'office_hours',
+                    'bio',
                     'is_active',
                     'created_at',
                     'updated_at'
@@ -129,9 +131,11 @@ class AssistantManagementReporsitory {
                         attributes: [
                             'assistant_code',
                             'department_id',
-                            'position',
+                            'academic_rank',
+                            'degree',
                             'office_room',
                             'office_hours',
+                            'bio',
                             'is_active',
                             'created_at',
                             'updated_at'
@@ -249,9 +253,11 @@ class AssistantManagementReporsitory {
                 user_id: user.user_id,
                 assistant_code: assistantData.assistant_code,
                 department_id: assistantData.department_id,
-                position: assistantData.position || null,
+                academic_rank: assistantData.academic_rank || null,
+                degree: assistantData.degree || null,
                 office_room: assistantData.office_room || null,
                 office_hours: assistantData.office_hours || null,
+                bio: assistantData.bio || null,
                 is_active: true
             }, { transaction });
 
@@ -368,8 +374,8 @@ class AssistantManagementReporsitory {
             // Update assistant specific info
             const assistantUpdateFields = {};
             const allowedAssistantFields = [
-                'assistant_code', 'department_id', 'position',
-                'office_room', 'office_hours', 'is_active'
+                'assistant_code', 'department_id', 'academic_rank', 'degree',
+                'office_room', 'office_hours', 'bio', 'is_active'
             ];
 
             allowedAssistantFields.forEach(field => {

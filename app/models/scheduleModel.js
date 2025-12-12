@@ -113,7 +113,7 @@ module.exports = (sequelize, DataTypes) => {
             onUpdate: 'CASCADE'
         });
         Schedules.belongsTo(models.Lecturers, {
-            foreignKey: 'user_id',
+            foreignKey: 'lecturer_id',
             as: 'schedule_lecturer',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'

@@ -48,6 +48,8 @@ class LecturerController {
   getSchedule = (req, res) => {
     res.render('management/lecturer/timetable', {
       layout: 'layouts/management',
+      pageJS: '/js/modules/common/timetable.js', 
+      pageCSS: '/css/modules/management/common/_timetable.css',
       title: 'Schedule Manage',
       role: 'lecturer',
       navItems: navigation.lecturer,
@@ -60,7 +62,7 @@ class LecturerController {
             layout: 'layouts/management',
             title: 'Change Password',
             pageJS: '/js/components/change_password.js',
-            PageCSS: '/css/modules/auth/change_password.css',
+            pageCSS: '/css/modules/auth/change_password.css',
             role: 'lecturer',
             navItems: navigation.lecturer,
             user: req.user

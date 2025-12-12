@@ -33,6 +33,8 @@ class AssistantController {
     getSchedule = (req, res) => {
         res.render('management/assistant/timetable', {
             layout: 'layouts/management',
+            pageJS: '/js/modules/common/timetable.js', 
+            pageCSS: '/css/modules/management/common/_timetable.css',
             title: 'Schedule Manage',
             role: 'assistant',
             navItems: navigation.assistant,
@@ -53,6 +55,8 @@ class AssistantController {
     getLecturerPage = (req, res) => {
         res.render('management/assistant/lecturer', {
             layout: 'layouts/management',
+            pageJS: '/js/modules/assistant/lecturer.js', 
+            pageCSS: '/css/modules/management/assistant/lecturer.css',
             title: 'Lecturer Manage',
             role: 'assistant',
             navItems: navigation.assistant,
@@ -66,8 +70,8 @@ class AssistantController {
             title: 'Student Manage',
             role: 'assistant',
             navItems: navigation.assistant,
-            PageCSS: '/css/modules/management/assistant/studentmanage.css',
-            PageJS: '/js/modules/assistant/studentmanage.js',
+            pageCSS: '/css/modules/management/assistant/studentmanage.css',
+            pageJS: '/js/modules/assistant/studentmanage.js',
             user: req.user
         });
     }
@@ -78,8 +82,8 @@ class AssistantController {
             title: 'Create Student',
             role: 'assistant',
             navItems: navigation.assistant,
-            PageCSS: '/css/modules/management/assistant/studentCreate.css',
-            PageJS: '/js/modules/assistant/studentCreate.js',
+            pageCSS: '/css/modules/management/assistant/studentCreate.css',
+            pageJS: '/js/modules/assistant/studentCreate.js',
             user: req.user
             });
     }
@@ -90,8 +94,8 @@ class AssistantController {
             title: 'Student Detail',
             role: 'assistant',
             navItems: navigation.assistant,
-            PageJS: '/js/modules/assistant/studentDetail.js',
-            PageCSS: '/css/modules/management/assistant/studentDetail.css',
+            pageJS: '/js/modules/assistant/studentDetail.js',
+            pageCSS: '/css/modules/management/assistant/studentDetail.css',
             user: req.user
             });
     }
@@ -102,8 +106,8 @@ class AssistantController {
             title: 'Edit Student',
             role: 'assistant',
             navItems: navigation.assistant,
-            PageCSS: '/css/modules/management/assistant/studentEdit.css',
-            PageJS: '/js/modules/assistant/studentEdit.js',
+            pageCSS: '/css/modules/management/assistant/studentEdit.css',
+            pageJS: '/js/modules/assistant/studentEdit.js',
             user: req.user
         });
     }
@@ -123,8 +127,8 @@ class AssistantController {
         res.render('components/change_password', {
             layout: 'layouts/management',
             title: 'Change Password',
-            PageJS: '/js/components/change_password.js',
-            PageCSS: '/css/modules/auth/change_password.css',
+            pageJS: '/js/components/change_password.js',
+            pageCSS: '/css/modules/auth/change_password.css',
             role: 'assistant',
             navItems: navigation.assistant,
             user: req.user

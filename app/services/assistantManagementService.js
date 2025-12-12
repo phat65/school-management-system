@@ -126,6 +126,7 @@ class AssistantManagementService {
 
     // Format data
     formatAssistantData(userData) {
+        const rawAssistant = userData.Assistant || null;
         return {
             user_id: userData.user_id,
             username: userData.username,
@@ -139,15 +140,18 @@ class AssistantManagementService {
             phone: userData.phone,
             address: userData.address,
             avatar_url: userData.avatar_url,
+            Assistant: rawAssistant,
             assistant: {
-                assistant_code: userData.Assistant?.assistant_code || null,
-                position: userData.Assistant?.position || null,
-                office_room: userData.Assistant?.office_room || null,
-                office_hours: userData.Assistant?.office_hours || null,
-                department_id: userData.Assistant?.department_id || null,
-                department_code: userData.Assistant?.department?.department_code || null,
-                department_name: userData.Assistant?.department?.department_name || null,
-                is_active: userData.Assistant?.is_active || false
+                assistant_code: rawAssistant?.assistant_code ?? null,
+                academic_rank: rawAssistant?.academic_rank ?? null,
+                degree: rawAssistant?.degree ?? null,
+                office_room: rawAssistant?.office_room ?? null,
+                office_hours: rawAssistant?.office_hours ?? null,
+                bio: rawAssistant?.bio ?? null,
+                department_id: rawAssistant?.department_id ?? null,
+                department_code: rawAssistant?.department?.department_code ?? null,
+                department_name: rawAssistant?.department?.department_name ?? null,
+                is_active: typeof rawAssistant?.is_active === 'boolean' ? rawAssistant.is_active : (userData.is_active ?? false)
             },
             role: userData.user_role?.role?.role_name || 'assistant',
             is_active: userData.is_active,
