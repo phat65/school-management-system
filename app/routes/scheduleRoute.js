@@ -9,6 +9,7 @@ router.use(AuthMiddleware);
 router.get("/", ScheduleController.listPublicSchedules);
 router.get("/assistant/timetable", ScheduleController.getAssistantTimetable);
 router.get("/options/classes", ScheduleController.getClassOptions);
+router.get("/options/lecturers", ScheduleController.getLecturerOptions);
 
 router.post("/", ScheduleController.createSchedule);
 

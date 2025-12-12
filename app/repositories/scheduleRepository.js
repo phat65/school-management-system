@@ -32,15 +32,40 @@ class ScheduleRepository {
               required: true 
           });
       }
+      includeOptions.push({
+          model: db.Lecturers,
+          as: 'lecturer', 
+          attributes: ['user_id', 'lecturer_code'],
+          include: [{ model: db.Users, as: 'user', attributes: ['full_name'] }]
+      });
       return await db.Classes.findAll({
-        attributes: ['class_id', 'class_code', 'class_name'],
+        attributes: ['class_id', 'class_code', 'class_name', 'lecturer_id'],
         include: includeOptions,
-        where: {},
         order: [['class_code', 'ASC']]
       });
     } catch (error) {
       throw new Error(`Repository Error - getAllClassesSimple: ${error.message}`);
     }
+  }
+
+  async getLecturersByDepartment(departmentId) {
+      try {
+          const whereClause = {};
+          if (departmentId) {
+            whereClause.department_id = departmentId;
+          }
+          return await db.Lecturers.findAll({
+              where: whereClause,
+              attributes: ['user_id', 'lecturer_code'],
+              include: [{ 
+                  model: db.Users, 
+                  as: 'user', 
+                  attributes: ['full_name', 'email'] 
+              }]
+          });
+      } catch (error) {
+          throw new Error(`Repository Error - getLecturersByDepartment: ${error.message}`);
+      }
   }
 
   async findConflict(criteria) {
@@ -221,6 +246,14 @@ class ScheduleRepository {
           attributes: ["full_name", "email"] }],
         required: false,
     };
+
+    const scheduleLecturerInclude = {
+        model: db.Lecturers,
+        as: "schedule_lecturer",
+        attributes: ["user_id", "lecturer_code", "academic_rank", "degree"],
+        include: [{ model: db.Users, as: "user", attributes: ["full_name", "email"] }],
+        required: false
+    };
     
     if (lecturerId) {
         lecturerInclude.where = { user_id: lecturerId };
@@ -267,7 +300,7 @@ class ScheduleRepository {
             required: true 
         });
     }
-    return [classInclude];
+    return [classInclude, scheduleLecturerInclude];
   }
 }
 

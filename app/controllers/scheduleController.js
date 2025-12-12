@@ -107,6 +107,17 @@ class ScheduleController {
     }
   };
 
+  getLecturerOptions = async (req, res, next) => {
+    try {
+        const deptId = (req.user && req.user.Assistant) ? req.user.Assistant.department_id : null;
+        const result = await this.service.getLecturerOptions(deptId);
+  
+        return res.json({ status: 'success', data: result.data });
+    } catch (error) {
+        next(error);
+    }
+  }
+
   getClassOptions = async (req, res, next) => {
     try {
       const filters = {};
