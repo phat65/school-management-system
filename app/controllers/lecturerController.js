@@ -26,16 +26,6 @@ class LecturerController {
     });
   }
 
-  getClass = (req, res) => {
-    res.render('management/lecturer/classes', {
-      layout: 'layouts/management',
-      title: 'Class Manage',
-      role: 'lecturer',
-      navItems: navigation.lecturer,
-      user: req.user
-    });
-  }
-
   getAttendance = (req, res) => {
     res.render('management/lecturer/attendance', {
       layout: 'layouts/management',
@@ -199,7 +189,6 @@ class LecturerController {
                   layout: "layouts/management",
                   navItems: navigation.lecturer,
                   user: req.user,
-
                   className: "Không tìm thấy lớp",
                   students: [],
                   errorMessage: "Lớp không tồn tại hoặc không có dữ liệu."

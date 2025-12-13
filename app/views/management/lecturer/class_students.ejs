@@ -41,6 +41,9 @@
         <th>Ngày sinh</th>
         <th>Chuyên ngành</th>
         <th>Chuyên cần</th>
+        <th>Mini test</th>
+        <th>Assignment</th>
+        <th>Lab work</th>
         <th>Giữa kỳ</th>
         <th>Cuối kỳ</th>
         <th>Trung bình</th>
@@ -60,6 +63,9 @@
                 <td><%= s.date_of_birth %></td>
                 <td><%= s.major %></td>
                 <td><%= s.attendance_score?.toFixed(2) %></td>
+                <td><%= s.mini %></td>
+                <td><%= s.assignment %></td>
+                <td><%= s.labwork %></td>
                 <td><%= s.midterm %></td>
                 <td><%= s.final %></td>
                 <td><%= s.total %></td>

@@ -208,7 +208,7 @@ class AssistantManagementService {
     // GRADE MANAGEMENT
     async getAllClassesForGrade(req, res) {
         try {
-            const result = await assistantManagementService.getAllClasses();
+            const result = await AssistantManagementService.getAllClasses();
 
             res.render("management/assistant/grade/class_list", {
                 title: "Danh sách lớp",
@@ -222,128 +222,157 @@ class AssistantManagementService {
             });
         }
     }
+
     // Class Students with Grades
     async getStudentsByClassWithGrades(classId) {
         if (!classId) throw new Error("Class ID is required");
-    
+
         const enrollments = await db.Enrollment.findAll({
-          where: { class_id: classId },
-          attributes: [
-            "enrollment_id",
-            "student_id",
-            "class_id",
-            "notes",
-            "attendance_rate",
-            "midterm_grade",
-            "final_grade",
-            "total_grade",
-            "letter_grade",
-            "gpa_value"
-          ],
-    
-          include: [
-            {
-              model: db.Students,
-              as: "student",
-              attributes: ["user_id", "student_code"],
-              include: [
-                { model: db.Users, as: "user" },
-                { model: db.Majors, as: "major" }
-              ]
-            },
-            {
-              model: db.Classes,
-              as: "class"
-            }
-          ]
+            where: { class_id: classId },
+            attributes: [
+                "enrollment_id",
+                "student_id",
+                "class_id",
+                "notes",
+                "attendance_rate",
+                "mini_test_grade",
+                "assignment_grade",
+                "lab_work_grade",
+                "midterm_grade",
+                "final_grade",
+                "total_grade",
+                "letter_grade",
+                "gpa_value"
+            ],
+
+            include: [
+                {
+                    model: db.Students,
+                    as: "student",
+                    attributes: ["user_id", "student_code"],
+                    include: [
+                        { model: db.Users, as: "user" },
+                        { model: db.Majors, as: "major" }
+                    ]
+                },
+                {
+                    model: db.Classes,
+                    as: "class"
+                }
+            ]
         });
-    
+
         const data = enrollments.map(e => ({
-          enrollment_id: e.enrollment_id,
-          student_id: e.student_id,
-          class_id: e.class_id,
-    
-          student: e.student,
-          class: e.class,
-    
-          grades_summary: {
-            midterm: e.midterm_grade ?? "",
-            final: e.final_grade ?? "",
-            total: e.total_grade ?? "",
-            letter: e.letter_grade ?? "N/A",
-            gpa: e.gpa_value ?? ""
-          },
-    
-          notes: e.notes ?? "",
-          attendance_score: e.attendance_rate
-            ? Number(e.attendance_rate) * 0.2
-            : 0
+            enrollment_id: e.enrollment_id,
+            student_id: e.student_id,
+            class_id: e.class_id,
+            student: e.student,
+            class: e.class,
+            mini_test_grade: e.mini_test_grade ?? "",
+            assignment_grade: e.assignment_grade ?? "",
+            lab_work_grade: e.lab_work_grade ?? "",
+
+            grades_summary: {
+                midterm: e.midterm_grade ?? "",
+                final: e.final_grade ?? "",
+                total: e.total_grade ?? "",
+                letter: e.letter_grade ?? "N/A",
+                gpa: e.gpa_value ?? ""
+            },
+
+            notes: e.notes ?? "",
+            attendance_score: e.attendance_rate
+                ? Number(e.attendance_rate) * 0.2
+                : 0
         }));
-    
+
         return { success: true, data, count: data.length };
     }
     
     // IMPORT EXCEL
     async updateStudentGrades(classId, updates) {
         for (const u of updates) {
-          await db.Enrollment.update(
-            {
-              midterm_grade: u.midterm ?? null,
-              final_grade: u.final ?? null,
-              total_grade: u.average ?? null,
-              letter_grade: u.letter ?? null,
-              gpa_value: u.gpa ?? null,
-              notes: u.comment ?? null
-            },
-            {
-              where: {
-                class_id: classId,
-                student_id: u.studentId
-              }
-            }
-          );
+            await db.Enrollment.update(
+                {
+                    mini_test_grade: u.mini_test ?? null,
+                    assignment_grade: u.assignment ?? null,
+                    lab_work_grade: u.lab_work ?? null,
+                    midterm_grade: u.midterm ?? null,
+                    final_grade: u.final ?? null,
+                    total_grade: u.average ?? null,
+                    letter_grade: u.letter ?? null,
+                    gpa_value: u.gpa ?? null,
+                    notes: u.notes ?? null
+                },
+                {
+                    where: {
+                        class_id: classId,
+                        student_id: u.studentId
+                    }
+                }
+            );
         }
     }
+
     
-    // UPDATE POPUP
-    async updateSingleGrade(data) {
-        const {
-            enrollment_id,
-            midterm,
-            final,
-            total,
-            letter,
-            gpa,
-            notes
-        } = data;
-        
-        const normalize = (v) => {
+    // BULK UPDATE GRADES (INLINE EDIT)
+    async bulkUpdateGrades(updates) {
+        const normalizeNumber = (v) => {
+            if (v === undefined || v === null || v === "") return null;
+            const n = Number(v);
+            return isNaN(n) ? null : n;
+        };
+
+        const normalizeText = (v) => {
             if (v === undefined || v === null) return null;
-            if (typeof v === "string") {
-            v = v.trim();       
-            if (v === "") return null;
-            }
-            return v;
+            const s = String(v).trim();
+            return s === "" ? null : s;
         };
-        
-        
-        const updateData = {
-            midterm_grade: normalize(midterm),
-            final_grade: normalize(final),
-            total_grade: normalize(total),
-            letter_grade: normalize(letter),
-            gpa_value: normalize(gpa),
-            notes: normalize(notes)
-        };
-        
-        await db.Enrollment.update(updateData, {
-            where: { enrollment_id }
-        });
-        
+
+        for (const enrollmentId of Object.keys(updates)) {
+            const row = updates[enrollmentId];
+
+            const updateData = {};
+
+            if ("mini_test_grade" in row)
+                updateData.mini_test_grade = normalizeNumber(row.mini_test_grade);
+
+            if ("assignment_grade" in row)
+                updateData.assignment_grade = normalizeNumber(row.assignment_grade);
+
+            if ("lab_work_grade" in row)
+                updateData.lab_work_grade = normalizeNumber(row.lab_work_grade);
+
+            if ("midterm_grade" in row)
+                updateData.midterm_grade = normalizeNumber(row.midterm_grade);
+
+            if ("final_grade" in row)
+                updateData.final_grade = normalizeNumber(row.final_grade);
+
+            if ("total_grade" in row)
+                updateData.total_grade = normalizeNumber(row.total_grade);
+
+            if ("letter_grade" in row)
+                updateData.letter_grade = normalizeText(row.letter_grade);
+
+            if ("gpa_value" in row)
+                updateData.gpa_value = normalizeNumber(row.gpa_value);
+
+            if ("notes" in row)
+                updateData.notes = normalizeText(row.notes);
+
+            if (Object.keys(updateData).length === 0) continue;
+
+            await db.Enrollment.update(updateData, {
+                where: { enrollment_id: enrollmentId }
+            });
+        }
+
         return true;
     }
+
+    // GET CLASSES BY ASSISTANT'S DEPARTMENT
     async getClassesByAssistant(assistantId) {
-        // Lấy thông tin assistant + department
         const assistant = await Assistants.findOne({
             where: { user_id: assistantId }
         });

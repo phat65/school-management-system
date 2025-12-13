@@ -885,41 +885,42 @@ class AssistantController {
 
     // CLASS MANAGEMENT FOR SCORE
     async getAllClassesForGrade(req, res) {
-    try {
-        const assistantId = req.user.user_id;
+        try {
+            const assistantId = req.user.user_id;
 
-        const classes = await assistantManagementService.getClassesByAssistant(assistantId);
+            const classes = await assistantManagementService.getClassesByAssistant(assistantId);
 
-        return res.render("management/assistant/grade/class_list", {
-            layout: "layouts/management",
-            title: "Class List - Grade Management",
-            role: "assistant",
-            navItems: navigation.assistant,
-            user: req.user,
-            classes,
-            message: null
-        });
+            return res.render("management/assistant/grade/class_list", {
+                layout: "layouts/management",
+                title: "Class List - Grade Management",
+                role: "assistant",
+                navItems: navigation.assistant,
+                user: req.user,
+                classes,
+                message: null
+            });
 
-    } catch (error) {
-        console.error("Error loading class list for grades:", error);
+        } catch (error) {
+            console.error("Error loading class list for grades:", error);
 
-        return res.render("management/assistant/grade/class_list", {
-            layout: "layouts/management",
-            title: "Class List - Grade Management",
-            role: "assistant",
-            navItems: navigation.assistant,
-            user: req.user,
-            classes: [],
-            message: "Error loading class list"
-        });
+            return res.render("management/assistant/grade/class_list", {
+                layout: "layouts/management",
+                title: "Class List - Grade Management",
+                role: "assistant",
+                navItems: navigation.assistant,
+                user: req.user,
+                classes: [],
+                message: "Error loading class list"
+            });
+        }
     }
-}
 
 
     // RENDER PAGE
     async renderGradeImportPage(req, res) {
         try {
             const classId = req.params.classId;
+            const upload = req.query.upload || null;
 
             const classData = await db.Classes.findOne({
                 where: { class_id: classId },
@@ -929,18 +930,18 @@ class AssistantController {
             if (!classData) return res.status(404).send("Class not found");
 
             const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
-            const data = result.data;
 
-            res.render('management/assistant/grade/grades', {
-                layout: 'layouts/management',
+            res.render("management/assistant/grade/grades", {
+                layout: "layouts/management",
                 title: `Grades - ${classData.class_name}`,
-                role: 'assistant',
+                role: "assistant",
                 navItems: navigation.assistant,
                 user: req.user,
+
                 classId,
                 className: classData.class_name,
-                data,
-                classInfo: data[0]?.class || {},
+                data: result.data,
+                upload,               
                 errorMessage: null
             });
 
@@ -949,6 +950,7 @@ class AssistantController {
             res.status(500).send("Error loading grade page");
         }
     }
+
 
     // EXPORT GRADES TO EXCEL
     async exportGradesTemplate(req, res) {
@@ -963,25 +965,24 @@ class AssistantController {
             }
 
             let className = data[0]?.class?.class_name || "class";
-            className = className.replace(/[\r\n\t]/g, "");
-            className = className.replace(/[\/\\?%*:|"<>]/g, "_");
 
-            const encodedFileName = encodeURIComponent(className) + ".xlsx";
-            const asciiFallback = className.replace(/[^\x00-\x7F]/g, "_") + ".xlsx";
+            className = className
+                .replace(/[\/\\?%*:|"<>]/g, "_")   
+                .normalize("NFD")                  
+                .replace(/[\u0300-\u036f]/g, "");
 
             const wb = new ExcelJS.Workbook();
             const ws = wb.addWorksheet("Grade Template");
 
-            // === NEW: Write classId metadata to A1 ===
             ws.getCell("A1").value = `CLASS_ID=${classId}`;
             ws.getCell("A1").font = { bold: true };
-
-            ws.addRow([]); 
+            ws.addRow([]);
 
             ws.addRow([
-                "STT", "Họ và tên", "Mã sinh viên", "Ngày sinh", "Chuyên ngành",
-                "Điểm chuyên cần", "Điểm giữa kỳ", "Điểm cuối kỳ",
-                "Điểm trung bình", "Điểm chữ", "GPA", "Ghi chú"
+                "STT", "Họ và tên", "Mã sinh viên",
+                "Mini test", "Assignment", "Lab work",
+                "Giữa kỳ", "Cuối kỳ",
+                "Tổng kết", "Điểm chữ", "GPA", "Ghi chú"
             ]);
 
             let index = 1;
@@ -990,24 +991,27 @@ class AssistantController {
                     index++,
                     `${s.student.user.first_name} ${s.student.user.last_name}`,
                     s.student.student_code,
-                    s.student.user.date_of_birth || "",
-                    s.student.major?.major_name || "",
-                    s.attendance_score ?? "",
-                    s.grades_summary?.midterm ?? "",
-                    s.grades_summary?.final ?? "",
-                    s.grades_summary?.total ?? "",
-                    s.grades_summary?.letter ?? "",
-                    s.grades_summary?.gpa ?? "",
+
+                    s.mini_test_grade ?? "",
+                    s.assignment_grade ?? "",
+                    s.lab_work_grade ?? "",
+
+                    s.grades_summary.midterm ?? "",
+                    s.grades_summary.final ?? "",
+                    s.grades_summary.total ?? "",
+                    s.grades_summary.letter ?? "",
+                    s.grades_summary.gpa ?? "",
                     s.notes ?? ""
                 ]);
             });
 
-            res.setHeader("Cache-Control", "no-store");
-            res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-
+            res.setHeader(
+                "Content-Type",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            );
             res.setHeader(
                 "Content-Disposition",
-                `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedFileName}`
+                `attachment; filename="${className}.xlsx"`
             );
 
             await wb.xlsx.write(res);
@@ -1015,7 +1019,7 @@ class AssistantController {
 
         } catch (err) {
             console.error(err);
-            res.status(500).send("Export failed: " + err.message);
+            res.status(500).send("Export failed");
         }
     }
 
@@ -1029,149 +1033,112 @@ class AssistantController {
             await workbook.xlsx.readFile(req.file.path);
             const sheet = workbook.getWorksheet(1);
 
-            // === NEW: Check classId from Excel ===
+            // ===== Check CLASS_ID =====
             const firstCell = sheet.getCell("A1").value;
-
-            if (!firstCell || typeof firstCell !== "string" || !firstCell.startsWith("CLASS_ID=")) {
-                return res.status(400).send("Invalid file: Missing CLASS_ID metadata.");
+            if (!firstCell || !String(firstCell).startsWith("CLASS_ID=")) {
+                return res.redirect(
+                    `/assistant/${classId}/grades?upload=invalid_file`
+                );
             }
 
-            const fileClassId = firstCell.split("=")[1];
+            const fileClassId = String(firstCell).split("=")[1];
 
             if (String(fileClassId) !== String(classId)) {
+                return res.redirect(
+                    `/assistant/${classId}/grades?upload=wrong_class`
+                );
+            }
 
-        const classData = await db.Classes.findOne({
-            where: { class_id: classId },
-            attributes: ["class_id", "class_name"]
-        });
-
-        const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
-        const data = result.data;
-
-        return res.status(400).render("management/assistant/grade/grades", {
-            layout: "layouts/management",
-            title: `Grades - ${classData.class_name}`,
-            role: "assistant",
-            navItems: navigation.assistant,
-            user: req.user,
-            classId,
-            className: classData.class_name,
-            data,
-            classInfo: data[0]?.class || {},
-            errorMessage: `Invalid file: This Excel belongs to class ${fileClassId}, not class ${classId}.`
-        });
-    }
-
+            // ===== Get students in class =====
             const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
             const data = result.data;
 
             const mapCodeToId = {};
             data.forEach(s => {
-                mapCodeToId[s.student.student_code] = s.student_id;
+                mapCodeToId[String(s.student.student_code)] = s.student_id;
             });
 
-            const cleanValue = (val, type = "number") => {
-                if (
-                    val === null || val === undefined || val === "" ||
-                    val === "N/A" || val === "NA" || val === "-"
-                ) return null;
-
-                if (type === "number") {
-                    const num = parseFloat(val);
-                    return isNaN(num) ? null : num;
-                }
-
-                if (type === "string") {
-                    return String(val).trim(); 
-                }
-
-                return null;
+            const cleanNumber = (v) => {
+                if (v === "" || v === null || v === undefined) return null;
+                if (typeof v === "string" && v.trim() === "") return null;
+                const n = Number(v);
+                return isNaN(n) ? null : n;
             };
 
+            const cleanLetter = (v) => {
+                if (!v) return null;
+                const s = String(v).trim();
+                if (s === "" || s.toUpperCase() === "N/A") return null;
+                return s;
+            };
 
             const updates = [];
 
-            sheet.eachRow((row, rowIndex) => {
-                if (rowIndex <= 2) return; 
+            // ===== Read rows =====
+            sheet.eachRow((row, idx) => {
+                if (idx <= 2) return; // skip header
 
-                const studentCode = row.getCell(3).value;
+                const studentCode = String(row.getCell(3).value || "").trim();
                 const studentId = mapCodeToId[studentCode];
-
                 if (!studentId) return;
 
                 updates.push({
                     studentId,
-                    attendance: cleanValue(row.getCell(6).value, "number"),
-                    midterm:    cleanValue(row.getCell(7).value, "number"),
-                    final:      cleanValue(row.getCell(8).value, "number"),
-                    average:    cleanValue(row.getCell(9).value, "number"),
-                    letter:     cleanValue(row.getCell(10).value, "string"),
-                    gpa:        cleanValue(row.getCell(11).value, "number"),
-                    comment:    cleanValue(row.getCell(12).value, "string")
+
+                    mini_test: cleanNumber(row.getCell(4).value),
+                    assignment: cleanNumber(row.getCell(5).value),
+                    lab_work: cleanNumber(row.getCell(6).value),
+
+                    midterm: cleanNumber(row.getCell(7).value),
+                    final: cleanNumber(row.getCell(8).value),
+                    total: cleanNumber(row.getCell(9).value),
+
+                    letter: cleanLetter(row.getCell(10).value),
+                    gpa: cleanNumber(row.getCell(11).value),
+                    notes: row.getCell(12).value
+                        ? String(row.getCell(12).value).trim()
+                        : null
                 });
             });
 
+            // ===== Update DB =====
             await assistantManagementService.updateStudentGrades(classId, updates);
 
-            return res.redirect(`/assistant/${classId}/grades`);
+            res.redirect(`/assistant/${classId}/grades?upload=success`);
 
         } catch (err) {
             console.error(err);
-        return res.render("assistant/grades", { 
-            classId,
-            className: "Tên lớp", 
-            data: result?.data || [],
-            errorMessage: `Invalid file: This Excel belongs to class ${fileClassId}, not class ${classId}.`
+            res.status(500).send("Import failed");
+        }
+    }
+
+    // BULK UPDATE GRADES (INLINE EDIT)
+    async bulkUpdateGrades(req, res) {
+        try {
+            const updates = req.body;
+
+            if (!updates || Object.keys(updates).length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "No data to update"
+                });
+            }
+
+            await assistantManagementService.bulkUpdateGrades(updates);
+
+            return res.json({
+                success: true
+            });
+
+        } catch (error) {
+            console.error("Bulk update grades error:", error);
+            return res.status(500).json({
+                success: false,
+                message: "Update failed"
             });
         }
     }
 
-
-    // UPDATE A SINGLE GRADE
-    async updateSingleGrade(req, res) {
-        try {
-            const { classId, enrollmentId } = req.params;
-
-            let {
-            midterm,
-            final,
-            total,
-            letter,
-            gpa,
-            notes
-            } = req.body;
-
-            if (!letter || letter.trim() === "" || letter === "N/A") {
-            letter = null;
-            } else if (letter.length > 2) {
-            letter = letter.substring(0, 2);
-            }
-
-            const cleanNumber = (v) =>
-            !v || v === "" || v === "N/A" ? null : Number(v);
-
-            midterm = cleanNumber(midterm);
-            final = cleanNumber(final);
-            total = cleanNumber(total);
-            gpa = cleanNumber(gpa);
-            const payload = {
-            enrollment_id: enrollmentId,
-            midterm,
-            final,
-            total,
-            letter,
-            gpa,
-            notes: notes || null
-            };
-            await assistantManagementService.updateSingleGrade(payload);
-
-            res.redirect(`/assistant/${classId}/grades`);
-
-        } catch (err) {
-            console.error("Update failed:", err);
-            res.status(500).send("Update failed: " + err.message);
-        }
-    }
 }
 
 module.exports = new AssistantController();

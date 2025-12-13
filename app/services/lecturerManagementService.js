@@ -308,11 +308,12 @@ class LecturerManagementService {
                 full_name: e.student?.user?.full_name || "",
                 date_of_birth: e.student?.user?.date_of_birth || "",
                 major: e.student?.major?.major_name || "",
-
                 attendance,
                 attendance_score: attendance * 0.2,
-
                 midterm: e.midterm_grade ?? "",
+                mini: e.mini_test_grade ?? "",
+                assignment: e.assignment_grade ?? "",
+                labwork: e.lab_work_grade ?? "",
                 final: e.final_grade ?? "",
                 total: e.total_grade ?? "",
                 letter: e.letter_grade ?? "",

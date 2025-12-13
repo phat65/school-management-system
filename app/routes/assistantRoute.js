@@ -47,9 +47,10 @@ router.delete('/api/classes/:classId/students/:studentId', AssistantController.r
 // Timetable
 router.get('/timetable', scheduleController.getAssistantTimetable);
 
-// UPDATE SINGLE GRADE
-router.post("/:classId/grades/edit/:enrollmentId",
-    AssistantController.updateSingleGrade
+// Grades - Bulk update
+router.post(
+  '/grades/bulk-update',
+  AssistantController.bulkUpdateGrades
 );
 
 // Render score page
