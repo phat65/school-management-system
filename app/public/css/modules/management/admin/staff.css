@@ -1,4 +1,3 @@
-/* --- BIẾN MÀU SẮC --- */
 :root {
     --primary-color: #0d6efd;
     --primary-hover: #0b5ed7;
@@ -13,7 +12,6 @@
     --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
 }
 
-/* --- LAYOUT CHUNG --- */
 .page-header-block {
     display: flex;
     justify-content: space-between;

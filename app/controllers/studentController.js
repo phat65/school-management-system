@@ -40,7 +40,6 @@ class StudentController {
     getResults = (req, res) => {
         res.render('management/student/results', {
             layout: 'layouts/management',
-            pageJS: '/js/modules/student/results.js',
             pageCSS: '/css/modules/management/student/_results.css',
             title: 'Results',
             role: 'student',
