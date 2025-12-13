@@ -32,6 +32,7 @@ router.get('/api/students/:userId', AssistantController.getStudentById);
 router.post('/api/students', AssistantController.createStudent);
 router.put('/api/students/:userId', AssistantController.updateStudent);
 router.delete('/api/students/:userId', AssistantController.deleteStudent);
+router.get('/api/majors', AssistantController.getMajors);
 
 
 // Class

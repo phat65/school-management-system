@@ -134,6 +134,45 @@ class AssistantController {
             user: req.user
         });
     }
+    // GET /assistant/api/majors
+    getMajors = async (req, res) => {
+    try {
+        const departmentId = req.user?.Assistant?.department_id;
+        if (!departmentId) {
+        return res.status(403).json({
+            success: false,
+            message: 'Department information not found'
+        });
+        }
+
+        const majors = await db.Majors.findAll({
+        where: {
+            department_id: departmentId,
+            is_active: true
+        },
+        attributes: [
+            'major_id',
+            'major_code',
+            'major_name',
+            'degree_type'
+        ],
+        order: [['major_name', 'ASC']]
+        });
+
+        return res.status(200).json({
+        success: true,
+        data: majors
+        });
+
+    } catch (err) {
+        console.error('getMajors error:', err);
+        return res.status(500).json({
+        success: false,
+        message: 'Internal server error'
+        });
+    }
+    };
+
 
     getLecturers = async (req, res) => {
         try {
