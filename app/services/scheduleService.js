@@ -472,7 +472,7 @@ class ScheduleService {
       };
 
       const payload = this._buildSchedulePayload(overrideData);
-      await this._validateConflict(payload);
+      await this._validateConflict(payload, Number(scheduleId));
       const createdSchedule = await this.repository.create(payload);
 
       // 2. XỬ LÝ LỊCH CŨ (FIX BUG RESTORED)
@@ -515,6 +515,7 @@ class ScheduleService {
     const classId = this._parseInteger(body.class_id, "class_id");
     const startTime = this._normalizeTime(body.start_time, "start_time");
     const endTime = this._normalizeTime(body.end_time, "end_time");
+    const lecturerId = body.lecturer_id ? this._parseInteger(body.lecturer_id, "lecturer_id") : null;
 
     if (startTime >= endTime) {
       throw new ValidationError("end_time must be after start_time");
@@ -585,7 +586,14 @@ class ScheduleService {
       is_online: isOnline,
       online_meeting_url: onlineMeetingUrl || null,
       notes,
+      lecturer_id: lecturerId,
     };
+  }
+  async getLecturerOptions(deptId) {
+      try {
+          const lecturers = await this.repository.getLecturersByDepartment(deptId);
+          return { success: true, data: lecturers };
+      } catch(e) { throw e; }
   }
 
   /**
@@ -598,12 +606,12 @@ class ScheduleService {
     const courseData = classData.course || {};
     const lecturerData = classData.lecturer || {};
     const lecturerUser = lecturerData.user || {};
+    const mainLecturer = classData.lecturer || {};
+    const subLecturer = schedule.schedule_lecturer || {};
+    const finalLecturer = (schedule.lecturer_id && subLecturer.user_id) ? subLecturer : mainLecturer;
+    const finalUser = finalLecturer.user || {};
 
-    const instructorName =
-      lecturerUser.full_name ||
-      [lecturerUser.last_name, lecturerUser.first_name].filter(Boolean).join(" ").trim() ||
-      lecturerData.lecturer_code ||
-      "TBA";
+    const instructorName = finalUser.full_name || "TBA";
 
     return {
       schedule_id: schedule.schedule_id,
@@ -627,13 +635,15 @@ class ScheduleService {
       is_active: schedule.is_active,
       is_online: schedule.is_online,
       online_meeting_url: schedule.online_meeting_url,
-      lecturer_rank: lecturerData.academic_rank || '', 
-      lecturer_degree: lecturerData.degree || '',
-      lecturer_email: lecturerUser.email || '',
+      lecturer_id: finalLecturer.user_id, // Để frontend biết đang chọn ai
+      lecturer_rank: finalLecturer.academic_rank || '',
+      lecturer_degree: finalLecturer.degree || '',
+      lecturer_email: finalUser.email || '',
       instructor_name: instructorName,
       notes: schedule.notes,
       cancelled_dates: schedule.cancelled_dates || [],
       deleted_dates: schedule.deleted_dates || [],
+      is_substitute: !!schedule.lecturer_id
     };
   }
 

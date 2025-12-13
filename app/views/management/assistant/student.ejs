@@ -1,1 +1,75 @@
-<h1>student</h1>
+<div id="assistant-student-page" class="assistant-student-page">
+  <div class="page-title">Student</div>
+
+  <div class="student-index-container">
+    <div class="actions-row">
+      <button class="create-new-btn"><div>+</div>Create New</button>
+    </div>
+
+    <div class="search-filter-row">
+      <input type="text" placeholder="Enter keywords to search for" class="search-keyword-input">
+      <select class="specialization-select">
+        <option value="">All Specialization</option>
+            <option value="SE">SE</option>
+            <option value="AI">AI</option>
+            <option value="IS">IS</option>
+            <option value="CS">CS</option>
+            <option value="MATH">MATH</option>
+            <option value="STAT">STAT</option>
+            <option value="PHY">PHY</option>
+            <option value="CHEM">CHEM</option>
+            <option value="ENG">ENG</option>
+      </select>
+      <button class="search-btn-main">Search</button>
+    </div>
+
+    <table class="student-table">
+      <thead>
+        <tr>
+          <th>Student Id</th>
+          <th>Student Name</th>
+          <th>Major</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Tran Thi Thu</td>
+          <td>IT</td>
+          <td>
+            <button class="action-btn edit-btn">Edit</button>
+            <button class="action-btn details-btn">Details</button>
+            <button class="action-btn delete-btn">Delete</button>
+          </td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Hoang Van Bao</td>
+          <td>IT</td>
+          <td>
+            <button class="action-btn edit-btn">Edit</button>
+            <button class="action-btn details-btn">Details</button>
+            <button class="action-btn delete-btn">Delete</button>
+          </td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Ngo Thi Ha</td>
+          <td>BIS</td>
+          <td>
+            <button class="action-btn edit-btn">Edit</button>
+            <button class="action-btn details-btn">Details</button>
+            <button class="action-btn delete-btn">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination">
+      <button id="prevPage">Prev</button>
+      <span id="pageInfo">Page 1 / 1</span>
+      <button id="nextPage">Next</button>
+    </div>
+
+  </div>
+</div>

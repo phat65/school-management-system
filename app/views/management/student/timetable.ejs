@@ -3,14 +3,17 @@
         <!-- calendar -->
         <div class="calendar">
             <div class="header">
-                <button id="prevBtn">
-                    <i class="fa-solid fa-chevron-left"></i>
+                <button id="todayBtn" class="today-btn" title="Go to Today">
+                    Today
                 </button>
-                <div class="monthYear" id="monthYear"></div>
-                <button id="nextBtn">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
+        
+                <div class="nav-group">
+                    <button id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="monthYear clickable" id="monthYear"></div>
+                    <button id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
             </div>
+        
             <div class="days">
                 <div class="day">Mon</div>
                 <div class="day">Tue</div>
@@ -20,7 +23,30 @@
                 <div class="day">Sat</div>
                 <div class="day">Sun</div>
             </div>
+        
             <div class="dates" id="dates"></div>
+        
+            <div id="monthPicker" class="month-picker">
+                <div class="picker-header">
+                    <button id="pickerPrevYear"><i class="fa-solid fa-chevron-left"></i></button>
+                    <span id="pickerYearDisplay">2025</span>
+                    <button id="pickerNextYear"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <div class="months-grid">
+                    <div class="month-item" data-month="0">Jan</div>
+                    <div class="month-item" data-month="1">Feb</div>
+                    <div class="month-item" data-month="2">Mar</div>
+                    <div class="month-item" data-month="3">Apr</div>
+                    <div class="month-item" data-month="4">May</div>
+                    <div class="month-item" data-month="5">Jun</div>
+                    <div class="month-item" data-month="6">Jul</div>
+                    <div class="month-item" data-month="7">Aug</div>
+                    <div class="month-item" data-month="8">Sep</div>
+                    <div class="month-item" data-month="9">Oct</div>
+                    <div class="month-item" data-month="10">Nov</div>
+                    <div class="month-item" data-month="11">Dec</div>
+                </div>
+            </div>
         </div>
 
         <!-- detail -->

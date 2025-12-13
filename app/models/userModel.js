@@ -129,18 +129,6 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
-        Users.hasMany(models.Announcements, {
-            foreignKey: 'created_by',
-            as: 'announcements',
-            onDelete: 'RESTRICT',
-            onUpdate: 'CASCADE'
-        });
-        Users.hasMany(models.AnnouncementReads, {
-            foreignKey: 'user_id',
-            as: 'announcement_reads',
-            onDelete: 'CASCADE',
-            onUpdate: 'CASCADE'
-        });
     };
     return Users;
 };

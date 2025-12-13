@@ -13,7 +13,6 @@ module.exports = {
      * }], {});
     */
    const enrollments = [];
-    let enrollmentId = 1;
     
     // Enroll 100 students into random classes (each student enrolls in 4-6 classes)
     for (let studentId = 27; studentId <= 126; studentId++) {
@@ -26,10 +25,18 @@ module.exports = {
         if (!enrolledClasses.has(classId)) {
           enrolledClasses.add(classId);
           
-          const midtermGrade = Math.random() < 0.9 ? (Math.random() * 4 + 6).toFixed(2) : null; // 6-10 or null
+          // Các điểm thành phần
+          const miniTest = Math.random() < 0.9 ? (Math.random() * 4 + 6).toFixed(2) : null;
+          const assignment = Math.random() < 0.9 ? (Math.random() * 4 + 6).toFixed(2) : null;
+          const labWork = Math.random() < 0.85 ? (Math.random() * 4 + 6).toFixed(2) : null;
+          const midtermGrade = Math.random() < 0.9 ? (Math.random() * 4 + 6).toFixed(2) : null;
           const finalGrade = Math.random() < 0.85 ? (Math.random() * 4 + 6).toFixed(2) : null;
-          const totalGrade = midtermGrade && finalGrade ? 
-            ((parseFloat(midtermGrade) * 0.4 + parseFloat(finalGrade) * 0.6)).toFixed(2) : null;
+          
+          // Tính điểm tổng (nếu có đủ điểm)
+          let totalGrade = null;
+          if (midtermGrade && finalGrade) {
+            totalGrade = ((parseFloat(midtermGrade) * 0.4 + parseFloat(finalGrade) * 0.6)).toFixed(2);
+          }
           
           const isPassed = totalGrade ? parseFloat(totalGrade) >= 5.0 : null;
           
@@ -54,21 +61,28 @@ module.exports = {
           const attendanceRate = ((attendedSessions / totalSessions) * 100).toFixed(2);
           
           enrollments.push({
-            enrollment_id: enrollmentId++,
             student_id: studentId,
             class_id: classId,
             enrollment_status: 'enrolled',
             enrollment_type: 'regular',
             enrollment_date: new Date('2024-08-15'),
+            
+            // Các điểm thành phần mới theo schema
+            mini_test_grade: miniTest,
+            assignment_grade: assignment,
+            lab_work_grade: labWork,
             midterm_grade: midtermGrade,
             final_grade: finalGrade,
             total_grade: totalGrade,
             letter_grade: letterGrade,
             gpa_value: gpaValue,
             is_passed: isPassed,
+            
+            // Attendance
             total_sessions: totalSessions,
             attended_sessions: attendedSessions,
             attendance_rate: attendanceRate,
+            
             created_at: new Date(),
             updated_at: new Date()
           });

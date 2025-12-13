@@ -1,5 +1,4 @@
 <header class="main-header">
-    
     <div class="user-profile">
         <img src="<%= (typeof user !== 'undefined' && user.avatar) ? user.avatar : '/images/avatar_default.png' %>" 
              alt="User Avatar" 
@@ -18,17 +17,6 @@
     </div>
 
     <div class="header-controls">
-        
-        <div class="search-bar">
-            <input type="text" placeholder="Tìm kiếm..." data-i18n-key="header_search_placeholder">
-            <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        </div>
-        
-        <div class="notification-icon">
-            <i class="fa-regular fa-bell"></i>
-            <span class="notification-dot"></span>
-        </div>
-        
         <div class="language-switcher">
             <div class="language-selector" id="language-trigger">
                 <img src="https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Vietnam.svg" alt="VN Flag" class="flag" id="current-flag">
@@ -47,6 +35,5 @@
                 </a>
             </div>
         </div>
-
     </div>
 </header>

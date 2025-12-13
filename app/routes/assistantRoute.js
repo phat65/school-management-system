@@ -22,12 +22,17 @@ router.get('/change_password', AssistantController.getChangePassword);
 router.get('/api/lecturers', AssistantController.getLecturers);
 router.get('/api/lecturers/:userId', AssistantController.getLecturerById);
 
+router.get('/students/create', AssistantController.getStudentCreatePage);
+router.get('/students/:userId', AssistantController.getStudentDetailPage);
+router.get('/students/:userId/edit', AssistantController.getStudentEditPage);
+
 // Student
 router.get('/api/students', AssistantController.getStudents);
 router.get('/api/students/:userId', AssistantController.getStudentById);
 router.post('/api/students', AssistantController.createStudent);
 router.put('/api/students/:userId', AssistantController.updateStudent);
 router.delete('/api/students/:userId', AssistantController.deleteStudent);
+
 
 // Class
 router.get('/api/classes', AssistantController.getClasses);

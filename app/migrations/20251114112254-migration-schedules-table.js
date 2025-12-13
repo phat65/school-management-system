@@ -89,7 +89,6 @@ module.exports = {
       },
       deleted_dates: {
         type: Sequelize.JSON,
-        defaultValue: false,
         allowNull: true,
         defaultValue: null
       },
@@ -97,7 +96,16 @@ module.exports = {
         type: Sequelize.JSON,
         allowNull: true,
         defaultValue: null
-
+      },
+      lecturer_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'Lecturers',
+          key: 'user_id'
+        },
+        onDelete: 'SET NULL',
+        onUpdate: 'CASCADE'
       },
     });
 
@@ -119,6 +127,9 @@ module.exports = {
 
     await queryInterface.addIndex('Schedules', ['building', 'room'], {
       name: 'idx_schedules_location',
+    });
+    await queryInterface.addIndex('Schedules', ['lecturer_id'], {
+      name: 'idx_schedules_lecturer'
     });
   },
 

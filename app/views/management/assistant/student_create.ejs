@@ -1,0 +1,74 @@
+<div class="assistant-student-page">
+  <div class="page-title">Add New Student</div>
+
+  <div class="student-index-container">
+    <form id="create-student-form" autocomplete="off" novalidate>
+      <h3>Account Information</h3>
+
+      <div>
+        <label for="username">Username</label>
+        <input id="username" name="username" required placeholder="ex: s123456"/>
+      </div>
+
+      <div>
+        <label for="password">Password (≥ 8 ký tự)</label>
+        <input id="password" name="password" type="password" minlength="8" required placeholder="********"/>
+      </div>
+
+      <div>
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" required placeholder="Ngọc Anh"/>
+      </div>
+
+      <div>
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" required placeholder="Nguyễn"/>
+      </div>
+
+      <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required placeholder="student@usth.edu.vn"/>
+      </div>
+
+      <h3>Student Information</h3>
+
+      <div>
+        <label for="student_code">Student code</label>
+        <input id="student_code" name="student_code" required placeholder="USTH22ABC123"/>
+      </div>
+
+      <div>
+        <label for="major_id">Major ID</label>
+        <input id="major_id" name="major_id" type="number" min="1" required placeholder="VD: 3"/>
+      </div>
+
+      <div>
+        <label for="admission_year">Admission year</label>
+        <input id="admission_year" name="admission_year" type="number" min="2000" max="2100" required placeholder="2024"/>
+      </div>
+
+      <div>
+        <label for="expected_graduation_year">Expected graduation year (optional)</label>
+        <input id="expected_graduation_year" name="expected_graduation_year" type="number" min="2000" max="2100" placeholder="2028"/>
+      </div>
+
+      <div>
+        <label for="student_status">Student status (optional)</label>
+        <input id="student_status" name="student_status" placeholder="active / suspended / ..."/>
+      </div>
+
+      <div>
+        <label for="academic_advisor_id">Academic advisor (user_id, optional)</label>
+        <input id="academic_advisor_id" name="academic_advisor_id" type="number" min="1" placeholder="VD: 27"/>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="submit" class="create-new-btn">
+          Add Student
+        </button>
+        <a class="link-back" href="/assistant/student">Return to student list</a>
+      </div>
+    </form>
+  </div>
+</div>

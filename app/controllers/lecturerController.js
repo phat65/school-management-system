@@ -1,10 +1,73 @@
-  'use strict';
-  const navigation = require('../config/navigation');
-  const ClassService = require('../services/classService');
-  const LecturerService = require('../services/lecturerManagementService');
-  class LecturerController {
-    constructor() {
-      this.classService = ClassService;
+'use strict';
+const navigation = require('../config/navigation');
+const ClassService = require('../services/classService');
+const LecturerService = require('../services/lecturerManagementService');
+
+class LecturerController {
+  constructor() {
+    this.classService = ClassService;
+  }
+
+  index = (req, res) => {
+    const lectureId = req.user ? req.user.user_id : null; 
+
+    res.render('management/lecturer/index', {
+      layout: 'layouts/management',
+      title: 'Lecturer Dashboard',
+      role: 'lecturer',
+      navItems: navigation.lecturer,
+      user: req.user || {
+        name: 'Lecturer User',
+        avatar: '/images/avatar_default.png',
+        roleKey: 'lecturer',
+        roleText: 'Lecturer',
+        id: lectureId,
+      }
+    });
+  }
+
+  getClass = (req, res) => {
+    res.render('management/lecturer/classes', {
+      layout: 'layouts/management',
+      title: 'Class Manage',
+      role: 'lecturer',
+      navItems: navigation.lecturer,
+      user: req.user
+    });
+  }
+
+  getAttendance = (req, res) => {
+    res.render('management/lecturer/attendance', {
+      layout: 'layouts/management',
+      title: 'Attendance Manage',
+      role: 'lecturer',
+      navItems: navigation.lecturer,
+      user: req.user
+    });
+  }
+
+  getSchedule = (req, res) => {
+    res.render('management/lecturer/timetable', {
+      layout: 'layouts/management',
+      pageJS: '/js/modules/common/timetable.js', 
+      pageCSS: '/css/modules/management/common/_timetable.css',
+      title: 'Schedule Manage',
+      role: 'lecturer',
+      navItems: navigation.lecturer,
+      user: req.user
+    });
+  }
+
+  getChangePassword(req, res) {
+        res.render('components/change_password', {
+            layout: 'layouts/management',
+            title: 'Change Password',
+            pageJS: '/js/components/change_password.js',
+            pageCSS: '/css/modules/auth/change_password.css',
+            role: 'lecturer',
+            navItems: navigation.lecturer,
+            user: req.user
+        });
     }
 
     index = (req, res) => {

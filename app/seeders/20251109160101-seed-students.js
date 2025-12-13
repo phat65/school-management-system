@@ -15,12 +15,12 @@ module.exports = {
     const students = [];
     
     for (let i = 0; i < 100; i++) {
-      const year = 2021 + (i % 4); // 2021-2024
-      const majorId = (i % 9) + 1; // Majors 1-9
-      const advisorId = 7 + (i % 20); // Lecturers 7-26
+      const year = 2021 + (i % 4);
+      const majorId = (i % 9) + 1;
+      const advisorId = 7 + (i % 20);
       
       students.push({
-        user_id: 27 + i, // Students start from user_id 27
+        user_id: 27 + i,
         student_code: `${year}${String(i + 1).padStart(4, '0')}`,
         major_id: majorId,
         admission_year: year,
