@@ -1,12 +1,27 @@
 <div id="timetable-content" class="page-content active">
+    <div class="timetable-controls">
+        <div class="controls-wrapper">
+    
+            <div class="controls-left">
+                <button id="todayBtn" class="control-btn">Today</button>
+                <div class="view-switcher">
+                    <button id="viewMonthBtn" class="view-btn active">Month</button>
+                    <button id="viewWeekBtn" class="view-btn">Week</button>
+                </div>
+            </div>
+    
+            <div class="controls-right">
+                <button id="refreshScheduleBtn" class="control-btn refresh-btn">
+                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                </button>
+            </div>
+    
+        </div>
+    </div>
     <div class="main-container">
         <!-- calendar -->
         <div class="calendar">
             <div class="header">
-                <button id="todayBtn" class="today-btn" title="Go to Today">
-                    Today
-                </button>
-        
                 <div class="nav-group">
                     <button id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
                     <div class="monthYear clickable" id="monthYear"></div>
@@ -24,17 +39,42 @@
                 </div>
             </div>
         
-            <div class="days">
-                <div class="day">Mon</div>
-                <div class="day">Tue</div>
-                <div class="day">Wed</div>
-                <div class="day">Thu</div>
-                <div class="day">Fri</div>
-                <div class="day">Sat</div>
-                <div class="day">Sun</div>
+            <div id="monthViewContainer">
+                <div class="days">
+                    <div class="day">Mon</div>
+                    <div class="day">Tue</div>
+                    <div class="day">Wed</div>
+                    <div class="day">Thu</div>
+                    <div class="day">Fri</div>
+                    <div class="day">Sat</div>
+                    <div class="day">Sun</div>
+                </div>
+                <div class="dates" id="dates"></div>
             </div>
-        
-            <div class="dates" id="dates"></div>
+            
+            <div id="weekViewContainer" class="week-view" style="display: none;">
+                <div class="week-header" id="weekHeader"></div>
+            
+                <div class="week-body">
+                    <div class="time-labels">
+                        <div>05:00</div>
+                        <div>06:00</div>
+                        <div>07:00</div>
+                        <div>08:00</div>
+                        <div>09:00</div>
+                        <div>10:00</div>
+                        <div>11:00</div>
+                        <div>12:00</div>
+                        <div>13:00</div>
+                        <div>14:00</div>
+                        <div>15:00</div>
+                        <div>16:00</div>
+                        <div>17:00</div>
+                        <div>18:00</div>
+                    </div>
+                    <div class="week-grid" id="weekGrid"></div>
+                </div>
+            </div>
         
             <div id="monthPicker" class="month-picker">
                 <div class="picker-header">
@@ -63,11 +103,6 @@
         <div class="schedule-detail">
             <div class="detail-header">
                 <h3 id="selectedDate">Today</h3>
-                <div class="detail-actions">
-                    <button id="refreshScheduleBtn" class="add-btn">
-                        <i class="fa-solid fa-arrows-rotate"></i> Refresh
-                    </button>
-                </div>
             </div>
             <div class="schedule-list" id="scheduleList">
                 <div class="no-schedule">

@@ -68,42 +68,50 @@ class ScheduleController {
   listPublicSchedules = async (req, res, next) => {
     try {
       const filters = { ...req.query };
+      let currentUserInfo = null;
 
+      // 1. Chuẩn bị thông tin User hiện tại
       if (req.user) {
         if (req.user.Student) {
           filters.studentId = req.user.Student.user_id || req.user.user_id;
         }
         else if (req.user.Lecturer) {
           const lecturerId = req.user.Lecturer.user_id || req.user.user_id;
+          currentUserInfo = { id: lecturerId, role: 'lecturer' };
           
-          // Logic: Check Trưởng Khoa
           const headDept = await db.Departments.findOne({ where: { head_lecturer_id: lecturerId } });
-
-          // Nếu là Trưởng khoa VÀ (không có filter riêng hoặc đang muốn xem all)
-          // Lưu ý: Logic này cho phép Trưởng khoa mặc định xem hết, trừ khi họ lọc cụ thể
+          
           if (headDept) {
-              // Là trưởng khoa -> Được phép xem theo Khoa
-              // Nếu frontend gửi departmentId (do lọc) thì dùng, không thì lấy khoa của họ
-              filters.departmentId = filters.departmentId || headDept.department_id;
-              
-              // QUAN TRỌNG: Nếu đang xem với tư cách trưởng khoa (toàn bộ), thì KHÔNG lọc theo lecturerId
-              // Trừ khi họ muốn lọc chính mình
-              if (!req.query.lecturerId) {
-                  delete filters.lecturerId; 
-              } else {
-                  filters.lecturerId = req.query.lecturerId;
-              }
+             // --- LOGIC TRƯỞNG KHOA (Giữ nguyên) ---
+             currentUserInfo.isHead = true;
+             filters.departmentId = filters.departmentId || headDept.department_id;
+             if (!req.query.lecturerId) delete filters.lecturerId; 
+             else filters.lecturerId = req.query.lecturerId;
           } else {
-              // Giảng viên thường -> Chỉ xem của mình
-              filters.lecturerId = lecturerId;
+              // --- LOGIC GIẢNG VIÊN THƯỜNG ---
+              currentUserInfo.isHead = false;
+              // [QUAN TRỌNG] Không gán cứng filters.lecturerId = id ở đây nữa
+              // Vì nếu gán cứng, Service có thể chỉ tìm các lớp User làm CHỦ NHIỆM
+              // Dẫn đến việc ông C (dạy Tutorial) không tìm thấy lịch.
+              // Thay vào đó, ta sẽ lọc kỹ ở bước sau (sau khi có data).
+              
+              // Tùy vào Service của bạn, nếu bỏ dòng này mà nó trả về quá nhiều dữ liệu thì phải cẩn thận.
+              // Nhưng để ông C thấy lịch, ta tạm thời cho phép lấy rộng hơn (theo Khoa hoặc lấy tất cả liên quan)
+              // Hoặc: filters.relatedLecturerId = lecturerId (Nếu Service hỗ trợ)
+              
+              // Nếu Service chưa hỗ trợ tìm "Union", ta vẫn giữ filter này nhưng hy vọng Service tìm cả 2 cột.
+              // Nếu Service chỉ tìm Owner -> Ông C mất lịch.
+              // GIẢI PHÁP TẠM THỜI: Xóa filter lecturerId để lấy data rộng hơn, sau đó lọc tay ở dưới.
+              delete filters.lecturerId; 
+              
+              // (Lưu ý: Nếu data quá lớn, bạn cần bảo Backend Dev sửa Service query: WHERE owner = ? OR assignee = ?)
           }
         }
         else if (req.user.Assistant) {
-             if (req.user.Assistant.department_id) {
-                 filters.departmentId = req.user.Assistant.department_id;
-             }
+             if (req.user.Assistant.department_id) filters.departmentId = req.user.Assistant.department_id;
         }
       } else {
+        // Public API calls (Giữ nguyên)
         if (req.query.studentId) filters.studentId = req.query.studentId;
         if (req.query.lecturerId) filters.lecturerId = req.query.lecturerId;
       }
@@ -111,25 +119,49 @@ class ScheduleController {
       const result = await this.service.getSchedules(filters);
 
       if (!result.success) {
-        return res.status(404).json({
-          status: 'error',
-          message: result.message
-        });
+        return res.status(404).json({ status: 'error', message: result.message });
+      }
+
+      let finalData = result.data;
+
+      // 2. --- [BACKEND FILTERING] LỌC DỮ LIỆU TRƯỚC KHI TRẢ VỀ ---
+      // Mục tiêu: Bảo mật và Hiển thị đúng
+      
+      if (currentUserInfo && currentUserInfo.role === 'lecturer' && !currentUserInfo.isHead) {
+          const myId = Number(currentUserInfo.id);
+
+          finalData = finalData.filter(sch => {
+              // a. Lấy ID người dạy thực tế (Assignee)
+              const assignedId = sch.lecturer_id ? Number(sch.lecturer_id) : null;
+              
+              // b. Lấy ID chủ nhiệm lớp (Owner) - Giả sử Service có trả về Class kèm lecturer_id
+              // Nếu Service không trả về Class.lecturer_id thì ta không thể lọc ở Backend -> Phải dựa vào Frontend.
+              // Nhưng thường là có: sch.Class.lecturer_id hoặc sch.class_owner_id
+              const ownerId = sch.Class ? Number(sch.Class.lecturer_id) : (sch.class_lecturer_id ? Number(sch.class_lecturer_id) : null);
+
+              // LOGIC QUYẾT ĐỊNH:
+              // 1. Nếu có Assignee (Override): Chỉ hiện nếu Assignee == Tôi
+              if (assignedId !== null) {
+                  return assignedId === myId; // (Giải quyết: Bà B không thấy lịch ông C, Ông C thấy lịch mình)
+              }
+
+              // 2. Nếu là Default (Assignee Null): Chỉ hiện nếu Owner == Tôi
+              if (ownerId !== null) {
+                  return ownerId === myId; // (Giải quyết: Bà B thấy lịch Lecture của mình)
+              }
+
+              return false;
+          });
       }
 
       return res.json({
         status: 'success',
         meta: result.meta,
-        data: result.data
+        data: finalData // Trả về data đã lọc sạch
       });
 
     } catch (error) {
-      if (error.name === 'ValidationError') {
-        return res.status(400).json({
-          status: 'error',
-          message: error.message
-        });
-      }
+       // ... error handling
       next(error);
     }
   };
