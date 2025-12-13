@@ -4,7 +4,10 @@ const AssistantController = require('../controllers/assistantController');
 const AuthMiddleware = require('../middlewares/authMiddleware');
 const scheduleController = require('../controllers/scheduleController');
 const upload = require('../middlewares/uploadExcel');
+const roleGuard = require('../middlewares/roleguard');
+
 router.use(AuthMiddleware);
+router.use(roleGuard(['assistant']));
 
 // VIEW ROUTES
 router.get('/', AssistantController.index);

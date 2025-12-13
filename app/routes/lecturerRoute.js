@@ -3,8 +3,10 @@ const router = express.Router();
 const LecturerController = require('../controllers/lecturerController');
 const ScheduleController = require('../controllers/scheduleController');
 const AuthMiddleware = require('../middlewares/authMiddleware');
+const roleGuard = require('../middlewares/roleguard');
 
 router.use(AuthMiddleware);
+router.use(roleGuard(['lecturer']));
 
 // VIEW ROUTES
 router.get('/', LecturerController.index);
