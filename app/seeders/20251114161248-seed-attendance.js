@@ -26,37 +26,33 @@ module.exports = {
       enrollmentsByClass[enrollment.class_id].push(enrollment);
     });
 
+    // Generate a much smaller set of attendance data for testing/dev
     const attendances = [];
     let attendanceId = 1;
 
-    // BƯỚC 3: Tạo attendance cho từng class
-    for (let classId = 1; classId <= 30; classId++) {
-      // Lấy danh sách sinh viên thực sự đăng ký lớp này
+    // Produce data only for first 5 classes, up to 3 sessions each, and up to 5 students per class
+    for (let classId = 1; classId <= 5; classId++) {
       const classEnrollments = enrollmentsByClass[classId] || [];
-      
-      if (classEnrollments.length === 0) {
-        continue;
-      }
+      if (classEnrollments.length === 0) continue;
 
-      // Get schedule_id for this class (2 schedules per class)
+      // limit to first 5 enrolled students for this seed
+      const limitedEnrollments = classEnrollments.slice(0, 5);
+
+      // simple schedule ids (if you have schedules seeded, these may be valid; otherwise null)
       const schedule1 = (classId - 1) * 2 + 1;
       const schedule2 = (classId - 1) * 2 + 2;
 
-      // Tạo 10 attendance sessions (5 weeks, 2 sessions per week)
-      for (let session = 0; session < 10; session++) {
-        const attendanceDate = new Date('2024-09-01');
-        attendanceDate.setDate(attendanceDate.getDate() + session * 3); // Every 3 days
+      for (let session = 0; session < 3; session++) {
+        const attendanceDate = new Date('2025-09-01');
+        attendanceDate.setDate(attendanceDate.getDate() + session * 7); // weekly
 
         const scheduleId = session % 2 === 0 ? schedule1 : schedule2;
 
-        classEnrollments.forEach(enrollment => {
+        limitedEnrollments.forEach(enrollment => {
           const studentId = enrollment.student_id;
 
-          // Random attendance status
-          let status = 'present';
-          const rand = Math.random();
-          if (rand > 0.95) status = 'late';
-          else if (rand > 0.85) status = 'absent';
+          // default to present (no randomness) to keep seed predictable
+          const status = 'present';
 
           attendances.push({
             attendance_id: attendanceId++,
@@ -66,11 +62,9 @@ module.exports = {
             attendance_date: attendanceDate,
             session_number: session + 1,
             status: status,
-            check_in_time: status !== 'absent' 
-              ? new Date(attendanceDate.getTime() + Math.random() * 3600000) 
-              : null,
-            notes: status === 'absent' ? 'Không có phép' : null,
-            recorded_by: 7 + (classId % 20), // Lecturer
+            check_in_time: null,
+            notes: null,
+            recorded_by: 7,
             recorded_at: new Date(),
             updated_at: new Date(),
             created_at: new Date()

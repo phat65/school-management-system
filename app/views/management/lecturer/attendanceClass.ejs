@@ -1,0 +1,102 @@
+<div class="attendance-page">
+    <div class="page-header">
+        <div class="page-title">
+            <h1>Lịch dạy hôm nay</h1>
+            <p class="page-subtitle">
+                <script>
+                    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                    document.write(new Date().toLocaleDateString('vi-VN', dateOptions));
+                </script>
+            </p>
+        </div>
+        
+        <!-- <div class="date-nav">
+            <button class="btn-nav"><i class="fas fa-chevron-left"></i></button>
+            <button class="btn-today">Hôm nay</button>
+            <button class="btn-nav"><i class="fas fa-chevron-right"></i></button>
+        </div> -->
+    </div>
+
+    <% if (error) { %>
+        <div class="error-box">
+            <i class="fas fa-exclamation-circle"></i>
+            <span><%= error %></span>
+        </div>
+    <% } %>
+
+    <div class="status-legend">
+        <span style="font-weight: 600; text-transform: uppercase; font-size: 0.8rem; color: var(--text-secondary);">Chú thích:</span>
+        <div class="legend-item">
+            <div class="dot-green" style="background-color: #22c55e;"></div> <span>Mở/Hoàn thành</span>
+        </div>
+        <div class="legend-item">
+            <div class="dot-blue" style="background-color: #3b82f6;"></div> <span>Đang học</span>
+        </div>
+        <div class="legend-item">
+            <div class="dot-orange" style="background-color: #f97316;"></div> <span>Chuẩn bị</span>
+        </div>
+        <div class="legend-item">
+            <div class="dot-red" style="background-color: #ef4444;"></div> <span>Đã hủy</span>
+        </div>
+    </div>
+
+    <div class="classes-grid">
+
+        <% if (classes && classes.length > 0) { %>
+            <% classes.forEach(cls => { %>
+                <% 
+                    // 1. Định nghĩa trạng thái màu sắc
+                    const statusDotMap = {
+                        "planning":    { css: "dot-orange", label: "Chuẩn bị" },
+                        "planned":     { css: "dot-orange", label: "Chuẩn bị" },
+                        "open":        { css: "dot-green",  label: "Mở" },
+                        "in_progress": { css: "dot-blue",   label: "Đang học" },
+                        "completed":   { css: "dot-green",  label: "Hoàn thành" },
+                        "cancelled":   { css: "dot-red",    label: "Đã hủy" }
+                    };
+                    const statusInfo = statusDotMap[cls.class_status] || statusDotMap["planning"];
+
+                    // 2. [LOGIC MỚI] Lấy Schedule ID của ngày hôm nay
+                    // Repository đã filter schedule theo ngày, nên cls.schedules[0] chính là lịch hôm nay.
+                    let linkUrl = `/lecturer/attendance/classes/${cls.class_id}`;
+                    
+                    if (cls.schedules && cls.schedules.length > 0) {
+                        // Thêm scheduleId vào URL, KHÔNG thêm sessionNumber => Để mặc định là "Tạo mới"
+                        linkUrl += `?scheduleId=${cls.schedules[0].schedule_id}`;
+                    }
+                %>
+
+                <a href="<%= linkUrl %>" class="class-card">
+                    
+                    <div class="card-header">
+                         <div class="<%= statusInfo.css %> status-dot" title="<%= statusInfo.label %>" style="margin-left: auto;"></div>
+                    </div>
+
+                    <div class="card-body">
+                        <h3 class="course-name" title="<%= cls.class_name %>">
+                             <%= cls.class_name %>
+                        </h3>
+                        <p class="course-code"><%= cls.class_code %></p>
+                    </div>
+
+                    <div class="card-divider"></div>
+
+                    <div class="card-details">
+                        <div class="detail-item">
+                            <span class="material-icons-outlined">Lịch học </span>
+                             <span><strong><%= cls.start_time.slice(0,5) %></strong> - <strong><%= cls.end_time.slice(0,5) %></strong></span>
+                        </div>
+                        <div class="detail-item">
+                             <span class="material-icons-outlined">Địa điểm</span>
+                            <span><%= cls.room %></span>
+                        </div>
+                        <div class="detail-item">
+                             <span class="material-icons-outlined">số người</span>
+                            <span><%= cls.current_enrollment %> / <%= cls.max_capacity %> SV</span>
+                        </div>
+                    </div>
+                </a>
+            <% }); %>
+        <% } %>
+    </div>
+</div>

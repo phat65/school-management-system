@@ -3,10 +3,19 @@ const navigation = require('../config/navigation');
 const StudentClassService = require('../services/studentClassService');
 const studentClassService = new StudentClassService();
 const classServiceInstance = require('../services/classService');
+const attendanceClassServiceInstance = require('../services/attendanceClassService');
 
 class LecturerController {
   constructor() {
     this.classService = classServiceInstance;
+    this.attendanceClassService = attendanceClassServiceInstance;
+    this.getAttendance = this.getAttendance.bind(this);
+    this.getTodayAttendance = this.getTodayAttendance.bind(this);
+    this.getLecturerClasses = this.getLecturerClasses.bind(this);
+    this.getLecturerClassStudents = this.getLecturerClassStudents.bind(this);
+    this.updateAttendanceApi = this.updateAttendanceApi.bind(this);
+    this.bulkUpdateAttendanceApi = this.bulkUpdateAttendanceApi.bind(this);
+    this.getStudentAttendanceSummaryApi = this.getStudentAttendanceSummaryApi.bind(this);
   }
 
   index(req, res) {
@@ -36,14 +45,36 @@ class LecturerController {
     });
   }
 
-  getAttendance(req, res) {
-    res.render('management/lecturer/attendance', {
-      layout: 'layouts/management',
-      title: 'Attendance Manage',
-      role: 'lecturer',
-      navItems: navigation.lecturer,
-      user: req.user,
-    });
+  async getAttendance(req, res) {
+    try {
+      const lecturerId = req.user ? req.user.user_id : 1;
+
+      // get class data
+      const result = await this.attendanceClassService.getTodayClasses(lecturerId);
+      // const result = await this.attendanceClassService.getAllClasses(lecturerId);
+
+      res.render('management/lecturer/attendanceClass', {
+        layout: 'layouts/management',
+        title: 'Attendance Manage',
+        role: 'lecturer',
+        navItems: navigation.lecturer,
+        user: req.user || { name: 'Lecturer', roleText: 'Lecturer' },
+        classes: result.data || [],
+        error: null,
+        additionalCSS: ['/css/modules/management/lecturer/attendance_class.css']
+      });
+    } catch (error) {
+      console.error('Error in getAttendance:', error.message);
+      res.render('management/lecturer/attendanceClass', {
+        layout: 'layouts/management',
+        title: 'Attendance Manage',
+        role: 'lecturer',
+        navItems: navigation.lecturer,
+        user: req.user || { name: 'Lecturer', roleText: 'Lecturer' },
+        classes: [],
+        error: error.message,
+      });
+    }
   }
 
   getSchedule(req, res) {
@@ -130,38 +161,96 @@ class LecturerController {
     try {
       const lecturerId = req.user?.user_id;
       const userRole = req.user?.role;
-
       if (!lecturerId || userRole !== 'lecturer') return res.status(403).json({ success: false, message: 'Access denied. Lecturer only' });
-
       const { semester_id, class_status } = req.query;
       const options = { semester_id: semester_id ? parseInt(semester_id) : null, class_status: class_status || null };
-
       const result = await this.classService.getClassesByLecturer(lecturerId, options);
       return res.status(200).json(result);
     } catch (error) {
-      console.error('Controller Error - getLecturerClasses:', error);
-      return res.status(500).json({ success: false, message: 'Internal server error', error: error.message });
+       console.error('Controller Error - getLecturerClasses:', error);
+       return res.status(500).json({ success: false, message: 'Internal server error', error: error.message });
+    }
+  }
+  
+  async getLecturerClassStudents(req, res) {
+      try {
+        const classId = parseInt(req.params.classId);
+        const lecturerId = req.user?.user_id;
+        const userRole = req.user?.role;
+        if (!classId || isNaN(classId)) return res.status(400).json({ success: false, message: 'Invalid class ID' });
+        if (!lecturerId || userRole !== 'lecturer') return res.status(403).json({ success: false, message: 'Access denied. Lecturer only' });
+        const result = await this.classService.getStudentsInClass(classId, null, lecturerId);
+        return res.status(200).json(result);
+      } catch (error) {
+        console.error('Controller Error - getLecturerClassStudents:', error);
+        if (error.message.includes('not found') || error.message.includes('Access denied')) return res.status(404).json({ success: false, message: error.message });
+        return res.status(500).json({ success: false, message: 'Internal server error', error: error.message });
+      }
+  }
+
+  // API - Lấy lớp học hôm nay
+  async getTodayAttendance(req, res) {
+    try {
+      const lecturerId = req.user ? req.user.user_id : 1;
+      const result = await this.attendanceClassService.getTodayClasses(lecturerId);
+      res.render('management/lecturer/todayAttendance', {
+        layout: 'layouts/management',
+        title: 'Today Classes',
+        role: 'lecturer',
+        navItems: navigation.lecturer,
+        user: req.user || { name: 'Lecturer', roleText: 'Lecturer' },
+        classes: result.data || [],
+        error: null,
+      });
+    } catch (error) {
+      console.error('Error in getTodayAttendance:', error.message);
+      res.render('management/lecturer/todayAttendance', {
+        layout: 'layouts/management',
+        title: 'Today Classes',
+        role: 'lecturer',
+        navItems: navigation.lecturer,
+        user: req.user || { name: 'Lecturer', roleText: 'Lecturer' },
+        classes: [],
+        error: error.message,
+      });
     }
   }
 
-  async getLecturerClassStudents(req, res) {
-    try {
-      const classId = parseInt(req.params.classId);
-      const lecturerId = req.user?.user_id;
-      const userRole = req.user?.role;
-
-      if (!classId || isNaN(classId)) return res.status(400).json({ success: false, message: 'Invalid class ID' });
-      if (!lecturerId || userRole !== 'lecturer') return res.status(403).json({ success: false, message: 'Access denied. Lecturer only' });
-
-      const result = await this.classService.getStudentsInClass(classId, null, lecturerId);
+  async updateAttendanceApi(req, res) {
+    // ... (Giữ nguyên logic của bạn)
+     try {
+      const { attendanceId, status, notes } = req.body;
+      if (!attendanceId || !status) { return res.status(400).json({ success: false, message: 'Missing required fields' }); }
+      const result = await this.attendanceClassService.updateAttendance(attendanceId, status, notes);
       return res.status(200).json(result);
     } catch (error) {
-      console.error('Controller Error - getLecturerClassStudents:', error);
-      if (error.message.includes('not found') || error.message.includes('Access denied')) return res.status(404).json({ success: false, message: error.message });
-      return res.status(500).json({ success: false, message: 'Internal server error', error: error.message });
+      return res.status(500).json({ success: false, message: error.message });
+    }
+  }
+
+  async bulkUpdateAttendanceApi(req, res) {
+     // ... (Giữ nguyên logic của bạn)
+     try {
+      const { classId, scheduleId, attendanceUpdates } = req.body;
+      if (!classId || !scheduleId || !attendanceUpdates) { return res.status(400).json({ success: false, message: 'Missing required fields' }); }
+      const result = await this.attendanceClassService.bulkUpdateAttendance(classId, scheduleId, attendanceUpdates);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+  }
+
+  async getStudentAttendanceSummaryApi(req, res) {
+     // ... (Giữ nguyên logic của bạn)
+     try {
+      const { classId, studentId } = req.query;
+      if (!classId || !studentId) { return res.status(400).json({ success: false, message: 'Missing required parameters' }); }
+      const result = await this.attendanceClassService.getStudentAttendanceSummary(classId, studentId);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({ success: false, message: error.message });
     }
   }
 }
 
 module.exports = new LecturerController();
-
