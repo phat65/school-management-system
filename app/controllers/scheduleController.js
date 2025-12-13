@@ -26,7 +26,7 @@ class ScheduleController {
     try {
         const userId = req.user.user_id; // Hoặc req.user.Lecturer.user_id
         
-        // 1. Kiểm tra xem giảng viên này có phải Trưởng khoa không
+        // Kiểm tra xem giảng viên này có phải Trưởng khoa không
         let isHead = false;
         let headDeptId = null;
 
@@ -70,7 +70,7 @@ class ScheduleController {
       const filters = { ...req.query };
       let currentUserInfo = null;
 
-      // 1. Chuẩn bị thông tin User hiện tại
+      // Chuẩn bị thông tin User hiện tại
       if (req.user) {
         if (req.user.Student) {
           filters.studentId = req.user.Student.user_id || req.user.user_id;
@@ -95,16 +95,10 @@ class ScheduleController {
               // Dẫn đến việc ông C (dạy Tutorial) không tìm thấy lịch.
               // Thay vào đó, ta sẽ lọc kỹ ở bước sau (sau khi có data).
               
-              // Tùy vào Service của bạn, nếu bỏ dòng này mà nó trả về quá nhiều dữ liệu thì phải cẩn thận.
-              // Nhưng để ông C thấy lịch, ta tạm thời cho phép lấy rộng hơn (theo Khoa hoặc lấy tất cả liên quan)
-              // Hoặc: filters.relatedLecturerId = lecturerId (Nếu Service hỗ trợ)
-              
               // Nếu Service chưa hỗ trợ tìm "Union", ta vẫn giữ filter này nhưng hy vọng Service tìm cả 2 cột.
               // Nếu Service chỉ tìm Owner -> Ông C mất lịch.
               // GIẢI PHÁP TẠM THỜI: Xóa filter lecturerId để lấy data rộng hơn, sau đó lọc tay ở dưới.
               delete filters.lecturerId; 
-              
-              // (Lưu ý: Nếu data quá lớn, bạn cần bảo Backend Dev sửa Service query: WHERE owner = ? OR assignee = ?)
           }
         }
         else if (req.user.Assistant) {
@@ -131,21 +125,21 @@ class ScheduleController {
           const myId = Number(currentUserInfo.id);
 
           finalData = finalData.filter(sch => {
-              // a. Lấy ID người dạy thực tế (Assignee)
+              // Lấy ID người dạy thực tế (Assignee)
               const assignedId = sch.lecturer_id ? Number(sch.lecturer_id) : null;
               
-              // b. Lấy ID chủ nhiệm lớp (Owner) - Giả sử Service có trả về Class kèm lecturer_id
+              // Lấy ID chủ nhiệm lớp (Owner) - Giả sử Service có trả về Class kèm lecturer_id
               // Nếu Service không trả về Class.lecturer_id thì ta không thể lọc ở Backend -> Phải dựa vào Frontend.
               // Nhưng thường là có: sch.Class.lecturer_id hoặc sch.class_owner_id
               const ownerId = sch.Class ? Number(sch.Class.lecturer_id) : (sch.class_lecturer_id ? Number(sch.class_lecturer_id) : null);
 
               // LOGIC QUYẾT ĐỊNH:
-              // 1. Nếu có Assignee (Override): Chỉ hiện nếu Assignee == Tôi
+              // Nếu có Assignee (Override): Chỉ hiện nếu Assignee == Tôi
               if (assignedId !== null) {
                   return assignedId === myId; // (Giải quyết: Bà B không thấy lịch ông C, Ông C thấy lịch mình)
               }
 
-              // 2. Nếu là Default (Assignee Null): Chỉ hiện nếu Owner == Tôi
+              // Nếu là Default (Assignee Null): Chỉ hiện nếu Owner == Tôi
               if (ownerId !== null) {
                   return ownerId === myId; // (Giải quyết: Bà B thấy lịch Lecture của mình)
               }

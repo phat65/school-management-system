@@ -86,17 +86,17 @@ const switchView = (view) => {
     const controlsContainer = document.querySelector('.timetable-controls'); 
 
     if (view === 'month') {
-        // --- CHẾ ĐỘ THÁNG ---
+        // --- Month Mode ---
         viewMonthBtn.classList.add("active");
         viewWeekBtn.classList.remove("active");
         
         monthViewContainer.style.display = "block";
         weekViewContainer.style.display = "none";
         
-        // 1. Thu nhỏ Main Container & Calendar
+        // Thu nhỏ Main Container & Calendar
         if (mainContainer) mainContainer.classList.remove('full-week-mode');
         
-        // 2. Thu nhỏ Thanh công cụ (về 1010px)
+        // Thu nhỏ Thanh công cụ (về 1010px)
         if (controlsContainer) controlsContainer.classList.remove('full-width');
 
         // Reset text
@@ -109,17 +109,17 @@ const switchView = (view) => {
         }
 
     } else {
-        // --- CHẾ ĐỘ TUẦN ---
+        // --- Week mode ---
         viewWeekBtn.classList.add("active");
         viewMonthBtn.classList.remove("active");
         
         monthViewContainer.style.display = "none";
         weekViewContainer.style.display = "flex";
         
-        // 1. Mở rộng Main Container & Calendar
+        // Mở rộng Main Container & Calendar
         if (mainContainer) mainContainer.classList.add('full-week-mode');
 
-        // 2. Mở rộng Thanh công cụ (về 100%)
+        // Mở rộng Thanh công cụ (về 100%)
         if (controlsContainer) controlsContainer.classList.add('full-width');
         
         renderWeekView();
@@ -128,7 +128,6 @@ const switchView = (view) => {
 
 // --- HÀM VẼ LỊCH TUẦN (PHIÊN BẢN FIX LỖI & DEBUG) ---
 const renderWeekView = () => {
-    console.log("--- START RENDER WEEK VIEW ---"); // Debug marker
 
     const dayOfWeek = currentDate.getDay(); 
     const diff = currentDate.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
@@ -194,7 +193,6 @@ const renderWeekView = () => {
         });
     });
 
-    // --- BƯỚC 2: VẼ VÀ CHECK CONFLICT ---
     schedulesByDayCol.forEach((daySchedules, colIndex) => {
         // [QUAN TRỌNG] Lọc trùng lặp dữ liệu (Duplicate Data Fix)
         // Nếu có 2 lịch giống hệt nhau về Giờ + Phòng + Tên môn -> Chỉ giữ 1 cái để vẽ
@@ -239,12 +237,12 @@ const renderWeekView = () => {
                 const isManagerCheck = (window.USER_ROLE === 'assistant' || window.IS_HEAD_LECTURER);
 
                 if (isManagerCheck) {
-                    // A. Check Phòng
+                    // Check Phòng
                     const roomA = (sch.room || "").trim().toLowerCase();
                     const roomB = (other.room || "").trim().toLowerCase();
                     const isRoomConflict = (roomA !== "" && roomB !== "" && roomA === roomB);
 
-                    // B. Check Giảng viên (Dùng ID ĐÃ GIẢI MÃ để so sánh)
+                    // Check Giảng viên (Dùng ID ĐÃ GIẢI MÃ để so sánh)
                     const otherLecturerId = getRealLecturerId(other);
                     
                     // So sánh 2 ID thực sự (đã quy đổi từ Null ra ID nếu cần)
@@ -258,7 +256,7 @@ const renderWeekView = () => {
             });
 
             // TÍNH TOÁN VỊ TRÍ (HTML của bạn bắt đầu từ 00:00 -> Mốc 0)
-            const START_HOUR = 0; 
+            const START_HOUR = 5; 
             const top = (sch.startMinutes - (START_HOUR * 60)); 
             const height = sch.endMinutes - sch.startMinutes;
 
@@ -289,14 +287,88 @@ const renderWeekView = () => {
 
                 div.onclick = (e) => { 
                     e.stopPropagation(); 
-                    if (window.USER_ROLE === 'assistant') handleEditSchedule(sch.schedule_id); 
-                    else alert(`Class: ${sch.course_name}\nRoom: ${sch.room}`);
+                    if (window.USER_ROLE === 'assistant') {
+                        // Kiểm tra: Nếu là lịch lặp (Effective From != Effective To) -> Mở Edit Only
+                        const isRecurring = sch.effective_from !== sch.effective_to;
+                        
+                        if (isRecurring) {
+                            // Lấy ngày của cột hiện tại (weekDates[colIndex])
+                            const colDateKey = getDateKey(weekDates[colIndex]);
+                            // Mở modal chế độ Edit Only (tham số thứ 3 là ngày cụ thể)
+                            openModal(true, sch, colDateKey);
+                        } else {
+                            // Lịch đơn -> Sửa bình thường
+                            handleEditSchedule(sch.schedule_id);
+                        }
+                    } 
+                    else {
+                        alert(`Class: ${sch.course_name}\nRoom: ${sch.room}`);
+                    }
                 };
 
                 cols[colIndex].appendChild(div);
             }
         });
     });
+  if (window.USER_ROLE === 'assistant') {
+        cols.forEach((col, index) => {
+            col.onclick = (e) => {
+                // Identify the clicked date
+                const clickedDate = weekDates[index];
+                const dateKey = getDateKey(clickedDate);
+
+                // Calculate time based on Y-coordinate
+                const rect = col.getBoundingClientRect();
+                const clickY = e.clientY - rect.top; // Click position relative to the column top
+                const colHeight = rect.height;
+                
+                const START_HOUR = 5; 
+                const MINUTES_IN_DAY = 24 * 60; 
+                
+                // Calculate minutes
+                const clickedMinutes = (clickY / colHeight) * MINUTES_IN_DAY + (START_HOUR * 60);
+
+                // Round to the nearest 30 minutes
+                const roundedMinutes = Math.floor(clickedMinutes / 30) * 30;
+
+                // Calculate Start Time
+                const startH = Math.floor(roundedMinutes / 60);
+                const startM = roundedMinutes % 60;
+                
+                // Calculate End Time (Default + 60 minutes)
+                const endMinutesTotal = roundedMinutes + 60; 
+                const endH = Math.floor(endMinutesTotal / 60);
+                const endM = endMinutesTotal % 60;
+
+                // Format Time (HH:mm)
+                const formatTime = (h, m) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                const startTimeStr = formatTime(startH, startM);
+                const endTimeStr = formatTime(endH, endM);
+
+                // Open Modal and Pre-fill Data
+                openModal(false); // false = Add Mode
+
+                // Pre-fill Date
+                if(effectiveFromInput) effectiveFromInput.value = dateKey;
+                if(effectiveToInput) effectiveToInput.value = dateKey;
+                
+                // Pre-fill Time
+                if(startTimeInput) startTimeInput.value = startTimeStr;
+                if(endTimeInput) endTimeInput.value = endTimeStr;
+
+                // Pre-fill Day of Week
+                if(dayOfWeekSelect) dayOfWeekSelect.value = getDayOfWeekValue(clickedDate);
+
+                // Switch to Single Day mode automatically
+                if(isRecurringCheckbox) {
+                    isRecurringCheckbox.checked = false;
+                    toggleRecurringOptions();
+                    selectedDate = clickedDate;
+                    updateSelectedDateInfo();
+                }
+            };
+        });
+    }
 };
 
 // [Hàm phụ] Chuyển giờ "07:30" thành số phút (450)
@@ -908,7 +980,7 @@ const fetchLecturerOptions = async () => {
 const buildPayloadFromForm = () => {
   const isRecurring = isRecurringCheckbox.checked;
   
-  // 1. Lấy giá trị từ ô chọn
+  // Lấy giá trị từ ô chọn
   let finalLecturerId = lecturerSelect.value;
 
   // Nếu là chuỗi rỗng "" (Default) -> Gửi null (hoặc backend tự hiểu "" là null)
@@ -1178,17 +1250,17 @@ const refreshSchedules = async () => {
   showStatusMessage("Loading schedule...");
 
   try {
-    // 1. Lấy dữ liệu mới từ Server (đã áp dụng bộ lọc)
+    // Lấy dữ liệu mới từ Server (đã áp dụng bộ lọc)
     allSchedules = await fetchSchedulesFromApi();
     
-    // 2. [QUAN TRỌNG] Kiểm tra đang ở View nào thì vẽ lại View đó
+    // [QUAN TRỌNG] Kiểm tra đang ở View nào thì vẽ lại View đó
     if (currentView === 'week') {
         renderWeekView(); // Vẽ lại lịch tuần
     } else {
         updateCalendar(); // Vẽ lại lịch tháng
     }
     
-    // 3. Nếu đang ở view tháng thì hiện chi tiết bên phải, view tuần thì thôi
+    // Nếu đang ở view tháng thì hiện chi tiết bên phải, view tuần thì thôi
     if (currentView === 'month') {
         displayScheduleDetail(selectedDate);
     }
@@ -1491,6 +1563,52 @@ const checkTomorrowSchedule = () => {
         showNotification(`Reminder: You have <strong>${tomorrowSchedules.length} ${plural}</strong> tomorrow (${tomorrow.toLocaleDateString()})`);
     }
 };
+
+if (scheduleForm) {
+    scheduleForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        // Khóa nút save để tránh bấm nhiều lần
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving...";
+        }
+
+        try {
+            const payload = buildPayloadFromForm();
+
+            // KIỂM TRA: Đang sửa 1 ngày (Edit Only) hay sửa hết?
+            // (editingOccurrenceDate được gán khi ta gọi openModal với tham số ngày)
+            if (editingScheduleId && editingOccurrenceDate) {
+                // Case 1: Sửa 1 ngày cụ thể của chuỗi lặp
+                await editSingleOccurrenceRequest(editingScheduleId, editingOccurrenceDate, payload);
+            } 
+            else if (editingScheduleId) {
+                // Case 2: Sửa toàn bộ (hoặc lịch đơn)
+                await updateScheduleRequest(editingScheduleId, payload);
+            } 
+            else {
+                // Case 3: Tạo mới
+                await createScheduleRequest(payload);
+            }
+
+            // Đóng modal và tải lại lịch ngay lập tức
+            closeModal();
+            await refreshSchedules();
+            showNotification("Saved successfully!");
+
+        } catch (error) {
+            console.error(error);
+            alert(error.message || "Failed to save.");
+        } finally {
+            // Mở lại nút Save
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = editingScheduleId ? "Update" : "Save";
+            }
+        }
+    });
+}
 
 (async () => {
   await fetchClassOptions();
