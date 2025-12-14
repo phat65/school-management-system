@@ -917,10 +917,19 @@ class AssistantController {
 
     // UPDATE GRADE COMPONENT WEIGHTS
     async updateGradeWeights(req, res) {
-        try {
-            const updates = req.body;
+        const transaction = await db.sequelize.transaction();
 
-            if (!Array.isArray(updates) || updates.length === 0) {
+        try {
+            const { classId, components } = req.body;
+
+            if (!classId) {
+                return res.status(400).json({
+                    success: false,
+                    message: "classId is required"
+                });
+            }
+
+            if (!Array.isArray(components) || components.length === 0) {
                 return res.status(400).json({
                     success: false,
                     message: "No weight data provided"
@@ -928,8 +937,8 @@ class AssistantController {
             }
 
             let totalWeight = 0;
-            updates.forEach(u => {
-                totalWeight += Number(u.weight || 0);
+            components.forEach(c => {
+                totalWeight += Number(c.weight || 0);
             });
 
             if (Math.abs(totalWeight - 1) > 0.001) {
@@ -939,27 +948,80 @@ class AssistantController {
                 });
             }
 
-            // 🔽 UPDATE DB
-            for (const item of updates) {
+            for (const c of components) {
                 await db.GradeComponents.update(
-                    { weight: item.weight },
-                    { where: { component_id: item.component_id } }
+                    { weight: c.weight },
+                    {
+                        where: {
+                            component_id: c.component_id,
+                            class_id: classId
+                        },
+                        transaction
+                    }
                 );
             }
 
+            const weights = await assistantManagementService
+                .getGradeWeights(classId);
+
+            const enrollments = await db.Enrollment.findAll({
+                where: { class_id: classId },
+                transaction
+            });
+
+            for (const e of enrollments) {
+
+                if (
+                    e.assignment_grade == null &&
+                    e.mini_test_grade == null &&
+                    e.lab_work_grade == null &&
+                    e.midterm_grade == null &&
+                    e.final_grade == null
+                ) continue;
+
+                const scores = {
+                    attendance_rate: e.attendance_rate ?? null,
+                    assignment: e.assignment_grade,
+                    mini_test: e.mini_test_grade,
+                    lab_work: e.lab_work_grade,
+                    midterm: e.midterm_grade,
+                    final: e.final_grade
+                };
+
+                const { total, letter, gpa } =
+                    assistantManagementService
+                        .calculateTotalAndGPA(scores, weights);
+
+                await db.Enrollment.update(
+                    {
+                        total_grade: total,
+                        letter_grade: letter,
+                        gpa_value: gpa
+                    },
+                    {
+                        where: { enrollment_id: e.enrollment_id },
+                        transaction
+                    }
+                );
+            }
+
+            await transaction.commit();
+
             return res.json({
-                success: true
+                success: true,
+                message: "Weights updated & grades recalculated"
             });
 
         } catch (error) {
+            await transaction.rollback();
             console.error("Update grade weights error:", error);
+
             return res.status(500).json({
                 success: false,
-                message: "Update failed"
+                message: "Update weights failed"
             });
         }
     }
-
 
     // RENDER PAGE
     async renderGradeImportPage(req, res) {
@@ -974,19 +1036,21 @@ class AssistantController {
 
             if (!classData) return res.status(404).send("Class not found");
 
-                const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
 
-                const gradeComponents = await db.GradeComponents.findAll({
+            const gradeComponents = await db.GradeComponents.findAll({
                 where: {
                     class_id: classId,
                     is_active: 1
                 },
                 order: [["order_index", "ASC"]],
-                attributes: [
-                    "component_id",
-                    "component_name",
-                    "weight"
-                ]
+                attributes: ["component_id", "component_name", "weight"]
+            });
+
+            // MAP TRỌNG SỐ
+            const gradeWeights = {};
+            gradeComponents.forEach(c => {
+                gradeWeights[c.component_name] = Number(c.weight);
             });
 
             res.render("management/assistant/grade/grades", {
@@ -995,11 +1059,15 @@ class AssistantController {
                 role: "assistant",
                 navItems: navigation.assistant,
                 user: req.user,
-                gradeComponents,
+
                 classId,
                 className: classData.class_name,
+
+                gradeComponents,
+                gradeWeights, 
+
                 data: result.data,
-                upload,               
+                upload,
                 errorMessage: null
             });
 
@@ -1008,6 +1076,7 @@ class AssistantController {
             res.status(500).send("Error loading grade page");
         }
     }
+
 
 
     // EXPORT GRADES TO EXCEL
@@ -1023,10 +1092,9 @@ class AssistantController {
             }
 
             let className = data[0]?.class?.class_name || "class";
-
             className = className
-                .replace(/[\/\\?%*:|"<>]/g, "_")   
-                .normalize("NFD")                  
+                .replace(/[\/\\?%*:|"<>]/g, "_")
+                .normalize("NFD")
                 .replace(/[\u0300-\u036f]/g, "");
 
             const wb = new ExcelJS.Workbook();
@@ -1037,10 +1105,16 @@ class AssistantController {
             ws.addRow([]);
 
             ws.addRow([
-                "STT", "Họ và tên", "Mã sinh viên",
-                "Mini test", "Assignment", "Lab work",
-                "Giữa kỳ", "Cuối kỳ",
-                "Tổng kết", "Điểm chữ", "GPA", "Ghi chú"
+                "STT",
+                "Họ và tên",
+                "Mã sinh viên",
+                "Chuyên cần",
+                "Mini test",
+                "Assignment",
+                "Lab work",
+                "Giữa kỳ",
+                "Cuối kỳ",
+                "Ghi chú"
             ]);
 
             let index = 1;
@@ -1050,15 +1124,17 @@ class AssistantController {
                     `${s.student.user.first_name} ${s.student.user.last_name}`,
                     s.student.student_code,
 
+                    s.attendance_rate != null
+                        ? Number(s.attendance_rate) * 0.2
+                        : 0,
+
                     s.mini_test_grade ?? "",
                     s.assignment_grade ?? "",
                     s.lab_work_grade ?? "",
 
                     s.grades_summary.midterm ?? "",
                     s.grades_summary.final ?? "",
-                    s.grades_summary.total ?? "",
-                    s.grades_summary.letter ?? "",
-                    s.grades_summary.gpa ?? "",
+
                     s.notes ?? ""
                 ]);
             });
@@ -1082,6 +1158,7 @@ class AssistantController {
     }
 
 
+
     // IMPORT GRADES FROM EXCEL
     async importGradesFromExcel(req, res) {
         try {
@@ -1091,23 +1168,18 @@ class AssistantController {
             await workbook.xlsx.readFile(req.file.path);
             const sheet = workbook.getWorksheet(1);
 
-            // ===== Check CLASS_ID =====
+            // ===== CHECK CLASS ID =====
             const firstCell = sheet.getCell("A1").value;
             if (!firstCell || !String(firstCell).startsWith("CLASS_ID=")) {
-                return res.redirect(
-                    `/assistant/${classId}/grades?upload=invalid_file`
-                );
+                return res.redirect(`/assistant/${classId}/grades?upload=invalid_file`);
             }
 
             const fileClassId = String(firstCell).split("=")[1];
-
             if (String(fileClassId) !== String(classId)) {
-                return res.redirect(
-                    `/assistant/${classId}/grades?upload=wrong_class`
-                );
+                return res.redirect(`/assistant/${classId}/grades?upload=wrong_class`);
             }
 
-            // ===== Get students in class =====
+            // ===== STUDENT MAP =====
             const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
             const data = result.data;
 
@@ -1116,25 +1188,17 @@ class AssistantController {
                 mapCodeToId[String(s.student.student_code)] = s.student_id;
             });
 
-            const cleanNumber = (v) => {
-                if (v === "" || v === null || v === undefined) return null;
-                if (typeof v === "string" && v.trim() === "") return null;
+            const cleanNumber = v => {
+                if (v === null || v === undefined || v === "") return null;
                 const n = Number(v);
                 return isNaN(n) ? null : n;
             };
 
-            const cleanLetter = (v) => {
-                if (!v) return null;
-                const s = String(v).trim();
-                if (s === "" || s.toUpperCase() === "N/A") return null;
-                return s;
-            };
-
             const updates = [];
 
-            // ===== Read rows =====
+            // ===== READ EXCEL =====
             sheet.eachRow((row, idx) => {
-                if (idx <= 2) return; // skip header
+                if (idx <= 2) return;
 
                 const studentCode = String(row.getCell(3).value || "").trim();
                 const studentId = mapCodeToId[studentCode];
@@ -1143,23 +1207,19 @@ class AssistantController {
                 updates.push({
                     studentId,
 
-                    mini_test: cleanNumber(row.getCell(4).value),
-                    assignment: cleanNumber(row.getCell(5).value),
-                    lab_work: cleanNumber(row.getCell(6).value),
+                    mini_test: cleanNumber(row.getCell(5).value),
+                    assignment: cleanNumber(row.getCell(6).value),
+                    lab_work: cleanNumber(row.getCell(7).value),
 
-                    midterm: cleanNumber(row.getCell(7).value),
-                    final: cleanNumber(row.getCell(8).value),
-                    total: cleanNumber(row.getCell(9).value),
+                    midterm: cleanNumber(row.getCell(8).value),
+                    final: cleanNumber(row.getCell(9).value),
 
-                    letter: cleanLetter(row.getCell(10).value),
-                    gpa: cleanNumber(row.getCell(11).value),
-                    notes: row.getCell(12).value
-                        ? String(row.getCell(12).value).trim()
+                    notes: row.getCell(10).value
+                        ? String(row.getCell(10).value).trim()
                         : null
                 });
             });
 
-            // ===== Update DB =====
             await assistantManagementService.updateStudentGrades(classId, updates);
 
             res.redirect(`/assistant/${classId}/grades?upload=success`);
@@ -1170,32 +1230,51 @@ class AssistantController {
         }
     }
 
+
     // BULK UPDATE GRADES (INLINE EDIT)
     async bulkUpdateGrades(req, res) {
         try {
-            const updates = req.body;
-
-            if (!updates || Object.keys(updates).length === 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: "No data to update"
-                });
-            }
+            const { classId, updates } = req.body;
 
             await assistantManagementService.bulkUpdateGrades(updates);
 
-            return res.json({
-                success: true
+            await assistantManagementService
+                .recalculateGradesByClass(classId);
+
+            res.json({
+                success: true,
+                message: "Bulk update & recalc success"
             });
 
-        } catch (error) {
-            console.error("Bulk update grades error:", error);
-            return res.status(500).json({
+        } catch (e) {
+            res.status(500).json({
                 success: false,
-                message: "Update failed"
+                message: e.message
             });
         }
     }
+
+    // SAVE GRADE WEIGHTS & RECALCULATE
+    async saveGradeWeights(req, res) {
+        try {
+            const { classId, components } = req.body;
+
+            await assistantManagementService
+                .updateGradeWeightsAndRecalculate(classId, components);
+
+            res.json({
+                success: true,
+                message: "Cập nhật trọng số & tự động tính lại điểm thành công"
+            });
+
+        } catch (e) {
+            res.status(500).json({
+                success: false,
+                message: e.message
+            });
+        }
+    }
+
 
 }
 

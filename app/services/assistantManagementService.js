@@ -281,7 +281,8 @@ class AssistantManagementService {
             },
 
             notes: e.notes ?? "",
-            attendance_score: e.attendance_rate
+            attendance_rate: e.attendance_rate ?? null, 
+            attendance_display: e.attendance_rate
                 ? Number(e.attendance_rate) * 0.2
                 : 0
         }));
@@ -291,85 +292,110 @@ class AssistantManagementService {
     
     // IMPORT EXCEL
     async updateStudentGrades(classId, updates) {
-        for (const u of updates) {
-            await db.Enrollment.update(
-                {
-                    mini_test_grade: u.mini_test ?? null,
-                    assignment_grade: u.assignment ?? null,
-                    lab_work_grade: u.lab_work ?? null,
-                    midterm_grade: u.midterm ?? null,
-                    final_grade: u.final ?? null,
-                    total_grade: u.average ?? null,
-                    letter_grade: u.letter ?? null,
-                    gpa_value: u.gpa ?? null,
-                    notes: u.notes ?? null
-                },
-                {
-                    where: {
-                        class_id: classId,
-                        student_id: u.studentId
-                    }
+    if (!classId) throw new Error("Class ID is required");
+
+    for (const u of updates) {
+
+        // 🔑 LẤY attendance_rate % TỪ DB
+        const enrollment = await db.Enrollment.findOne({
+            where: {
+                class_id: classId,
+                student_id: u.studentId
+            },
+            attributes: ["attendance_rate"]
+        });
+
+        const weights = await this.getGradeWeights(classId);
+
+        // ✅ RAW SCORES (KHÔNG NHÂN GÌ Ở ĐÂY)
+        const scores = {
+            attendance_rate: enrollment?.attendance_rate ?? null,
+            mini_test: u.mini_test ?? null,
+            assignment: u.assignment ?? null,
+            lab_work: u.lab_work ?? null,
+            midterm: u.midterm ?? null,
+            final: u.final ?? null
+        };
+
+        // 🎯 TÍNH ĐIỂM CHUẨN
+        const { total, letter, gpa } =
+            this.calculateTotalAndGPA(scores, weights);
+
+        // 💾 UPDATE DB
+        await db.Enrollment.update(
+            {
+                mini_test_grade: scores.mini_test,
+                assignment_grade: scores.assignment,
+                lab_work_grade: scores.lab_work,
+                midterm_grade: scores.midterm,
+                final_grade: scores.final,
+
+                total_grade: total,
+                letter_grade: letter,
+                gpa_value: gpa,
+
+                notes: u.notes ?? null
+            },
+            {
+                where: {
+                    class_id: classId,
+                    student_id: u.studentId
                 }
-            );
-        }
+            }
+        );
     }
 
-    
+    return true;
+}
+
+            
     // BULK UPDATE GRADES (INLINE EDIT)
     async bulkUpdateGrades(updates) {
-        const normalizeNumber = (v) => {
-            if (v === undefined || v === null || v === "") return null;
-            const n = Number(v);
-            return isNaN(n) ? null : n;
-        };
 
-        const normalizeText = (v) => {
-            if (v === undefined || v === null) return null;
-            const s = String(v).trim();
-            return s === "" ? null : s;
-        };
+        const normalize = (v) =>
+            v === "" || v === null || v === undefined ? null : Number(v);
 
         for (const enrollmentId of Object.keys(updates)) {
+
+            const enrollment = await db.Enrollment.findByPk(enrollmentId);
+            if (!enrollment) continue;
+
+            const weights = await this.getGradeWeights(enrollment.class_id);
             const row = updates[enrollmentId];
 
-            const updateData = {};
+            const scores = {
+                attendance_rate: enrollment.attendance_rate ?? null,
+                assignment: normalize(row.assignment_grade ?? enrollment.assignment_grade),
+                mini_test: normalize(row.mini_test_grade ?? enrollment.mini_test_grade),
+                lab_work: normalize(row.lab_work_grade ?? enrollment.lab_work_grade),
+                midterm: normalize(row.midterm_grade ?? enrollment.midterm_grade),
+                final: normalize(row.final_grade ?? enrollment.final_grade)
+            };
 
-            if ("mini_test_grade" in row)
-                updateData.mini_test_grade = normalizeNumber(row.mini_test_grade);
+            const { total, letter, gpa } =
+                this.calculateTotalAndGPA(scores, weights);
 
-            if ("assignment_grade" in row)
-                updateData.assignment_grade = normalizeNumber(row.assignment_grade);
+            await db.Enrollment.update(
+                {
+                    assignment_grade: scores.assignment,
+                    mini_test_grade: scores.mini_test,
+                    lab_work_grade: scores.lab_work,
+                    midterm_grade: scores.midterm,
+                    final_grade: scores.final,
 
-            if ("lab_work_grade" in row)
-                updateData.lab_work_grade = normalizeNumber(row.lab_work_grade);
+                    total_grade: total,
+                    letter_grade: letter,
+                    gpa_value: gpa,
 
-            if ("midterm_grade" in row)
-                updateData.midterm_grade = normalizeNumber(row.midterm_grade);
-
-            if ("final_grade" in row)
-                updateData.final_grade = normalizeNumber(row.final_grade);
-
-            if ("total_grade" in row)
-                updateData.total_grade = normalizeNumber(row.total_grade);
-
-            if ("letter_grade" in row)
-                updateData.letter_grade = normalizeText(row.letter_grade);
-
-            if ("gpa_value" in row)
-                updateData.gpa_value = normalizeNumber(row.gpa_value);
-
-            if ("notes" in row)
-                updateData.notes = normalizeText(row.notes);
-
-            if (Object.keys(updateData).length === 0) continue;
-
-            await db.Enrollment.update(updateData, {
-                where: { enrollment_id: enrollmentId }
-            });
+                    notes: row.notes ?? enrollment.notes
+                },
+                { where: { enrollment_id: enrollmentId } }
+            );
         }
 
         return true;
     }
+
 
     // GET CLASSES BY ASSISTANT'S DEPARTMENT
     async getClassesByAssistant(assistantId) {
@@ -407,6 +433,195 @@ class AssistantManagementService {
 
         return classes;
     }
+
+    // GET GRADE WEIGHTS
+    async getGradeWeights(classId) {
+        const components = await db.GradeComponents.findAll({
+            where: { class_id: classId, is_active: 1 }
+        });
+
+        const weights = {};
+        components.forEach(c => {
+            weights[c.component_type] = Number(c.weight);
+        });
+
+        return weights;
+    }
+
+
+    // CALCULATE TOTAL & GPA
+    calculateTotalAndGPA(scores, weights) {
+        let total = 0;
+
+        const add = (value, weight) => {
+            if (value == null || weight == null) return;
+            total += Number(value) * Number(weight);
+        };
+
+        // ===== ATTENDANCE: % → 20 =====
+        if (scores.attendance_rate != null && weights.attendance) {
+            const attendance20 =
+                (Number(scores.attendance_rate) / 100) * 20;
+            add(attendance20, weights.attendance);
+        }
+
+        // ===== CÁC ĐẦU ĐIỂM KHÁC (HỆ 20) =====
+        add(scores.assignment, weights.assignment);
+        add(scores.mini_test, weights.mini_test);
+        add(scores.lab_work, weights.lab_work);
+        add(scores.midterm, weights.exam_midterm);
+        add(scores.final, weights.exam_final);
+
+        // ===== CHỐT HỆ 20 =====
+        total = Math.min(Number(total.toFixed(2)), 20);
+
+        // ===== LETTER & GPA =====
+        let letter = "F", gpa = 0, notes = "Fail";
+
+        if (total >= 18) { letter = "A+"; gpa = 4.0; }
+        else if (total >= 16) { letter = "A"; gpa = 3.7;  notes = "Pass"; }
+        else if (total >= 14) { letter = "B+"; gpa = 3.5; notes = "Pass"; }
+        else if (total >= 13) { letter = "B"; gpa = 3.0; notes = "Pass"; }
+        else if (total >= 12) { letter = "C+"; gpa = 2.5; notes = "Pass"; }
+        else if (total >= 11) { letter = "C"; gpa = 2.0;  notes = "Pass"; }
+        else if (total >= 10) { letter = "D"; gpa = 1.5; notes = "Pass"; }
+
+        return { total, letter, gpa, notes };
+    }
+
+    // UPDATE GRADE WEIGHTS & RECALCULATE
+    async updateGradeWeightsAndRecalculate(classId, components) {
+        if (!classId) throw new Error("Class ID is required");
+        if (!Array.isArray(components) || components.length === 0) {
+            throw new Error("No weight data provided");
+        }
+
+        let totalWeight = 0;
+        components.forEach(c => {
+            totalWeight += Number(c.weight || 0);
+        });
+
+        if (Math.abs(totalWeight - 1) > 0.001) {
+            throw new Error("Total weight must be 1");
+        }
+
+        const transaction = await db.sequelize.transaction();
+
+        try {
+            for (const c of components) {
+                await db.GradeComponents.update(
+                    {
+                        weight: c.weight,
+                        is_active: c.is_active ?? 1
+                    },
+                    {
+                        where: {
+                            component_id: c.component_id,
+                            class_id: classId
+                        },
+                        transaction
+                    }
+                );
+            }
+
+            const weights = await this.getGradeWeights(classId);
+
+            const enrollments = await db.Enrollment.findAll({
+                where: { class_id: classId },
+                transaction
+            });
+
+            for (const e of enrollments) {
+
+                if (
+                    e.assignment_grade == null &&
+                    e.mini_test_grade == null &&
+                    e.lab_work_grade == null &&
+                    e.midterm_grade == null &&
+                    e.final_grade == null
+                ) continue;
+
+                const scores = {
+                    attendance_rate: e.attendance_rate ?? null,
+                    assignment: e.assignment_grade,
+                    mini_test: e.mini_test_grade,
+                    lab_work: e.lab_work_grade,
+                    midterm: e.midterm_grade,
+                    final: e.final_grade
+                };
+
+                const { total, letter, gpa } =
+                    this.calculateTotalAndGPA(scores, weights);
+
+                await db.Enrollment.update(
+                    {
+                        total_grade: total,
+                        letter_grade: letter,
+                        gpa_value: gpa
+                    },
+                    {
+                        where: { enrollment_id: e.enrollment_id },
+                        transaction
+                    }
+                );
+            }
+
+            await transaction.commit();
+            return true;
+
+        } catch (err) {
+            await transaction.rollback();
+            throw new Error("Update weights & recalc failed: " + err.message);
+        }
+    }
+
+
+    // RECALCULATE GRADES FOR ENTIRE CLASS
+    async recalculateGradesByClass(classId) {
+        if (!classId) throw new Error("Class ID is required");
+
+        const weights = await this.getGradeWeights(classId);
+
+        const enrollments = await db.Enrollment.findAll({
+            where: { class_id: classId }
+        });
+
+        for (const e of enrollments) {
+
+            if (
+                e.assignment_grade == null &&
+                e.mini_test_grade == null &&
+                e.lab_work_grade == null &&
+                e.midterm_grade == null &&
+                e.final_grade == null
+            ) continue;
+
+            const scores = {
+                attendance_rate: e.attendance_rate ?? null,
+                assignment: e.assignment_grade,
+                mini_test: e.mini_test_grade,
+                lab_work: e.lab_work_grade,
+                midterm: e.midterm_grade,
+                final: e.final_grade
+            };
+
+            const { total, letter, gpa } =
+                this.calculateTotalAndGPA(scores, weights);
+
+            await db.Enrollment.update(
+                {
+                    total_grade: total,
+                    letter_grade: letter,
+                    gpa_value: gpa
+                },
+                { where: { enrollment_id: e.enrollment_id } }
+            );
+        }
+
+        return true;
+    }
+
+
 }
 
 module.exports = new AssistantManagementService()

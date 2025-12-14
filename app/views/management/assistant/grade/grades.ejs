@@ -76,7 +76,6 @@
       </div>
 
       <!-- ===== GRADE TABLE ===== -->
-      <!-- TABLE -->
       <div class="grade-table-wrapper">
         <table class="grade-table">
           <thead>
@@ -111,8 +110,9 @@
                 <td class="center"><%= s.student?.student_code || "" %></td>
                 <td class="center"><%= s.student?.user?.date_of_birth || "—" %></td>
                 <td class="left"><%= s.student?.major?.major_name || "—" %></td>
-                <td class="center"><%= (s.attendance_score ?? 0).toFixed(2) %></td>
+                <td class="center"><%= (s.attendance_display ?? 0).toFixed(2) %></td>
 
+                <!-- EDITABLE -->
                 <td class="center editable" data-field="mini_test_grade" data-id="<%= s.enrollment_id %>">
                   <%= s.mini_test_grade ?? "" %>
                 </td>
@@ -129,16 +129,18 @@
                 <td class="center editable" data-field="final_grade" data-id="<%= s.enrollment_id %>">
                   <%= s.grades_summary?.final ?? "" %>
                 </td>
-                <td class="center editable" data-field="total_grade" data-id="<%= s.enrollment_id %>">
+
+                <!-- READ ONLY -->
+                <td class="center readonly">
                   <%= s.grades_summary?.total ?? "" %>
                 </td>
-
-                <td class="center editable" data-field="letter_grade" data-id="<%= s.enrollment_id %>">
+                <td class="center readonly">
                   <%= s.grades_summary?.letter ?? "" %>
                 </td>
-                <td class="center editable" data-field="gpa_value" data-id="<%= s.enrollment_id %>">
+                <td class="center readonly">
                   <%= s.grades_summary?.gpa ?? "" %>
                 </td>
+
                 <td class="left editable" data-field="notes" data-id="<%= s.enrollment_id %>">
                   <%= s.notes ?? "" %>
                 </td>
@@ -160,12 +162,18 @@
 <!-- ===== SCRIPT ===== -->
 <script>
 const edited = {};
+const READ_ONLY_FIELDS = ["total_grade", "letter_grade", "gpa_value"];
 
 document.addEventListener("dblclick", e => {
   const cell = e.target.closest(".editable");
   if (!cell || cell.querySelector("input,textarea")) return;
 
-  const input = document.createElement(cell.dataset.field === "notes" ? "textarea" : "input");
+  if (READ_ONLY_FIELDS.includes(cell.dataset.field)) return;
+
+  const input = document.createElement(
+    cell.dataset.field === "notes" ? "textarea" : "input"
+  );
+
   input.value = cell.innerText.trim();
   cell.innerHTML = "";
   cell.appendChild(input);
@@ -183,12 +191,22 @@ function saveAll() {
   fetch("/assistant/grades/bulk-update", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(edited)
-  }).then(() => {
-    alert("✅ Lưu điểm thành công");
-    location.reload();
+    body: JSON.stringify({
+      classId: "<%= classId %>", 
+      updates: edited
+    })
+  })
+  .then(res => res.json())
+  .then(res => {
+    if (res.success) {
+      alert("✅ Lưu & tính lại điểm thành công");
+      location.reload();
+    } else {
+      alert(res.message || "❌ Lỗi khi lưu điểm");
+    }
   });
 }
+
 
 /* ===== WEIGHT MODAL ===== */
 function openWeightModal() {
@@ -200,105 +218,82 @@ function closeWeightModal() {
 }
 
 function confirmSaveWeights() {
-  // 👉 HỎI XÁC NHẬN
-  const ok = confirm("Bạn có chắc muốn lưu cấu hình trọng số điểm?");
-  if (!ok) return;
-
+  if (!confirm("Bạn có chắc muốn lưu cấu hình trọng số điểm?")) return;
   saveWeights();
 }
 
 function saveWeights() {
   const inputs = document.querySelectorAll(".weight-input");
   let sum = 0;
-  const data = [];
+  const components = [];
 
   inputs.forEach(i => {
     const w = parseFloat(i.value) || 0;
     sum += w;
-    data.push({
+    components.push({
       component_id: i.dataset.id,
       weight: w
     });
   });
 
   if (Math.abs(sum - 1) > 0.001) {
-    alert(" Tổng trọng số phải bằng 1");
+    alert("Tổng trọng số phải bằng 1");
     return;
   }
 
   fetch("/assistant/grades/weights/update", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data)
+    body: JSON.stringify({
+      classId: "<%= classId %>",
+      components
+    })
   })
   .then(res => res.json())
   .then(res => {
     if (res.success) {
-      alert(" Cập nhật trọng số thành công");
+      alert(" Lưu trọng số & tính lại điểm thành công");
       closeWeightModal();
       location.reload();
     } else {
-      alert(" Cập nhật trọng số thất bại");
+      alert(res.message || "Cập nhật thất bại");
     }
-  })
-  .catch(() => {
-    alert(" Lỗi kết nối server");
   });
 }
+
 </script>
 
-
-<!-- ===== STYLE ===== -->
 <style>
 table { width:100%; border-collapse:collapse }
 th,td { border:1px solid #ccc; padding:6px }
 .center { text-align:center }
 .editable { cursor:pointer }
 .edited { background:#fff3cd }
+.readonly { background:#f8f9fa; color:#555; cursor:not-allowed }
 
-.action-bar {
-  display:flex;
-  gap:12px;
-  margin-bottom:16px;
-  align-items:center;
-}
-
+.action-bar { display:flex; gap:12px; margin-bottom:16px; align-items:center }
 .upload-form { display:flex; gap:6px }
 
 .modal-overlay {
-  position:fixed;
-  inset:0;
+  position:fixed; inset:0;
   background:rgba(0,0,0,.45);
-  display:none;
-  justify-content:center;
-  align-items:center;
-  z-index:999;
+  display:none; justify-content:center; align-items:center; z-index:999;
 }
 .modal-overlay.show { display:flex }
 
 .modal-box {
-  background:#fff;
-  padding:20px;
-  border-radius:10px;
-  width:420px;
+  background:#fff; padding:20px; border-radius:10px; width:420px;
 }
 
 .weight-input { width:70px; text-align:center }
 
 .modal-actions {
   margin-top:14px;
-  display:flex;
-  justify-content:flex-end;
-  gap:10px;
+  display:flex; justify-content:flex-end; gap:10px;
 }
-
-.btn-save { background:#007bff; color:#fff; border:none; padding:6px 14px }
-.btn-cancel { background:#6c757d; color:#fff; border:none; padding:6px 14px }
 
 .bulk-actions {
   margin-top:16px;
-  display:flex;
-  justify-content:flex-end;
-  gap:10px;
+  display:flex; justify-content:flex-end; gap:10px;
 }
 </style>
