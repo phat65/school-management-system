@@ -18,8 +18,6 @@
 .student-table tbody td:nth-child(1) {
   width: 220px;
   min-width: 200px;
-  color: #1e293b;
-
 }
 
 .student-table thead th:nth-child(9),
