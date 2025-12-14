@@ -76,6 +76,6 @@
 </div>
 
 <script>
-    window.__APP__ = window.__APP__ || {};
-    window.__APP__.currentStudentId = "<%= user.user_id || user.student_id %>";
+    window.currentStudentId = "<%= user.user_id %>"; 
 </script>
+<script type="module" src="/js/modules/student/results/main.js"></script>

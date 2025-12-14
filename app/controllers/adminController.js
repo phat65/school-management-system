@@ -1,9 +1,6 @@
-'use strict';
-
 const navigation = require('../config/navigation');
 const AssistantManagementService = require('../services/assistantManagementService');
 const LecturerManagementService = require('../services/lecturerManagementService');
-const db = require('../models')
 
 class AdminController {
     constructor() {
@@ -42,7 +39,7 @@ class AdminController {
     getStaffPage = (req, res) => {
         res.render('management/admin/staff', {
             layout: 'layouts/management',
-            pageJS: '/js/modules/admin/staff.js', 
+            pageJS: '/js/modules/admin/staff/main.js',
             pageCSS: '/css/modules/management/admin/staff.css',
             title: 'Quản lý Nhân sự',
             role: 'admin',
@@ -415,33 +412,5 @@ class AdminController {
             });
         }
     }
-
-    getDepartmentsApi = async (req, res) => {
-        try {
-            const { is_active } = req.query;
-            const where = {};
-            if (is_active !== undefined) {
-                where.is_active = is_active === 'true';
-            }
-
-            const departments = await db.Departments.findAll({
-                where,
-                attributes: ['department_id', 'department_code', 'department_name', 'is_active'],
-                order: [['department_name', 'ASC']]
-            });
-
-            return res.status(200).json({
-                success: true,
-                data: departments
-            });
-        } catch (error) {
-            console.error('Controller Error - getDepartmentsApi:', error);
-            return res.status(500).json({
-                success: false,
-                message: 'Internal server error',
-                error: error.message
-            });
-        }
-    };
 }
 module.exports = new AdminController();

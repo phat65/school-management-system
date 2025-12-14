@@ -64,7 +64,7 @@ module.exports = (sequelize, DataTypes) => {
         });
         Departments.belongsTo(models.Lecturers, {
             foreignKey: 'head_lecturer_id',
-            as: 'head',
+            as: 'head_lecturer',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });

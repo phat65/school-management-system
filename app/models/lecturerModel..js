@@ -66,7 +66,7 @@ module.exports = (sequelize, DataTypes) => {
         });
         Lecturers.hasMany(models.Departments, {
             foreignKey: 'head_lecturer_id',
-            as: 'head',
+            as: 'head_lecturer',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
