@@ -1,28 +1,84 @@
-body {
-    margin: 0;
+/* ==========================================================================
+   1. RESET & GLOBAL STYLES
+   ========================================================================== */
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+    height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: #f9f9f9;
+    background-color: #f5f7fa;
     overflow-x: hidden;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
 }
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   2. MAIN CONTENT LAYOUT (KHUNG SƯỜN CHÍNH)
+   ========================================================================== */
 
 .main-content {
-    margin-left: 250px !important;
-    width: calc(100% - 250px) !important;
-    padding: 20px;
-    box-sizing: border-box;
-    display: block;
+    /* --- BỐ CỤC FLEXBOX (Bắt buộc để Footer dính đáy) --- */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Chiều cao tối thiểu bằng màn hình */
+    
+    /* --- XỬ LÝ SIDEBAR --- */
+    margin-left: 250px; 
+    width: calc(100% - 250px);
+    transition: margin-left 0.3s ease;
+    
+    /* Không padding ở đây để Header/Footer full viền */
+    padding: 0 !important; 
     position: relative;
-    transition: all 0.3s ease;
-    flex: 1;
 }
 
+/* Xử lý khi thu nhỏ Sidebar */
 body.sidebar-collapsed .main-content {
-    margin-left: 80px !important;
-    width: calc(100% - 80px) !important;
+    margin-left: 70px !important;
+    width: calc(100% - 70px) !important;
 }
+
+/* ==========================================================================
+   3. XỬ LÝ NỘI DUNG & STICKY FOOTER (ĐÃ TỐI ƯU)
+   ========================================================================== */
+
+/* Thay vì dùng logic phức tạp *:not(...), chúng ta dùng class .page-container 
+   (Class này bọc quanh <%- body %> trong file EJS)
+*/
+.page-container {
+    /* ĐẨY FOOTER XUỐNG ĐÁY: Chiếm toàn bộ khoảng trống thừa */
+    flex: 1;
+    
+    /* TẠO KHOẢNG CÁCH (LỀ) CHO NỘI DUNG */
+    padding: 20px;
+    width: 100%;
+    
+    /* Đảm bảo nội dung con bên trong ngay ngắn */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header và Footer luôn full chiều ngang */
+header, .main-header, .main-footer {
+    width: 100% !important;
+    margin: 0 !important;
+    flex-shrink: 0; /* Không bao giờ bị co lại */
+}
+
+/* Nếu bạn muốn chắc chắn hơn nữa, thêm margin-top auto cho footer.
+   Nhưng với flex: 1 ở .page-container thì footer đã tự xuống rồi.
+*/
+.main-footer {
+    background-color: #fff; /* Đảm bảo nền trắng */
+    z-index: 10;
+}
+
+/* ==========================================================================
+   4. CÁC COMPONENT CHUNG (GIỮ NGUYÊN KHÔNG ĐỔI)
+   ========================================================================== */
 
 .btn {
     display: inline-block;
@@ -33,6 +89,7 @@ body.sidebar-collapsed .main-content {
     font-size: 0.9rem;
     border: 2px solid transparent;
     transition: all 0.3s ease;
+    cursor: pointer;
 }
 
 .btn-primary {
@@ -58,6 +115,7 @@ body.sidebar-collapsed .main-content {
     transform: translateY(-2px);
 }
 
+/* Màu sắc tiện ích */
 .icon-blue { background-color: #4A90E2; }
 .icon-red { background-color: #FF5A60; }
 .icon-green { background-color: #34D399; }
@@ -68,6 +126,7 @@ body.sidebar-collapsed .main-content {
 .text-green { color: #34D399; }
 .text-pink { color: #F472B6; }
 
+/* Style cho bảng điểm/học kỳ */
 .semester-block {
     background-color: #ffffff;
     border-radius: 12px;
@@ -131,4 +190,17 @@ body.sidebar-collapsed .main-content {
 
 .grade-list strong {
     color: #000;
+}
+
+/* Responsive cho Mobile */
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+    
+    /* Điều chỉnh padding cho mobile */
+    .page-container {
+        padding: 10px;
+    }
 }

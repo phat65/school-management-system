@@ -64,7 +64,7 @@ module.exports = (sequelize, DataTypes) => {
         });
         Departments.belongsTo(models.Lecturers, {
             foreignKey: 'head_lecturer_id',
-            as: 'head',
+            as: 'head_lecturer',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
@@ -72,12 +72,6 @@ module.exports = (sequelize, DataTypes) => {
             foreignKey: 'department_id',
             as: 'courses',
             onDelete: 'RESTRICT',
-            onUpdate: 'CASCADE'
-        });
-        Departments.hasMany(models.Announcements, {
-            foreignKey: 'department_id',
-            as: 'announcements',
-            onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
     }

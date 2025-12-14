@@ -13,11 +13,9 @@ module.exports = {
      * }], {});
     */
     const password = await bcrypt.hash('password123', 10);
-    
     const users = [];
     let userId = 1;
 
-    // Helper function để ghép Full Name
     const generateFullName = (firstName, lastName) => {
       return `${lastName} ${firstName}`.trim();
     };
@@ -30,8 +28,8 @@ module.exports = {
       password_hash: password,
       first_name: 'Admin',
       last_name: 'System',
-      full_name: 'System Admin', // Admin có thể để ngược hoặc xuôi tùy ý
-      date_of_birth: '1980-01-01', // Định dạng DATEONLY
+      full_name: 'System Admin',
+      date_of_birth: '1980-01-01',
       gender: 'male',
       phone: '0912345601',
       is_active: true,
@@ -54,7 +52,7 @@ module.exports = {
         user_id: userId++,
         ...a,
         password_hash: password,
-        full_name: generateFullName(a.first_name, a.last_name), // Thêm full_name
+        full_name: generateFullName(a.first_name, a.last_name),
         date_of_birth: '1985-05-15',
         is_active: true,
         is_deleted: false,
@@ -97,8 +95,7 @@ module.exports = {
     ];
 
     lecturerNames.forEach((l, idx) => {
-      // Xử lý email để tránh dấu cách
-      const safeEmailLast = l.last.toLowerCase().replace(/\s+/g, '.'); // Replace all spaces with dots
+      const safeEmailLast = l.last.toLowerCase().replace(/\s+/g, '.');
       
       users.push({
         user_id: userId++,
@@ -107,7 +104,7 @@ module.exports = {
         password_hash: password,
         first_name: l.first,
         last_name: l.last,
-        full_name: generateFullName(l.first, l.last), // Thêm full_name
+        full_name: generateFullName(l.first, l.last),
         date_of_birth: `197${idx % 10}-${String((idx % 12) + 1).padStart(2, '0')}-15`,
         gender: idx % 2 === 0 ? 'male' : 'female',
         phone: `091234${5610 + idx}`,
@@ -120,7 +117,7 @@ module.exports = {
 
     // --- 4. Students ---
     for (let i = 0; i < 100; i++) {
-      const year = 2021 + (i % 4); // 2021-2024
+      const year = 2021 + (i % 4);
       const firstName = `Student${i + 1}`;
       const lastName = `Nguyen`;
 
@@ -131,7 +128,7 @@ module.exports = {
         password_hash: password,
         first_name: firstName,
         last_name: lastName,
-        full_name: generateFullName(firstName, lastName), // Thêm full_name (Nguyen Student1)
+        full_name: generateFullName(firstName, lastName),
         date_of_birth: `200${i % 5}-${String((i % 12) + 1).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`,
         gender: i % 2 === 0 ? 'male' : 'female',
         phone: `098${String(1000000 + i).substring(0, 7)}`,

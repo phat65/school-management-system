@@ -107,7 +107,6 @@ class AuthController {
             if (roles.includes('assistant')) return res.redirect('/assistant');
             if (roles.includes('lecturer')) return res.redirect('/lecturer');
             if (roles.includes('student')) return res.redirect('/student');
-
             return res.redirect('/');
         } catch (error) {
             console.error('Login error:', error);
@@ -121,6 +120,7 @@ class AuthController {
             });
         }
     };
+    
 
     getLogout = async (req, res) => {
         try {
@@ -284,10 +284,14 @@ class AuthController {
             return res.status(401).json({ success: false, message: error.message || 'Token refresh failed' });
         }
     };
-
+    
+    // user change password by themself 
     putChangePassword = async (req, res) => {
         try {
-            const { oldPassword, newPassword, confirmPassword } = req.body;
+            const { oldPassword, newPassword, confirmPassword, nowEmail } = req.body;
+            if (!nowEmail) {
+                throw new Error('Please enter your email to validate.'); 
+            }
 
             if (!oldPassword || !newPassword) {
                 return res.status(400).json({ success: false, message: 'All fields are required' });
@@ -299,6 +303,7 @@ class AuthController {
 
             const result = await this.authService.changePassword({
                 userId: req.user.sub,
+                email: nowEmail,
                 oldPassword,
                 newPassword,
             });
@@ -313,5 +318,5 @@ class AuthController {
         }
     };
 }
-
+        
 module.exports = new AuthController(authService, userRepository);

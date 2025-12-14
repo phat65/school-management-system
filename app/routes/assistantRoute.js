@@ -3,7 +3,7 @@ const router = express.Router();
 const AssistantController = require('../controllers/assistantController');
 const AuthMiddleware = require('../middlewares/authMiddleware');
 const scheduleController = require('../controllers/scheduleController');
-
+const upload = require('../middlewares/uploadExcel');
 router.use(AuthMiddleware);
 
 // VIEW ROUTES
@@ -13,7 +13,7 @@ router.get('/schedule', AssistantController.getSchedule);
 router.get('/class', AssistantController.getClass);
 router.get('/lecturer', AssistantController.getLecturerPage);
 router.get('/student', AssistantController.getStudent);
-router.get('/grade', AssistantController.getGrade);
+router.get('/grade', AssistantController.getAllClassesForGrade);
 router.get('/change_password', AssistantController.getChangePassword);
 
 // API ROUTES
@@ -22,12 +22,17 @@ router.get('/change_password', AssistantController.getChangePassword);
 router.get('/api/lecturers', AssistantController.getLecturers);
 router.get('/api/lecturers/:userId', AssistantController.getLecturerById);
 
+router.get('/students/create', AssistantController.getStudentCreatePage);
+router.get('/students/:userId', AssistantController.getStudentDetailPage);
+router.get('/students/:userId/edit', AssistantController.getStudentEditPage);
+
 // Student
 router.get('/api/students', AssistantController.getStudents);
 router.get('/api/students/:userId', AssistantController.getStudentById);
 router.post('/api/students', AssistantController.createStudent);
 router.put('/api/students/:userId', AssistantController.updateStudent);
 router.delete('/api/students/:userId', AssistantController.deleteStudent);
+
 
 // Class
 router.get('/api/classes', AssistantController.getClasses);
@@ -41,5 +46,25 @@ router.delete('/api/classes/:classId/students/:studentId', AssistantController.r
 
 // Timetable
 router.get('/timetable', scheduleController.getAssistantTimetable);
+
+// UPDATE SINGLE GRADE
+router.post("/:classId/grades/edit/:enrollmentId",
+    AssistantController.updateSingleGrade
+);
+
+// Render score page
+router.get('/:classId/grades', (req, res) => {
+  AssistantController.renderGradeImportPage(req, res);
+});
+
+// Download Excel
+router.get('/:classId/students/grades/export', (req, res) => {
+  AssistantController.exportGradesTemplate(req, res);
+});
+
+// Upload Excel
+router.post('/:classId/students/grades/import', upload.single('file'), (req, res) => {
+  AssistantController.importGradesFromExcel(req, res);
+});
 
 module.exports = router;

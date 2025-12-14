@@ -20,9 +20,11 @@ class LecturerManagementRepository {
 
             if (search) {
                 whereConditions[Op.or] = [
-                    { first_name: { [Op.iLike]: `%${search}%` } },
-                    { last_name: { [Op.iLike]: `%${search}%` } },
-                    { email: { [Op.iLike]: `%${search}%` } }
+                    { first_name: { [Op.like]: `%${search}%` } },
+                    { last_name: { [Op.like]: `%${search}%` } },
+                    { full_name: { [Op.like]: `%${search}%` } },
+                    { email: { [Op.like]: `%${search}%` } },
+                    { '$Lecturer.lecturer_code$': { [Op.like]: `%${search}%` } }
                 ];
             }
 

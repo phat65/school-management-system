@@ -121,14 +121,7 @@ module.exports = (sequelize, DataTypes) => {
             as: 'schedules',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
-        });
-        Classes.hasMany(models.Announcements, {
-            foreignKey: 'class_id',
-            as: 'announcements',
-            onDelete: 'CASCADE',
-            onUpdate: 'CASCADE'
-        });
-        
+        });     
     };
     return Classes;
 };

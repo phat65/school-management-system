@@ -13,11 +13,11 @@ module.exports = {
      * }], {});
     */
     await queryInterface.bulkInsert('Assistants', [
-      { user_id: 2, assistant_code: 'AST001', department_id: 1, position: 'Trưởng phòng đào tạo', office_room: 'A101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() },
-      { user_id: 3, assistant_code: 'AST002', department_id: 2, position: 'Chuyên viên', office_room: 'B101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() },
-      { user_id: 4, assistant_code: 'AST003', department_id: 3, position: 'Chuyên viên', office_room: 'C101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() },
-      { user_id: 5, assistant_code: 'AST004', department_id: 4, position: 'Chuyên viên', office_room: 'D101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() },
-      { user_id: 6, assistant_code: 'AST005', department_id: 5, position: 'Chuyên viên', office_room: 'E101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() }
+      { user_id: 2, assistant_code: 'AST001', department_id: 1, office_room: 'A101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() },
+      { user_id: 3, assistant_code: 'AST002', department_id: 2, office_room: 'B101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() },
+      { user_id: 4, assistant_code: 'AST003', department_id: 3, office_room: 'C101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() },
+      { user_id: 5, assistant_code: 'AST004', department_id: 4, office_room: 'D101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() },
+      { user_id: 6, assistant_code: 'AST005', department_id: 5, office_room: 'E101', office_hours: 'T2-T6: 8h-17h', is_active: true, created_at: new Date(), updated_at: new Date() }
     ], {});
   },
 

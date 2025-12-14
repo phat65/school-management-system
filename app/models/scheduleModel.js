@@ -68,8 +68,8 @@ module.exports = (sequelize, DataTypes) => {
             comment: 'Array of deleted dates in YYYY-MM-DD format for recurring schedules'
         },
         lecturer_id: {
-        type: DataTypes.INTEGER,
-        allowNull: true, 
+            type: DataTypes.INTEGER,
+            allowNull: true, 
         },
 
     }, {
@@ -114,7 +114,9 @@ module.exports = (sequelize, DataTypes) => {
         });
         Schedules.belongsTo(models.Lecturers, {
             foreignKey: 'lecturer_id',
-            as: 'schedule_lecturer', // Đặt alias khác đi một chút để tránh nhầm với lecturer của class
+            as: 'schedule_lecturer',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
         });
     }
     return Schedules;

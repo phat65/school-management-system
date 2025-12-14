@@ -1,0 +1,141 @@
+/* ====== Palette & base ====== */
+:root {
+  --bg: #f6f8fc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e6e9f2;
+  --shadow: 0 4px 12px rgba(2, 6, 23, .04);
+  --primary: #4A90E2;
+  --primary-soft: #e9f2ff;
+  --primary-strong: #1d4ed8;
+  --radius: 12px;
+}
+
+/* WRAPPER FIX LỖI HEADER */
+#student-detail-page, 
+.assistant-student-page {
+  /* Đẩy xuống 30px */
+  margin-top: 30px;
+  
+  /* Padding chuẩn */
+  padding: 0 30px 40px 30px;
+  
+  background: var(--bg);
+  color: var(--text);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: calc(100vh - 80px);
+}
+
+/* Title */
+.page-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 24px;
+  color: #1a1a1a;
+}
+
+/* Container */
+.student-index-container {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0; /* Padding 0 vì content bên trong tự căn */
+  max-width: 850px;
+  overflow: hidden;
+  margin: 0;
+}
+
+/* Detail Card Content */
+.detail-card {
+  padding: 24px 30px;
+  background: #fff;
+}
+
+.detail-card .loading {
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+  padding: 30px;
+}
+
+/* Key-value rows */
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  width: 40%;
+}
+
+.detail-value {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  width: 60%;
+  text-align: right;
+  word-break: break-word; /* Xuống dòng nếu nội dung quá dài */
+}
+
+/* Actions Footer */
+.detail-actions {
+  padding: 20px 30px;
+  background: #f8f9fc;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 700;
+  text-decoration: none;
+  transition: .15s;
+  font-size: 14px;
+  border: 1px solid transparent;
+}
+
+.back-btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  #student-detail-page {
+    padding: 0 16px 30px 16px;
+  }
+  .detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .detail-label, .detail-value {
+    width: 100%;
+    text-align: left;
+  }
+  .detail-value {
+    padding-left: 0;
+    color: #1a1a1a;
+    font-weight: 600;
+  }
+}

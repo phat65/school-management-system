@@ -14,6 +14,8 @@ class ScheduleController {
     const assistantDeptId = (req.user && req.user.Assistant) ? req.user.Assistant.department_id : null;
     res.render('management/assistant/timetable', {
       layout: 'layouts/management',
+      pageJS: '/js/modules/common/timetable.js', 
+      pageCSS: '/css/modules/management/common/_timetable.css',
       title: 'Timetable Management - Assistant',
       role: 'assistant',
       navItems: navigation.assistant,
@@ -42,6 +44,8 @@ class ScheduleController {
 
         res.render('management/lecturer/timetable', {
             layout: 'layouts/management',
+            pageJS: '/js/modules/common/timetable.js', 
+            pageCSS: '/css/modules/management/common/_timetable.css',
             title: 'My Timetable - Lecturer',
             role: 'lecturer',
             navItems: navigation.lecturer,
@@ -58,6 +62,8 @@ class ScheduleController {
   getStudentTimetable = (req, res) => {
     res.render('management/student/timetable', {
       layout: 'layouts/management',
+      pageJS: '/js/modules/common/timetable.js', 
+      pageCSS: '/css/modules/management/common/_timetable.css',
       title: 'My Timetable - Student',
       role: 'student',
       navItems: navigation.student

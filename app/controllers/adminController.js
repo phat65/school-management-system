@@ -1,5 +1,3 @@
-'use strict';
-
 const navigation = require('../config/navigation');
 const AssistantManagementService = require('../services/assistantManagementService');
 const LecturerManagementService = require('../services/lecturerManagementService');
@@ -10,7 +8,7 @@ class AdminController {
         this.lecturerService = LecturerManagementService;
     }
 
-    index(req, res) {
+    index = (req, res) => {
         const adminId = req.user ? req.user.user_id : req.params.userId;
         
         res.render('management/admin/index', {
@@ -28,7 +26,7 @@ class AdminController {
         });
     }
 
-    getDepartment(req, res) {
+    getDepartment = (req, res) => {
         res.render('management/admin/department', {
             layout: 'layouts/management',
             title: 'Manage Department',
@@ -38,29 +36,23 @@ class AdminController {
         });
     }
 
-    getAssistant(req, res) {
-        res.render('management/admin/assistant', {
+    getStaffPage = (req, res) => {
+        res.render('management/admin/staff', {
             layout: 'layouts/management',
-            title: 'Assistant Manage',
+            pageJS: '/js/modules/admin/staff/main.js',
+            pageCSS: '/css/modules/management/admin/staff.css',
+            title: 'Quản lý Nhân sự',
             role: 'admin',
             navItems: navigation.admin,
-            user: req.user
+            user: req.user,       
         });
     }
 
-    getLecturerPage(req, res) {
-        res.render('management/admin/lecturer', {
-            layout: 'layouts/management',
-            title: 'Lecturer Manage',
-            role: 'admin',
-            navItems: navigation.admin,
-            user: req.user
-        });
-    }
-
-    getChangePassword(req, res) {
+    getChangePassword = (req, res) => {
         res.render('components/change_password', {
             layout: 'layouts/management',
+            pageJS: '/js/components/change_password.js',
+            pageCSS: '/css/modules/auth/change_password.css',
             title: 'Change Password',
             role: 'admin',
             navItems: navigation.admin,
@@ -68,18 +60,17 @@ class AdminController {
         });
     }
 
-    async getAssistants(req, res) {
+    getAssistants = async (req, res) => {
         try {
             const { page, limit, department_id, is_active, search } = req.query;
             const options = {
                 page: parseInt(page) || 1,
-                limit: parseInt(limit) || 20,
+                limit: parseInt(limit) || 10,
                 search: search || null,
                 department_id: department_id ? parseInt(department_id) : null,
                 is_active: is_active !== undefined ? is_active === 'true' : null
             };
             
-            // Call service via 'this'
             const result = await this.assistantService.getAllAssistants(options);
             return res.status(200).json(result);
         } catch (error) {
@@ -92,7 +83,7 @@ class AdminController {
         }
     }
 
-    async getAssistantById(req, res) {
+    getAssistantById = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
 
@@ -123,7 +114,7 @@ class AdminController {
         }
     }
 
-    async createAssistant(req, res) {
+    createAssistant = async (req, res) => {
         try {
             const { userData, assistantData } = req.body;
 
@@ -156,7 +147,7 @@ class AdminController {
         }
     }
 
-    async updateAssistant(req, res) {
+    updateAssistant = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
 
@@ -209,7 +200,7 @@ class AdminController {
         }
     }
 
-    async deleteAssistant(req, res) {
+    deleteAssistant = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
 
@@ -240,12 +231,12 @@ class AdminController {
         }
     }
 
-    async getLecturers(req, res) {
+    getLecturers = async (req, res) => {
         try {
             const { page, limit, search, department_id, is_active, academic_rank } = req.query;
             const options = {
                 page: parseInt(page) || 1,
-                limit: parseInt(limit) || 20,
+                limit: parseInt(limit) || 10,
                 search: search || null,
                 department_id: department_id ? parseInt(department_id) : null,
                 is_active: is_active !== undefined ? is_active === 'true' : null,
@@ -264,7 +255,7 @@ class AdminController {
         }
     }
 
-    async getLecturerById(req, res) {
+    getLecturerById = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
 
@@ -295,7 +286,7 @@ class AdminController {
         }
     }
 
-    async createLecturer(req, res) {
+    createLecturer = async (req, res) => {
         try {
             const { userData, lecturerData } = req.body;
 
@@ -328,7 +319,7 @@ class AdminController {
         }
     }
 
-    async updateLecturer(req, res) {
+    updateLecturer = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
 
@@ -383,7 +374,7 @@ class AdminController {
         }
     }
 
-    async deleteLecturer(req, res) {
+    deleteLecturer = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
 

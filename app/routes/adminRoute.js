@@ -2,19 +2,19 @@ const express = require('express');
 const router = express.Router();
 const AdminController = require('../controllers/adminController');
 const AuthMiddleware = require('../middlewares/authMiddleware');
+const DepartmentRouter = require('./departmentRoute'); 
 
 router.use(AuthMiddleware);
 
-// VIEW ROUTES
+// --- VIEW  ---
 router.get('/', AdminController.index);
 router.get('/home', AdminController.index);
-router.get('/department', AdminController.getDepartment);
-router.get('/assistant', AdminController.getAssistant);
-router.get('/lecturer', AdminController.getLecturerPage);
+router.get('/staff', AdminController.getStaffPage);
 router.get('/change_password', AdminController.getChangePassword);
 
-// API ROUTES 
+router.use('/', DepartmentRouter); 
 
+// --- API ROUTES---
 // Assistant
 router.get('/api/assistants', AdminController.getAssistants);
 router.get('/api/assistants/:userId', AdminController.getAssistantById);

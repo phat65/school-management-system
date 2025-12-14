@@ -7,7 +7,7 @@ class LecturerController {
     this.classService = ClassService;
   }
 
-  index(req, res) {
+  index = (req, res) => {
     const lectureId = req.user ? req.user.user_id : null; 
 
     res.render('management/lecturer/index', {
@@ -26,7 +26,7 @@ class LecturerController {
     });
   }
 
-  getClass(req, res) {
+  getClass = (req, res) => {
     res.render('management/lecturer/classes', {
       layout: 'layouts/management',
       title: 'Class Manage',
@@ -36,7 +36,7 @@ class LecturerController {
     });
   }
 
-  getAttendance(req, res) {
+  getAttendance = (req, res) => {
     res.render('management/lecturer/attendance', {
       layout: 'layouts/management',
       title: 'Attendance Manage',
@@ -46,9 +46,11 @@ class LecturerController {
     });
   }
 
-  getSchedule(req, res) {
+  getSchedule = (req, res) => {
     res.render('management/lecturer/timetable', {
       layout: 'layouts/management',
+      pageJS: '/js/modules/common/timetable.js', 
+      pageCSS: '/css/modules/management/common/_timetable.css',
       title: 'Schedule Manage',
       role: 'lecturer',
       navItems: navigation.lecturer,
@@ -57,15 +59,16 @@ class LecturerController {
   }
 
   getChangePassword(req, res) {
-    res.render('components/change_password', {
-      layout: 'layouts/management',
-      title: 'Change Password',
-      role: 'lecturer',
-      navItems: navigation.lecturer,
-      user: req.user
-    });
-  }
-
+        res.render('components/change_password', {
+            layout: 'layouts/management',
+            title: 'Change Password',
+            pageJS: '/js/components/change_password.js',
+            pageCSS: '/css/modules/auth/change_password.css',
+            role: 'lecturer',
+            navItems: navigation.lecturer,
+            user: req.user
+        });
+    }
   async getLecturerClasses(req, res) {
     try {
       const lecturerId = req.user?.user_id;
@@ -85,6 +88,7 @@ class LecturerController {
         class_status: class_status || null
       };
 
+      // 'this' now correctly refers to the class instance
       const result = await this.classService.getClassesByLecturer(
         lecturerId,
         options
@@ -101,7 +105,7 @@ class LecturerController {
     }
   }
 
-  async getLecturerClassStudents(req, res) {
+  getLecturerClassStudents = async (req, res) => {
     try {
       const classId = parseInt(req.params.classId);
       const lecturerId = req.user?.user_id;
@@ -137,7 +141,6 @@ class LecturerController {
           message: error.message
         });
       }
-
       return res.status(500).json({
         success: false,
         message: 'Internal server error',
