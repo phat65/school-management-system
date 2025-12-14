@@ -35,15 +35,16 @@ async function loadData(type) {
         const currentPage = response.current_page || 1;
 
         // Update UI
-        document.getElementById(`total${type === 'lecturer' ? 'Lecturers' : 'Assistants'}`).innerText = total;
-        
+        const totalEl = document.getElementById(`total${type === 'lecturer' ? 'Lecturers' : 'Assistants'}`);
+        if (totalEl) totalEl.innerText = total;
+
         const tbody = document.getElementById(tableBodyId);
         if (type === 'lecturer') tbody.innerHTML = StaffUI.renderLecturersTable(data);
         else tbody.innerHTML = StaffUI.renderAssistantsTable(data);
 
         // Pagination
         const pagDiv = document.getElementById(`pagination-${type}`);
-        if(pagDiv) pagDiv.innerHTML = StaffUI.renderPagination(totalPages, currentPage, type);
+        if (pagDiv) pagDiv.innerHTML = StaffUI.renderPagination(totalPages, currentPage, type);
 
     } catch (e) {
         console.error(e);
@@ -54,7 +55,7 @@ async function loadData(type) {
 async function loadDepartments() {
     const depts = await StaffService.getDepartments(true); // Load active departments
     const optionsHtml = StaffUI.renderDepartmentOptions(depts);
-    
+
     ['lec_department_id', 'asst_department_id'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = optionsHtml;
@@ -67,6 +68,9 @@ function openModal(type, mode, id = null) {
     const dropdown = document.getElementById('addDropdown');
     if (dropdown) dropdown.style.display = 'none';
 
+    // Ensure corresponding tab is highlighted (optional UX)
+    setActiveTab(type);
+
     // Prepare UI
     const modal = document.getElementById(`${type}Modal`);
     const form = document.getElementById(`${type}Form`);
@@ -75,7 +79,7 @@ function openModal(type, mode, id = null) {
     form.reset();
     form.dataset.mode = mode;
     form.dataset.id = id || '';
-    
+
     const prefix = type === 'lecturer' ? 'lec_' : 'asst_';
     const titleEl = document.getElementById(`${prefix}modalTitle`);
     const usernameInput = document.getElementById(`${prefix}username`);
@@ -90,16 +94,16 @@ function openModal(type, mode, id = null) {
         }
         if (passwordReq) passwordReq.style.display = 'none';
         passwordInput.removeAttribute('required');
-        
+
         // Fetch Detail and Fill Form
         (async () => {
             try {
-                const res = type === 'lecturer' 
-                    ? await StaffService.getLecturerById(id) 
+                const res = type === 'lecturer'
+                    ? await StaffService.getLecturerById(id)
                     : await StaffService.getAssistantById(id);
-                
+
                 if (res.success || res.data) {
-                     StaffUI.fillForm(type, res.data || res);
+                    StaffUI.fillForm(type, res.data || res);
                 }
             } catch (e) {
                 alert('Lỗi tải dữ liệu: ' + e.message);
@@ -115,13 +119,17 @@ function openModal(type, mode, id = null) {
         }
         if (passwordReq) passwordReq.style.display = 'inline';
         passwordInput.setAttribute('required', 'required');
+
+        // load fresh departments for add modal
+        loadDepartments();
     }
 
     modal.style.display = 'flex';
 }
 
 function closeModal(type) {
-    document.getElementById(`${type}Modal`).style.display = 'none';
+    const m = document.getElementById(`${type}Modal`);
+    if (m) m.style.display = 'none';
 }
 
 // --- SUBMIT LOGIC ---
@@ -142,17 +150,17 @@ async function handleFormSubmit(e, type) {
         date_of_birth: formData.get('date_of_birth'),
         is_active: formData.get('is_active') === 'true'
     };
-    
+
     // Handle password
     const pwd = formData.get('password');
     if (pwd && pwd.trim()) userData.password = pwd.trim();
     else if (mode === 'add') {
-        alert('Mật khẩu là bắt buộc'); 
+        alert('Mật khẩu là bắt buộc');
         return;
     }
 
     let payload = { userData };
-    
+
     if (type === 'lecturer') {
         payload.lecturerData = {
             lecturer_code: formData.get('lecturer_code'),
@@ -181,11 +189,11 @@ async function handleFormSubmit(e, type) {
     try {
         let res;
         if (mode === 'add') {
-             res = type === 'lecturer' 
+            res = type === 'lecturer'
                 ? await StaffService.createLecturer(payload)
                 : await StaffService.createAssistant(payload);
         } else {
-             res = type === 'lecturer' 
+            res = type === 'lecturer'
                 ? await StaffService.updateLecturer(id, payload)
                 : await StaffService.updateAssistant(id, payload);
         }
@@ -202,21 +210,29 @@ async function handleFormSubmit(e, type) {
     }
 }
 
+// --- UTILS: tab highlighting helper ---
+function setActiveTab(type) {
+    state.activeTab = type;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const btnId = type === 'lecturer' ? 'lecturerTab' : 'assistantTab';
+    const btn = document.getElementById(btnId);
+    if (btn) btn.classList.add('active');
+
+    const lecPane = document.getElementById('tab-lecturer');
+    const asstPane = document.getElementById('tab-assistant');
+    if (lecPane) lecPane.style.display = type === 'lecturer' ? 'block' : 'none';
+    if (asstPane) asstPane.style.display = type === 'assistant' ? 'block' : 'none';
+}
+
 // --- PUBLIC API (Exposed to Window for EJS onclick) ---
 const PublicAPI = {
     toggleDropdown: (e) => {
-        if(e) e.stopPropagation();
+        if (e) e.stopPropagation();
         const dd = document.getElementById('addDropdown');
-        if(dd) dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
+        if (dd) dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
     },
     switchTab: (type) => {
-        state.activeTab = type;
-        // Logic toggle tab CSS class
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById('tab-lecturer').style.display = type === 'lecturer' ? 'block' : 'none';
-        document.getElementById('tab-assistant').style.display = type === 'assistant' ? 'block' : 'none';
-        
-        // Load data if needed (optional optimization: check if loaded)
+        setActiveTab(type);
         loadData(type);
     },
     performSearch: () => {
@@ -230,10 +246,10 @@ const PublicAPI = {
     deleteItem: async (type, id) => {
         if (!confirm('Bạn có chắc chắn muốn xóa?')) return;
         try {
-            const res = type === 'lecturer' 
+            const res = type === 'lecturer'
                 ? await StaffService.deleteLecturer(id)
                 : await StaffService.deleteAssistant(id);
-            
+
             if (res.success || res.message === 'Deleted successfully') {
                 alert('Đã xóa thành công');
                 loadData(type);
@@ -271,9 +287,9 @@ function setupEventListeners() {
 
     // Global Search Enter Key
     const searchInput = document.getElementById('globalSearch');
-    if(searchInput) {
+    if (searchInput) {
         searchInput.addEventListener('keypress', (e) => {
-            if(e.key === 'Enter') PublicAPI.performSearch();
+            if (e.key === 'Enter') PublicAPI.performSearch();
         });
     }
 
@@ -284,7 +300,7 @@ function setupEventListeners() {
         }
         if (!e.target.closest('.dropdown-toggle') && !e.target.closest('.dropdown-menu')) {
             const dd = document.getElementById('addDropdown');
-            if(dd) dd.style.display = 'none';
+            if (dd) dd.style.display = 'none';
         }
     });
 }

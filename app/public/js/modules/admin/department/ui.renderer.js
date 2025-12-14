@@ -82,10 +82,15 @@ export const DepartmentUI = {
 
     renderLecturerOptions: (lecturers) => {
         let html = '<option value="">-- Chọn trưởng khoa --</option>';
-        if (lecturers && lecturers.length > 0) {
-            html += lecturers.map(lec => 
-                `<option value="${lec.user_id}">${escapeHtml(lec.full_name || lec.name)}</option>`
-            ).join('');
+        if (Array.isArray(lecturers) && lecturers.length) {
+            html += lecturers.map(l => {
+                const value = l.user_id ?? l.id ?? '';
+                const code = l.lecturer_code || l.lecturer?.lecturer_code || '';
+                const name = l.full_name || l.name || '';
+                // Nếu có cả code và tên, hiển thị "CODE - Tên", nếu thiếu thì hiển thị phần có sẵn
+                const label = code && name ? `${code} - ${name}` : (code || name || '');
+                return `<option value="${escapeHtml(String(value))}" data-lecturer-code="${escapeHtml(String(code))}" data-lecturer-name="${escapeHtml(String(name))}">${escapeHtml(String(label))}</option>`;
+            }).join('');
         }
         return html;
     },

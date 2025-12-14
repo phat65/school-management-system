@@ -48,10 +48,10 @@
 </div>
 
 <div class="staff-tabs mt-20">
-    <button class="tab-btn active" onclick="window.staffManager.switchTab('lecturer')" type="button">
+    <button id="lecturerTab" class="tab-btn active" onclick="window.staffManager.switchTab('lecturer')" type="button">
         Giảng viên (<span id="totalLecturers">0</span>)
     </button>
-    <button class="tab-btn" onclick="window.staffManager.switchTab('assistant')" type="button">
+    <button id="assistantTab" class="tab-btn" onclick="window.staffManager.switchTab('assistant')" type="button">
         Trợ lý khoa (<span id="totalAssistants">0</span>)
     </button>
 </div>
@@ -73,7 +73,6 @@
                             <th>Học hàm</th>
                             <th>Bằng cấp</th>
                             <th>Phòng làm việc</th>
-                            <th>Giờ làm việc</th>
                             <th>Trạng thái</th>
                             <th class="text-center">Hành động</th>
                         </tr>
@@ -102,7 +101,6 @@
                             <th>Học hàm</th>
                             <th>Bằng cấp</th>
                             <th>Phòng làm việc</th>
-                            <th>Giờ làm việc</th>
                             <th>Trạng thái</th>
                             <th class="text-center">Hành động</th>
                         </tr>

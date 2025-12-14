@@ -18,7 +18,6 @@ export const StaffUI = {
                     <td>${escapeHtml(l.academic_rank) || '-'}</td>
                     <td>${escapeHtml(l.degree) || '-'}</td>
                     <td>${escapeHtml(l.office_room) || '-'}</td>
-                    <td>${escapeHtml(l.office_hours) || '-'}</td>
                     <td>${getStatusBadge(l.is_active)}</td>
                     <td class="text-center">
                         <div class="action-buttons">
@@ -51,7 +50,6 @@ export const StaffUI = {
                     <td>${escapeHtml(a.academic_rank) || '-'}</td>
                     <td>${escapeHtml(a.degree) || '-'}</td>
                     <td>${escapeHtml(a.office_room) || '-'}</td>
-                    <td>${escapeHtml(a.office_hours) || '-'}</td>
                     <td>${getStatusBadge(a.is_active)}</td>
                     <td class="text-center">
                         <div class="action-buttons">

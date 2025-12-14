@@ -11,7 +11,8 @@ const state = {
     deleteCallback: null
 };
 
-// === DATA LOADING ===
+/* -------------------- Data Loading -------------------- */
+
 async function loadDepartments() {
     Utils.showLoading('departmentTableBody');
     try {
@@ -21,21 +22,23 @@ async function loadDepartments() {
             search: document.getElementById('departmentSearch')?.value.trim() || '',
             is_active: document.getElementById('departmentStatusFilter')?.value || ''
         };
-        // Clean empty params
         if (params.is_active === '') delete params.is_active;
 
         const res = await DepartmentService.getDepartments(params);
 
-        if (res.success !== false && res.data) {
+        if (res && res.data) {
             document.getElementById('totalDepartments').textContent = res.total || 0;
             document.getElementById('departmentTableBody').innerHTML = DepartmentUI.renderDepartmentsTable(res.data);
             document.getElementById('pagination-department').innerHTML = DepartmentUI.renderPagination('department', res.total_pages, res.current_page);
+
+            // Highlight selected row if any
+            markSelectedDepartmentRow();
         } else {
             document.getElementById('departmentTableBody').innerHTML = '<tr><td colspan="10" class="text-center">Không có dữ liệu</td></tr>';
         }
-    } catch (error) {
-        console.error(error);
-        Utils.showError('departmentTableBody', error.message);
+    } catch (err) {
+        console.error('loadDepartments error', err);
+        Utils.showError('departmentTableBody', err.message);
     }
 }
 
@@ -56,36 +59,49 @@ async function loadMajors() {
 
         const res = await DepartmentService.getMajors(params);
 
-        if (res.success !== false && res.data) {
+        if (res && res.data) {
             document.getElementById('totalMajors').textContent = res.total || 0;
             document.getElementById('majorTableBody').innerHTML = DepartmentUI.renderMajorsTable(res.data);
             document.getElementById('pagination-major').innerHTML = DepartmentUI.renderPagination('major', res.total_pages, res.current_page);
         } else {
             document.getElementById('majorTableBody').innerHTML = '<tr><td colspan="8" class="text-center">Không có dữ liệu</td></tr>';
         }
-    } catch (error) {
-        console.error(error);
-        Utils.showError('majorTableBody', error.message, 8);
+    } catch (err) {
+        console.error('loadMajors error', err);
+        Utils.showError('majorTableBody', err.message, 8);
     }
 }
 
-// === TABS & SELECTION ===
+/* -------------------- Selection & Tabs -------------------- */
+
+function markSelectedDepartmentRow() {
+    document.querySelectorAll('.department-row.selected').forEach(r => r.classList.remove('selected'));
+    if (!state.selectedDepartmentId) return;
+    const el = document.getElementById(`dept-row-${state.selectedDepartmentId}`);
+    if (el) el.classList.add('selected');
+}
+
 function selectDepartment(deptId, deptName) {
     state.selectedDepartmentId = deptId;
     state.selectedDepartmentName = deptName;
     state.major.page = 1;
 
-    document.getElementById('selectedDepartmentName').textContent = deptName;
-    
-    // Toggle UI
+    const selNameEl = document.getElementById('selectedDepartmentName');
+    if (selNameEl) selNameEl.textContent = deptName;
+
+    // Show major tab and mark active tab button
     document.getElementById('majorTab').style.display = 'block';
-    
     document.getElementById('departmentTab').classList.remove('active');
     document.getElementById('majorTab').classList.add('active');
-    
+
+    // Switch panes
     document.getElementById('tab-department').style.display = 'none';
     document.getElementById('tab-major').style.display = 'block';
 
+    // Highlight the chosen department row
+    markSelectedDepartmentRow();
+
+    // Load majors for this department
     loadMajors();
 }
 
@@ -93,22 +109,29 @@ function backToDepartments() {
     state.selectedDepartmentId = null;
     state.selectedDepartmentName = null;
 
+    // Hide major tab and restore department tab active
     document.getElementById('majorTab').style.display = 'none';
-    
     document.getElementById('majorTab').classList.remove('active');
     document.getElementById('departmentTab').classList.add('active');
-    
+
+    // Switch panes
     document.getElementById('tab-department').style.display = 'block';
     document.getElementById('tab-major').style.display = 'none';
-    
-    document.getElementById('majorTableBody').innerHTML = '<tr><td colspan="8" class="text-center">Chọn khoa để xem chuyên ngành</td></tr>';
+
+    // Reset major table
+    const majorBody = document.getElementById('majorTableBody');
+    if (majorBody) majorBody.innerHTML = '<tr><td colspan="8" class="text-center">Chọn khoa để xem chuyên ngành</td></tr>';
+
+    // Remove highlight
+    document.querySelectorAll('.department-row.selected').forEach(r => r.classList.remove('selected'));
 }
 
 function switchToDepartmentTab() {
     if (state.selectedDepartmentId) backToDepartments();
 }
 
-// === MODALS ===
+/* -------------------- Modals & CRUD -------------------- */
+
 async function openModal(type, mode, data = null) {
     const modal = document.getElementById(`${type}Modal`);
     const form = document.getElementById(`${type}Form`);
@@ -121,10 +144,23 @@ async function openModal(type, mode, data = null) {
 
     if (type === 'department') {
         title.textContent = mode === 'edit' ? 'Cập nhật Khoa' : 'Thêm Khoa';
-        // Load lecturer dropdown
-        const lecRes = await DepartmentService.getLecturersForSelect();
-        if(lecRes.data) {
-            document.getElementById('head_lecturer_id').innerHTML = DepartmentUI.renderLecturerOptions(lecRes.data);
+        // Load lecturers for select (DepartmentService.getLecturersForSelect returns array or paged shape)
+        try {
+            const raw = await DepartmentService.getLecturersForSelect();
+            // Normalize into { user_id, lecturer_code, full_name }
+            const lecturers = (Array.isArray(raw) ? raw : (raw.data || raw || [])).map(item => {
+                const user_id = item.user_id ?? item.id ?? item.user?.user_id ?? item.user?.id ?? item.lecturer?.user_id ?? item.lecturer?.userId;
+                const lecturer_code = item.lecturer_code ?? item.lecturer?.lecturer_code ?? item.lecturer?.code ?? item.code ?? item.user?.lecturer_code ?? item.user?.code ?? '';
+                const full_name = item.full_name ?? item.name ?? (item.user ? `${item.user?.first_name || ''} ${item.user?.last_name || ''}`.trim() : '') ?? '';
+                return { user_id, lecturer_code, full_name };
+            });
+
+            const selectEl = document.getElementById('head_lecturer_id');
+            if (selectEl) selectEl.innerHTML = DepartmentUI.renderLecturerOptions(lecturers);
+        } catch (err) {
+            console.error('Error loading lecturers for select', err);
+            const selectEl = document.getElementById('head_lecturer_id');
+            if (selectEl) selectEl.innerHTML = '<option value="">-- Chọn trưởng khoa --</option>';
         }
     } else {
         title.textContent = mode === 'edit' ? 'Cập nhật Chuyên ngành' : 'Thêm Chuyên ngành';
@@ -144,23 +180,27 @@ function closeModal(type) {
     state.deleteCallback = null;
 }
 
-// === EDIT / DELETE HANDLERS ===
 async function editDepartment(deptId) {
     try {
         const res = await DepartmentService.getDepartmentById(deptId);
-        if (res.success && res.data) {
+        if (res && res.data) {
             openModal('department', 'edit', res.data);
+        } else if (res && res.department_id) {
+            openModal('department', 'edit', res);
         }
-    } catch (e) { alert('Lỗi tải dữ liệu: ' + e.message); }
+    } catch (e) {
+        alert('Lỗi tải dữ liệu: ' + e.message);
+    }
 }
 
 async function editMajor(majorId) {
     try {
         const res = await DepartmentService.getMajorById(majorId);
-        if (res.success && res.data) {
-            openModal('major', 'edit', res.data);
-        }
-    } catch (e) { alert('Lỗi tải dữ liệu: ' + e.message); }
+        if (res && res.data) openModal('major', 'edit', res.data);
+        else if (res && res.major_id) openModal('major', 'edit', res);
+    } catch (e) {
+        alert('Lỗi tải dữ liệu: ' + e.message);
+    }
 }
 
 function showConfirm(message, callback) {
@@ -173,14 +213,16 @@ function deleteDepartment(deptId) {
     showConfirm('Bạn có chắc chắn muốn xóa khoa này?', async () => {
         try {
             const res = await DepartmentService.deleteDepartment(deptId);
-            if (res.success) {
+            if (res && res.success) {
                 alert('Đã xóa thành công');
                 loadDepartments();
                 if (state.selectedDepartmentId === deptId) backToDepartments();
             } else {
-                alert(res.message || 'Lỗi khi xóa');
+                alert(res?.message || 'Lỗi khi xóa');
             }
-        } catch (e) { alert('Lỗi mạng: ' + e.message); }
+        } catch (e) {
+            alert('Lỗi mạng: ' + e.message);
+        }
         closeModal('confirm');
     });
 }
@@ -189,29 +231,29 @@ function deleteMajor(majorId) {
     showConfirm('Bạn có chắc chắn muốn xóa chuyên ngành này?', async () => {
         try {
             const res = await DepartmentService.deleteMajor(majorId);
-            if (res.success) {
+            if (res && res.success) {
                 alert('Đã xóa thành công');
                 loadMajors();
             } else {
-                alert(res.message || 'Lỗi khi xóa');
+                alert(res?.message || 'Lỗi khi xóa');
             }
-        } catch (e) { alert('Lỗi mạng: ' + e.message); }
+        } catch (e) {
+            alert('Lỗi mạng: ' + e.message);
+        }
         closeModal('confirm');
     });
 }
 
-// === FORM SUBMIT ===
 async function handleFormSubmit(e, type) {
     e.preventDefault();
     const form = e.target;
     const btn = form.querySelector('.btn-save');
-    const oldText = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Xử lý...';
-    btn.disabled = true;
+    const oldText = btn?.innerHTML;
+    if (btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Xử lý...'; btn.disabled = true; }
 
     try {
         const formData = new FormData(form);
-        let body;
+        let body = null;
 
         if (type === 'department') {
             body = {
@@ -239,7 +281,7 @@ async function handleFormSubmit(e, type) {
 
         let res;
         if (state.editingId) {
-            res = type === 'department' 
+            res = type === 'department'
                 ? await DepartmentService.updateDepartment(state.editingId, body)
                 : await DepartmentService.updateMajor(state.editingId, body);
         } else {
@@ -248,23 +290,61 @@ async function handleFormSubmit(e, type) {
                 : await DepartmentService.createMajor(body);
         }
 
-        if (res.success) {
+        if (res && res.success) {
             alert('Thành công!');
             closeModal(type);
-            if (type === 'department') loadDepartments();
-            else loadMajors();
+            if (type === 'department') loadDepartments(); else loadMajors();
         } else {
-            alert(res.message || 'Lỗi xử lý');
+            alert(res?.message || 'Có lỗi xảy ra');
         }
-    } catch (e) {
-        alert('Lỗi: ' + e.message);
+    } catch (err) {
+        alert('Lỗi: ' + (err.message || err));
     } finally {
-        btn.innerHTML = oldText;
-        btn.disabled = false;
+        if (btn) { btn.innerHTML = oldText; btn.disabled = false; }
     }
 }
 
-// === PUBLIC API (Export to window) ===
+/* -------------------- Event wiring -------------------- */
+
+function setupEventListeners() {
+    document.getElementById('addDepartmentBtn')?.addEventListener('click', () => openModal('department', 'add'));
+    document.getElementById('searchDepartmentBtn')?.addEventListener('click', () => { state.department.page = 1; loadDepartments(); });
+    document.getElementById('departmentSearch')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') { state.department.page = 1; loadDepartments(); } });
+    document.getElementById('departmentStatusFilter')?.addEventListener('change', () => { state.department.page = 1; loadDepartments(); });
+
+    document.getElementById('departmentTab')?.addEventListener('click', switchToDepartmentTab);
+    document.getElementById('backToDepartmentBtn')?.addEventListener('click', backToDepartments);
+
+    document.getElementById('addMajorBtn')?.addEventListener('click', () => openModal('major', 'add'));
+    document.getElementById('majorStatusFilter')?.addEventListener('change', () => { if (state.selectedDepartmentId) { state.major.page = 1; loadMajors(); } });
+    document.getElementById('majorDegreeFilter')?.addEventListener('change', () => { if (state.selectedDepartmentId) { state.major.page = 1; loadMajors(); } });
+
+    document.getElementById('departmentForm')?.addEventListener('submit', (e) => handleFormSubmit(e, 'department'));
+    document.getElementById('majorForm')?.addEventListener('submit', (e) => handleFormSubmit(e, 'major'));
+
+    // Close modals when clicking overlay
+    window.addEventListener('click', (e) => {
+        if (e.target.classList?.contains('modal-overlay')) {
+            const id = e.target.id.replace('Modal', '');
+            if (id === 'confirm') closeModal('confirm'); else closeModal(id);
+        }
+    });
+
+    // Buttons that use data-modal attribute
+    document.querySelectorAll('.close-modal-btn, .btn-cancel').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const modal = e.target.getAttribute('data-modal');
+            if (modal) closeModal(modal);
+        });
+    });
+
+    document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
+        if (state.deleteCallback) state.deleteCallback();
+    });
+}
+
+/* -------------------- Public API -------------------- */
+
 const PublicAPI = {
     selectDepartment,
     editDepartment,
@@ -274,75 +354,19 @@ const PublicAPI = {
     goTo: (type, page) => {
         if (page < 1) return;
         state[type].page = page;
-        if (type === 'department') loadDepartments();
-        else loadMajors();
+        if (type === 'department') loadDepartments(); else loadMajors();
     },
-    // Các hàm phụ trợ gọi từ UI
     openModal,
     closeModal,
     switchTab: switchToDepartmentTab,
     backToDepartments,
-    performDepartmentSearch: () => {
-        state.department.page = 1;
-        loadDepartments();
-    }
+    performDepartmentSearch: () => { state.department.page = 1; loadDepartments(); }
 };
 
-// === INITIALIZATION ===
+/* -------------------- Init -------------------- */
+
 document.addEventListener('DOMContentLoaded', () => {
     window.departmentManager = PublicAPI;
-    
-    // Load init data
-    loadDepartments();
-    
-    // Setup Listeners
     setupEventListeners();
+    loadDepartments();
 });
-
-function setupEventListeners() {
-    // Dept Events
-    document.getElementById('addDepartmentBtn')?.addEventListener('click', () => openModal('department', 'add'));
-    document.getElementById('searchDepartmentBtn')?.addEventListener('click', PublicAPI.performDepartmentSearch);
-    document.getElementById('departmentSearch')?.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') PublicAPI.performDepartmentSearch();
-    });
-    document.getElementById('departmentStatusFilter')?.addEventListener('change', PublicAPI.performDepartmentSearch);
-    
-    // Tab switching
-    document.getElementById('departmentTab')?.addEventListener('click', switchToDepartmentTab);
-    
-    // Major Events
-    document.getElementById('addMajorBtn')?.addEventListener('click', () => openModal('major', 'add'));
-    document.getElementById('backToDepartmentBtn')?.addEventListener('click', backToDepartments);
-    document.getElementById('majorStatusFilter')?.addEventListener('change', () => {
-        if (state.selectedDepartmentId) { state.major.page = 1; loadMajors(); }
-    });
-    document.getElementById('majorDegreeFilter')?.addEventListener('change', () => {
-        if (state.selectedDepartmentId) { state.major.page = 1; loadMajors(); }
-    });
-
-    // Forms
-    document.getElementById('departmentForm')?.addEventListener('submit', (e) => handleFormSubmit(e, 'department'));
-    document.getElementById('majorForm')?.addEventListener('submit', (e) => handleFormSubmit(e, 'major'));
-
-    // Modals
-    window.addEventListener('click', (e) => {
-        if (e.target.classList.contains('modal-overlay')) {
-            const id = e.target.id.replace('Modal', '');
-            if(id === 'confirm') closeModal('confirm');
-            else closeModal(id);
-        }
-    });
-    
-    document.querySelectorAll('.close-modal-btn, .btn-cancel').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const modal = e.target.getAttribute('data-modal');
-            if (modal) closeModal(modal);
-        });
-    });
-
-    // Confirm Delete
-    document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
-        if (state.deleteCallback) state.deleteCallback();
-    });
-}
