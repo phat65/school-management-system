@@ -7,7 +7,7 @@ const selfOnly = require('../middlewares/userurlMiddleware');
 const roleGuard = require('../middlewares/roleguard');  
 
 router.use(AuthMiddleware);
-router.use(roleGuard(['student']));
+router.use(roleGuard(['student'], { allowAdmin: false }));
 
 router.get('/', StudentController.index);
 router.get('/home', StudentController.index);

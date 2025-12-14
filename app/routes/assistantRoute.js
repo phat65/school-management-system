@@ -7,7 +7,7 @@ const upload = require('../middlewares/uploadExcel');
 const roleGuard = require('../middlewares/roleguard');
 
 router.use(AuthMiddleware);
-router.use(roleGuard(['assistant']));
+router.use(roleGuard(['assistant'], { allowAdmin: false }));
 
 // VIEW ROUTES
 router.get('/', AssistantController.index);

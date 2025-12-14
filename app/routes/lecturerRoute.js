@@ -6,7 +6,7 @@ const AuthMiddleware = require('../middlewares/authMiddleware');
 const roleGuard = require('../middlewares/roleguard');
 
 router.use(AuthMiddleware);
-router.use(roleGuard(['lecturer']));
+router.use(roleGuard(['lecturer'], { allowAdmin: false }));
 
 // VIEW ROUTES
 router.get('/', LecturerController.index);
