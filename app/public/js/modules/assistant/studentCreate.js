@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const API_BASE = '/assistant/api/students';
   const submitBtn = form.querySelector('button[type="submit"]');
 
-  // ------ Helpers ------
   const val = (name) => (form.elements[name]?.value ?? '').trim();
   const toNumOrUndef = (s) => {
     if (s === '' || s == null) return undefined;
@@ -23,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   function extraValidate() {
-    // HTML5 trước
     if (!form.checkValidity()) {
       form.reportValidity();
       return false;
@@ -45,20 +43,20 @@ document.addEventListener('DOMContentLoaded', () => {
       return false;
     }
 
-    if (form.elements['major_id'] && form.elements['major_id'].value === '') {
+    // Bắt buộc chọn major (dựa trên select), không cần hiển thị major_id
+    if (!val('major_name')) {
       alert('Vui lòng chọn chuyên ngành');
-      (form.elements['major_name'] || form.elements['major_id']).focus();
+      form.elements['major_name'].focus();
       return false;
     }
-
     return true;
   }
 
   async function loadMajors() {
-    const sel = form.elements['major_name'];  // <select id="major_name">
-    const majorIdInput = form.elements['major_id']; // <input id="major_id" readonly>
-    const degreeType = form.elements['degree_type']; // optional, disabled
-    if (!sel || !majorIdInput) return; 
+    const sel = form.elements['major_name'];     // select hiển thị
+    const majorIdHidden = form.elements['major_id']; // input hidden
+    const degreeType = form.elements['degree_type']; // disabled (optional)
+    if (!sel || !majorIdHidden) return;
 
     try {
       const res = await fetch('/assistant/api/majors', { credentials: 'include' });
@@ -67,9 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const majors = Array.isArray(json.data) ? json.data : [];
       sel.innerHTML = '<option value="">-- Select major --</option>';
+
       majors.forEach(m => {
         const opt = document.createElement('option');
-        opt.value = String(m.major_id);
+        opt.value = String(m.major_id); // dùng để map về id
         opt.textContent = `${m.major_code} — ${m.major_name}`;
         opt.dataset.degree = m.degree_type || '';
         sel.appendChild(opt);
@@ -77,21 +76,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const sync = () => {
         const o = sel.selectedOptions[0];
-        majorIdInput.value = o ? o.value : '';
+        majorIdHidden.value = o ? o.value : '';                 // populate input hidden
         if (degreeType) degreeType.value = o?.dataset?.degree || '';
       };
+
       sel.addEventListener('change', sync);
-      sync();
+      sync(); // init
     } catch (err) {
       console.error(err);
     }
   }
   loadMajors().catch(console.error);
 
-  // ------ Submit ------
+  // Submit
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-
     if (!extraValidate()) return;
 
     if (submitBtn) submitBtn.disabled = true;
@@ -102,19 +101,17 @@ document.addEventListener('DOMContentLoaded', () => {
       first_name: val('first_name') || undefined,
       last_name: val('last_name') || undefined,
       email: val('email') || undefined,
-      // Các field dưới đây nếu form bạn có:
       phone: form.elements['phone'] ? normalizeVNPhone(val('phone')) : undefined,
-      date_of_birth: form.elements['date_of_birth'] ? val('date_of_birth') || undefined : undefined,
-      gender: form.elements['gender'] ? (val('gender')?.toLowerCase() || undefined) : undefined
+      date_of_birth: form.elements['date_of_birth'] ? (val('date_of_birth') || undefined) : undefined,
+      gender: form.elements['gender'] ? (val('gender')?.toLowerCase() || undefined) : undefined,
     };
 
     const studentData = {
       student_code: val('student_code') || undefined,
-      major_id: toNumOrUndef(val('major_id')) ?? toNumOrUndef(val('majorId')) /* fallback */,
+      major_id: toNumOrUndef(val('major_id')),                 // lấy từ input hidden
       admission_year: toNumOrUndef(val('admission_year')),
       expected_graduation_year: toNumOrUndef(val('expected_graduation_year')),
-      student_status: form.elements['student_status'] ? (val('student_status') || undefined) : undefined,
-      academic_advisor_id: toNumOrUndef(val('academic_advisor_id'))
+      Duration_year: toNumOrUndef(val('Duration_year')) ?? 4,  // mặc định 4
     };
 
     try {
@@ -135,9 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       alert('Tạo sinh viên thành công!');
-      // Điều hướng về list hoặc detail
-      const newId = body?.data?.user_id;
-      window.location.href = newId ? `/assistant/students/${newId}` : '/assistant/student';
+      window.location.href = '/assistant/students/create';
     } catch (err) {
       console.error(err);
       alert('Có lỗi khi tạo sinh viên');

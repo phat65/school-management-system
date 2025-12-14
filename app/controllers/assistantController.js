@@ -88,18 +88,6 @@ class AssistantController {
             });
     }
 
-    getStudentDetailPage = (req, res) => {
-        res.render('management/assistant/student_detail', {
-            layout: 'layouts/management',
-            title: 'Student Detail',
-            role: 'assistant',
-            navItems: navigation.assistant,
-            pageJS: '/js/modules/assistant/studentDetail.js',
-            pageCSS: '/css/modules/management/assistant/studentDetail.css',
-            user: req.user
-            });
-    }
-
     getStudentEditPage = (req, res) => {
         res.render('management/assistant/student_edit', {
             layout: 'layouts/management',

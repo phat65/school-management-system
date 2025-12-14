@@ -43,12 +43,12 @@ module.exports = async (req, res, next) => {
         }
 
         const rawData = await db.sequelize.query(
-            `SELECT r.role_name, p.permission_name
-             FROM UserRoles ur
-             JOIN Roles r ON ur.role_id = r.role_id
-             LEFT JOIN RolePermissions rp ON r.role_id = rp.role_id
-             LEFT JOIN Permissions p ON rp.permission_id = p.permission_id
-             WHERE ur.user_id = :uid AND ur.is_active = true AND r.is_active = true`,
+                `SELECT r.role_name, p.permission_name
+                FROM UserRoles ur
+                JOIN Roles r ON ur.role_id = r.role_id
+                LEFT JOIN RolePermissions rp ON r.role_id = rp.role_id
+                LEFT JOIN Permissions p ON rp.permission_id = p.permission_id
+                WHERE ur.user_id = :uid AND ur.is_active = true AND r.is_active = true`,
             {
                 replacements: { uid: userId },
                 type: db.sequelize.QueryTypes.SELECT

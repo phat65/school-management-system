@@ -7,60 +7,37 @@
 
       <div>
         <label for="username">Username</label>
-        <input
-          id="username" name="username"
-          required minlength="3" maxlength="100"
-          placeholder="ex: s123456"
-        />
+        <input id="username" name="username" required minlength="3" maxlength="100" placeholder="ex: s123456" />
       </div>
 
       <div>
         <label for="password">Password (≥ 8 ký tự)</label>
-        <input
-          id="password" name="password" type="password"
-          minlength="8" maxlength="255" required
-          placeholder="********"
-        />
+        <input id="password" name="password" type="password" minlength="8" maxlength="255" required placeholder="********" />
       </div>
 
       <div>
         <label for="first_name">First name</label>
-        <input
-          id="first_name" name="first_name"
-          required minlength="1" maxlength="50"
-          placeholder="Ngọc Anh"
-        />
+        <input id="first_name" name="first_name" required minlength="1" maxlength="50" placeholder="Ngọc Anh" />
       </div>
 
       <div>
         <label for="last_name">Last name</label>
-        <input
-          id="last_name" name="last_name"
-          required minlength="1" maxlength="50"
-          placeholder="Nguyễn"
-        />
+        <input id="last_name" name="last_name" required minlength="1" maxlength="50" placeholder="Nguyễn" />
       </div>
 
       <div>
         <label for="email">Email</label>
-        <input
-          id="email" name="email" type="email"
-          required maxlength="120"
-          placeholder="student@usth.edu.vn"
-          pattern="^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu\.vn$"
-          title="Chỉ chấp nhận email kết thúc bằng .edu.vn"
-        />
+        <input id="email" name="email" type="email" required maxlength="120"
+               placeholder="student@usth.edu.vn"
+               pattern="^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu\.vn$"
+               title="Chỉ chấp nhận email kết thúc bằng .edu.vn" />
       </div>
 
       <div>
         <label for="phone">Phone</label>
-        <input
-          id="phone" name="phone" type="tel"
-          placeholder="09xxxxxxxx"
-          inputmode="numeric" maxlength="15"
-          pattern="^(?:\+84|0)\d{9,10}$"
-          title="Số điện thoại VN: 0xxxxxxxxx hoặc +84xxxxxxxxx"
-        />
+        <input id="phone" name="phone" type="tel" placeholder="09xxxxxxxx" inputmode="numeric" maxlength="15"
+               pattern="^(?:\+84|0)\d{9,10}$"
+               title="Số điện thoại VN: 0xxxxxxxxx hoặc +84xxxxxxxxx" />
       </div>
 
       <div>
@@ -81,17 +58,9 @@
 
       <div>
         <label for="student_code">Student code</label>
-        <input
-          id="student_code" name="student_code"
-          required minlength="6" maxlength="20"
-          />
+        <input id="student_code" name="student_code" required minlength="6" maxlength="20" />
       </div>
-          <!-- placeholder="USTH22ABC123"
-          pattern="^[A-Z]{4}\d{2}[A-Z]{3}\d{3}$"
-          title="Định dạng ví dụ: USTH22ABC123" -->
-        
 
-      <!-- Chọn ngành => tự đổ major_id + degree_type -->
       <div>
         <label for="major_name">Major</label>
         <select id="major_name" name="major_name" required>
@@ -99,9 +68,12 @@
         </select>
       </div>
 
+      <!-- Hidden: vẫn cần gửi lên API -->
+      <input type="hidden" id="major_id" name="major_id" />
+
       <div>
-        <label for="major_id">Major ID</label>
-        <input id="major_id" name="major_id" readonly />
+        <label for="Duration_year">Duration_year</label>
+        <input id="Duration_year" name="Duration_year" value="4" readonly />
       </div>
 
       <div>
@@ -111,18 +83,12 @@
 
       <div>
         <label for="admission_year">Admission year</label>
-        <input
-          id="admission_year" name="admission_year" type="number"
-          min="2000" max="2100" step="1" required
-        />
+        <input id="admission_year" name="admission_year" type="number" min="2000" max="2100" step="1" required />
       </div>
 
       <div>
         <label for="expected_graduation_year">Expected graduation year (optional)</label>
-        <input
-          id="expected_graduation_year" name="expected_graduation_year" type="number"
-          min="2000" max="2100" step="1"
-        />
+        <input id="expected_graduation_year" name="expected_graduation_year" type="number" min="2000" max="2100" step="1" />
       </div>
 
       <div class="form-actions">

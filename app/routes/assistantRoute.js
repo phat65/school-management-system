@@ -26,7 +26,6 @@ router.get('/api/lecturers', AssistantController.getLecturers);
 router.get('/api/lecturers/:userId', AssistantController.getLecturerById);
 
 router.get('/students/create', AssistantController.getStudentCreatePage);
-router.get('/students/:userId', AssistantController.getStudentDetailPage);
 router.get('/students/:userId/edit', AssistantController.getStudentEditPage);
 
 // Student

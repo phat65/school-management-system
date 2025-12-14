@@ -1,4 +1,3 @@
-// public/js/modules/assistant/studentEdit.js
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.getElementById('student-edit-page');
   if (!root) return;
@@ -6,49 +5,60 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('edit-student-form');
   const API_BASE = '/assistant/api/students';
   const parts = window.location.pathname.split('/');
-  const userId = parts[parts.length - 2]; // /assistant/students/:userId/edit
-
+  const userId = parts[parts.length - 2];
+  const STATUSES = ['active', 'suspended', 'graduated'];
   const getStu = (s) => s?.Student || s?.student || {};
   const getMaj = (s) => getStu(s)?.major || {};
+  function renderStatusSelect(selectEl, current) {
+  if (!selectEl) return;
+  const cur = String(current || '').toLowerCase();
+  selectEl.innerHTML = ''; // reset
 
- async function loadMajors(selectedMajorId = null) {
-    const selectMajor = form.elements['major_name']; // <select>
-    const inputMajorId = form.elements['major_id'];   // <input readonly>
+  STATUSES.forEach(st => {
+    const opt = document.createElement('option');
+    opt.value = st;
+    opt.textContent = st.charAt(0).toUpperCase() + st.slice(1); 
+    if (st === cur) {
+      opt.selected = true;
+      opt.disabled = true;   
+      opt.dataset.locked = '1';
+    }
+    selectEl.appendChild(opt);
+  });
+
+  if (!STATUSES.includes(cur)) {
+    selectEl.value = 'active';
+  }
+}
+
+  async function loadMajors(selectedMajorId = null) {
+    const selectMajor = form.elements['major_name'];
     const degreeTypeEl = form.elements['degree_type'];
-    if (!selectMajor || !inputMajorId) return;
+    if (!selectMajor) return;
 
-    const res = await fetch('/assistant/api/majors', { credentials: 'include' }); // SỬA API
+    const res = await fetch('/assistant/api/majors', { credentials: 'include' });
     const json = await res.json();
     const list = Array.isArray(json.data) ? json.data : [];
 
-    // Reset select
     selectMajor.innerHTML = '<option value="">-- Select major --</option>';
 
-    // Đổ option (value = major_id; text = code — name)
     list.forEach(m => {
       const opt = document.createElement('option');
-      opt.value = m.major_id;                              // để khi submit có thể lấy lại nếu cần
+      opt.value = m.major_id;
       opt.textContent = `${m.major_code} — ${m.major_name}`;
-      opt.dataset.name = m.major_name;                     // lưu name
-      opt.dataset.degree = m.degree_type || '';            // lưu degree_type
+      opt.dataset.degree = m.degree_type || '';
       if (String(m.major_id) === String(selectedMajorId)) opt.selected = true;
       selectMajor.appendChild(opt);
     });
 
-    // Set lần đầu sau khi render
     const sel = selectMajor.selectedOptions[0];
-    inputMajorId.value = sel ? sel.value : '';             // điền major_id theo option đã chọn
     if (degreeTypeEl) degreeTypeEl.value = sel?.dataset?.degree || '';
 
-    // Khi thay đổi chọn ngành
     selectMajor.addEventListener('change', () => {
       const cur = selectMajor.selectedOptions[0];
-      inputMajorId.value = cur ? cur.value : '';
       if (degreeTypeEl) degreeTypeEl.value = cur?.dataset?.degree || '';
     });
   }
-
-
 
   // Prefill
   (async () => {
@@ -66,14 +76,16 @@ document.addEventListener('DOMContentLoaded', () => {
       form.elements['email'].value      = s.email || '';
       form.elements['phone'].value      = s.phone || '';
       form.elements['date_of_birth'].value = s.date_of_birth || '';
+      form.elements['Duration_year'].value = 4; 
       form.elements['gender'].value = (s.gender || '').toLowerCase();
 
       form.elements['student_code'].value = stu.student_code || '';
-      form.elements['major_id'].value     = stu.major_id ?? '';
       form.elements['admission_year'].value = stu.admission_year ?? '';
       form.elements['expected_graduation_year'].value = stu.expected_graduation_year ?? '';
+
       await loadMajors(stu.major_id);
-      // form.elements['major_name'].value = stu.major_name || '';
+      renderStatusSelect(form.elements['student_status'], stu.student_status);
+
       const degreeTypeEl = form.elements['degree_type'];
       if (degreeTypeEl) degreeTypeEl.value = maj.degree_type || '';
     } catch (e) {
@@ -82,27 +94,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })();
 
-  // normalize phone number
   function normalizeVNPhone(raw) {
     if (!raw) return raw;
-    let s = raw.trim();
-    s = s.replace(/\s+/g, '');
-    if (s.startsWith('84')) s = '+' + s; 
+    let s = raw.trim().replace(/\s+/g, '');
+    if (s.startsWith('84')) s = '+' + s;
     if (s.startsWith('+84')) return s;
-    if (s.startsWith('0')) return s; 
-    return s; 
+    if (s.startsWith('0')) return s;
+    return s;
   }
-  
+
   function extraValidate() {
     const email = form.elements['email'].value.trim();
     const eduRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu\.vn$/;
-
     if (!eduRegex.test(email)) {
       alert('Email phải kết thúc bằng .edu.vn');
       form.elements['email'].focus();
       return false;
     }
-
     const adYear = Number(form.elements['admission_year'].value);
     const gradYear = Number(form.elements['expected_graduation_year'].value);
     if (gradYear && adYear && gradYear < adYear) {
@@ -110,21 +118,12 @@ document.addEventListener('DOMContentLoaded', () => {
       form.elements['expected_graduation_year'].focus();
       return false;
     }
-
-
     return true;
   }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-
-    // HTML5 validation
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    // Extra logic validation
+    if (!form.checkValidity()) { form.reportValidity(); return; }
     if (!extraValidate()) return;
 
     const fd = new FormData(form);
@@ -140,11 +139,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const studentData = {
       student_code: fd.get('student_code')?.trim() || undefined,
-      major_id: fd.get('major_id') ? Number(fd.get('major_id')) : undefined,
       admission_year: fd.get('admission_year') ? Number(fd.get('admission_year')) : undefined,
       expected_graduation_year: fd.get('expected_graduation_year')
         ? Number(fd.get('expected_graduation_year'))
         : undefined,
+      Duration_year: fd.get('Duration_year') ? Number(fd.get('Duration_year')) : undefined,
+      student_status: (fd.get('student_status') || '').toLowerCase() || undefined,
+
     };
 
     try {
@@ -162,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       alert('Update successful!');
-      window.location.href = `/assistant/students/${userId}`;
+      window.location.href = `/assistant/students`;
     } catch (err) {
       console.error(err);
       alert('Error updating student');
