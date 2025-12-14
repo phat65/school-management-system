@@ -988,6 +988,57 @@ body.sidebar-collapsed .main-container {
         max-width: 100%;
     }
 }
+
+/* full-hd 14inch - scale 150% */
+@media screen and (max-width: 1400px) {
+
+    /* 1. Thu nhỏ padding của container chính để tận dụng diện tích */
+    .timetable-controls {
+        padding: 8px 0 !important; /* Gốc là 15px */
+        margin-bottom: 10px !important;
+        position: relative; /* Đảm bảo nó nổi lên */
+        z-index: 10;
+    }
+
+    .controls-wrapper {
+        padding: 0 10px !important;
+        flex-wrap: wrap; /* Cho phép xuống dòng nếu quá chật */
+        gap: 10px;       /* Khoảng cách khi xuống dòng */
+    }
+
+    /* 2. Thu nhỏ chiều cao các nút bấm */
+    .control-btn {
+        height: 34px !important; /* Gốc 38px -> Giảm xuống 34px */
+        padding: 0 10px !important;
+        font-size: 0.85rem !important;
+    }
+
+    /* 3. Thu nhỏ bộ chuyển đổi View (Month/Week) */
+    .view-switcher {
+        height: 34px !important;
+    }
+    .view-btn {
+        padding: 0 10px !important;
+        font-size: 0.8rem !important;
+    }
+
+    /* 4. Chỉnh lại chữ tháng năm cho đỡ chiếm chỗ */
+    .monthYear {
+        font-size: 1rem !important;
+        min-width: 120px !important; /* Cho phép co lại nhỏ hơn */
+        padding: 0 5px !important;
+    }
+
+    /* 5. (Quan trọng) Ép hiển thị flex row để không bị vỡ layout */
+    .controls-left, .controls-right {
+        gap: 8px !important;
+    }
+
+    /* 6. Nếu Main Container bị margin lớn quá thì giảm bớt */
+    .main-container {
+        gap: 15px !important; /* Gốc là 30px */
+    }
+}
 /* 2k */
 @media (min-width: 1921px) {
     .main-container {
