@@ -21,7 +21,7 @@ class ScheduleController {
     });
   };
 
-  // --- UPDATED: Hàm này đã thêm logic check Trưởng Khoa ---
+  // --- Hàm này đã thêm logic check Trưởng Khoa ---
   getLecturerTimetable = async (req, res) => {
     try {
         const userId = req.user.user_id; // Hoặc req.user.Lecturer.user_id
@@ -64,7 +64,7 @@ class ScheduleController {
     });
   };
 
-  // --- UPDATED: Hàm này đã thêm logic lọc lịch cho Trưởng Khoa ---
+  // --- Hàm này đã thêm logic lọc lịch cho Trưởng Khoa ---
   listPublicSchedules = async (req, res, next) => {
     try {
       const filters = { ...req.query };
@@ -118,7 +118,7 @@ class ScheduleController {
 
       let finalData = result.data;
 
-      // 2. --- [BACKEND FILTERING] LỌC DỮ LIỆU TRƯỚC KHI TRẢ VỀ ---
+      // --- LỌC DỮ LIỆU TRƯỚC KHI TRẢ VỀ ---
       // Mục tiêu: Bảo mật và Hiển thị đúng
       
       if (currentUserInfo && currentUserInfo.role === 'lecturer' && !currentUserInfo.isHead) {
@@ -197,7 +197,7 @@ class ScheduleController {
     }
   }
 
-  getClassOptions = async (req, res, next) => {
+getClassOptions = async (req, res, next) => {
     try {
       const filters = {};
       if (req.user && req.user.Assistant) {
@@ -207,17 +207,54 @@ class ScheduleController {
       
       if (req.user && req.user.Lecturer) {
           const lecturerId = req.user.Lecturer.user_id || req.user.user_id;
+  
+          // Kiểm tra Trưởng Khoa (Head)
           const headDept = await db.Departments.findOne({ where: { head_lecturer_id: lecturerId } });
           
+          // Trưởng khoa: Lấy TOÀN BỘ lớp trong khoa
           if (headDept) {
-              // Trưởng khoa: Lấy hết lớp trong khoa
               filters.departmentId = headDept.department_id;
+              const result = await this.service.getClassOptions(filters);
+              return res.json({ status: 'success', data: result.data });
+          } 
+          
+          // Giảng viên thường
+          const lecturer = await db.Lecturers.findOne({ where: { user_id: lecturerId } });
+
+          if (lecturer && lecturer.department_id) {
+              // Lấy TOÀN BỘ lớp trong khoa
+              const deptClassesRes = await this.service.getClassOptions({ departmentId: lecturer.department_id });
+              const allDeptClasses = deptClassesRes.data || [];
+
+              // Tìm các lớp mà tôi được GÁN DẠY (Tutorial, Lab, Dạy thay...)
+              // Truy vấn trực tiếp bảng Schedules để tìm class_id mà cột lecturer_id = ID của tôi
+              const assignedSchedules = await db.Schedules.findAll({
+                  where: { lecturer_id: lecturerId },
+                  attributes: ['class_id'],
+                  group: ['class_id'] // Chỉ lấy danh sách ID lớp, không trùng lặp
+              });
+              
+              // Tạo bộ nhớ các ID lớp được dạy
+              const assignedClassIds = new Set(assignedSchedules.map(s => Number(s.class_id)));
+
+              // Lọc danh sách cuối cùng
+              const finalClasses = allDeptClasses.filter(c => {
+                  // Đk1: là chủ nhiệm lớp (trong bảng Classes)
+                  const isOwner = Number(c.lecturer_id) === Number(lecturerId);
+                  
+                  // Đk 2: có tên trong lịch dạy của lớp này (trong bảng Schedules)
+                  const isAssigned = assignedClassIds.has(Number(c.class_id));
+
+                  // Chỉ cần thỏa mãn 1 trong 2 là HIỆN
+                  return isOwner || isAssigned;
+              });
+
+              return res.json({ status: 'success', data: finalClasses });
+
           } else {
-              // Giảng viên thường: Chỉ lấy lớp mình dạy
               filters.lecturerId = lecturerId;
           }
       }
-
       if (req.user && req.user.Student) {
           filters.studentId = req.user.Student.user_id || req.user.user_id;
       }

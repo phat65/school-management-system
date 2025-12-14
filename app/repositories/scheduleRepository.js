@@ -96,6 +96,7 @@ class ScheduleRepository {
     try {
       const { 
         room, 
+        building,
         day_of_week, 
         start_time, 
         end_time, 
@@ -107,6 +108,7 @@ class ScheduleRepository {
       const whereClause = {
         is_active: true,
         room: room,
+        building: building,
         day_of_week: day_of_week,
         [Op.and]: [
           { start_time: { [Op.lt]: end_time } },

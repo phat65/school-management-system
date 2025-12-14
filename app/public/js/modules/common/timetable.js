@@ -78,7 +78,7 @@ let pickerCurrentYear = new Date().getFullYear();
 let currentView = 'month';
 
 
-const switchView = (view) => {
+const switchView = async (view) => {
     currentView = view;
     
     const mainContainer = document.querySelector('.main-container');
@@ -95,7 +95,6 @@ const switchView = (view) => {
         
         // Thu nhỏ Main Container & Calendar
         if (mainContainer) mainContainer.classList.remove('full-week-mode');
-        
         // Thu nhỏ Thanh công cụ (về 1010px)
         if (controlsContainer) controlsContainer.classList.remove('full-width');
 
@@ -108,6 +107,7 @@ const switchView = (view) => {
              document.querySelector('.schedule-detail').style.display = ''; 
         }
 
+        await refreshSchedules();
     } else {
         // --- Week mode ---
         viewWeekBtn.classList.add("active");
@@ -126,7 +126,6 @@ const switchView = (view) => {
     }
 };
 
-// --- HÀM VẼ LỊCH TUẦN (PHIÊN BẢN FIX LỖI & DEBUG) ---
 const renderWeekView = () => {
 
     const dayOfWeek = currentDate.getDay(); 
@@ -159,7 +158,7 @@ const renderWeekView = () => {
     weekGrid.innerHTML = gridHTML;
     const cols = weekGrid.querySelectorAll('.week-col');
 
-    // --- BƯỚC 1: LỌC DỮ LIỆU ---
+    // --- LỌC DỮ LIỆU ---
     const schedulesByDayCol = Array(7).fill(null).map(() => []);
 
     allSchedules.forEach(sch => {
@@ -227,9 +226,6 @@ const renderWeekView = () => {
             const isConflict = uniqueSchedules.some(other => {
                 if (String(other.schedule_id) === String(sch.schedule_id)) return false;
 
-                const scheduleYear = parseInt(sch.effective_from ? sch.effective_from.substring(0, 4) : currentDate.getFullYear());
-                if (scheduleYear < 2025) return false;
-
                 const isTimeOverlap = (sch.startMinutes < other.endMinutes && other.startMinutes < sch.endMinutes);
                 if (!isTimeOverlap) return false;
 
@@ -239,8 +235,17 @@ const renderWeekView = () => {
                 if (isManagerCheck) {
                     // Check Phòng
                     const roomA = (sch.room || "").trim().toLowerCase();
-                    const roomB = (other.room || "").trim().toLowerCase();
-                    const isRoomConflict = (roomA !== "" && roomB !== "" && roomA === roomB);
+                    const roomB = (other.room || "").trim().toLowerCase();              
+                    const buildingA = (sch.building || "").trim().toLowerCase();
+                    const buildingB = (other.building || "").trim().toLowerCase();
+
+                    // Chỉ coi là trùng nếu: Tên phòng giống nhau VÀ Tòa nhà giống nhau
+                    const isRoomConflict = (
+                        roomA !== "" && 
+                        roomB !== "" && 
+                        roomA === roomB && 
+                        buildingA === buildingB
+                    );
 
                     // Check Giảng viên (Dùng ID ĐÃ GIẢI MÃ để so sánh)
                     const otherLecturerId = getRealLecturerId(other);
@@ -1520,50 +1525,6 @@ const showNotification = (message) => {
     }, 5000);
 };
 
-const checkTomorrowSchedule = () => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const tomorrowKey = getDateKey(tomorrow); // YYYY-MM-DD
-
-    // Lọc lịch của ngày mai từ danh sách allSchedules đã tải
-    const tomorrowSchedules = allSchedules.filter(sch => {
-        // Check ngày bị xóa
-        const deletedDates = sch.deleted_dates || [];
-        if (deletedDates.includes(tomorrowKey)) return false;
-
-        // Check logic lặp lại (giống hàm buildCalendar)
-        const dayOfW = getDayOfWeekValue(tomorrow);
-        
-        let isMatch = false;
-        // Nếu là Single Day
-        if (sch.effective_from && sch.effective_to && sch.effective_from === sch.effective_to) {
-            if (sch.effective_from === tomorrowKey) isMatch = true;
-        } 
-        // Nếu là Recurring
-        else {
-            if (sch.day_of_week === dayOfW && 
-                tomorrowKey >= sch.effective_from && 
-                (!sch.effective_to || tomorrowKey <= sch.effective_to)) {
-                isMatch = true;
-            }
-        }
-
-        if (!isMatch) return false;
-
-        // Check Active/Cancel exceptions
-        const cancelledDates = sch.cancelled_dates || [];
-        const isException = cancelledDates.includes(tomorrowKey);
-        // Lịch phải đang Active thực sự (Active gốc + ko bị hủy, hoặc Inactive gốc + được restore)
-        return sch.is_active ? !isException : isException;
-    });
-
-    // Nếu có lịch -> Hiện thông báo
-    if (tomorrowSchedules.length > 0) {
-        const plural = tomorrowSchedules.length > 1 ? "classes" : "class";
-        showNotification(`Reminder: You have <strong>${tomorrowSchedules.length} ${plural}</strong> tomorrow (${tomorrow.toLocaleDateString()})`);
-    }
-};
-
 if (scheduleForm) {
     scheduleForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -1610,12 +1571,59 @@ if (scheduleForm) {
     });
 }
 
+const goToDate = async (targetDate) => {
+    // Update biến ngày
+    currentDate = new Date(targetDate);
+    selectedDate = new Date(targetDate);
+    
+    // Nếu đang ở Month View -> Cập nhật UI Picker và vẽ lại
+    if (currentView === 'month') {
+        if(typeof pickerCurrentYear !== 'undefined') pickerCurrentYear = currentDate.getFullYear();
+        if(typeof updatePickerUI === 'function') updatePickerUI();
+    }
+    
+    // Tải lại dữ liệu
+    await refreshSchedules();
+
+    // Hiệu ứng Visual: Highlight ngày đó
+    if (currentView === 'month') {
+        const dateKey = getDateKey(targetDate);
+        const dateEl = document.querySelector(`.date[data-date="${dateKey}"]`);
+        
+        // Xóa highlight cũ
+        document.querySelectorAll('.date').forEach(el => el.classList.remove('selected'));
+        
+        if (dateEl) {
+            dateEl.classList.add('selected');
+            dateEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        // Hiện chi tiết bên phải
+        displayScheduleDetail(targetDate);
+    } 
+    // Nếu bạn muốn tự động chuyển sang Week View để xem giờ cho rõ:
+    // else { switchView('week'); }
+};
+
+// Hàm kiểm tra URL xem có tham số targetDate không
+const checkUrlAndNavigate = async () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetDateStr = urlParams.get('targetDate'); 
+
+    if (targetDateStr) {
+        console.log("Navigating to requested date:", targetDateStr);
+        const [y, m, d] = targetDateStr.split('-');
+        const targetDate = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
+        
+        await goToDate(targetDate);
+    }
+};
+
 (async () => {
   await fetchClassOptions();
   await fetchLecturerOptions();
   await refreshSchedules();
   if (!IS_ASSISTANT) {
-      checkTomorrowSchedule();
+      await checkUrlAndNavigate();
   }
 })();
 
