@@ -915,6 +915,51 @@ class AssistantController {
         }
     }
 
+    // UPDATE GRADE COMPONENT WEIGHTS
+    async updateGradeWeights(req, res) {
+        try {
+            const updates = req.body;
+
+            if (!Array.isArray(updates) || updates.length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "No weight data provided"
+                });
+            }
+
+            let totalWeight = 0;
+            updates.forEach(u => {
+                totalWeight += Number(u.weight || 0);
+            });
+
+            if (Math.abs(totalWeight - 1) > 0.001) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Total weight must be 1"
+                });
+            }
+
+            // 🔽 UPDATE DB
+            for (const item of updates) {
+                await db.GradeComponents.update(
+                    { weight: item.weight },
+                    { where: { component_id: item.component_id } }
+                );
+            }
+
+            return res.json({
+                success: true
+            });
+
+        } catch (error) {
+            console.error("Update grade weights error:", error);
+            return res.status(500).json({
+                success: false,
+                message: "Update failed"
+            });
+        }
+    }
+
 
     // RENDER PAGE
     async renderGradeImportPage(req, res) {
@@ -929,7 +974,20 @@ class AssistantController {
 
             if (!classData) return res.status(404).send("Class not found");
 
-            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+                const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+
+                const gradeComponents = await db.GradeComponents.findAll({
+                where: {
+                    class_id: classId,
+                    is_active: 1
+                },
+                order: [["order_index", "ASC"]],
+                attributes: [
+                    "component_id",
+                    "component_name",
+                    "weight"
+                ]
+            });
 
             res.render("management/assistant/grade/grades", {
                 layout: "layouts/management",
@@ -937,7 +995,7 @@ class AssistantController {
                 role: "assistant",
                 navItems: navigation.assistant,
                 user: req.user,
-
+                gradeComponents,
                 classId,
                 className: classData.class_name,
                 data: result.data,

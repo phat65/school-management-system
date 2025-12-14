@@ -53,6 +53,12 @@ router.post(
   AssistantController.bulkUpdateGrades
 );
 
+// Grades - Weight update
+router.post(
+  '/grades/weights/update',
+  AssistantController.updateGradeWeights
+);
+
 // Render score page
 router.get('/:classId/grades', (req, res) => {
   AssistantController.renderGradeImportPage(req, res);
