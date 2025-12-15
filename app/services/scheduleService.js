@@ -219,6 +219,10 @@ class ScheduleService {
       const payload = this._buildSchedulePayload(scheduleData);
       await this._validateConflict(payload);
       const created = await this.repository.create(payload);
+
+      if (created.class_id) {
+          await this._syncClassSessions(created.class_id);
+      }
       
       return await this.getScheduleById(created.schedule_id);
     } catch (error) {
@@ -269,13 +273,19 @@ class ScheduleService {
         throw new ValidationError('Invalid schedule ID');
       }
 
-      const deleted = await this.repository.delete(Number(scheduleId));
+      // [QUAN TRỌNG] Lấy thông tin lịch trước khi xóa để biết nó thuộc lớp nào
+      const schedule = await this.repository.findById(Number(scheduleId));
+      if (!schedule) {
+        return { success: false, message: 'Schedule not found' };
+      }
+      const classId = schedule.class_id; // Lưu lại ID lớp
+
+      // Thực hiện xóa
+      await this.repository.delete(Number(scheduleId));
       
-      if (!deleted) {
-        return {
-          success: false,
-          message: 'Schedule not found',
-        };
+      // [FIX] Gọi hàm đồng bộ lại Enrollment
+      if (classId) {
+          await this._syncClassSessions(classId);
       }
 
       return {
@@ -298,18 +308,12 @@ class ScheduleService {
 
       const schedule = await this.repository.findById(Number(scheduleId));
       if (!schedule) {
-        return {
-          success: false,
-          message: 'Schedule not found',
-          data: null
-        };
+        return { success: false, message: 'Schedule not found', data: null };
       }
 
       // Check if cancelling/restoring a single date
       const cancelledDate = this._sanitizeString(statusData?.cancelled_date);
-      
       if (cancelledDate) {
-        // Cancel/Restore single occurrence
         return await this.toggleSingleOccurrence(scheduleId, cancelledDate);
       }
 
@@ -323,16 +327,19 @@ class ScheduleService {
 
       const updatePayload = { is_active: nextState };
       if (nextState === false) {
-          updatePayload.cancelled_dates = []; // Reset danh sách ngoại lệ
+          updatePayload.cancelled_dates = []; // Reset exceptions
       }
 
       await this.repository.update(Number(scheduleId), updatePayload);
 
+      // [FIX] Đồng bộ lại Enrollment sau khi Cancel/Restore toàn bộ
+      if (schedule.class_id) {
+          await this._syncClassSessions(schedule.class_id);
+      }
+
       return await this.getScheduleById(Number(scheduleId));
     } catch (error) {
-      if (error instanceof ValidationError) {
-        throw error;
-      }
+      if (error instanceof ValidationError) throw error;
       throw new Error(`Service Error - toggleScheduleStatus: ${error.message}`);
     }
   }
@@ -391,6 +398,10 @@ class ScheduleService {
         cancelled_dates: cancelledDates.length > 0 ? cancelledDates : null
       });
 
+      if (schedule.class_id) {
+          await this._syncClassSessions(schedule.class_id);
+      }
+
       return await this.getScheduleById(Number(scheduleId));
     } catch (error) {
       if (error instanceof ValidationError) {
@@ -405,46 +416,36 @@ class ScheduleService {
    */
   async deleteSingleOccurrence(scheduleId, dateToDelete) {
     try {
-      // SỬA: Dùng repository thay vì this.db
       const schedule = await this.repository.findById(Number(scheduleId));
-      
       if (!schedule) {
         return { success: false, message: 'Schedule not found' };
       }
 
-      // Lấy danh sách đã xóa hiện tại
       let deleted = schedule.deleted_dates || [];
-      // Parse JSON nếu cần
-      if (typeof deleted === 'string') {
-          try { deleted = JSON.parse(deleted); } catch(e) { deleted = []; }
-      }
+      if (typeof deleted === 'string') { try { deleted = JSON.parse(deleted); } catch(e) { deleted = []; } }
 
-      // Thêm ngày cần xóa vào danh sách (nếu chưa có)
       if (!deleted.includes(dateToDelete)) {
         deleted.push(dateToDelete);
       }
 
-      // Chuẩn bị dữ liệu update
-      // Mẹo: Xóa luôn khỏi cancelled_dates (màu đỏ) nếu đang có, để data sạch đẹp
+      // Cleanup cancelled_dates if exists
       let cancelled = schedule.cancelled_dates || [];
       if (typeof cancelled === 'string') try { cancelled = JSON.parse(cancelled); } catch(e) {}
-      
-      let newCancelled = cancelled;
-      if (cancelled.includes(dateToDelete)) {
-          newCancelled = cancelled.filter(d => d !== dateToDelete);
-      }
+      let newCancelled = cancelled.filter(d => d !== dateToDelete);
 
-      // Gọi repository để update (Thay vì schedule.save())
       await this.repository.update(Number(scheduleId), {
         deleted_dates: deleted,
         cancelled_dates: newCancelled
       });
 
+      // [FIX] Gọi hàm đồng bộ lại để trừ đi 1 buổi
+      if (schedule.class_id) {
+          await this._syncClassSessions(schedule.class_id);
+      }
+
       return { success: true, message: 'Single occurrence deleted successfully' };
 
     } catch (error) {
-      // Log lỗi ra console để dễ debug nếu có
-      console.error(error);
       throw new Error(`Service Error - deleteSingleOccurrence: ${error.message}`);
     }
   }
@@ -527,7 +528,7 @@ class ScheduleService {
 
     const room = this._requireString(body.room, "room");
     const scheduleType = this._sanitizeString(body.schedule_type) || "lecture";
-    const building = this._sanitizeString(body.building);
+    const building = this._requireString(body.building, "building");
     const campus = this._sanitizeString(body.campus);
     const notes = this._sanitizeString(body.notes);
 
@@ -654,6 +655,116 @@ class ScheduleService {
   }
 
   // ========== Validation & Helper Methods ==========
+  // sync từng lớp
+  // async syncClassSessionsPublic(classId) {
+  //     return await this._syncClassSessions(classId);
+  // }
+
+  // sync all
+  async syncAllClassesPublic() {
+    try {
+      // Lấy danh sách tất cả lớp
+      const classIds = await this.repository.getAllClassIds();
+      // console.log(`[Sync All] Found ${classIds.length} classes. Starting sync...`);
+
+      //  Chạy sync cho từng lớp
+      // Dùng Promise.all để chạy song song cho nhanh (hoặc for loop nếu sợ quá tải DB)
+      const promises = classIds.map(id => this._syncClassSessions(id));
+      await Promise.all(promises);
+      // console.log(`[Sync All] Finished syncing ${classIds.length} classes.`);
+      return { count: classIds.length };
+    } catch (error) {
+      console.error("Sync All Error:", error);
+      throw error;
+    }
+  }
+  //
+
+  /**
+   * Tính toán và đồng bộ lại tổng số buổi học của lớp
+   */
+  async _syncClassSessions(classId) {
+    if (!classId) return;
+
+    try {
+      // Lấy tất cả lịch ACTIVE của lớp
+      const schedules = await this.repository.findAllByClassId(classId);
+      
+      let totalSessions = 0;
+
+      // Duyệt qua từng lịch để đếm số buổi
+      for (const sch of schedules) {
+
+        if (sch.schedule_type === 'exam' || sch.schedule_type === 'review') continue;
+        // Nếu là lịch đơn (Single Day)
+        if (sch.is_single_day || (sch.effective_from === sch.effective_to)) {
+             totalSessions += 1;
+        } 
+        // Nếu là lịch lặp (Recurring)
+        else {
+             const occurrences = this._calculateOccurrences(
+                 sch.effective_from, 
+                 sch.effective_to, 
+                 sch.day_of_week
+             );
+
+             let cancelled = sch.cancelled_dates || [];
+             let deleted = sch.deleted_dates || [];
+             
+             if (typeof cancelled === 'string') try { cancelled = JSON.parse(cancelled) } catch(e) { cancelled = [] }
+             if (typeof deleted === 'string') try { deleted = JSON.parse(deleted) } catch(e) { deleted = [] }
+
+             // Gộp danh sách ngày nghỉ và ngày xóa
+             const excludedDates = new Set([...cancelled, ...deleted]);
+             
+             // Chỉ trừ đi những ngày thực sự nằm trong danh sách occurrences
+             // (Tránh trường hợp data rác: ngày cancel nằm ngoài khoảng effective vẫn bị trừ)
+             let validExclusions = 0;
+             excludedDates.forEach(dateStr => {
+                 // Có thể thêm check xem dateStr có nằm trong range effective không
+                 // Nhưng đơn giản nhất là trừ thẳng vì FE/BE đã validate lúc add rồi
+                 validExclusions++;
+             });
+             
+             totalSessions += Math.max(0, occurrences - excludedDates.size);
+        }
+      }
+
+      // Cập nhật vào DB
+      // console.log(`[Sync] Updating Class ${classId} Total Sessions to: ${totalSessions}`);
+      await this.repository.updateEnrollmentTotalSessions(classId, totalSessions);
+
+    } catch (error) {
+      console.error(`Failed to sync class sessions for class ${classId}:`, error);
+    }
+  }
+
+  // Hàm phụ: Tính số lần lặp chuẩn xác
+  _calculateOccurrences(startDateStr, endDateStr, dayOfWeek) {
+      if (!startDateStr || !endDateStr || !dayOfWeek) return 0;
+      
+      const start = new Date(startDateStr);
+      const end = new Date(endDateStr);
+      // Reset giờ về 0 để so sánh ngày chuẩn
+      start.setHours(0,0,0,0);
+      end.setHours(0,0,0,0);
+
+      let count = 0;
+      let current = new Date(start);
+      
+      // Quy đổi: Input DB (1=Mon...7=Sun) sang JS (1=Mon...0=Sun)
+      // dayOfWeek % 7 sẽ biến 7 thành 0, 1 thành 1... chuẩn JS getDay()
+      const targetJsDay = dayOfWeek % 7; 
+
+      while (current <= end) {
+          if (current.getDay() === targetJsDay) {
+              count++;
+          }
+          // Tăng ngày an toàn
+          current.setDate(current.getDate() + 1);
+      }
+      return count;
+  }
 
   _formatDate(value) {
     if (!value) {

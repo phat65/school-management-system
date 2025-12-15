@@ -7,10 +7,10 @@ exports.validateRegister = (req, res, next) => {
   if (!/^[A-Za-z0-9]{6,12}$/.test(studentCode)){
     return  res.status(422).json({ error: "Invalid student code" });
   }
-  if (password.length < 10)
+  if (password.length < 8)
     return res
       .status(422)
-      .json({ error: "Password too short (min 10 letters)" });
+      .json({ error: "Password too short, at least 8 characters" });
   next();
 };
 exports.validateLogin = (req, res, next) => {
@@ -21,17 +21,26 @@ exports.validateLogin = (req, res, next) => {
 };
 
 exports.validateChangePasswordByUser = (req, res, next) => {
-  const { oldPassword = '', newPassword = '' } = req.body || {};
-  if (!oldPassword.trim() || !newPassword.trim())
+  const { oldPassword = '', newPassword = '', nowEmail = '' } = req.body || {};
+
+  if (!nowEmail || !nowEmail.trim()) {
+    return res.status(422).json({ error: 'Missing email for verification' });
+  }
+
+  if (!oldPassword.trim() || !newPassword.trim()) {
     return res.status(422).json({ error: 'Missing oldPassword or newPassword' });
-  if (newPassword.length < 10)
-    return res.status(422).json({ error: 'Password too short (min 10)' });
+  }
+
+  if (newPassword.length < 8) {
+    return res.status(422).json({ error: 'Password too short, at least 8 characters' });
+  }
+
   next();
 };
 exports.validateChangePasswordAdmin = (req, res, next) => {
   const { newPassword = '' } = req.body || {};
   if (!newPassword.trim()) return res.status(422).json({ error: 'Missing newPassword' });
-  if (newPassword.length < 10)
-    return res.status(422).json({ error: 'Password too short (min 10)' });
+  if (newPassword.length < 8)
+    return res.status(422).json({ error: 'Password too short, at least 8 characters' });
   next();
 };

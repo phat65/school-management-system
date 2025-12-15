@@ -11,7 +11,7 @@ const state = {
     deleteCallback: null
 };
 
-/* -------------------- Data Loading -------------------- */
+/* --- Data Loading --- */
 
 async function loadDepartments() {
     Utils.showLoading('departmentTableBody');
@@ -72,7 +72,7 @@ async function loadMajors() {
     }
 }
 
-/* -------------------- Selection & Tabs -------------------- */
+/* --- Selection & Tabs --- */
 
 function markSelectedDepartmentRow() {
     document.querySelectorAll('.department-row.selected').forEach(r => r.classList.remove('selected'));
@@ -130,7 +130,7 @@ function switchToDepartmentTab() {
     if (state.selectedDepartmentId) backToDepartments();
 }
 
-/* -------------------- Modals & CRUD -------------------- */
+/* --- Modals & CRUD --- */
 
 async function openModal(type, mode, data = null) {
     const modal = document.getElementById(`${type}Modal`);
@@ -304,7 +304,7 @@ async function handleFormSubmit(e, type) {
     }
 }
 
-/* -------------------- Event wiring -------------------- */
+/* --- Event wiring --- */
 
 function setupEventListeners() {
     document.getElementById('addDepartmentBtn')?.addEventListener('click', () => openModal('department', 'add'));
@@ -313,7 +313,6 @@ function setupEventListeners() {
     document.getElementById('departmentStatusFilter')?.addEventListener('change', () => { state.department.page = 1; loadDepartments(); });
 
     document.getElementById('departmentTab')?.addEventListener('click', switchToDepartmentTab);
-    document.getElementById('backToDepartmentBtn')?.addEventListener('click', backToDepartments);
 
     document.getElementById('addMajorBtn')?.addEventListener('click', () => openModal('major', 'add'));
     document.getElementById('majorStatusFilter')?.addEventListener('change', () => { if (state.selectedDepartmentId) { state.major.page = 1; loadMajors(); } });
@@ -343,7 +342,7 @@ function setupEventListeners() {
     });
 }
 
-/* -------------------- Public API -------------------- */
+/* --- Public API --- */
 
 const PublicAPI = {
     selectDepartment,
@@ -363,7 +362,7 @@ const PublicAPI = {
     performDepartmentSearch: () => { state.department.page = 1; loadDepartments(); }
 };
 
-/* -------------------- Init -------------------- */
+/* --- Init --- */
 
 document.addEventListener('DOMContentLoaded', () => {
     window.departmentManager = PublicAPI;
