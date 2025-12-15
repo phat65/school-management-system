@@ -411,6 +411,29 @@ getClassOptions = async (req, res, next) => {
       next(error);
     }
   };
+  // syncAttendance = async (req, res, next) => {
+  //       try {
+  //           const { classId } = req.body;
+  //           // Gọi hàm sync trong service
+  //           await this.service.syncClassSessionsPublic(classId); 
+  //           return res.json({ status: 'success', message: 'Synced successfully' });
+  //       } catch (e) { next(e); }
+  //   }
+
+  // sync all
+  syncAllAttendance = async (req, res, next) => {
+      try {
+          // Gọi service xử lý
+          const result = await this.service.syncAllClassesPublic();
+          return res.json({ 
+              status: 'success', 
+              message: `Synced successfully for ${result.count} classes.` 
+          });
+      } catch (e) { 
+          next(e); 
+      }
+  };
+  //
 }
 
 module.exports = new ScheduleController();
