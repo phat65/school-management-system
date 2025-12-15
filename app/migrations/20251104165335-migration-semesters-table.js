@@ -31,12 +31,6 @@ module.exports = {
         type: Sequelize.DATE,
         allowNull: false
       },
-      midterm_date: {
-        type: Sequelize.DATE,
-      },
-      final_exam_date: {
-        type: Sequelize.DATE,
-      },
       is_active: {
         type: Sequelize.BOOLEAN,
         defaultValue: false,
