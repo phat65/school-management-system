@@ -10,6 +10,8 @@ router.get("/", ScheduleController.listPublicSchedules);
 router.get("/assistant/timetable", ScheduleController.getAssistantTimetable);
 router.get("/options/classes", ScheduleController.getClassOptions);
 router.get("/options/lecturers", ScheduleController.getLecturerOptions);
+// Route tạm để fix dữ liệu (POST)
+router.get('/sync-all', ScheduleController.syncAllAttendance);
 
 router.post("/", ScheduleController.createSchedule);
 
