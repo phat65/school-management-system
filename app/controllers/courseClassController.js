@@ -1,0 +1,1032 @@
+const navigation = require('../config/navigation');
+const CourseService = require('../services/courseService');
+const ClassService = require('../services/classService');
+const SemesterService = require('../services/semesterService');
+const { Departments } = require('../models');
+
+class CourseClassController {
+    constructor() {
+        this.courseService = CourseService;
+        this.classService = ClassService;
+        this.semesterService = SemesterService;
+    }
+
+    async isHeadLecturer(userId, departmentId) {
+        try {
+            if (!userId || !departmentId) return false;
+            
+            const department = await Departments.findOne({
+                where: { 
+                    department_id: departmentId,
+                    head_lecturer_id: userId
+                }
+            });
+            
+            return !!department;
+        } catch (error) {
+            console.error('Error checking head lecturer status:', error);
+            return false;
+        }
+    }
+
+    getUserDepartmentInfo(user) {
+        let departmentId = null;
+        let isAssistant = false;
+        let isLecturer = false;
+        let userId = user?.user_id;
+
+        if (user?.Assistant) {
+            departmentId = user.Assistant.department_id;
+            isAssistant = true;
+        } else if (user?.Lecturer) {
+            departmentId = user.Lecturer.department_id;
+            isLecturer = true;
+        }
+
+        return { departmentId, isAssistant, isLecturer, userId };
+    }
+
+    // --- VIEWS ---
+    getCoursePage = (req, res) => {
+        res.render('management/assistant/academic/course', {
+            layout: 'layouts/management',
+            pageCSS: '/css/modules/management/assistant/academic.css',
+            pageJS: '/js/modules/assistant/academic/course.js',
+            title: 'Quản lý Khóa học',
+            role: req.user.role,
+            navItems: navigation[req.user.role],
+            user: req.user
+        });
+    }
+
+    getSemesterPage = (req, res) => {
+        res.render('management/assistant/academic/semester', {
+            layout: 'layouts/management',
+            pageCSS: '/css/modules/management/assistant/academic.css',
+            pageJS: '/js/modules/assistant/academic/semester.js',
+            title: 'Quản lý Học kỳ',
+            role: req.user.role,
+            navItems: navigation[req.user.role],
+            user: req.user
+        });
+    }
+
+    getClassPage = (req, res) => {
+        res.render('management/assistant/academic/class', {
+            layout: 'layouts/management',
+            pageCSS: '/css/modules/management/assistant/academic.css',
+            pageJS: '/js/modules/assistant/academic/class.js',
+            title: 'Quản lý Lớp học',
+            role: req.user.role,
+            navItems: navigation[req.user.role],
+            user: req.user
+        });
+    }
+
+    getClassStudentsPage = (req, res) => {
+        res.render('management/assistant/academic/classStudent', {
+            layout: 'layouts/management',
+            pageCSS: '/css/modules/management/assistant/academic.css',
+            pageJS: '/js/modules/assistant/academic/classStudents.js',
+            title: 'Quản lý Học sinh trong Lớp',
+            role: req.user.role,
+            navItems: navigation[req.user.role],
+            user: req.user
+        });
+    }
+
+    // --- SEMESTER API ---
+    getSemesters = async (req, res) => {
+        try {
+            const { page, limit, search, is_active, academic_year } = req.query;
+            const options = {
+                page: parseInt(page) || 1,
+                limit: parseInt(limit) || 10,
+                search: search || null,
+                is_active: is_active !== undefined ? is_active === 'true' : null,
+                academic_year: academic_year || null
+            };
+            
+            const result = await this.semesterService.getAllSemesters(options);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getSemesters:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    getSemesterById = async (req, res) => {
+        try {
+            const semesterId = parseInt(req.params.semesterId);
+
+            if (!semesterId || isNaN(semesterId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid semester ID'
+                });
+            }
+
+            const result = await this.semesterService.getSemesterById(semesterId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getSemesterById:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    getSemestersSimple = async (req, res) => {
+        try {
+            const result = await this.semesterService.getSemestersSimple();
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getSemestersSimple:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    getActiveSemester = async (req, res) => {
+        try {
+            const result = await this.semesterService.getActiveSemester();
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getActiveSemester:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    createSemester = async (req, res) => {
+        try {
+            // Only assistant can create semester
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can create semesters'
+                });
+            }
+
+            const semesterData = req.body;
+
+            if (!semesterData) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Semester data is required'
+                });
+            }
+
+            const result = await this.semesterService.createSemester(semesterData);
+            return res.status(201).json(result);
+        } catch (error) {
+            console.error('Controller Error - createSemester:', error);
+
+            if (error.message.includes('required') || 
+                error.message.includes('Invalid') ||
+                error.message.includes('already exists')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    updateSemester = async (req, res) => {
+        try {
+            // Only assistant can update semester
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can update semesters'
+                });
+            }
+
+            const semesterId = parseInt(req.params.semesterId);
+
+            if (!semesterId || isNaN(semesterId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid semester ID'
+                });
+            }
+
+            const semesterData = req.body;
+
+            if (!semesterData || Object.keys(semesterData).length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'No update data provided'
+                });
+            }
+
+            const result = await this.semesterService.updateSemester(semesterId, semesterData);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - updateSemester:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            if (error.message.includes('required') || 
+                error.message.includes('Invalid') ||
+                error.message.includes('already exists')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    deleteSemester = async (req, res) => {
+        try {
+            // Only assistant can delete semester
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can delete semesters'
+                });
+            }
+
+            const semesterId = parseInt(req.params.semesterId);
+
+            if (!semesterId || isNaN(semesterId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid semester ID'
+                });
+            }
+
+            const result = await this.semesterService.deleteSemester(semesterId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - deleteSemester:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            if (error.message.includes('Cannot delete')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    // --- COURSE API ---
+    getCourses = async (req, res) => {
+        try {
+            const { page, limit, search, department_id, course_type, level, is_active } = req.query;
+            const options = {
+                page: parseInt(page) || 1,
+                limit: parseInt(limit) || 10,
+                search: search || null,
+                department_id: department_id ? parseInt(department_id) : null,
+                course_type: course_type || null,
+                level: level || null,
+                is_active: is_active !== undefined ? is_active === 'true' : null
+            };
+
+            // Get user's department
+            let userDepartmentId = null;
+            if (req.user.Assistant) {
+                userDepartmentId = req.user.Assistant.department_id;
+            } else if (req.user.Lecturer) {
+                userDepartmentId = req.user.Lecturer.department_id;
+            }
+            
+            const result = await this.courseService.getAllCourses(options, userDepartmentId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getCourses:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    getCourseById = async (req, res) => {
+        try {
+            const courseId = parseInt(req.params.courseId);
+
+            if (!courseId || isNaN(courseId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid course ID'
+                });
+            }
+
+            const result = await this.courseService.getCourseById(courseId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getCourseById:', error);
+            
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    createCourse = async (req, res) => {
+        try {
+            // Only assistant can create course
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can create courses'
+                });
+            }
+
+            const courseData = req.body;
+
+            if (!courseData) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Course data is required'
+                });
+            }
+
+            const creatorDepartmentId = req.user.Assistant?.department_id;
+            const result = await this.courseService.createCourse(courseData, creatorDepartmentId);
+            return res.status(201).json(result);
+        } catch (error) {
+            console.error('Controller Error - createCourse:', error);
+
+            if (error.message.includes('required') || 
+                error.message.includes('Invalid') ||
+                error.message.includes('already exists') ||
+                error.message.includes('must be')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    updateCourse = async (req, res) => {
+        try {
+            // Only assistant can update course
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can update courses'
+                });
+            }
+
+            const courseId = parseInt(req.params.courseId);
+
+            if (!courseId || isNaN(courseId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid course ID'
+                });
+            }
+
+            const courseData = req.body;
+
+            if (!courseData || Object.keys(courseData).length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'No update data provided'
+                });
+            }
+
+            const updaterDepartmentId = req.user.Assistant?.department_id;
+            const result = await this.courseService.updateCourse(
+                courseId,
+                courseData,
+                updaterDepartmentId
+            );
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - updateCourse:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            if (error.message.includes('required') || 
+                error.message.includes('Invalid') ||
+                error.message.includes('already exists') ||
+                error.message.includes('Cannot change') ||
+                error.message.includes('must be')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    deleteCourse = async (req, res) => {
+        try {
+            // Only assistant can delete course
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can delete courses'
+                });
+            }
+
+            const courseId = parseInt(req.params.courseId);
+
+            if (!courseId || isNaN(courseId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid course ID'
+                });
+            }
+
+            const deleterDepartmentId = req.user.Assistant?.department_id;
+            const result = await this.courseService.deleteCourse(courseId, deleterDepartmentId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - deleteCourse:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            if (error.message.includes('Cannot delete')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    getCoursesSimple = async (req, res) => {
+        try {
+            const { department_id, is_active } = req.query;
+            const options = {
+                department_id: department_id ? parseInt(department_id) : null,
+                is_active: is_active !== undefined ? is_active === 'true' : true
+            };
+
+            // Get user's department
+            let userDepartmentId = null;
+            if (req.user.Assistant) {
+                userDepartmentId = req.user.Assistant.department_id;
+            } else if (req.user.Lecturer) {
+                userDepartmentId = req.user.Lecturer.department_id;
+            }
+
+            const result = await this.courseService.getCoursesSimple(options, userDepartmentId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getCoursesSimple:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    // --- CLASS API ---
+    getClasses = async (req, res) => {
+        try {
+            const { 
+                page, limit, search, course_id, semester_id, 
+                lecturer_id, department_id, class_status, class_type 
+            } = req.query;
+            
+            const options = {
+                page: parseInt(page) || 1,
+                limit: parseInt(limit) || 10,
+                search: search || null,
+                course_id: course_id ? parseInt(course_id) : null,
+                semester_id: semester_id ? parseInt(semester_id) : null,
+                lecturer_id: lecturer_id ? parseInt(lecturer_id) : null,
+                department_id: department_id ? parseInt(department_id) : null,
+                class_status: class_status || null,
+                class_type: class_type || null
+            };
+
+            let userDepartmentId = null;
+            if (req.user.Assistant) {
+                userDepartmentId = req.user.Assistant.department_id;
+            } else if (req.user.Lecturer) {
+                userDepartmentId = req.user.Lecturer.department_id;
+            }
+            
+            const result = await this.classService.getAllClasses(options, userDepartmentId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getClasses:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    getClassById = async (req, res) => {
+        try {
+            const classId = parseInt(req.params.classId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            const result = await this.classService.getClassById(classId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getClassById:', error);
+            
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    createClass = async (req, res) => {
+        try {
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can create classes'
+                });
+            }
+
+            const classData = req.body;
+
+            if (!classData) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Class data is required'
+                });
+            }
+
+            const creatorId = req.user.user_id;
+            const creatorDepartmentId = req.user.Assistant?.department_id;
+            
+            const result = await this.classService.createClass(
+                classData,
+                creatorId,
+                creatorDepartmentId
+            );
+            return res.status(201).json(result);
+        } catch (error) {
+            console.error('Controller Error - createClass:', error);
+
+            if (error.message.includes('required') || 
+                error.message.includes('Invalid') ||
+                error.message.includes('already exists') ||
+                error.message.includes('must be')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    updateClass = async (req, res) => {
+        try {
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can update classes'
+                });
+            }
+
+            const classId = parseInt(req.params.classId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            const classData = req.body;
+
+            if (!classData || Object.keys(classData).length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'No update data provided'
+                });
+            }
+
+            const updaterDepartmentId = req.user.Assistant?.department_id;
+            const result = await this.classService.updateClass(
+                classId,
+                classData,
+                updaterDepartmentId
+            );
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - updateClass:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            if (error.message.includes('required') || 
+                error.message.includes('Invalid') ||
+                error.message.includes('already exists') ||
+                error.message.includes('must be')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    deleteClass = async (req, res) => {
+        try {
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can delete classes'
+                });
+            }
+
+            const classId = parseInt(req.params.classId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            const deleterDepartmentId = req.user.Assistant?.department_id;
+            const result = await this.classService.deleteClass(classId, deleterDepartmentId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - deleteClass:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            if (error.message.includes('Cannot delete')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    // --- ENROLLMENT API ---
+    
+    getClassStudents = async (req, res) => {
+        try {
+            const classId = parseInt(req.params.classId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            // Get user's department for filtering
+            let departmentId = null;
+            if (req.user.Assistant) {
+                departmentId = req.user.Assistant.department_id;
+            }
+
+            const result = await this.classService.getClassStudents(classId, departmentId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getClassStudents:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    addStudentsToClass = async (req, res) => {
+        try {
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can add students to classes'
+                });
+            }
+
+            const classId = parseInt(req.params.classId);
+            const { student_ids, enrollment_type } = req.body;
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            if (!student_ids || !Array.isArray(student_ids) || student_ids.length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'student_ids array is required and must not be empty'
+                });
+            }
+
+            const result = await this.classService.addStudentsToClass(
+                classId,
+                student_ids,
+                enrollment_type || 'regular'
+            );
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - addStudentsToClass:', error);
+
+            if (error.message.includes('required') || error.message.includes('must not be empty')) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    removeStudentFromClass = async (req, res) => {
+        try {
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can remove students from classes'
+                });
+            }
+
+            const classId = parseInt(req.params.classId);
+            const studentId = parseInt(req.params.studentId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            if (!studentId || isNaN(studentId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid student ID'
+                });
+            }
+
+            const result = await this.classService.removeStudentFromClass(classId, studentId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - removeStudentFromClass:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    async getAvailableStudents(req, res) {
+        try {
+            const departmentId = req.user?.Assistant?.department_id || null;
+            
+            const options = {
+                search: req.query.search || null,
+                major_id: req.query.major_id ? parseInt(req.query.major_id) : null,
+                admission_year: req.query.admission_year ? parseInt(req.query.admission_year) : null,
+                exclude_class_id: req.query.class_id ? parseInt(req.query.class_id) : null
+            };
+
+            const result = await ClassService.getAvailableStudents(departmentId, options);
+            return res.status(200).json(result);
+            
+        } catch (error) {
+            console.error('Controller Error - getAvailableStudents:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+
+    updateEnrollmentType = async (req, res) => {
+        try {
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Only assistants can update enrollment type'
+                });
+            }
+
+            const classId = parseInt(req.params.classId);
+            const studentId = parseInt(req.params.studentId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            if (!studentId || isNaN(studentId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid student ID'
+                });
+            }
+
+            // Accept both enrollment_type and enrollment_status (either can be updated)
+            const { enrollment_type, enrollment_status } = req.body;
+
+            if (!enrollment_type && !enrollment_status) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'At least one of enrollment_type or enrollment_status is required'
+                });
+            }
+
+            // validate if provided
+            if (enrollment_type) {
+                const validTypes = ['regular', 'retake', 'improve'];
+                if (!validTypes.includes(enrollment_type)) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Invalid enrollment_type. Must be: regular, retake, or improve'
+                    });
+                }
+            }
+
+            if (enrollment_status) {
+                const validStatuses = ['enrolled', 'dropped', 'completed'];
+                if (!validStatuses.includes(enrollment_status)) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Invalid enrollment_status. Must be: enrolled, dropped, or completed'
+                    });
+                }
+            }
+
+            const result = await this.classService.updateEnrollmentType(
+                classId,
+                studentId,
+                { enrollment_type, enrollment_status }
+            );
+
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - updateEnrollmentType:', error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: error.message
+            });
+        }
+    }
+}
+
+module.exports = new CourseClassController();

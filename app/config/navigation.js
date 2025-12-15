@@ -47,10 +47,10 @@ module.exports = {
             text: 'Lịch học' 
         },
         { 
-            href: '/assistant/class', 
-            icon: 'fa-solid fa-users-rectangle', 
+            href: '/assistant/course',
+            icon: 'fa-solid fa-graduation-cap',
             i18nKey: 'class_list', 
-            text: 'Lớp học'
+            text: 'Khóa học'
         },
         { 
             href: '/assistant/lecturer', 
