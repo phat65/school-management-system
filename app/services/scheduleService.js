@@ -177,6 +177,7 @@ class ScheduleService {
 
     const conflict = await this.repository.findConflict({
       room: payload.room,
+      building: payload.building,
       day_of_week: payload.day_of_week,
       start_time: payload.start_time,
       end_time: payload.end_time,
@@ -187,7 +188,7 @@ class ScheduleService {
 
     if (!conflict) return;
 
-    // 3. LOGIC NÂNG CAO: Check xem ngày đó có bị Cancel lẻ không (Exceptions)
+    // Check xem ngày đó có bị Cancel lẻ không (Exceptions)
     // Nếu bạn đang thêm lịch vào đúng 1 ngày (Single Day)
     if (payload.is_single_day && payload.single_date) {
         let cancelledDates = conflict.cancelled_dates || [];
@@ -206,8 +207,7 @@ class ScheduleService {
     // Nếu không thuộc ngoại lệ trên -> BÁO LỖI
     const conflictingClass = conflict.class ? conflict.class.class_code : 'another class';
     throw new ValidationError(
-      `Room conflict detected! Room ${payload.room} is already occupied by ${conflictingClass} ` +
-      `during ${conflict.start_time} - ${conflict.end_time}.`
+      `Room conflict detected! Room ${payload.room} (${payload.building}) is already occupied by ${conflictingClass} ...`
     );
   }
 
@@ -412,19 +412,19 @@ class ScheduleService {
         return { success: false, message: 'Schedule not found' };
       }
 
-      // 1. Lấy danh sách đã xóa hiện tại
+      // Lấy danh sách đã xóa hiện tại
       let deleted = schedule.deleted_dates || [];
       // Parse JSON nếu cần
       if (typeof deleted === 'string') {
           try { deleted = JSON.parse(deleted); } catch(e) { deleted = []; }
       }
 
-      // 2. Thêm ngày cần xóa vào danh sách (nếu chưa có)
+      // Thêm ngày cần xóa vào danh sách (nếu chưa có)
       if (!deleted.includes(dateToDelete)) {
         deleted.push(dateToDelete);
       }
 
-      // 3. Chuẩn bị dữ liệu update
+      // Chuẩn bị dữ liệu update
       // Mẹo: Xóa luôn khỏi cancelled_dates (màu đỏ) nếu đang có, để data sạch đẹp
       let cancelled = schedule.cancelled_dates || [];
       if (typeof cancelled === 'string') try { cancelled = JSON.parse(cancelled); } catch(e) {}
@@ -434,7 +434,7 @@ class ScheduleService {
           newCancelled = cancelled.filter(d => d !== dateToDelete);
       }
 
-      // 4. Gọi repository để update (Thay vì schedule.save())
+      // Gọi repository để update (Thay vì schedule.save())
       await this.repository.update(Number(scheduleId), {
         deleted_dates: deleted,
         cancelled_dates: newCancelled
@@ -458,7 +458,7 @@ class ScheduleService {
         return { success: false, message: 'Original schedule not found' };
       }
 
-      // 1. Tạo lịch mới (Lịch con đè lên)
+      // Tạo lịch mới (Lịch con đè lên)
       const overrideData = {
         ...updateData,
         is_single_day: true,
@@ -475,7 +475,7 @@ class ScheduleService {
       await this._validateConflict(payload, Number(scheduleId));
       const createdSchedule = await this.repository.create(payload);
 
-      // 2. XỬ LÝ LỊCH CŨ (FIX BUG RESTORED)
+      // XỬ LÝ LỊCH CŨ (restore)
       let cancelled = originalSchedule.cancelled_dates || [];
       if (typeof cancelled === 'string') {
           try { cancelled = JSON.parse(cancelled); } catch(e) { cancelled = []; }
@@ -483,13 +483,13 @@ class ScheduleService {
 
       // Logic "Ẩn mình" thông minh:
       if (originalSchedule.is_active) {
-          // CASE A: Lịch cha đang CHẠY -> Cần THÊM vào ds hủy để ẩn nó đi
+          // Lịch cha đang CHẠY -> Cần THÊM vào ds hủy để ẩn nó đi
           if (!cancelled.includes(dateStr)) {
               cancelled.push(dateStr);
               await this.repository.update(Number(scheduleId), { cancelled_dates: cancelled });
           }
       } else {
-          // CASE B: Lịch cha đang TẮT (Cancel All) -> Cần XÓA khỏi ds hủy
+          // Lịch cha đang TẮT (Cancel All) -> Cần XÓA khỏi ds hủy
           // Tại sao? Vì nếu để trong ds hủy, Frontend sẽ tưởng đây là ngày được Restore (Ngoại lệ).
           // Ta muốn nó tắt hẳn theo cha để nhường chỗ cho lịch mới hiển thị.
           if (cancelled.includes(dateStr)) {
@@ -507,6 +507,10 @@ class ScheduleService {
     }
   }
 
+  /**
+   * Build schedule payload from request data
+   * @private
+   */
   /**
    * Build schedule payload from request data
    * @private
@@ -587,6 +591,8 @@ class ScheduleService {
       online_meeting_url: onlineMeetingUrl || null,
       notes,
       lecturer_id: lecturerId,
+      is_single_day: isSingleDay,
+      single_date: isSingleDay ? effectiveFrom : null, 
     };
   }
   async getLecturerOptions(deptId) {

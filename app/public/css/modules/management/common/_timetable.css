@@ -48,13 +48,14 @@ body {
 
 /* --- Layout Main Container --- */
 .main-container {
-    padding-top: 100px;
+    /* padding-top: 100px; */
     display: flex;
     justify-content: center;
     align-items: flex-start;
     flex-wrap: wrap;
     gap: 30px;
-
+    max-width: 100%;
+    margin: 0 auto;
     transition: margin-left 0.3s ease;
 }
 
@@ -88,20 +89,25 @@ body.sidebar-collapsed .main-container {
     text-align: center;
     font-weight: 700;
     color: var(--text-heading);
-    width: 150px;
+    width: auto;
+    min-width: 150px;
+    padding: 0 10px;
     font-size: 1.1rem;
 }
 
 .calendar .header {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
+    padding: 10px;
+    margin-bottom: 5px;
     position: relative;
 }
 
 .nav-group {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
 }
 
@@ -199,7 +205,7 @@ body.sidebar-collapsed .main-container {
 }
 
 .today-btn:hover {
-    background: #de3163!important;
+    background: var(--primary-color);
     color: var(--bg-white);
     box-shadow: 0 4px 8px rgba(74, 144, 226, 0.2);
 }
@@ -306,12 +312,121 @@ body.sidebar-collapsed .main-container {
 .date.has-cancelled::after {
     background: var(--warning-color);
 }
+/* --- Toast Notification --- */
+.toast-notification {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    background: #323232; 
+    color: #ffffff;
+    padding: 16px 24px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 9999; /* Luôn nổi lên trên cùng */
+    font-size: 0.95rem;
+    border-left: 5px solid var(--warning-color); 
+    /* Animation trượt từ phải sang */
+    opacity: 0;
+    transform: translateX(50px);
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.toast-notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast-notification i {
+    font-size: 1.2rem;
+    color: var(--warning-color);
+}
+
+/* --- Filter Toolbar --- */
+.filter-toolbar {
+    display: flex;
+    gap: 15px;
+    padding: 10px 15px;
+    background-color: var(--bg-light);
+    /* Màu nền nhẹ để tách biệt */
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 10px;
+}
+
+/* Style chung cho ô lọc (Update từ code cũ) */
+.filter-group {
+    position: relative;
+    flex: 1;
+    /* Chia đều chiều rộng */
+    display: flex;
+    align-items: center;
+}
+
+.filter-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--primary-color);
+    font-size: 0.9rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 8px 30px 8px 36px;
+    /* Chừa chỗ cho icon */
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    /* Bo tròn */
+    font-size: 0.85rem;
+    color: var(--text-heading);
+    background-color: var(--bg-white);
+    cursor: pointer;
+    outline: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.2s;
+}
+
+.filter-select:hover {
+    border-color: var(--primary-color);
+}
+
+.custom-arrow {
+    position: absolute;
+    right: 12px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+/* Responsive: Trên mobile thì cho nó full dòng */
+@media (max-width: 600px) {
+    .header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .filter-group {
+        max-width: 100%;
+        order: 3;
+        /* Đẩy xuống dưới cùng của header */
+    }
+}
 
 /* --- Schedule Detail Component --- */
 .schedule-detail {
     width: 100%;
     max-width: var(--detail-width);
-    height: 420px;
+    height: auto;
+    max-height: 840px;
     background: var(--bg-white);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-color);
@@ -885,4 +1000,351 @@ body.sidebar-collapsed .main-container {
     .main-container {
         zoom: 1.2;
     }
+}
+.view-switcher {
+    display: flex;
+    background: var(--bg-light);
+    padding: 3px;
+    border-radius: 8px;
+    gap: 5px;
+}
+
+.view-btn {
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.view-btn.active {
+    background: var(--bg-white);
+    color: var(--primary-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    font-weight: 600;
+}
+
+/* --- [MỚI] Week View Layout --- */
+.week-view {
+    display: flex;
+    flex-direction: column;
+    height: 500px; /* Chiều cao vùng cuộn */
+    border-top: 1px solid var(--border-color);
+    margin-top: 10px;
+}
+
+.week-header {
+    display: grid;
+    grid-template-columns: 50px repeat(7, 1fr); /* 50px cho cột giờ, còn lại chia 7 */
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-light);
+    padding-right: 5px; /* Trừ hao thanh scroll */
+}
+
+.week-day-cell {
+    text-align: center;
+    padding: 10px 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    border-left: 1px solid #eee;
+}
+
+.week-day-cell.today {
+    color: var(--primary-color);
+    background-color: rgba(74, 144, 226, 0.1);
+}
+
+.week-body {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    position: relative;
+    padding-top: 15px;
+}
+
+.time-labels {
+    width: 50px;
+    flex-shrink: 0;
+    background: var(--bg-white);
+    border-right: 1px solid var(--border-color);
+    min-height: 780px;
+}
+
+.time-labels div {
+    height: 60px;/* QUY ƯỚC: 1 GIỜ = 60PX */
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    transform: translateY(-5px);
+}
+
+.week-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    position: relative;
+    background-color: var(--bg-white);
+    background-size: 100% 60px; /* Dòng kẻ ngang mỗi 60px */
+    background-image: linear-gradient(to bottom, #f0f0f0 1px, transparent 1px);
+    min-height: 780px;
+}
+
+.week-col {
+    position: relative;
+    border-left: 1px solid #f5f5f5;
+    height: 780px; /* 13 tiếng x 60px */
+}
+
+/* Khối Lịch (Event Block) */
+.event-block {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    border-radius: 4px;
+    padding: 4px;
+    font-size: 0.75rem;
+    color: var(--bg-white);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-left: 3px solid rgba(0, 0, 0, 0.2);
+    z-index: 1;
+
+}
+
+.event-block:hover {
+    transform: scale(1.02);
+    z-index: 10;
+}
+
+.event-block strong {
+    display: block;
+    margin-bottom: 2px;
+}
+
+/* Màu sự kiện
+.event-block.lecture {
+    background-color: #4A90E2;
+}
+
+.event-block.lab {
+    background-color: #FF9800;
+}
+
+.event-block.tutorial {
+    background-color: #9C27B0;
+}
+
+.event-block.exam {
+    background-color: #F44336;
+} */
+
+/* --- [MỚI] Expand Mode (Chế độ mở rộng cho Week View) --- */
+.main-container.expand-view {
+    justify-content: flex-start;
+    /* Căn trái thay vì căn giữa */
+}
+
+.main-container.expand-view .left-column {
+    max-width: 100%; /* Gỡ bỏ giới hạn 380px */
+    flex: 1; /* Tự động chiếm hết khoảng trống còn lại */
+}
+
+.main-container.expand-view .calendar {
+    max-width: 100%; /* Lịch cũng bung ra theo cột trái */
+}
+
+/* Tùy chỉnh hiển thị trên màn hình lớn */
+@media (min-width: 1200px) {
+
+    /* Khi màn hình đủ rộng, Lịch Tuần sẽ nằm bên trái, Chi tiết nằm bên phải */
+    .main-container.expand-view .left-column {
+        /* Đảm bảo nó không bị bé lại quá mức nếu Chi tiết quá to */
+        min-width: 600px;
+    }
+}
+
+/* --- [MỚI] Full Week Mode --- */
+.main-container.full-week-mode {
+    display: block; /* Chuyển từ flex sang block để width 100% hoạt động mượt hơn */
+    width: 100%;
+    padding: 0 30px; /* Padding trùng với thanh controls */
+}
+
+.main-container.full-week-mode .calendar {
+    max-width: 100% !important; 
+    width: 100% !important;
+    min-height: 800px; 
+}
+
+.main-container.full-week-mode .schedule-detail {
+    display: none !important; /* Ẩn cột chi tiết */
+}
+
+.main-container.full-week-mode .left-column,
+.main-container.full-week-mode .calendar {
+    max-width: 100% !important; /* Bung lụa toàn màn hình */
+    flex: 1;
+}
+
+/* --- Style Nút điều hướng trong ô đầu tiên --- */
+.week-nav-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 100%;
+}
+.mini-nav-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+}
+.mini-nav-btn:hover {
+    background: #eee;
+    color: var(--primary-color);
+}
+
+/* --- Style Event Block (Màu trắng, nội dung chi tiết) --- */
+.event-block {
+    background-color: #ffffff !important; /* Luôn màu trắng */
+    border: 1px solid #ddd;
+    border-left: 4px solid var(--primary-color); /* Giữ lại viền trái để phân biệt */
+    color: var(--text-heading);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.event-block strong {
+    font-size: 0.8rem;
+    color: var(--primary-color);
+}
+
+.event-block span {
+    font-size: 0.75rem;
+    color: var(--text-body);
+}
+
+.event-block i {
+    font-size: 0.7rem;
+    margin-right: 4px;
+    color: var(--text-muted);
+    width: 12px;
+    text-align: center;
+}
+
+/* --- Xử lý Trùng Lịch (Conflict) --- */
+.event-block.conflict {
+    background-color: #ffebee !important; /* Nền đỏ nhạt */
+    border-color: #ef9a9a;
+    border-left-color: #f44336; /* Viền đỏ đậm */
+}
+.event-block.conflict strong {
+    color: #d32f2f;
+}
+/* --- Timetable Toolbar (Nằm ngoài Main Container) --- */
+/* .timetable-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px; 
+    background: var(--bg-white);
+    margin-bottom: 20px; 
+    border-bottom: 1px solid var(--border-color);
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+} */
+.timetable-controls {
+    display: flex;
+    justify-content: center; /* Luôn căn giữa nội dung bên trong */
+    padding: 15px 0; /* Bỏ padding trái phải, để wrapper tự lo */
+    background: var(--bg-white);
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    width: 100%;
+}
+
+/* --- [MỚI] Wrapper chịu trách nhiệm co giãn --- */
+.controls-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    
+    /* Mặc định (Month View): Rộng bằng Calendar + Detail + Gap */
+    max-width: 1010px; 
+    padding: 0 15px; /* Padding nhẹ để không sát mép màn hình mobile */
+}
+
+/* Khi ở chế độ Week (được JS thêm class này vào) */
+.timetable-controls.full-width .controls-wrapper {
+    max-width: 100%; /* Bung lụa 100% */
+    padding: 0 30px;
+}
+.controls-left, .controls-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Style chung cho nút trên Toolbar */
+.control-btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    background: var(--bg-white);
+    color: var(--text-heading);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.control-btn:hover {
+    background: var(--bg-light);
+    border-color: #ccc;
+    color: var(--primary-color);
+}
+
+/* Nút Add nổi bật */
+.control-btn.add-btn {
+    background: var(--primary-color);
+    color: #fff;
+    border: none;
+    box-shadow: 0 2px 5px rgba(74, 144, 226, 0.3);
+}
+.control-btn.add-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+/* Update lại View Switcher cho khớp style mới */
+.view-switcher {
+    background: var(--bg-darker); /* Nền tối hơn chút */
+    padding: 4px;
+    border-radius: 8px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+}
+.view-btn {
+    padding: 4px 12px;
+    height: 100%;
+    font-size: 0.85rem;
 }

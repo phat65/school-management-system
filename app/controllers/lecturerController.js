@@ -15,6 +15,7 @@ class LecturerController {
       title: 'Lecturer Dashboard',
       role: 'lecturer',
       navItems: navigation.lecturer,
+      currentUserId: req.user.user_id,
       user: req.user || {
         name: 'Lecturer User',
         avatar: '/images/avatar_default.png',
