@@ -246,8 +246,10 @@ class LecturerManagementService {
         }
     }
 
-    async getStudentsByClassWithGrades(classId) {
+    async getStudentsByClassWithGrades(classId, weights = {}) {
         if (!classId) throw new Error("Class ID is required");
+
+        // ===== CLASS INFO =====
         const classQuery = `
             SELECT 
                 c.class_id,
@@ -276,6 +278,7 @@ class LecturerManagementService {
             semester_name: classResult[0].semester_name
         };
 
+        // ===== ENROLLMENTS =====
         const enrollments = await db.Enrollment.findAll({
             where: { class_id: classId },
             include: [
@@ -299,27 +302,41 @@ class LecturerManagementService {
             ]
         });
 
-        const students = enrollments.map((e) => {
+        // ===== BUILD STUDENT DATA (DYNAMIC COLUMNS) =====
+        const students = enrollments.map(e => {
             const attendance = e.attendance_rate ?? 0;
 
-            return {
+            const student = {
                 enrollment_id: e.enrollment_id,
                 student_code: e.student?.student_code || "",
                 full_name: e.student?.user?.full_name || "",
                 date_of_birth: e.student?.user?.date_of_birth || "",
                 major: e.student?.major?.major_name || "",
                 attendance,
-                attendance_score: attendance * 0.2,
-                midterm: e.midterm_grade ?? "",
-                mini: e.mini_test_grade ?? "",
-                assignment: e.assignment_grade ?? "",
-                labwork: e.lab_work_grade ?? "",
-                final: e.final_grade ?? "",
-                total: e.total_grade ?? "",
-                letter: e.letter_grade ?? "",
-                gpa: e.gpa_value ?? "",
-                notes: e.notes ?? ""
+                attendance_score: attendance * 0.2
             };
+
+            if (weights.mini !== 0)
+                student.mini = e.mini_test_grade ?? "";
+
+            if (weights.assignment !== 0)
+                student.assignment = e.assignment_grade ?? "";
+
+            if (weights.lab !== 0)
+                student.labwork = e.lab_work_grade ?? "";
+
+            if (weights.midterm !== 0)
+                student.midterm = e.midterm_grade ?? "";
+
+            if (weights.final !== 0)
+                student.final = e.final_grade ?? "";
+
+            student.total = e.total_grade ?? "";
+            student.letter = e.letter_grade ?? "";
+            student.gpa = e.gpa_value ?? "";
+            student.notes = e.notes ?? "";
+
+            return student;
         });
 
         return {
@@ -327,6 +344,52 @@ class LecturerManagementService {
             class: classInfo,
             students
         };
+    }
+
+    async getGradeWeightsByClass(classId) {
+        const components = await db.GradeComponents.findAll({
+            where: {
+                class_id: classId,
+                is_active: 1
+            },
+            attributes: ["component_type", "weight"]
+        });
+
+        const weights = {
+            attendance: 0,
+            mini: 0,
+            assignment: 0,
+            lab: 0,
+            midterm: 0,
+            final: 0
+        };
+
+        components.forEach(c => {
+            const w = Number(c.weight);
+
+            switch (c.component_type) {
+                case "attendance":
+                    weights.attendance = w;
+                    break;
+                case "mini_test":
+                    weights.mini = w;
+                    break;
+                case "assignment":
+                    weights.assignment = w;
+                    break;
+                case "lab_work":
+                    weights.lab = w;
+                    break;
+                case "exam_midterm":
+                    weights.midterm = w;
+                    break;
+                case "exam_final":
+                    weights.final = w;
+                    break;
+            }
+        });
+
+        return weights;
     }
 
 

@@ -88,13 +88,25 @@
               <th>Ngày sinh</th>
               <th>Chuyên ngành</th>
               <th>Chuyên cần</th>
+              <% if (gradeWeights.mini_test > 0) { %>
+                <th>Mini test</th>
+              <% } %>
 
-              <th>Mini test</th>
-              <th>Assignment</th>
-              <th>Lab work</th>
+              <% if (gradeWeights.assignment > 0) { %>
+                <th>Assignment</th>
+              <% } %>
 
-              <th>Giữa kỳ</th>
-              <th>Cuối kỳ</th>
+              <% if (gradeWeights.lab_work > 0) { %>
+                <th>Lab work</th>
+              <% } %>
+
+              <% if (gradeWeights.midterm > 0) { %>
+                <th>Giữa kỳ</th>
+              <% } %>
+
+              <% if (gradeWeights.final > 0) { %>
+                <th>Cuối kỳ</th>
+              <% } %>
               <th>Trung bình</th>
               <th>Điểm chữ</th>
               <th>GPA</th>
@@ -115,22 +127,45 @@
                 <td class="center"><%= (s.attendance_display ?? 0).toFixed(2) %></td>
 
                 <!-- EDITABLE -->
-                <td class="center editable" data-field="mini_test_grade" data-id="<%= s.enrollment_id %>">
-                  <%= s.mini_test_grade ?? "" %>
-                </td>
-                <td class="center editable" data-field="assignment_grade" data-id="<%= s.enrollment_id %>">
-                  <%= s.assignment_grade ?? "" %>
-                </td>
-                <td class="center editable" data-field="lab_work_grade" data-id="<%= s.enrollment_id %>">
-                  <%= s.lab_work_grade ?? "" %>
-                </td>
+                <% if (gradeWeights.mini_test > 0) { %>
+                  <td class="center editable"
+                      data-field="mini_test_grade"
+                      data-id="<%= s.enrollment_id %>">
+                    <%= s.mini_test_grade ?? "" %>
+                  </td>
+                <% } %>
 
-                <td class="center editable" data-field="midterm_grade" data-id="<%= s.enrollment_id %>">
-                  <%= s.grades_summary?.midterm ?? "" %>
-                </td>
-                <td class="center editable" data-field="final_grade" data-id="<%= s.enrollment_id %>">
-                  <%= s.grades_summary?.final ?? "" %>
-                </td>
+                <% if (gradeWeights.assignment > 0) { %>
+                  <td class="center editable"
+                      data-field="assignment_grade"
+                      data-id="<%= s.enrollment_id %>">
+                    <%= s.assignment_grade ?? "" %>
+                  </td>
+                <% } %>
+
+                <% if (gradeWeights.lab_work > 0) { %>
+                  <td class="center editable"
+                      data-field="lab_work_grade"
+                      data-id="<%= s.enrollment_id %>">
+                    <%= s.lab_work_grade ?? "" %>
+                  </td>
+                <% } %>
+
+                <% if (gradeWeights.midterm > 0) { %>
+                  <td class="center editable"
+                      data-field="midterm_grade"
+                      data-id="<%= s.enrollment_id %>">
+                    <%= s.grades_summary?.midterm ?? "" %>
+                  </td>
+                <% } %>
+
+                <% if (gradeWeights.final > 0) { %>
+                  <td class="center editable"
+                      data-field="final_grade"
+                      data-id="<%= s.enrollment_id %>">
+                    <%= s.grades_summary?.final ?? "" %>
+                  </td>
+                <% } %>
 
                 <!-- READ ONLY -->
                 <td class="center readonly">

@@ -180,31 +180,37 @@ class LecturerController {
     }
 
   async getClassStudents(req, res) {
-      try {
-          const classId = req.params.classId;
+    try {
+        const classId = req.params.classId;
 
-          const result = await LecturerService.getStudentsByClassWithGrades(classId);
+        const weights = await LecturerService.getGradeWeightsByClass(classId);
 
-          if (!result.success) {
-              return res.render("management/lecturer/class_students", {
-                  layout: "layouts/management",
-                  navItems: navigation.lecturer,
-                  user: req.user,
-                  className: "Không tìm thấy lớp",
-                  students: [],
-                  errorMessage: "Lớp không tồn tại hoặc không có dữ liệu."
-              });
-          }
+        const result = await LecturerService
+            .getStudentsByClassWithGrades(classId, weights);
 
-          return res.render("management/lecturer/class_students", {
-              layout: "layouts/management",
-              navItems: navigation.lecturer,
-              user: req.user,
+        if (!result.success) {
+            return res.render("management/lecturer/class_students", {
+                layout: "layouts/management",
+                navItems: navigation.lecturer,
+                user: req.user,
 
-              className: result.class.class_name,   
-              students: result.students,            
-              errorMessage: null
-          });
+                className: "Không tìm thấy lớp",
+                students: [],
+                weights,
+                errorMessage: "Lớp không tồn tại hoặc không có dữ liệu."
+            });
+        }
+
+        return res.render("management/lecturer/class_students", {
+            layout: "layouts/management",
+            navItems: navigation.lecturer,
+            user: req.user,
+
+            className: result.class.class_name,
+            students: result.students,
+            weights,              
+            errorMessage: null
+        });
 
       } catch (error) {
           console.error("Controller Error - getClassStudents:", error);
@@ -216,10 +222,12 @@ class LecturerController {
 
               className: "Không xác định",
               students: [],
+              weights: {},
               errorMessage: "Lỗi khi tải danh sách sinh viên."
           });
       }
   }
+
 }
 
   module.exports = new LecturerController();

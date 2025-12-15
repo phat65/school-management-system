@@ -1005,9 +1005,25 @@ class AssistantController {
             });
 
             // MAP TRỌNG SỐ
-            const gradeWeights = {};
+            // ===== MAP TRỌNG SỐ ĐÚNG KEY CHO VIEW =====
+            const gradeWeights = {
+                attendance: 1,
+                mini_test: 0,
+                assignment: 0,
+                lab_work: 0,
+                midterm: 0,
+                final: 0
+            };
+
             gradeComponents.forEach(c => {
-                gradeWeights[c.component_name] = Number(c.weight);
+                const name = c.component_name.toLowerCase();
+
+                if (name.includes("chuyên cần")) gradeWeights.attendance = Number(c.weight);
+                if (name.includes("mini")) gradeWeights.mini_test = Number(c.weight);
+                if (name.includes("assignment")) gradeWeights.assignment = Number(c.weight);
+                if (name.includes("lab")) gradeWeights.lab_work = Number(c.weight);
+                if (name.includes("giữa")) gradeWeights.midterm = Number(c.weight);
+                if (name.includes("cuối")) gradeWeights.final = Number(c.weight);
             });
 
             res.render("management/assistant/grade/grades", {
@@ -1041,80 +1057,97 @@ class AssistantController {
         try {
             const classId = req.params.classId;
 
-            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
-            const data = result.data;
+            const result = await assistantManagementService
+                .getStudentsByClassWithGrades(classId);
 
+            const data = result.data;
             if (!data || data.length === 0) {
-                return res.status(404).send("No student data found");
+                return res.status(404).send("No student data");
             }
 
-            let className = data[0]?.class?.class_name || "class";
+            let className = data[0]?.class?.class_name || `class_${classId}`;
             className = className
                 .replace(/[\/\\?%*:|"<>]/g, "_")
                 .normalize("NFD")
                 .replace(/[\u0300-\u036f]/g, "");
 
-            const wb = new ExcelJS.Workbook();
-            const ws = wb.addWorksheet("Grade Template");
+            const gradeComponents = await db.GradeComponents.findAll({
+                where: { class_id: classId, is_active: 1 }
+            });
 
-            // ===== METADATA =====
+            const weightMap = {
+                mini_test: 0,
+                assignment: 0,
+                lab_work: 0,
+                midterm: 0,
+                final: 0
+            };
+
+            gradeComponents.forEach(c => {
+                const name = c.component_name.toLowerCase();
+                if (name.includes("mini")) weightMap.mini_test = c.weight;
+                if (name.includes("assignment")) weightMap.assignment = c.weight;
+                if (name.includes("lab")) weightMap.lab_work = c.weight;
+                if (name.includes("giữa")) weightMap.midterm = c.weight;
+                if (name.includes("cuối")) weightMap.final = c.weight;
+            });
+
+            const workbook = new ExcelJS.Workbook();
+            const ws = workbook.addWorksheet("Grades");
+
+            // ===== META =====
             ws.getCell("A1").value = `CLASS_ID=${classId}`;
-            ws.getCell("A1").font = { bold: true };
             ws.addRow([]);
 
-            // ===== HEADER (THÊM CỘT) =====
-            ws.addRow([
+            // ===== HEADER =====
+            const headers = [
                 "STT",
                 "Họ và tên",
-                "Mã sinh viên",
+                "Mã SV",
                 "Ngày sinh",
                 "Chuyên ngành",
-                "Chuyên cần",
-                "Mini test",
-                "Assignment",
-                "Lab work",
-                "Giữa kỳ",
-                "Cuối kỳ",
-                "Trung bình",
-                "Điểm chữ",
-                "GPA",
-                "Ghi chú"
-            ]);
+                "Chuyên cần"
+            ];
 
+            if (weightMap.mini_test > 0) headers.push("Mini test");
+            if (weightMap.assignment > 0) headers.push("Assignment");
+            if (weightMap.lab_work > 0) headers.push("Lab work");
+            if (weightMap.midterm > 0) headers.push("Giữa kỳ");
+            if (weightMap.final > 0) headers.push("Cuối kỳ");
+
+            headers.push("Trung bình", "Điểm chữ", "GPA", "Ghi chú");
+            ws.addRow(headers);
+
+            // ===== DATA =====
             let index = 1;
             data.forEach(s => {
-                ws.addRow([
+                const row = [
                     index++,
                     `${s.student.user.first_name} ${s.student.user.last_name}`,
                     s.student.student_code,
-
-                    // ✅ NGÀY SINH
                     s.student.user.date_of_birth
                         ? new Date(s.student.user.date_of_birth).toLocaleDateString("vi-VN")
                         : "",
-
-                    // ✅ CHUYÊN NGÀNH
                     s.student.major?.major_name ?? "",
-
-                    // ===== GIỮ NGUYÊN CHUYÊN CẦN =====
                     s.attendance_rate != null
                         ? Number(s.attendance_rate) * 0.2
-                        : 0,
+                        : 0
+                ];
 
-                    s.mini_test_grade ?? "",
-                    s.assignment_grade ?? "",
-                    s.lab_work_grade ?? "",
+                if (weightMap.mini_test > 0) row.push(s.mini_test_grade ?? "");
+                if (weightMap.assignment > 0) row.push(s.assignment_grade ?? "");
+                if (weightMap.lab_work > 0) row.push(s.lab_work_grade ?? "");
+                if (weightMap.midterm > 0) row.push(s.grades_summary.midterm ?? "");
+                if (weightMap.final > 0) row.push(s.grades_summary.final ?? "");
 
-                    s.grades_summary.midterm ?? "",
-                    s.grades_summary.final ?? "",
-
-                    // ✅ TRUNG BÌNH – ĐIỂM CHỮ – GPA (ĐÃ CÓ SẴN)
+                row.push(
                     s.grades_summary.total ?? "",
                     s.grades_summary.letter ?? "",
                     s.grades_summary.gpa ?? "",
-
                     s.notes ?? ""
-                ]);
+                );
+
+                ws.addRow(row);
             });
 
             res.setHeader(
@@ -1126,7 +1159,7 @@ class AssistantController {
                 `attachment; filename="${className}.xlsx"`
             );
 
-            await wb.xlsx.write(res);
+            await workbook.xlsx.write(res);
             res.end();
 
         } catch (err) {
@@ -1156,12 +1189,22 @@ class AssistantController {
                 return res.redirect(`/assistant/${classId}/grades?upload=wrong_class`);
             }
 
+            // ===== MAP HEADER -> COLUMN INDEX =====
+            const headerRow = sheet.getRow(3);
+            const headerMap = {};
+
+            headerRow.eachCell((cell, col) => {
+                if (cell.value) {
+                    headerMap[String(cell.value).toLowerCase().trim()] = col;
+                }
+            });
+
             // ===== MAP STUDENT CODE → ID =====
-            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
-            const data = result.data;
+            const result = await assistantManagementService
+                .getStudentsByClassWithGrades(classId);
 
             const mapCodeToId = {};
-            data.forEach(s => {
+            result.data.forEach(s => {
                 mapCodeToId[String(s.student.student_code)] = s.student_id;
             });
 
@@ -1173,34 +1216,44 @@ class AssistantController {
 
             const updates = [];
 
-            // ===== READ EXCEL (BỎ QUA TRUNG BÌNH / LETTER / GPA) =====
             sheet.eachRow((row, idx) => {
-                if (idx <= 2) return;
+                if (idx <= 3) return;
 
-                const studentCode = String(row.getCell(3).value || "").trim();
+                const studentCodeCol = headerMap["mã sv"];
+                if (!studentCodeCol) return;
+
+                const studentCode = String(
+                    row.getCell(studentCodeCol).value || ""
+                ).trim();
+
                 const studentId = mapCodeToId[studentCode];
                 if (!studentId) return;
 
-                updates.push({
-                    studentId,
+                const update = { studentId };
 
-                    // ❌ KHÔNG ĐỌC CHUYÊN CẦN (LẤY TỪ DB)
-                    // ❌ KHÔNG ĐỌC TRUNG BÌNH / LETTER / GPA
+                if (headerMap["mini test"])
+                    update.mini_test = cleanNumber(row.getCell(headerMap["mini test"]).value);
 
-                    mini_test: cleanNumber(row.getCell(7).value),
-                    assignment: cleanNumber(row.getCell(8).value),
-                    lab_work: cleanNumber(row.getCell(9).value),
+                if (headerMap["assignment"])
+                    update.assignment = cleanNumber(row.getCell(headerMap["assignment"]).value);
 
-                    midterm: cleanNumber(row.getCell(10).value),
-                    final: cleanNumber(row.getCell(11).value),
+                if (headerMap["lab work"])
+                    update.lab_work = cleanNumber(row.getCell(headerMap["lab work"]).value);
 
-                    notes: row.getCell(15).value
-                        ? String(row.getCell(15).value).trim()
-                        : null
-                });
+                if (headerMap["giữa kỳ"])
+                    update.midterm = cleanNumber(row.getCell(headerMap["giữa kỳ"]).value);
+
+                if (headerMap["cuối kỳ"])
+                    update.final = cleanNumber(row.getCell(headerMap["cuối kỳ"]).value);
+
+                if (headerMap["ghi chú"])
+                    update.notes = row.getCell(headerMap["ghi chú"]).value
+                        ? String(row.getCell(headerMap["ghi chú"]).value).trim()
+                        : null;
+
+                updates.push(update);
             });
 
-            // ===== HỆ THỐNG TỰ TÍNH LẠI =====
             await assistantManagementService.updateStudentGrades(classId, updates);
 
             res.redirect(`/assistant/${classId}/grades?upload=success`);
@@ -1210,6 +1263,7 @@ class AssistantController {
             res.status(500).send("Import failed");
         }
     }
+
 
     // BULK UPDATE GRADES (INLINE EDIT)
     async bulkUpdateGrades(req, res) {
