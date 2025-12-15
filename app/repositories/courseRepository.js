@@ -1,8 +1,8 @@
 const { Op } = require('sequelize');
-const { Courses, Departments, sequelize } = require('../models');
+const { Courses, Departments, Classes, sequelize } = require('../models');
 
 class CourseRepository {
-    async getAllCourses(options = {}) {
+    async getAllCourses(options = {}, lecturerId = null) {
         try {
             const { 
                 page = 1, 
@@ -38,6 +38,29 @@ class CourseRepository {
 
             if (is_active !== null) {
                 whereConditions.is_active = is_active;
+            }
+
+            // If lecturerId is provided, filter courses they teach
+            if (lecturerId) {
+                const lecturerCourseIds = await Classes.findAll({
+                    where: { lecturer_id: lecturerId },
+                    attributes: [[sequelize.fn('DISTINCT', sequelize.col('course_id')), 'course_id']],
+                    raw: true
+                });
+
+                const courseIds = lecturerCourseIds.map(c => c.course_id);
+                
+                if (courseIds.length === 0) {
+                    // Lecturer teaches no courses
+                    return {
+                        total: 0,
+                        total_pages: 0,
+                        current_page: page,
+                        data: []
+                    };
+                }
+
+                whereConditions.course_id = { [Op.in]: courseIds };
             }
 
             const { count, rows } = await Courses.findAndCountAll({
@@ -95,7 +118,6 @@ class CourseRepository {
     async createCourse(courseData, creatorDepartmentId = null) {
         const transaction = await sequelize.transaction();
         try {
-            // Validate course_code uniqueness
             const codeExists = await Courses.count({
                 where: { course_code: courseData.course_code }
             });
@@ -103,7 +125,6 @@ class CourseRepository {
                 throw new Error('Course code already exists');
             }
 
-            // Validate department
             const department = await Departments.findByPk(courseData.department_id);
             if (!department) {
                 throw new Error('Department not found');
@@ -112,7 +133,6 @@ class CourseRepository {
                 throw new Error('Department is inactive');
             }
 
-            // If creator has department_id, verify they're creating for their department
             if (creatorDepartmentId && courseData.department_id !== creatorDepartmentId) {
                 throw new Error('You can only create courses for your department');
             }
@@ -148,12 +168,10 @@ class CourseRepository {
                 throw new Error('Course not found');
             }
 
-            // If updater has department_id, verify they're updating their department's course
             if (updaterDepartmentId && course.department_id !== updaterDepartmentId) {
                 throw new Error('You can only update courses from your department');
             }
 
-            // Validate course_code if changed
             if (courseData.course_code && 
                 courseData.course_code !== course.course_code) {
                 const codeExists = await Courses.count({
@@ -167,11 +185,9 @@ class CourseRepository {
                 }
             }
 
-            // Validate department if changed
             if (courseData.department_id && 
                 courseData.department_id !== course.department_id) {
                 
-                // Prevent changing department if not admin
                 if (updaterDepartmentId) {
                     throw new Error('Cannot change course department');
                 }
@@ -216,13 +232,10 @@ class CourseRepository {
                 throw new Error('Course not found');
             }
 
-            // If deleter has department_id, verify they're deleting their department's course
             if (deleterDepartmentId && course.department_id !== deleterDepartmentId) {
                 throw new Error('You can only delete courses from your department');
             }
 
-            // Check if course has classes
-            const { Classes } = require('../models');
             const classCount = await Classes.count({
                 where: { course_id: courseId },
                 transaction
@@ -241,7 +254,7 @@ class CourseRepository {
         }
     }
 
-    async getCoursesSimple(options = {}) {
+    async getCoursesSimple(options = {}, lecturerId = null) {
         try {
             const { department_id = null, is_active = true } = options;
             const where = {};
@@ -252,6 +265,23 @@ class CourseRepository {
 
             if (is_active !== null) {
                 where.is_active = is_active;
+            }
+
+            // If lecturerId is provided, filter courses they teach
+            if (lecturerId) {
+                const lecturerCourseIds = await Classes.findAll({
+                    where: { lecturer_id: lecturerId },
+                    attributes: [[sequelize.fn('DISTINCT', sequelize.col('course_id')), 'course_id']],
+                    raw: true
+                });
+
+                const courseIds = lecturerCourseIds.map(c => c.course_id);
+                
+                if (courseIds.length === 0) {
+                    return [];
+                }
+
+                where.course_id = { [Op.in]: courseIds };
             }
 
             return await Courses.findAll({

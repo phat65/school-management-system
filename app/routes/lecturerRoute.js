@@ -16,6 +16,15 @@ router.get('/class', LecturerController.getClass);
 router.get('/attendance', LecturerController.getAttendance);
 router.get('/change_password', LecturerController.getChangePassword);
 
+// --- Academic Management Pages ---
+router.get('/course', CourseClassController.getCoursesPageLecturer);
+router.get('/course/semester', CourseClassController.getSemestersPageLecturer);
+router.get('/course/semester/class', CourseClassController.getClassesPageLecturer);
+router.get('/course/semester/class/students', CourseClassController.getClassStudentsPageLecturer);
+
+// --- API ROUTES - CHECK HEAD LECTURER STATUS ---
+router.get('/api/check-head-lecturer', CourseClassController.checkHeadLecturer);
+
 // --- API ROUTES - MY CLASSES (Lecturer's own) ---
 router.get('/api/lecturer/classes', LecturerController.getLecturerClasses);
 router.get('/api/lecturer/classes/:classId/students', LecturerController.getLecturerClassStudents);

@@ -93,10 +93,10 @@ module.exports = {
             text: 'Trang chủ' 
         },
         { 
-            href: '/lecturer/class', 
+            href: '/lecturer/course', 
             icon: 'fa-solid fa-users-rectangle', 
             i18nKey: 'class_list', 
-            text: 'Danh sách lớp' 
+            text: 'Khóa học' 
         },
         { 
             href: '/lecturer/attendance', 

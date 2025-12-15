@@ -4,7 +4,7 @@ class ClassService {
     constructor() {
         this.repository = ClassRepository;
     }
-
+    
     async getAllClasses(options = {}, userDepartmentId = null) {
         try {
             // If user has department, only show their department's classes by default
@@ -122,7 +122,8 @@ class ClassService {
         }
     }
 
-    // ENROLLMENT MANAGEMENT
+    // --- ENROLLMENT MANAGEMENT ---
+
     async addStudentsToClass(classId, studentIds, enrollmentType = 'regular') {
         try {
             // Validate inputs
@@ -217,6 +218,46 @@ class ClassService {
         }
     }
 
+    async updateEnrollmentType(classId, studentId, payload = {}) {
+        try {
+            if (!classId) {
+                throw new Error('classId is required');
+            }
+
+            if (!studentId) {
+                throw new Error('studentId is required');
+            }
+
+            // Validate type if provided
+            if (payload.hasOwnProperty('enrollment_type')) {
+                const validTypes = ['regular', 'retake', 'improve'];
+                if (!validTypes.includes(payload.enrollment_type)) {
+                    throw new Error('Invalid enrollment_type. Must be: regular, retake, or improve');
+                }
+            }
+
+            // Validate status if provided
+            if (payload.hasOwnProperty('enrollment_status')) {
+                const validStatuses = ['enrolled', 'dropped', 'completed'];
+                if (!validStatuses.includes(payload.enrollment_status)) {
+                    throw new Error('Invalid enrollment_status. Must be: enrolled, dropped, or completed');
+                }
+            }
+
+            // Call repository to update
+            await this.repository.updateEnrollmentType(classId, studentId, payload);
+
+            return {
+                success: true,
+                message: 'Enrollment updated successfully'
+            };
+
+        } catch (error) {
+            console.error('Service Error - updateEnrollmentType:', error);
+            throw new Error(`Service Error - updateEnrollmentType: ${error.message}`);
+        }
+    }
+
     async getAvailableStudents(departmentId = null, options = {}) {
         try {
             const students = await this.repository.getAvailableStudents(departmentId, options);
@@ -233,8 +274,55 @@ class ClassService {
         }
     }
 
-    // FORMAT METHODS
-   formatEnrollmentData(enrollmentData) {
+    // --- VALIDATION & FORMATTING ---
+
+    validateClassData(classData) {
+        if (!classData.class_code) {
+            throw new Error('class_code is required');
+        }
+        if (!classData.course_id) {
+            throw new Error('course_id is required');
+        }
+        if (!classData.semester_id) {
+            throw new Error('semester_id is required');
+        }
+        if (!classData.lecturer_id) {
+            throw new Error('lecturer_id is required');
+        }
+        if (!classData.start_date) {
+            throw new Error('start_date is required');
+        }
+        if (!classData.end_date) {
+            throw new Error('end_date is required');
+        }
+
+        const startDate = new Date(classData.start_date);
+        const endDate = new Date(classData.end_date);
+        
+        if (endDate <= startDate) {
+            throw new Error('end_date must be after start_date');
+        }
+
+        if (classData.class_type) {
+            const validTypes = ['regular', 'online', 'hybrid'];
+            if (!validTypes.includes(classData.class_type)) {
+                throw new Error('class_type must be: regular, online, or hybrid');
+            }
+        }
+
+        if (classData.class_status) {
+            const validStatuses = ['planning', 'open', 'closed', 'in_progress', 'completed', 'cancelled'];
+            if (!validStatuses.includes(classData.class_status)) {
+                throw new Error('Invalid class_status');
+            }
+        }
+
+        if (classData.max_capacity && classData.max_capacity < 1) {
+            throw new Error('max_capacity must be at least 1');
+        }
+    }
+
+    formatEnrollmentData(enrollmentData) {
         const student = enrollmentData.student || {};
         const user = student.user || {};
         const major = student.major || {};
@@ -367,315 +455,6 @@ class ClassService {
             created_at: rawData.created_at,
             updated_at: rawData.updated_at
         };
-    }
-
-    validateClassData(classData) {
-        if (!classData.class_code) {
-            throw new Error('class_code is required');
-        }
-        if (!classData.course_id) {
-            throw new Error('course_id is required');
-        }
-        if (!classData.semester_id) {
-            throw new Error('semester_id is required');
-        }
-        if (!classData.lecturer_id) {
-            throw new Error('lecturer_id is required');
-        }
-        if (!classData.start_date) {
-            throw new Error('start_date is required');
-        }
-        if (!classData.end_date) {
-            throw new Error('end_date is required');
-        }
-
-        const startDate = new Date(classData.start_date);
-        const endDate = new Date(classData.end_date);
-        
-        if (endDate <= startDate) {
-            throw new Error('end_date must be after start_date');
-        }
-
-        if (classData.class_type) {
-            const validTypes = ['regular', 'online', 'hybrid'];
-            if (!validTypes.includes(classData.class_type)) {
-                throw new Error('class_type must be: regular, online, or hybrid');
-            }
-        }
-
-        if (classData.class_status) {
-            const validStatuses = ['planning', 'open', 'closed', 'in_progress', 'completed', 'cancelled'];
-            if (!validStatuses.includes(classData.class_status)) {
-                throw new Error('Invalid class_status');
-            }
-        }
-
-        if (classData.max_capacity && classData.max_capacity < 1) {
-            throw new Error('max_capacity must be at least 1');
-        }
-    }
-
-    async getAllClasses(options = {}, userDepartmentId = null) {
-        try {
-            if (userDepartmentId && !options.department_id) {
-                options.department_id = userDepartmentId;
-            }
-
-            const result = await this.repository.getAllClasses(options);
-
-            if (!result.data || result.data.length === 0) {
-                return {
-                    ...result,
-                    data: []
-                };
-            }
-
-            result.data = result.data.map(classData => this.formatClassData(classData));
-            return result;
-        } catch (error) {
-            throw new Error(`Service Error - getAllClasses: ${error.message}`);
-        }
-    }
-
-    async getClassById(classId) {
-        try {
-            const classData = await this.repository.getClassById(classId);
-
-            if (!classData) {
-                throw new Error('Class not found');
-            }
-
-            return {
-                success: true,
-                data: this.formatClassData(classData)
-            };
-        } catch (error) {
-            throw new Error(`Service Error - getClassById: ${error.message}`);
-        }
-    }
-
-    async createClass(classData, creatorId, creatorDepartmentId = null) {
-        try {
-            this.validateClassData(classData);
-
-            const newClass = await this.repository.createClass(
-                classData,
-                creatorId,
-                creatorDepartmentId
-            );
-
-            return {
-                success: true,
-                message: 'Class created successfully',
-                data: this.formatClassData(newClass)
-            };
-        } catch (error) {
-            throw new Error(`Service Error - createClass: ${error.message}`);
-        }
-    }
-
-    async updateClass(classId, classData, updaterDepartmentId = null) {
-        try {
-            const updatedClass = await this.repository.updateClass(
-                classId,
-                classData,
-                updaterDepartmentId
-            );
-
-            return {
-                success: true,
-                message: 'Class updated successfully',
-                data: this.formatClassData(updatedClass)
-            };
-        } catch (error) {
-            throw new Error(`Service Error - updateClass: ${error.message}`);
-        }
-    }
-
-    async deleteClass(classId, deleterDepartmentId = null) {
-        try {
-            await this.repository.deleteClass(classId, deleterDepartmentId);
-
-            return {
-                success: true,
-                message: 'Class deleted successfully'
-            };
-        } catch (error) {
-            throw new Error(`Service Error - deleteClass: ${error.message}`);
-        }
-    }
-
-    async getClassesByLecturer(lecturerId, options = {}) {
-        try {
-            const classes = await this.repository.getClassesByLecturer(lecturerId, options);
-            
-            return {
-                success: true,
-                data: classes.map(c => this.formatClassData(c))
-            };
-        } catch (error) {
-            throw new Error(`Service Error - getClassesByLecturer: ${error.message}`);
-        }
-    }
-
-    async getClassesByDepartment(departmentId, options = {}) {
-        try {
-            const classes = await this.repository.getClassesByDepartment(departmentId, options);
-            
-            return {
-                success: true,
-                data: classes.map(c => this.formatClassData(c))
-            };
-        } catch (error) {
-            throw new Error(`Service Error - getClassesByDepartment: ${error.message}`);
-        }
-    }
-
-    // ENROLLMENT MANAGEMENT
-    async addStudentsToClass(classId, studentIds, enrollmentType = 'regular') {
-        try {
-            if (!classId) {
-                throw new Error('classId is required');
-            }
-            
-            if (!studentIds || !Array.isArray(studentIds) || studentIds.length === 0) {
-                throw new Error('student_ids array is required and must not be empty');
-            }
-
-            const validTypes = ['regular', 'retake', 'improve'];
-            if (!validTypes.includes(enrollmentType)) {
-                throw new Error('Invalid enrollment_type. Must be: regular, retake, or improve');
-            }
-
-            const results = await this.repository.addStudentsToClass(
-                classId,
-                studentIds,
-                enrollmentType
-            );
-
-            const successCount = results.success.length;
-            const failCount = results.failed.length;
-            
-            let message = '';
-            if (successCount > 0) {
-                message = `Successfully enrolled ${successCount} student(s)`;
-            }
-            if (failCount > 0) {
-                message += (message ? '. ' : '') + `${failCount} student(s) failed`;
-            }
-            if (!message) {
-                message = 'No students were enrolled';
-            }
-
-            return {
-                success: successCount > 0,
-                message: message,
-                data: results
-            };
-            
-        } catch (error) {
-            console.error('Service Error - addStudentsToClass:', error);
-            throw new Error(`Service Error - addStudentsToClass: ${error.message}`);
-        }
-    }
-
-    async getClassStudents(classId, departmentId = null) {
-        try {
-            if (!classId) {
-                throw new Error('classId is required');
-            }
-
-            const enrollments = await this.repository.getClassStudents(classId, departmentId);
-
-            return {
-                success: true,
-                total: enrollments.length,
-                data: enrollments.map(e => this.formatEnrollmentData(e))
-            };
-            
-        } catch (error) {
-            console.error('Service Error - getClassStudents:', error);
-            throw new Error(`Service Error - getClassStudents: ${error.message}`);
-        }
-    }
-
-    async removeStudentFromClass(classId, studentId) {
-        try {
-            if (!classId) {
-                throw new Error('classId is required');
-            }
-            
-            if (!studentId) {
-                throw new Error('studentId is required');
-            }
-
-            await this.repository.removeStudentFromClass(classId, studentId);
-
-            return {
-                success: true,
-                message: 'Student removed from class successfully'
-            };
-            
-        } catch (error) {
-            console.error('Service Error - removeStudentFromClass:', error);
-            throw new Error(`Service Error - removeStudentFromClass: ${error.message}`);
-        }
-    }
-
-    async getAvailableStudents(departmentId = null, options = {}) {
-        try {
-            const students = await this.repository.getAvailableStudents(departmentId, options);
-
-            return {
-                success: true,
-                total: students.length,
-                data: students.map(s => this.formatStudentData(s))
-            };
-            
-        } catch (error) {
-            console.error('Service Error - getAvailableStudents:', error);
-            throw new Error(`Service Error - getAvailableStudents: ${error.message}`);
-        }
-    }
-
-    async updateEnrollmentType(classId, studentId, payload = {}) {
-        try {
-            if (!classId) {
-                throw new Error('classId is required');
-            }
-
-            if (!studentId) {
-                throw new Error('studentId is required');
-            }
-
-            // Validate type if provided
-            if (payload.hasOwnProperty('enrollment_type')) {
-                const validTypes = ['regular', 'retake', 'improve'];
-                if (!validTypes.includes(payload.enrollment_type)) {
-                    throw new Error('Invalid enrollment_type. Must be: regular, retake, or improve');
-                }
-            }
-
-            // Validate status if provided
-            if (payload.hasOwnProperty('enrollment_status')) {
-                const validStatuses = ['enrolled', 'dropped', 'completed'];
-                if (!validStatuses.includes(payload.enrollment_status)) {
-                    throw new Error('Invalid enrollment_status. Must be: enrolled, dropped, or completed');
-                }
-            }
-
-            // Call repository to update
-            await this.repository.updateEnrollmentType(classId, studentId, payload);
-
-            return {
-                success: true,
-                message: 'Enrollment updated successfully'
-            };
-
-        } catch (error) {
-            console.error('Service Error - updateEnrollmentType:', error);
-            throw new Error(`Service Error - updateEnrollmentType: ${error.message}`);
-        }
     }
 }
 

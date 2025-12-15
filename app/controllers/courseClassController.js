@@ -95,6 +95,83 @@ class CourseClassController {
         });
     }
 
+    // --- VIEW LECTURER ---
+    getCoursesPageLecturer = (req, res) => {
+        res.render('management/lecturer/academic/course', {
+            layout: 'layouts/management',
+            pageCSS: '/css/modules/management/lecturer/academic.css',
+            pageJS: '/js/modules/lecturer/courses.js',
+            title: 'Khóa học - Giảng viên',
+            role: 'lecturer',
+            navItems: navigation.lecturer,
+            user: req.user
+        });
+    }
+
+    getSemestersPageLecturer = (req, res) => {
+        res.render('management/lecturer/academic/semester', {
+            layout: 'layouts/management',
+            pageCSS: '/css/modules/management/lecturer/academic.css',
+            pageJS: '/js/modules/lecturer/semesters.js',
+            title: 'Học kỳ - Giảng viên',
+            role: 'lecturer',
+            navItems: navigation.lecturer,
+            user: req.user
+        });
+    }
+
+    getClassesPageLecturer = (req, res) => {
+        res.render('management/lecturer/academic/class', {
+            layout: 'layouts/management',
+            pageCSS: '/css/modules/management/lecturer/academic.css',
+            pageJS: '/js/modules/lecturer/classes.js',
+            title: 'Lớp học - Giảng viên',
+            role: 'lecturer',
+            navItems: navigation.lecturer,
+            user: req.user
+        });
+    }
+
+    getClassStudentsPageLecturer = (req, res) => {
+        res.render('management/lecturer/academic/classStudent', {
+            layout: 'layouts/management',
+            pageCSS: '/css/modules/management/lecturer/academic.css',
+            pageJS: '/js/modules/lecturer/classStudents.js',
+            title: 'Học sinh trong lớp - Giảng viên',
+            role: 'lecturer',
+            navItems: navigation.lecturer,
+            user: req.user
+        });
+    }
+
+    // --- NEW: CHECK HEAD LECTURER STATUS ---
+    checkHeadLecturer = async (req, res) => {
+        try {
+            const { departmentId, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
+            
+            if (!isLecturer || !departmentId) {
+                return res.status(200).json({
+                    success: true,
+                    isHeadLecturer: false
+                });
+            }
+
+            const isHead = await this.isHeadLecturer(userId, departmentId);
+            
+            return res.status(200).json({
+                success: true,
+                isHeadLecturer: isHead
+            });
+        } catch (error) {
+            console.error('Controller Error - checkHeadLecturer:', error);
+            return res.status(500).json({
+                success: false,
+                isHeadLecturer: false,
+                message: 'Internal server error'
+            });
+        }
+    }
+
     // --- SEMESTER API ---
     getSemesters = async (req, res) => {
         try {
@@ -180,7 +257,6 @@ class CourseClassController {
 
     createSemester = async (req, res) => {
         try {
-            // Only assistant can create semester
             if (req.user.role !== 'assistant') {
                 return res.status(403).json({
                     success: false,
@@ -221,7 +297,6 @@ class CourseClassController {
 
     updateSemester = async (req, res) => {
         try {
-            // Only assistant can update semester
             if (req.user.role !== 'assistant') {
                 return res.status(403).json({
                     success: false,
@@ -278,7 +353,6 @@ class CourseClassController {
 
     deleteSemester = async (req, res) => {
         try {
-            // Only assistant can delete semester
             if (req.user.role !== 'assistant') {
                 return res.status(403).json({
                     success: false,
@@ -336,15 +410,33 @@ class CourseClassController {
                 is_active: is_active !== undefined ? is_active === 'true' : null
             };
 
-            // Get user's department
+            // Get user's department info
+            const { departmentId, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
+            
+            // Check if head lecturer
+            let isHeadLecturer = false;
+            if (isLecturer && departmentId) {
+                isHeadLecturer = await this.isHeadLecturer(userId, departmentId);
+            }
+
+            // Head lecturer: can see all department courses
+            // Regular lecturer: only see courses they teach
             let userDepartmentId = null;
-            if (req.user.Assistant) {
-                userDepartmentId = req.user.Assistant.department_id;
-            } else if (req.user.Lecturer) {
-                userDepartmentId = req.user.Lecturer.department_id;
+            let filterByLecturer = false;
+
+            if (isLecturer) {
+                userDepartmentId = departmentId;
+                if (!isHeadLecturer) {
+                    // Regular lecturer - will filter by courses they teach in service
+                    filterByLecturer = true;
+                }
             }
             
-            const result = await this.courseService.getAllCourses(options, userDepartmentId);
+            const result = await this.courseService.getAllCourses(
+                options, 
+                userDepartmentId,
+                filterByLecturer ? userId : null
+            );
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getCourses:', error);
@@ -389,7 +481,6 @@ class CourseClassController {
 
     createCourse = async (req, res) => {
         try {
-            // Only assistant can create course
             if (req.user.role !== 'assistant') {
                 return res.status(403).json({
                     success: false,
@@ -432,7 +523,6 @@ class CourseClassController {
 
     updateCourse = async (req, res) => {
         try {
-            // Only assistant can update course
             if (req.user.role !== 'assistant') {
                 return res.status(403).json({
                     success: false,
@@ -496,7 +586,6 @@ class CourseClassController {
 
     deleteCourse = async (req, res) => {
         try {
-            // Only assistant can delete course
             if (req.user.role !== 'assistant') {
                 return res.status(403).json({
                     success: false,
@@ -550,14 +639,29 @@ class CourseClassController {
             };
 
             // Get user's department
-            let userDepartmentId = null;
-            if (req.user.Assistant) {
-                userDepartmentId = req.user.Assistant.department_id;
-            } else if (req.user.Lecturer) {
-                userDepartmentId = req.user.Lecturer.department_id;
+            const { departmentId, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
+            
+            // Check if head lecturer
+            let isHeadLecturer = false;
+            if (isLecturer && departmentId) {
+                isHeadLecturer = await this.isHeadLecturer(userId, departmentId);
             }
 
-            const result = await this.courseService.getCoursesSimple(options, userDepartmentId);
+            let userDepartmentId = null;
+            let filterByLecturer = false;
+
+            if (isLecturer) {
+                userDepartmentId = departmentId;
+                if (!isHeadLecturer) {
+                    filterByLecturer = true;
+                }
+            }
+
+            const result = await this.courseService.getCoursesSimple(
+                options, 
+                userDepartmentId,
+                filterByLecturer ? userId : null
+            );
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getCoursesSimple:', error);
@@ -589,14 +693,33 @@ class CourseClassController {
                 class_type: class_type || null
             };
 
+            // Get user info
+            const { departmentId, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
+            
+            // Check if head lecturer
+            let isHeadLecturer = false;
+            if (isLecturer && departmentId) {
+                isHeadLecturer = await this.isHeadLecturer(userId, departmentId);
+            }
+
             let userDepartmentId = null;
-            if (req.user.Assistant) {
-                userDepartmentId = req.user.Assistant.department_id;
-            } else if (req.user.Lecturer) {
-                userDepartmentId = req.user.Lecturer.department_id;
+            let filterByLecturer = false;
+
+            if (isLecturer) {
+                userDepartmentId = departmentId;
+                if (!isHeadLecturer) {
+                    // Regular lecturer: only their classes
+                    filterByLecturer = true;
+                    // Override lecturer_id filter to ensure they only see their own
+                    options.lecturer_id = userId;
+                }
             }
             
-            const result = await this.classService.getAllClasses(options, userDepartmentId);
+            const result = await this.classService.getAllClasses(
+                options, 
+                userDepartmentId,
+                filterByLecturer
+            );
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getClasses:', error);
@@ -812,6 +935,8 @@ class CourseClassController {
             let departmentId = null;
             if (req.user.Assistant) {
                 departmentId = req.user.Assistant.department_id;
+            } else if (req.user.Lecturer) {
+                departmentId = req.user.Lecturer.department_id;
             }
 
             const result = await this.classService.getClassStudents(classId, departmentId);
@@ -972,7 +1097,6 @@ class CourseClassController {
                 });
             }
 
-            // Accept both enrollment_type and enrollment_status (either can be updated)
             const { enrollment_type, enrollment_status } = req.body;
 
             if (!enrollment_type && !enrollment_status) {
@@ -982,7 +1106,6 @@ class CourseClassController {
                 });
             }
 
-            // validate if provided
             if (enrollment_type) {
                 const validTypes = ['regular', 'retake', 'improve'];
                 if (!validTypes.includes(enrollment_type)) {

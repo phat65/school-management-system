@@ -5,14 +5,14 @@ class CourseService {
         this.repository = CourseRepository;
     }
 
-    async getAllCourses(options = {}, userDepartmentId = null) {
+    async getAllCourses(options = {}, userDepartmentId = null, lecturerId = null) {
         try {
             // If user has department, only show their department's courses by default
             if (userDepartmentId && !options.department_id) {
                 options.department_id = userDepartmentId;
             }
 
-            const result = await this.repository.getAllCourses(options);
+            const result = await this.repository.getAllCourses(options, lecturerId);
 
             if (!result.data || result.data.length === 0) {
                 return {
@@ -98,14 +98,14 @@ class CourseService {
         }
     }
 
-    async getCoursesSimple(options = {}, userDepartmentId = null) {
+    async getCoursesSimple(options = {}, userDepartmentId = null, lecturerId = null) {
         try {
             // If user has department, only show their department's courses by default
             if (userDepartmentId && !options.department_id) {
                 options.department_id = userDepartmentId;
             }
 
-            const courses = await this.repository.getCoursesSimple(options);
+            const courses = await this.repository.getCoursesSimple(options, lecturerId);
             
             return {
                 success: true,
