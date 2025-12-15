@@ -1,9 +1,6 @@
-// public/js/modules/assistant/studentmanage.js
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.getElementById('assistant-student-page');
   if (!root) return;
-
-  console.log("📌 Student Manage Page Loaded");
 
   const tbody = root.querySelector('.student-table tbody');
   const createNewBtn = root.querySelector('.create-new-btn');
@@ -19,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const state = {
     page: 1,
-    limit: 10,
+    limit: 9,
     search: "",
     major_id: "",
     major_code: "",
@@ -32,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     p.set("limit", state.limit);
     if (state.search) p.set("search", state.search);
     if (state.major_id) p.set("major_id", state.major_id);
-    if (state.major_code) p.set('major_code', state.major_code); // ✅ bật lại để lọc theo ngành
+    if (state.major_code) p.set('major_code', state.major_code);
     p.set('all_depts', 'true');
     return p.toString();
   }

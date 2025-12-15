@@ -1,4 +1,3 @@
-// public/js/modules/assistant/studentCreate.js
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('create-student-form');
   if (!form) return;
@@ -43,7 +42,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return false;
     }
 
-    // Bắt buộc chọn major (dựa trên select), không cần hiển thị major_id
     if (!val('major_name')) {
       alert('Vui lòng chọn chuyên ngành');
       form.elements['major_name'].focus();
@@ -53,9 +51,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadMajors() {
-    const sel = form.elements['major_name'];     // select hiển thị
-    const majorIdHidden = form.elements['major_id']; // input hidden
-    const degreeType = form.elements['degree_type']; // disabled (optional)
+    const sel = form.elements['major_name'];
+    const majorIdHidden = form.elements['major_id'];
+    const degreeType = form.elements['degree_type'];
     if (!sel || !majorIdHidden) return;
 
     try {
@@ -68,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       majors.forEach(m => {
         const opt = document.createElement('option');
-        opt.value = String(m.major_id); // dùng để map về id
+        opt.value = String(m.major_id);
         opt.textContent = `${m.major_code} — ${m.major_name}`;
         opt.dataset.degree = m.degree_type || '';
         sel.appendChild(opt);
@@ -76,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const sync = () => {
         const o = sel.selectedOptions[0];
-        majorIdHidden.value = o ? o.value : '';                 // populate input hidden
+        majorIdHidden.value = o ? o.value : '';
         if (degreeType) degreeType.value = o?.dataset?.degree || '';
       };
 
@@ -108,10 +106,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const studentData = {
       student_code: val('student_code') || undefined,
-      major_id: toNumOrUndef(val('major_id')),                 // lấy từ input hidden
+      major_id: toNumOrUndef(val('major_id')),
       admission_year: toNumOrUndef(val('admission_year')),
       expected_graduation_year: toNumOrUndef(val('expected_graduation_year')),
-      Duration_year: toNumOrUndef(val('Duration_year')) ?? 4,  // mặc định 4
+      Duration_year: toNumOrUndef(val('Duration_year')) ?? 4,
     };
 
     try {

@@ -66,7 +66,6 @@ module.exports = async (req, res, next) => {
 
         let profileData = null;
 
-        // --- ĐOẠN ĐÃ SỬA: THÊM ID VÀO ATTRIBUTES ---
         if (currentRole === 'student') {
             profileData = await db.Students.findOne({
                 where: { user_id: userId },
@@ -95,7 +94,6 @@ module.exports = async (req, res, next) => {
                 include: [{ 
                     model: db.Departments, 
                     as: 'department', 
-                    // ĐÃ THÊM department_id
                     attributes: ['department_id', 'department_code', 'department_name'] 
                 }],
                 raw: true,
