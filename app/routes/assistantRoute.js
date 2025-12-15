@@ -4,7 +4,10 @@ const AssistantController = require('../controllers/assistantController');
 const AuthMiddleware = require('../middlewares/authMiddleware');
 const scheduleController = require('../controllers/scheduleController');
 const upload = require('../middlewares/uploadExcel');
+const roleGuard = require('../middlewares/roleguard');
+
 router.use(AuthMiddleware);
+router.use(roleGuard(['assistant'], { allowAdmin: false }));
 
 // VIEW ROUTES
 router.get('/', AssistantController.index);
@@ -23,7 +26,6 @@ router.get('/api/lecturers', AssistantController.getLecturers);
 router.get('/api/lecturers/:userId', AssistantController.getLecturerById);
 
 router.get('/students/create', AssistantController.getStudentCreatePage);
-router.get('/students/:userId', AssistantController.getStudentDetailPage);
 router.get('/students/:userId/edit', AssistantController.getStudentEditPage);
 
 // Student
@@ -32,6 +34,7 @@ router.get('/api/students/:userId', AssistantController.getStudentById);
 router.post('/api/students', AssistantController.createStudent);
 router.put('/api/students/:userId', AssistantController.updateStudent);
 router.delete('/api/students/:userId', AssistantController.deleteStudent);
+router.get('/api/majors', AssistantController.getMajors);
 
 
 // Class

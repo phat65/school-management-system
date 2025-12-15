@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchMainBtn = root.querySelector('.search-btn-main');
   const searchInput = root.querySelector('.search-keyword-input');
   const specializationSelect = root.querySelector('.specialization-select');
-
+  const totalAllEl = root.querySelector('[data-total="all"]');
   const prevBtn = root.querySelector('#prevPage');
   const nextBtn = root.querySelector('#nextPage');
   const pageInfo = root.querySelector('#pageInfo');
@@ -32,53 +32,94 @@ document.addEventListener('DOMContentLoaded', () => {
     p.set("limit", state.limit);
     if (state.search) p.set("search", state.search);
     if (state.major_id) p.set("major_id", state.major_id);
-    if (state.major_code) p.set('major_code', state.major_code); 
-    p.set('all_depts', 'true');       
+    if (state.major_code) p.set('major_code', state.major_code); // ✅ bật lại để lọc theo ngành
+    p.set('all_depts', 'true');
     return p.toString();
   }
-  searchInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    state.page = 1;
-    state.search = searchInput.value.trim();
-    state.major_code = specializationSelect.value;
-    loadStudents();
-  }
-});
 
-  const getId = (stu) => stu.user_id || stu.id || "";
-  const getName = (stu) => stu.full_name || stu.name || "";
-  const getMajor = (stu) =>
-    stu.student?.major_code || stu.student?.major_name || "";
+  // === helpers ===
+  const safe = (v, fb = '—') => (v === undefined || v === null || v === '' ? fb : v);
+  const fmtDate = (d) => {
+    if (!d) return '';
+    const dt = new Date(d);
+    if (Number.isNaN(dt.getTime())) return d;
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+  const renderTotalAll = (n) => {
+    if (!totalAllEl) return;
+    const val = Number.isFinite(n) ? n : 0;
+    totalAllEl.textContent = val;
+  };
+
+  if (searchInput) {
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        state.page = 1;
+        state.search = searchInput.value.trim();
+        state.major_code = specializationSelect ? specializationSelect.value : '';
+        loadStudents();
+      }
+    });
+  }
+
+  // getters
+  const getId = (s) => s.student?.id ?? s.user_id ?? s.id ?? s.student?.student_id ?? "";
+  const getName = (s) => s.full_name || s.name || "";
+  const getCode = (s) => s.student?.student_code || "";
+  const getMajor = (s) =>
+    s.student?.major_name ||
+    s.student?.major_code ||
+    "";
+  const getEmail = (s) => s.email || "";
+  const getPhone = (s) => s.phone || "";
+  const getDob = (s) => fmtDate(s.date_of_birth);
+  const getDegree = (s) => s.student?.degree_type || "";
+  const getAdmission = (s) => s.student?.admission_year ?? "";
+  const getStatus = (s) => s.student?.student_status || "";
+  const statusBadge = (st) => {
+    const t = (st || "").toLowerCase();
+    if (t === "active") return `<span class="badge-soft badge-soft--green">Active</span>`;
+    if (t === "suspended") return `<span class="badge-soft badge-soft--amber">Suspended</span>`;
+    if (t === "graduated") return `<span class="badge-soft badge-soft--gray">Graduated</span>`;
+    return `<span class="badge-soft badge-soft--gray">${t}</span>`;
+  };
 
   function renderTable(list) {
     if (!tbody) return;
 
     if (!Array.isArray(list) || list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4">Không có dữ liệu</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11">Không có dữ liệu</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = list
-      .map(
-        (s) => `
+    tbody.innerHTML = list.map((s) => `
       <tr data-id="${getId(s)}">
-        <td>${getId(s)}</td>
-        <td>${getName(s)}</td>
-        <td>${getMajor(s)}</td>
+        <td>${safe(getName(s))}</td>
+        <td>${safe(getCode(s))}</td>
+        <td>${safe(getEmail(s))}</td>
+        <td>${safe(getDob(s))}</td>
+        <td>${safe(s.gender)}</td>
+        <td>${safe(getPhone(s))}</td>
+        <td>${safe(getDegree(s))}</td>
+        <td>${safe(getAdmission(s))}</td>
+        <td>${safe(getMajor(s))}</td>
+        <td>${statusBadge(getStatus(s))}</td>
         <td>
-          <button class="action-btn details-btn">Details</button>
-          <button class="action-btn edit-btn">Edit</button>
-          <button class="action-btn delete-btn">Delete</button>
+          <button class="action-btn edit-btn"><i class="fa-regular fa-pen-to-square"></i></button>
+          <button class="action-btn delete-btn"><i class="fa-solid fa-trash-can"></i></button>
         </td>
-      </tr>`
-      )
-      .join("");
+      </tr>
+    `).join("");
   }
 
   function updatePager() {
+    if (!pageInfo) return;
     pageInfo.textContent = `Page ${state.page} / ${state.totalPages}`;
-    prevBtn.disabled = state.page <= 1;
-    nextBtn.disabled = state.page >= state.totalPages;
+    if (prevBtn) prevBtn.disabled = state.page <= 1;
+    if (nextBtn) nextBtn.disabled = state.page >= state.totalPages;
   }
 
   async function loadStudents() {
@@ -90,14 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch(url, { credentials: "include" });
       const raw = await res.text();
 
-      console.log(" RAW RESPONSE:", raw);
-
       let data;
-      try {
-        data = JSON.parse(raw);
-      } catch {
-        throw new Error("Error ");
-      }
+      try { data = JSON.parse(raw); } catch { throw new Error("Error "); }
 
       if (!res.ok) {
         console.error("API ERROR:", data);
@@ -105,14 +140,24 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const list = Array.isArray(data.data) ? data.data : [];
-
       state.page = data.current_page || 1;
       state.totalPages = data.total_pages || 1;
 
+      const total =
+        data.total_items ??
+        data.total ??
+        data.count ??
+        data.pagination?.total ??
+        list.length;
+
       renderTable(list);
       updatePager();
+      renderTotalAll(Number(total));
     } catch (err) {
       console.error("loadStudents ERROR:", err);
+      renderTable([]);
+      updatePager();
+      renderTotalAll(0);
       alert(err.message);
     }
   }
@@ -127,7 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       const json = await res.json().catch(() => ({}));
-
       if (!res.ok) {
         alert(json.message || "Delete failed");
         return;
@@ -140,6 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
       alert("Delete failed due to error");
     }
   }
+
   if (createNewBtn) {
     createNewBtn.addEventListener("click", () => {
       window.location.href = "/assistant/students/create";
@@ -154,11 +199,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const row = btn.closest("tr");
       const id = row.dataset.id;
 
-      if (btn.classList.contains("details-btn"))
-        window.location.href = `/assistant/students/${id}`;
-      else if (btn.classList.contains("edit-btn"))
+      if (btn.classList.contains("edit-btn"))
         window.location.href = `/assistant/students/${id}/edit`;
-      else if (btn.classList.contains("delete-btn")) deleteStudent(id);
+      else if (btn.classList.contains("delete-btn"))
+        deleteStudent(id);
     });
   }
 
@@ -168,25 +212,29 @@ document.addEventListener('DOMContentLoaded', () => {
       clearTimeout(t);
       t = setTimeout(() => {
         state.page = 1;
-        state.search = searchInput.value.trim();
-        state.major_code = specializationSelect.value;   
+        state.search = searchInput ? searchInput.value.trim() : '';
+        state.major_code = specializationSelect ? specializationSelect.value : '';
         loadStudents();
       }, 200);
     });
   }
-  prevBtn.onclick = () => {
-    if (state.page > 1) {
-      state.page--;
-      loadStudents();
-    }
-  };
 
-  nextBtn.onclick = () => {
-    if (state.page < state.totalPages) {
-      state.page++;
-      loadStudents();
-    }
-  };
+  if (prevBtn) {
+    prevBtn.onclick = () => {
+      if (state.page > 1) {
+        state.page--;
+        loadStudents();
+      }
+    };
+  }
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      if (state.page < state.totalPages) {
+        state.page++;
+        loadStudents();
+      }
+    };
+  }
 
   loadStudents();
 });
