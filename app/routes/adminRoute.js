@@ -3,10 +3,11 @@ const router = express.Router();
 const AdminController = require('../controllers/adminController');
 const AuthMiddleware = require('../middlewares/authMiddleware');
 const DepartmentRouter = require('./departmentRoute'); 
+const roleGuard = require('../middlewares/roleguard');
 
 router.use(AuthMiddleware);
+router.use(roleGuard(['admin']));
 
-// --- VIEW  ---
 router.get('/', AdminController.index);
 router.get('/home', AdminController.index);
 router.get('/staff', AdminController.getStaffPage);

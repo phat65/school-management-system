@@ -14,6 +14,7 @@ class StudentController {
             layout: 'layouts/management',
             title: 'Student Dashboard',
             role: 'student',
+            currentUserId: req.user.user_id,
             navItems: navigation.student,
             user: req.user || {
                 user_id: null,
