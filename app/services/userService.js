@@ -28,8 +28,8 @@ class UserService {
         if (!email || !password || !username) {
             throw new ValidationError("All fields are required.");
         }
-        if (password.length < 10) {
-            throw new ValidationError("Password must be at least 10 characters long.");
+        if (password.length < 8) {
+            throw new ValidationError("Password must be at least 8 characters long.");
         }
 
         if (await this.userRepository.findByEmail(email)) {
@@ -59,8 +59,8 @@ class UserService {
     async forceChangePassword({ targetUserId, newPassword, currentUser }) {
         mustBeAdmin(currentUser); 
 
-        if (!newPassword || newPassword.length < 10) {
-            throw new ValidationError("New password too short (min 10)");
+        if (!newPassword || newPassword.length < 8) {
+            throw new ValidationError("New password too short (min 8)");
         }
 
         const user = await Users.findByPk(targetUserId);

@@ -35,12 +35,6 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
-        Roles.hasMany(models.RolePermissions, {
-            foreignKey: 'role_id',
-            as: 'role_permissions',
-            onDelete: 'CASCADE',
-            onUpdate: 'CASCADE'
-        });
     }
     return Roles;
 }

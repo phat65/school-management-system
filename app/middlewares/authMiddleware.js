@@ -42,21 +42,18 @@ module.exports = async (req, res, next) => {
             return res.redirect('/auth/login');
         }
 
-        const rawData = await db.sequelize.query(
-                `SELECT r.role_name, p.permission_name
-                FROM UserRoles ur
-                JOIN Roles r ON ur.role_id = r.role_id
-                LEFT JOIN RolePermissions rp ON r.role_id = rp.role_id
-                LEFT JOIN Permissions p ON rp.permission_id = p.permission_id
-                WHERE ur.user_id = :uid AND ur.is_active = true AND r.is_active = true`,
+        const rolesData = await db.sequelize.query(
+            `SELECT r.role_name
+            FROM UserRoles ur
+            JOIN Roles r ON ur.role_id = r.role_id
+            WHERE ur.user_id = :uid AND ur.is_active = true AND r.is_active = true`,
             {
                 replacements: { uid: userId },
                 type: db.sequelize.QueryTypes.SELECT
             }
         );
 
-        const roles = [...new Set(rawData.map(r => r.role_name))];
-        const permissions = [...new Set(rawData.map(r => r.permission_name).filter(Boolean))];
+        const roles = rolesData.map(r => r.role_name);
 
         let currentRole = 'user';
         if (roles.includes('admin')) currentRole = 'admin';
@@ -113,12 +110,10 @@ module.exports = async (req, res, next) => {
             ...user,
             role: currentRole,
             roles: roles,
-            permissions: permissions,
             name: displayName,
             avatar: user.avatar_url || '/images/avatar_default.png',
             roleText: roleText,
             roleKey: `role_${currentRole}`,
-            can: (perm) => permissions.includes(perm),
             hasRole: (r) => roles.includes(r)
         };
 

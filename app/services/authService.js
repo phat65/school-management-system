@@ -182,23 +182,25 @@ class AuthService {
 
 
     // Change password (revokes all refresh tokens)
-    async changePassword({ userId,email, oldPassword, newPassword }) {
+    async changePassword({ userId, email, oldPassword, newPassword }) {
         try {
             if (!userId || !oldPassword || !newPassword) {
                 throw new ValidationError('All fields are required');
             }
-            if (newPassword.length < 10) {
-                throw new ValidationError('New password must be at least 10 characters long');
+            if (newPassword.length < 8) {
+                throw new ValidationError('New password must be at least 8 characters');
             }
-            const submittedEmail = email ? email.toLowerCase() : null;
-            const userEmail = user.email ? user.email.toLowerCase() : null;
+
+            // Load user first
+            const user = await this.userRepository.findById(userId);
+            if (!user) throw new NotFoundError('User not found');
+
+            const submittedEmail = email ? String(email).toLowerCase().trim() : null;
+            const userEmail = user.email ? String(user.email).toLowerCase().trim() : null;
 
             if (!submittedEmail || userEmail !== submittedEmail) {
                 throw new UnauthorizedError("Email is not correct.");
             }
-
-            const user = await this.userRepository.findById(userId);
-            if (!user) throw new NotFoundError('User not found');
 
             const isOldPasswordCorrect = await bcrypt.compare(oldPassword, user.password_hash);
             if (!isOldPasswordCorrect) throw new UnauthorizedError('Current password is incorrect');
@@ -224,40 +226,6 @@ class AuthService {
             }
             console.error('Change password error:', error);
             throw new Error('Failed to change password. Please try again.');
-        }
-    }
-
-    // Reset password by email
-    async resetPasswordByEmail({ email, newPassword }) {
-        try {
-            if (!email || !newPassword) throw new ValidationError('Email and new password are required');
-            if (newPassword.length < 10) throw new ValidationError('New password must be at least 10 characters long');
-
-            const user = await this.userRepository.findByEmail(email);
-            if (!user) throw new NotFoundError('User not found');
-            if (!user.is_active || user.is_deleted) throw new UnauthorizedError('User account is inactive or deleted');
-
-            const isSamePassword = await bcrypt.compare(newPassword, user.password_hash);
-            if (isSamePassword) throw new ValidationError('New password must be different from current password');
-
-            const newPasswordHash = await bcrypt.hash(newPassword, 10);
-            await this.userRepository.updatePasswordHash(user.user_id, newPasswordHash);
-
-            try {
-                await this.authRepository.RevokeAllOfUser(user.user_id);
-            } catch (err) {
-                console.error('Error revoking tokens after reset:', err);
-            }
-
-            return { message: 'Password reset successfully. Please login with your new password.' };
-        } catch (error) {
-            if (error instanceof NotFoundError ||
-                error instanceof UnauthorizedError ||
-                error instanceof ValidationError) {
-                throw error;
-            }
-            console.error('Reset password error:', error);
-            throw new Error('Failed to reset password. Please try again.');
         }
     }
 

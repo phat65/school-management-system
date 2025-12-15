@@ -22,43 +22,6 @@ class AuthController {
         });
     };
 
-    getResetPassMail = (req, res) => {
-        res.render('auth/resetPassMail', {
-            layout: 'layouts/auth',
-            title: 'Reset Password',
-            pageCSS: '/css/modules/auth/resetPassMail.css',
-            pageJS: '/js/components/fa-eye.js',
-        });
-    };
-
-    getResetPassNewpass = (req, res) => {
-        const { email } = req.query;
-        if (!email) return res.redirect('/auth/resetPassMail');
-
-        res.render('auth/resetPassNewPass', {
-            layout: 'layouts/auth',
-            title: 'Reset Password',
-            pageCSS: '/css/modules/auth/resetPassNewPass.css',
-            pageJS: '/js/components/fa-eye.js',
-            email,
-        });
-    };
-
-    getCheckMail = (req, res) => {
-        res.render('auth/checkMail', {
-            layout: 'layouts/auth',
-            title: 'Check Mail',
-            pageCSS: '/css/modules/auth/checkMail.css',
-        });
-    };
-
-    getResetSuccess = (req, res) => {
-        res.render('auth/reset-success', {
-            layout: 'layouts/auth',
-            title: 'Password Changed Successfully',
-            pageCSS: '/css/modules/auth/reset-success.css',
-        });
-    };
 
     // Authentication
     postLogin = async (req, res) => {
@@ -153,97 +116,6 @@ class AuthController {
         }
     };
 
-    postResetPassMail = async (req, res) => {
-        try {
-            const { email } = req.body;
-            if (!email) {
-                return res.render('auth/resetPassMail', {
-                    layout: 'layouts/auth',
-                    title: 'Reset Password',
-                    pageCSS: '/css/modules/auth/resetPassMail.css',
-                    pageJS: '/js/components/fa-eye.js',
-                    error: 'Email is required',
-                });
-            }
-
-            const user = await this.userRepository.findByEmail(email);
-            if (!user) {
-                return res.render('auth/resetPassMail', {
-                    layout: 'layouts/auth',
-                    title: 'Reset Password',
-                    pageCSS: '/css/modules/auth/resetPassMail.css',
-                    pageJS: '/js/components/fa-eye.js',
-                    error: 'Email not found',
-                    email,
-                });
-            }
-
-            if (!user.is_active || user.is_deleted) {
-                return res.render('auth/resetPassMail', {
-                    layout: 'layouts/auth',
-                    title: 'Reset Password',
-                    pageCSS: '/css/modules/auth/resetPassMail.css',
-                    pageJS: '/js/components/fa-eye.js',
-                    error: 'Account is inactive or deleted',
-                    email,
-                });
-            }
-
-            return res.redirect(`/auth/resetPassNewPass?email=${encodeURIComponent(email)}`);
-        } catch (error) {
-            console.error('Reset password mail error:', error);
-            return res.render('auth/resetPassMail', {
-                layout: 'layouts/auth',
-                title: 'Reset Password',
-                pageCSS: '/css/modules/auth/resetPassMail.css',
-                pageJS: '/css/modules/auth/resetPassMail.css',
-                error: 'An error occurred. Please try again.',
-                email: req.body.email,
-            });
-        }
-    };
-
-    postResetPassNewpass = async (req, res) => {
-        try {
-            const { email, newPassword, confirmPassword } = req.body;
-
-            if (!email || !newPassword) {
-                return res.render('auth/resetPassNewPass', {
-                    layout: 'layouts/auth',
-                    title: 'Reset Password',
-                    pageCSS: '/css/modules/auth/resetPassNewPass.css',
-                    pageJS: '/js/components/fa-eye.js',
-                    email,
-                    error: 'All fields are required',
-                });
-            }
-
-            if (confirmPassword && newPassword !== confirmPassword) {
-                return res.render('auth/resetPassNewPass', {
-                    layout: 'layouts/auth',
-                    title: 'Reset Password',
-                    pageCSS: '/css/modules/auth/resetPassNewPass.css',
-                    pageJS: '/js/components/fa-eye.js',
-                    email,
-                    error: 'Passwords do not match',
-                });
-            }
-
-            await this.authService.resetPasswordByEmail({ email, newPassword });
-            return res.redirect('/auth/reset-success');
-        } catch (error) {
-            console.error('Reset password error:', error);
-            return res.render('auth/resetPassNewPass', {
-                layout: 'layouts/auth',
-                title: 'Reset Password',
-                pageCSS: '/css/modules/auth/resetPassNewPass.css',
-                pageJS: '/js/components/fa-eye.js',
-                email: req.body.email,
-                error: error.message || 'Password reset failed. Please try again.',
-            });
-        }
-    };
-
     postRefresh = async (req, res) => {
         try {
             const refreshToken = req.cookies?.refresh_token;
@@ -288,7 +160,9 @@ class AuthController {
     // user change password by themself 
     putChangePassword = async (req, res) => {
         try {
-            const { oldPassword, newPassword, confirmPassword, nowEmail } = req.body;
+            const { oldPassword, newPassword, confirmPassword, confirm, nowEmail } = req.body || {};
+            const confirmPwd = confirmPassword || confirm;
+
             if (!nowEmail) {
                 throw new Error('Please enter your email to validate.'); 
             }
@@ -297,12 +171,13 @@ class AuthController {
                 return res.status(400).json({ success: false, message: 'All fields are required' });
             }
 
-            if (confirmPassword && newPassword !== confirmPassword) {
+            if (confirmPwd && newPassword !== confirmPwd) {
                 return res.status(400).json({ success: false, message: 'New passwords do not match' });
             }
 
             const result = await this.authService.changePassword({
-                userId: req.user.sub,
+                // req.user.user_id is set by authMiddleware
+                userId: (req.user && (req.user.user_id || req.user.sub)),
                 email: nowEmail,
                 oldPassword,
                 newPassword,
