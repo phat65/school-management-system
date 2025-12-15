@@ -475,6 +475,7 @@ class AssistantController {
             });
         }
     }
+    
 
     // UPDATE GRADE COMPONENT WEIGHTS
     async updateGradeWeights(req, res) {
@@ -495,7 +496,6 @@ class AssistantController {
                 });
             }
 
-            // ✅ CHỈ GỌI SERVICE
             await assistantManagementService
                 .updateGradeWeightsAndRecalculate(classId, components);
 
