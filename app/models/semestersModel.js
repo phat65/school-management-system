@@ -23,12 +23,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.DATE,
             allowNull: false
         },
-        midterm_date: {
-            type: DataTypes.DATE,
-        },
-        final_exam_date: {
-            type: DataTypes.DATE,
-        },
         is_active: {
             type: DataTypes.BOOLEAN,
             defaultValue: false,

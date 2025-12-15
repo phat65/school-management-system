@@ -893,8 +893,11 @@ const renderClassOptions = (filterByCourseCode = null) => {
         
         let optionsHTML = '<option value="">-- Select a class --</option>';
         cachedClasses.forEach(cls => {
+             const courseName = cls.course ? cls.course.course_name : '';
+             
+             // Hiển thị: [Mã Lớp] - [Tên Môn] - [Tên Lớp]
              optionsHTML += `<option value="${cls.class_id}" data-default-lecturer="${cls.lecturer_id}">
-                ${cls.class_code} - ${cls.class_name}
+                ${cls.class_code} - ${courseName} - ${cls.class_name}
             </option>`;
         });
         classSelect.innerHTML = optionsHTML;

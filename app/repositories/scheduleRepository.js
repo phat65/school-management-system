@@ -199,6 +199,45 @@ class ScheduleRepository {
       throw new Error(`Repository Error - delete: ${error.message}`);
     }
   }
+  // sync lại all total_sessions seeder
+  async getAllClassIds() {
+    try {
+      const classes = await db.Classes.findAll({
+        attributes: ['class_id']
+      });
+      return classes.map(c => c.class_id);
+    } catch (error) {
+      throw new Error(`Repository Error - getAllClassIds: ${error.message}`);
+    }
+  }
+  //
+
+  async findAllByClassId(classId) {
+    try {
+      return await db.Schedules.findAll({
+        where: { 
+          class_id: classId,
+          is_active: true // Chỉ lấy lịch đang hoạt động
+        }
+      });
+    } catch (error) {
+      throw new Error(`Repository Error - findAllByClassId: ${error.message}`);
+    }
+  }
+
+  // Cập nhật total_sessions cho TẤT CẢ sinh viên trong lớp đó
+  async updateEnrollmentTotalSessions(classId, totalSessions) {
+    try {
+      // Update bảng Enrollment
+      await db.Enrollment.update(
+        { total_sessions: totalSessions },
+        { where: { class_id: classId } }
+      );
+      return true;
+    } catch (error) {
+      throw new Error(`Repository Error - updateEnrollmentTotalSessions: ${error.message}`);
+    }
+  }
 
   // Find schedules by month/year
   async findByMonthYear(month, year, options = {}) {

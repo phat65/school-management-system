@@ -1,13 +1,16 @@
 <div id="assistant-student-page" class="assistant-student-page">
-  <div class="page-title">Student</div>
-
   <div class="student-index-container">
     <div class="actions-row">
       <button class="create-new-btn"><div>+</div>Create New</button>
     </div>
 
     <div class="search-filter-row">
-      <input type="text" placeholder="Enter keywords to search for" class="search-keyword-input">
+          <div class="search-group">
+      <label>Tìm kiếm</label>
+      <input type="text" class="search-keyword-input" placeholder="Tên, email, mã sinh viên...">
+    </div>
+    <div class="search-group">
+      <label >Major</label>
       <select class="specialization-select">
         <option value="">All Specialization</option>
             <option value="SE">SE</option>
@@ -20,17 +23,29 @@
             <option value="CHEM">CHEM</option>
             <option value="ENG">ENG</option>
       </select>
-      <button class="search-btn-main">Search</button>
+    </div> 
+      
+      <button class="search-btn-main"> <i class="fa-solid fa-search"></i> Search</button>
+      <div class="inline-total">Total: <strong data-total="all">0</strong> students</div>
+
     </div>
 
     <table class="student-table">
       <thead>
-        <tr>
-          <th>Student Id</th>
-          <th>Student Name</th>
-          <th>Major</th>
-          <th></th>
-        </tr>
+          <tr>
+        <th>Student Name</th>
+        <th>Student Id</th>
+        <th>Email</th>
+        <th>Date of Birth</th>
+        <th>Gender</th>
+        <th>Phone</th>
+        <th>Degree</th>
+        <th>Admission Year</th>
+        <th>Major</th>
+        <th>Status</th>
+        <th>Actions</th>
+        <th></th>
+      </tr>
       </thead>
       <tbody>
         <tr>
@@ -39,7 +54,6 @@
           <td>IT</td>
           <td>
             <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn details-btn">Details</button>
             <button class="action-btn delete-btn">Delete</button>
           </td>
         </tr>
@@ -49,7 +63,6 @@
           <td>IT</td>
           <td>
             <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn details-btn">Details</button>
             <button class="action-btn delete-btn">Delete</button>
           </td>
         </tr>
@@ -59,7 +72,6 @@
           <td>BIS</td>
           <td>
             <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn details-btn">Details</button>
             <button class="action-btn delete-btn">Delete</button>
           </td>
         </tr>
