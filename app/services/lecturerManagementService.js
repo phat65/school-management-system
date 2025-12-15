@@ -196,6 +196,7 @@ class LecturerManagementService {
                 JOIN Courses co ON co.course_id = c.course_id
                 JOIN Semesters s ON s.semester_id = c.semester_id
                 WHERE c.lecturer_id = ?
+                AND c.class_status = 'completed'
             `;
 
             const classes = await db.sequelize.query(query, {
