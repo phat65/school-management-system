@@ -99,6 +99,12 @@ module.exports = {
             text: 'Khóa học' 
         },
         { 
+            href: '/lecturer/classes', 
+            icon: 'fa-solid fa-chart-bar', 
+            i18nKey: 'class_list', 
+            text: 'Kết quả học tập' 
+        },
+        { 
             href: '/lecturer/attendance', 
             icon: 'fa-solid fa-calendar-check', 
             i18nKey: 'attendance', 

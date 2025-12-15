@@ -94,10 +94,7 @@ router.get('/:classId/students/grades/export', AssistantController.exportGradesT
 router.post('/:classId/students/grades/import', 
     upload.single('file'), 
     AssistantController.importGradesFromExcel
-);
-router.post('/:classId/grades/edit/:enrollmentId', 
-    AssistantController.updateSingleGrade
-);
+)
 
 // API - MAJORS(DEPARTMENT)
 router.get('/api/majors', DepartmentController.getMajors)
