@@ -944,8 +944,6 @@ class AssistantController {
 
     // UPDATE GRADE COMPONENT WEIGHTS
     async updateGradeWeights(req, res) {
-        const transaction = await db.sequelize.transaction();
-
         try {
             const { classId, components } = req.body;
 
@@ -963,76 +961,9 @@ class AssistantController {
                 });
             }
 
-            let totalWeight = 0;
-            components.forEach(c => {
-                totalWeight += Number(c.weight || 0);
-            });
-
-            if (Math.abs(totalWeight - 1) > 0.001) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Total weight must be 1"
-                });
-            }
-
-            for (const c of components) {
-                await db.GradeComponents.update(
-                    { weight: c.weight },
-                    {
-                        where: {
-                            component_id: c.component_id,
-                            class_id: classId
-                        },
-                        transaction
-                    }
-                );
-            }
-
-            const weights = await assistantManagementService
-                .getGradeWeights(classId);
-
-            const enrollments = await db.Enrollment.findAll({
-                where: { class_id: classId },
-                transaction
-            });
-
-            for (const e of enrollments) {
-
-                if (
-                    e.assignment_grade == null &&
-                    e.mini_test_grade == null &&
-                    e.lab_work_grade == null &&
-                    e.midterm_grade == null &&
-                    e.final_grade == null
-                ) continue;
-
-                const scores = {
-                    attendance_rate: e.attendance_rate ?? null,
-                    assignment: e.assignment_grade,
-                    mini_test: e.mini_test_grade,
-                    lab_work: e.lab_work_grade,
-                    midterm: e.midterm_grade,
-                    final: e.final_grade
-                };
-
-                const { total, letter, gpa } =
-                    assistantManagementService
-                        .calculateTotalAndGPA(scores, weights);
-
-                await db.Enrollment.update(
-                    {
-                        total_grade: total,
-                        letter_grade: letter,
-                        gpa_value: gpa
-                    },
-                    {
-                        where: { enrollment_id: e.enrollment_id },
-                        transaction
-                    }
-                );
-            }
-
-            await transaction.commit();
+            // ✅ CHỈ GỌI SERVICE
+            await assistantManagementService
+                .updateGradeWeightsAndRecalculate(classId, components);
 
             return res.json({
                 success: true,
@@ -1040,15 +971,14 @@ class AssistantController {
             });
 
         } catch (error) {
-            await transaction.rollback();
             console.error("Update grade weights error:", error);
-
             return res.status(500).json({
                 success: false,
-                message: "Update weights failed"
+                message: error.message
             });
         }
     }
+
 
     // RENDER PAGE
     async renderGradeImportPage(req, res) {
@@ -1127,20 +1057,27 @@ class AssistantController {
             const wb = new ExcelJS.Workbook();
             const ws = wb.addWorksheet("Grade Template");
 
+            // ===== METADATA =====
             ws.getCell("A1").value = `CLASS_ID=${classId}`;
             ws.getCell("A1").font = { bold: true };
             ws.addRow([]);
 
+            // ===== HEADER (THÊM CỘT) =====
             ws.addRow([
                 "STT",
                 "Họ và tên",
                 "Mã sinh viên",
+                "Ngày sinh",
+                "Chuyên ngành",
                 "Chuyên cần",
                 "Mini test",
                 "Assignment",
                 "Lab work",
                 "Giữa kỳ",
                 "Cuối kỳ",
+                "Trung bình",
+                "Điểm chữ",
+                "GPA",
                 "Ghi chú"
             ]);
 
@@ -1151,6 +1088,15 @@ class AssistantController {
                     `${s.student.user.first_name} ${s.student.user.last_name}`,
                     s.student.student_code,
 
+                    // ✅ NGÀY SINH
+                    s.student.user.date_of_birth
+                        ? new Date(s.student.user.date_of_birth).toLocaleDateString("vi-VN")
+                        : "",
+
+                    // ✅ CHUYÊN NGÀNH
+                    s.student.major?.major_name ?? "",
+
+                    // ===== GIỮ NGUYÊN CHUYÊN CẦN =====
                     s.attendance_rate != null
                         ? Number(s.attendance_rate) * 0.2
                         : 0,
@@ -1161,6 +1107,11 @@ class AssistantController {
 
                     s.grades_summary.midterm ?? "",
                     s.grades_summary.final ?? "",
+
+                    // ✅ TRUNG BÌNH – ĐIỂM CHỮ – GPA (ĐÃ CÓ SẴN)
+                    s.grades_summary.total ?? "",
+                    s.grades_summary.letter ?? "",
+                    s.grades_summary.gpa ?? "",
 
                     s.notes ?? ""
                 ]);
@@ -1185,7 +1136,6 @@ class AssistantController {
     }
 
 
-
     // IMPORT GRADES FROM EXCEL
     async importGradesFromExcel(req, res) {
         try {
@@ -1206,7 +1156,7 @@ class AssistantController {
                 return res.redirect(`/assistant/${classId}/grades?upload=wrong_class`);
             }
 
-            // ===== STUDENT MAP =====
+            // ===== MAP STUDENT CODE → ID =====
             const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
             const data = result.data;
 
@@ -1223,7 +1173,7 @@ class AssistantController {
 
             const updates = [];
 
-            // ===== READ EXCEL =====
+            // ===== READ EXCEL (BỎ QUA TRUNG BÌNH / LETTER / GPA) =====
             sheet.eachRow((row, idx) => {
                 if (idx <= 2) return;
 
@@ -1234,19 +1184,23 @@ class AssistantController {
                 updates.push({
                     studentId,
 
-                    mini_test: cleanNumber(row.getCell(5).value),
-                    assignment: cleanNumber(row.getCell(6).value),
-                    lab_work: cleanNumber(row.getCell(7).value),
+                    // ❌ KHÔNG ĐỌC CHUYÊN CẦN (LẤY TỪ DB)
+                    // ❌ KHÔNG ĐỌC TRUNG BÌNH / LETTER / GPA
 
-                    midterm: cleanNumber(row.getCell(8).value),
-                    final: cleanNumber(row.getCell(9).value),
+                    mini_test: cleanNumber(row.getCell(7).value),
+                    assignment: cleanNumber(row.getCell(8).value),
+                    lab_work: cleanNumber(row.getCell(9).value),
 
-                    notes: row.getCell(10).value
-                        ? String(row.getCell(10).value).trim()
+                    midterm: cleanNumber(row.getCell(10).value),
+                    final: cleanNumber(row.getCell(11).value),
+
+                    notes: row.getCell(15).value
+                        ? String(row.getCell(15).value).trim()
                         : null
                 });
             });
 
+            // ===== HỆ THỐNG TỰ TÍNH LẠI =====
             await assistantManagementService.updateStudentGrades(classId, updates);
 
             res.redirect(`/assistant/${classId}/grades?upload=success`);
@@ -1256,7 +1210,6 @@ class AssistantController {
             res.status(500).send("Import failed");
         }
     }
-
 
     // BULK UPDATE GRADES (INLINE EDIT)
     async bulkUpdateGrades(req, res) {
@@ -1280,28 +1233,6 @@ class AssistantController {
             });
         }
     }
-
-    // SAVE GRADE WEIGHTS & RECALCULATE
-    async saveGradeWeights(req, res) {
-        try {
-            const { classId, components } = req.body;
-
-            await assistantManagementService
-                .updateGradeWeightsAndRecalculate(classId, components);
-
-            res.json({
-                success: true,
-                message: "Cập nhật trọng số & tự động tính lại điểm thành công"
-            });
-
-        } catch (e) {
-            res.status(500).json({
-                success: false,
-                message: e.message
-            });
-        }
-    }
-
 
 }
 
