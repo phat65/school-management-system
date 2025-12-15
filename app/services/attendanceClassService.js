@@ -5,26 +5,33 @@ class AttendanceClassService {
         this.repository = AttendanceClassRepository;
     }
 
-    async getTodayClasses(lecturerId) {
+    async getTodayClasses(lecturerId, dateStr) {
         try {
+            // Validate ID 
             if (!lecturerId) throw new Error('Lecturer ID is required');
-            const classes = await this.repository.getTodayClassesByLecturer(lecturerId);
-            if (!classes || classes.length === 0) return { success: true, total: 0, data: [] };
+            const classes = await this.repository.getTodayClassesByLecturer(lecturerId, dateStr);
+            if (!classes || classes.length === 0) {
+                return { success: true, total: 0, data: [] };
+            }
+
             const formattedClasses = classes.map(cls => this.formatClassData(cls)).filter(c => c !== null);
-            return { success: true, total: formattedClasses.length, data: formattedClasses };
+
+            return {
+                success: true,
+                total: formattedClasses.length,
+                data: formattedClasses
+            };
         } catch (error) {
-            console.error('Service Error:', error);
-            throw error;
+            console.error('Service Error - getTodayClasses:', error);
+            throw new Error(`Service Error: ${error.message}`);
         }
     }
 
-    // [FIXED] Nhận thêm sessionNumber
     async bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, sessionNumber = 1) {
         try {
             if (!classId || !scheduleId) throw new Error('Class ID/Schedule ID required');
             if (!Array.isArray(attendanceUpdates) || attendanceUpdates.length === 0) throw new Error('No updates provided');
             
-            // Gọi repo kèm sessionNumber
             await this.repository.bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, sessionNumber);
             
             return { success: true, message: 'Updated successfully' };
@@ -35,7 +42,7 @@ class AttendanceClassService {
     }
 
     formatClassData(classData) {
-        // ... (Giữ nguyên logic lấy schedule[0] như file bạn upload) ...
+        
         try {
             const data = classData.toJSON ? classData.toJSON() : classData;
             const schedules = data.schedules || [];
@@ -62,7 +69,7 @@ class AttendanceClassService {
         } catch (error) { return null; }
     }
     
-    // ... (Giữ nguyên các hàm khác) ...
+    
     async getAllClasses(lecturerId, options) { return await this.repository.getAllClassesByLecturer(lecturerId, options); }
     async getClassAttendanceDetails(c, o) { return await this.repository.getClassWithAttendanceDetails(c, o); }
     async updateAttendance(id, s, n) { return await this.repository.updateAttendanceStatus(id, s, n); }

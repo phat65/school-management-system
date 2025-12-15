@@ -3,22 +3,30 @@ const { Classes, Courses, Semesters, Lecturers, Users, Schedules, Enrollment, St
 
 class AttendanceClassRepository {
 
-    // get today class by lecturer
-    async getTodayClassesByLecturer(lecturerId) {
+    // Get today classes by lecturer (Filter cancelled/deleted strictly)
+    async getTodayClassesByLecturer(lecturerId, targetDateStr) {
         try {
-            const now = new Date();
-            const todayStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }); 
-            
-            // Map day of week
-            const dayMap = [7, 1, 2, 3, 4, 5, 6]; 
-            const currentDayOfWeek = dayMap[now.getDay()];
-            const startOfDay = `${todayStr} 00:00:00`;
-            const endOfDay = `${todayStr} 23:59:59`;
+            let dateObj;
+            if (targetDateStr) {
+                dateObj = new Date(targetDateStr);
+            } else {
+                const now = new Date();
+                targetDateStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+                dateObj = new Date(targetDateStr);
+            }
+            const targetISO = dateObj.toISOString().split('T')[0]; // "2025-12-16"
 
+            const dayMap = [7, 1, 2, 3, 4, 5, 6]; 
+            const currentDayOfWeek = dayMap[dateObj.getDay()];
+
+            const startOfDay = `${targetISO} 00:00:00`;
+            const endOfDay = `${targetISO} 23:59:59`;
+
+            // 2. Query Database
             const classes = await Classes.findAll({
                 where: { 
                     lecturer_id: lecturerId,
-                    class_status: { [Op.not]: 'cancelled' },
+                    class_status: { [Op.not]: 'cancelled' }, 
                 },
                 include: [
                     {
@@ -30,7 +38,9 @@ class AttendanceClassRepository {
                         model: Schedules,
                         as: 'schedules',
                         where: { 
+                            // filter Soft Delete all schedule (is_active = 0)
                             is_active: { [Op.or]: [true, 1] }, 
+                            
                             day_of_week: currentDayOfWeek,
                             effective_from: { [Op.lte]: endOfDay },
                             [Op.or]: [
@@ -46,10 +56,14 @@ class AttendanceClassRepository {
                 ]
             });
 
-            // Filter for calceled classes
+            // 3. check cancelled schedule and Deleted
             const validClasses = classes.filter(cls => {
                 if (!cls.schedules || cls.schedules.length === 0) return false;
                 const schedule = cls.schedules[0];
+
+                if (!schedule.is_active) return false;
+
+                // --- take schedule cancelled (Cancelled) ---
                 let cancelledArr = [];
                 if (schedule.cancelled_dates) {
                     if (Array.isArray(schedule.cancelled_dates)) cancelledArr = schedule.cancelled_dates;
@@ -57,19 +71,45 @@ class AttendanceClassRepository {
                         try { cancelledArr = JSON.parse(schedule.cancelled_dates); } catch(e) {}
                     }
                 }
-                if (cancelledArr.includes(todayStr)) return false;
-                return true;
+
+                // --- take schedule deleted ---
+                let deletedArr = [];
+                if (schedule.deleted_dates) {
+                    if (Array.isArray(schedule.deleted_dates)) deletedArr = schedule.deleted_dates;
+                    else if (typeof schedule.deleted_dates === 'string') {
+                        try { deletedArr = JSON.parse(schedule.deleted_dates); } catch(e) {}
+                    }
+                }
+
+                // --- check logic  ---
+                // compare function date 
+                const isMatchingDate = (dateList) => {
+                    return dateList.some(d => {
+                        if (!d) return false;
+                        try {
+                            const dStr = (d instanceof Date) ? d.toISOString() : new Date(d).toISOString();
+                            return dStr.split('T')[0] === targetISO;
+                        } catch (e) { return false; }
+                    });
+                };
+
+                // If the current date is in Cancelled OR Deleted -> Hide
+                if (isMatchingDate(cancelledArr) || isMatchingDate(deletedArr)) {
+                    return false; 
+                }
+
+                return true; 
             });
 
             return validClasses;
+
         } catch (error) {
             console.error('[Repository Error]:', error);
             throw error;
         }
     }
 
-    
-    // If that sessionNumber doesn't already exist in the database -> Create. If it already exists -> Update.
+    // Bulk Upsert Attendance (Create if new, Update if exists)
     async bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, sessionNumber) {
         const transaction = await sequelize.transaction();
         try {
@@ -81,7 +121,6 @@ class AttendanceClassRepository {
                     session_number: Number(sessionNumber) 
                 };
 
-                // Check existing record
                 const existingRecord = await Attendance.findOne({ where: whereClause, transaction });
 
                 const dataToSave = {
@@ -91,10 +130,8 @@ class AttendanceClassRepository {
                 };
 
                 if (existingRecord) {
-                    // Update
                     await existingRecord.update(dataToSave, { transaction });
                 } else {
-                    // Create (new record)
                     await Attendance.create({
                         ...whereClause, 
                         ...dataToSave
@@ -109,9 +146,8 @@ class AttendanceClassRepository {
         }
     }
 
-    
     async getAllClassesByLecturer(lecturerId, options) { return []; }
-    async getClassWithAttendanceDetails(classId, options) {return {}; }
+    async getClassWithAttendanceDetails(classId, options) { return {}; }
     async updateAttendanceStatus(id, st, n) { return {}; }
     async getStudentAttendanceSummary(c, s) { return {}; }
 }

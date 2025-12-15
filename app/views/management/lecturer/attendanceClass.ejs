@@ -1,13 +1,20 @@
 <div class="attendance-page">
-    <div class="page-header">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
         <div class="page-title">
-            <h1>Lịch dạy hôm nay</h1>
-            <p class="page-subtitle">
-                <script>
-                    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-                    document.write(new Date().toLocaleDateString('vi-VN', dateOptions));
-                </script>
-            </p>
+            <h1>Lịch dạy ngày: 
+                <span style="color: var(--primary-color);">
+                    <%= new Date(currentDate).toLocaleDateString('vi-VN') %>
+                </span>
+            </h1>
+        </div>
+
+        <div class="date-picker-container">
+            <input type="date" 
+                   id="attendanceDate" 
+                   class="form-control"
+                   style="padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd; font-weight: 500;"
+                   value="<%= currentDate %>" 
+                   onchange="changeDate(this.value)">
         </div>
     </div>
 
@@ -19,22 +26,16 @@
     <% } %>
 
     <div class="classes-grid">
-
         <% if (classes && classes.length > 0) { %>
             <% classes.forEach(cls => { %>
                 <% 
-                    // Đã xóa logic định nghĩa màu sắc (statusDotMap)
-
-                    // Logic tạo Link URL giữ nguyên
                     let linkUrl = `/lecturer/attendance/classes/${cls.class_id}`;
-                    
                     if (cls.schedules && cls.schedules.length > 0) {
                         linkUrl += `?scheduleId=${cls.schedules[0].schedule_id}`;
                     }
                 %>
 
                 <a href="<%= linkUrl %>" class="class-card">
-                    
                     <div class="card-body">
                         <h3 class="course-name" title="<%= cls.class_name %>">
                              <%= cls.class_name %>
@@ -60,6 +61,18 @@
                     </div>
                 </a>
             <% }); %>
+        <% } else { %>
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #666;">
+                <p>Không có lịch dạy nào trong ngày này.</p>
+            </div>
         <% } %>
     </div>
 </div>
+
+<script>
+    function changeDate(dateStr) {
+        if (dateStr) {
+            window.location.href = `/lecturer/attendance?date=${dateStr}`;
+        }
+    }
+</script>

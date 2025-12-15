@@ -48,25 +48,38 @@ class LecturerController {
   }
 
   async getAttendance(req, res) {
-      try {
-        const lecturerId = req.user ? Number(req.user.user_id) : null;
-        if (!lecturerId) return res.render('management/lecturer/attendanceClass', { layout: 'layouts/management', title: 'Attendance', role: 'lecturer', navItems: navigation.lecturer, user: {name:'Guest'}, classes: [], error: "Login required" });
-        
-        const result = await this.attendanceClassService.getTodayClasses(lecturerId);
-        
+    try {
+      const lecturerId = req.user ? Number(req.user.user_id) : null;
+      if (!lecturerId) return res.render('management/lecturer/attendanceClass', { layout: 'layouts/management', title: 'Attendance', role: 'lecturer', navItems: navigation.lecturer, user: {name:'Guest'}, classes: [], error: "Login required", currentDate: new Date().toISOString().split('T')[0] });
+      const dateParam = req.query.date; 
+      const targetDateStr = dateParam || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+      const result = await this.attendanceClassService.getTodayClasses(lecturerId, targetDateStr);
+      
+      res.render('management/lecturer/attendanceClass', {
+        layout: 'layouts/management',
+        title: 'Attendance Manage',
+        role: 'lecturer',
+        navItems: navigation.lecturer,
+        user: req.user,
+        classes: result.data || [], 
+        error: null,
+        currentDate: targetDateStr,
+        additionalCSS: ['/css/modules/management/lecturer/attendance_class.css']
+      });
+    } catch (e) { 
+        console.error(e); 
         res.render('management/lecturer/attendanceClass', {
-          layout: 'layouts/management',
-          title: 'Attendance Manage',
-          role: 'lecturer',
-          navItems: navigation.lecturer,
-          user: req.user,
-          classes: result.data || [], 
-          error: null,
-          additionalCSS: ['/css/modules/management/lecturer/attendance_class.css']
-        });
-      } catch (e) { console.error(e); res.render('management/lecturer/attendanceClass', {layout:'layouts/management', title:'Error', role:'lecturer', navItems:navigation.lecturer, user:req.user, classes:[], error:e.message}); }
+            layout:'layouts/management', 
+            title:'Error', 
+            role:'lecturer', 
+            navItems:navigation.lecturer, 
+            user:req.user, 
+            classes:[], 
+            error:e.message,
+            currentDate: new Date().toISOString().split('T')[0]
+        }); 
+    }
   }
-
 
   async getCheckAttendance(req, res) {
     const classId = req.params.classId;
@@ -76,20 +89,40 @@ class LecturerController {
     try {
       if (!classId) return res.status(400).send('Class ID is required');
 
-      // 1. get data
+      // 1. Get raw data
       const classResp = await studentClassService.getClassByIdWithSchedules(classId);
       const studentsResp = await studentClassService.getStudentsByClassWithAttendance(classId);
 
       const classInfo = classResp && classResp.success ? classResp.data : null;
       let students = studentsResp && studentsResp.success ? studentsResp.data : [];
 
-      // 2. FILTER DATA BY SCHEDULE ID BEFORE CREATING DROPDOWN
-      if (scheduleIdParam) {
-          const targetScheduleId = Number(scheduleIdParam);
+      // 2. [NEW] GENERATE AVAILABLE DATES LIST
+      let availableDates = [];
+      if (classInfo && classInfo.schedules) {
+          classInfo.schedules.forEach(sch => {
+              if (!sch.is_active && sch.is_active !== 1) return;
+              // Generate dates based on effective range
+              const dates = this.generateDatesForSchedule(sch);
+              availableDates = availableDates.concat(dates);
+          });
+      }
+      // Sort dates ascending
+      availableDates.sort((a, b) => a.dateObj - b.dateObj);
+
+      // 3. DETERMINE CURRENT SCHEDULE ID
+      // If no scheduleId in URL, select the first available date (or nearest)
+      let currentScheduleId = scheduleIdParam;
+      if (!currentScheduleId && availableDates.length > 0) {
+          currentScheduleId = availableDates[0].scheduleId;
+      }
+
+      // 4. FILTER STUDENTS BY CURRENT SCHEDULE ID
+      if (currentScheduleId) {
+          const targetScheduleId = Number(currentScheduleId);
           if (Array.isArray(students)) {
               students.forEach(student => {
                   if (student.attendance_all && Array.isArray(student.attendance_all)) {
-                      // Discard all records that are not part of this schedule.
+                      // Discard records not belonging to this schedule
                       student.attendance_all = student.attendance_all.filter(a => 
                           Number(a.schedule_id) === targetScheduleId
                       );
@@ -98,7 +131,7 @@ class LecturerController {
           }
       }
 
-      // 3. DROPDOWN (At this point, the data is clean; if a new schedule is being used, the sessionSet will be empty)
+      // 5. CREATE DROPDOWN OPTIONS (Based on filtered data)
       const sessionSet = new Set();
       try {
         if (Array.isArray(students)) {
@@ -118,25 +151,22 @@ class LecturerController {
 
       const sessionOptions = Array.from(sessionSet).sort((a, b) => a - b);
       
-      // 4. DEFAULT PROCESSING (If you haven't selected a session yet)
+      // 6. DEFAULT SESSION PROCESSING
       if (sessionNumberParam === '') {
            if (sessionOptions.length > 0) {
-               // There is old data -> Select the most recent session
                sessionNumberParam = sessionOptions[sessionOptions.length - 1]; 
            } else {
-               // No data available (Brand new schedule) -> Default is Session 1
+               // Brand new schedule -> Default Session 1
                sessionNumberParam = 1;
            }
       }
 
-      // 5. FILTER DISPLAY ON THE SCHEDULE (Only show the status of the currently selected session)
+      // 7. FILTER DISPLAY TABLE (Show only selected session)
       if (sessionNumberParam) {
           const targetSession = Number(sessionNumberParam);
           students.forEach(student => {
               if (student.attendance_all && Array.isArray(student.attendance_all)) {
-                  // Find the matching session record.
                   const match = student.attendance_all.find(a => Number(a.session_number) === targetSession);
-                  //If found -> Show previous state. Not found -> Empty (Interface will default to Present)
                   student.attendance_all = match ? [match] : [];
               }
           });
@@ -153,9 +183,10 @@ class LecturerController {
         classInfo,
         classId,
         students,
-        sessionOptions, // Đã sạch sẽ
+        sessionOptions,
         sessionNumber: sessionNumberParam,
-        scheduleId: scheduleIdParam,
+        scheduleId: currentScheduleId, // Pass current schedule
+        availableDates // Pass date list to view
       });
 
     } catch (err) {
@@ -164,8 +195,37 @@ class LecturerController {
     }
   }
 
- 
-  // Attendance API (Receives session number)
+  // [NEW] Helper to generate dates for a schedule
+  generateDatesForSchedule(schedule) {
+      const dates = [];
+      const dayMap = [7, 1, 2, 3, 4, 5, 6]; // JS 0=Sun -> DB 1=Mon
+
+      let current = new Date(schedule.effective_from);
+      let end = schedule.effective_to ? new Date(schedule.effective_to) : new Date();
+      
+      // Cap at +3 months if null to prevent infinite loop
+      if (!schedule.effective_to) end.setMonth(end.getMonth() + 3);
+
+      const targetDay = schedule.day_of_week; 
+
+      while (current <= end) {
+          const jsDay = current.getDay();
+          const dbDay = dayMap[jsDay];
+
+          if (dbDay === targetDay) {
+              const dateStr = current.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+              dates.push({
+                  display: dateStr, 
+                  scheduleId: schedule.schedule_id,
+                  value: current.toISOString().split('T')[0],
+                  dateObj: new Date(current)
+              });
+          }
+          current.setDate(current.getDate() + 1);
+      }
+      return dates;
+  }
+
   async bulkUpdateAttendanceApi(req, res) {
      try {
       const { classId, scheduleId, attendanceUpdates, sessionNumber } = req.body;
@@ -174,7 +234,6 @@ class LecturerController {
           return res.status(400).json({ success: false, message: 'Missing required fields' }); 
       }
 
-      // If the Frontend doesn't send sessionNumber, the default is 1 (for the first time it's created).
       const currentSession = sessionNumber ? Number(sessionNumber) : 1;
 
       const result = await this.attendanceClassService.bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, currentSession);
