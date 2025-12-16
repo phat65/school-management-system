@@ -1,10 +1,13 @@
+'use strict';
+
 const ScheduleService = require('../services/scheduleService');
 const navigation = require('../config/navigation');
+// Import models để check quyền trưởng khoa
 const db = require('../models');
 
 class ScheduleController {
   constructor() {
-    this.service = new ScheduleService();
+    this.service = ScheduleService;
   }
 
   getAssistantTimetable = (req, res) => {
@@ -23,7 +26,6 @@ class ScheduleController {
   getLecturerTimetable = async (req, res) => {
     try {
         const userId = req.user.user_id;
-
         let isHead = false;
         let headDeptId = null;
 
@@ -70,7 +72,6 @@ class ScheduleController {
       const filters = { ...req.query };
       let currentUserInfo = null;
 
-      // Chuẩn bị thông tin User hiện tại
       if (req.user) {
         if (req.user.Student) {
           filters.studentId = req.user.Student.user_id || req.user.user_id;
@@ -95,7 +96,6 @@ class ScheduleController {
              if (req.user.Assistant.department_id) filters.departmentId = req.user.Assistant.department_id;
         }
       } else {
-        // Public API calls (Giữ nguyên)
         if (req.query.studentId) filters.studentId = req.query.studentId;
         if (req.query.lecturerId) filters.lecturerId = req.query.lecturerId;
       }
@@ -113,11 +113,10 @@ class ScheduleController {
 
           finalData = finalData.filter(sch => {
               const assignedId = sch.lecturer_id ? Number(sch.lecturer_id) : null;
-
               const ownerId = sch.Class ? Number(sch.Class.lecturer_id) : (sch.class_lecturer_id ? Number(sch.class_lecturer_id) : null);
 
               if (assignedId !== null) {
-                  return assignedId === myId;
+                  return assignedId === myId; 
               }
 
               if (ownerId !== null) {
@@ -135,6 +134,7 @@ class ScheduleController {
       });
 
     } catch (error) {
+       // ... error handling
       next(error);
     }
   };
@@ -187,33 +187,44 @@ getClassOptions = async (req, res, next) => {
       if (req.user && req.user.Lecturer) {
           const lecturerId = req.user.Lecturer.user_id || req.user.user_id;
   
+          // Kiểm tra Trưởng Khoa (Head)
           const headDept = await db.Departments.findOne({ where: { head_lecturer_id: lecturerId } });
           
+          // Trưởng khoa: Lấy TOÀN BỘ lớp trong khoa
           if (headDept) {
               filters.departmentId = headDept.department_id;
               const result = await this.service.getClassOptions(filters);
               return res.json({ status: 'success', data: result.data });
           } 
-
+          
+          // Giảng viên thường
           const lecturer = await db.Lecturers.findOne({ where: { user_id: lecturerId } });
 
           if (lecturer && lecturer.department_id) {
+              // Lấy TOÀN BỘ lớp trong khoa
               const deptClassesRes = await this.service.getClassOptions({ departmentId: lecturer.department_id });
               const allDeptClasses = deptClassesRes.data || [];
 
+              // Tìm các lớp mà tôi được GÁN DẠY (Tutorial, Lab, Dạy thay...)
+              // Truy vấn trực tiếp bảng Schedules để tìm class_id mà cột lecturer_id = ID của tôi
               const assignedSchedules = await db.Schedules.findAll({
                   where: { lecturer_id: lecturerId },
                   attributes: ['class_id'],
-                  group: ['class_id']
+                  group: ['class_id'] // Chỉ lấy danh sách ID lớp, không trùng lặp
               });
               
+              // Tạo bộ nhớ các ID lớp được dạy
               const assignedClassIds = new Set(assignedSchedules.map(s => Number(s.class_id)));
 
+              // Lọc danh sách cuối cùng
               const finalClasses = allDeptClasses.filter(c => {
+                  // Đk1: là chủ nhiệm lớp (trong bảng Classes)
                   const isOwner = Number(c.lecturer_id) === Number(lecturerId);
                   
+                  // Đk 2: có tên trong lịch dạy của lớp này (trong bảng Schedules)
                   const isAssigned = assignedClassIds.has(Number(c.class_id));
 
+                  // Chỉ cần thỏa mãn 1 trong 2 là HIỆN
                   return isOwner || isAssigned;
               });
 

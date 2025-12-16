@@ -1,18 +1,28 @@
-const { Enrollment, Students, Classes, Users, Attendance, Grades, GradeComponents, Majors } = require('../models');
-const { Op } = require('sequelize'); //operators using symbol to query data
+const db = require('../models');
+const {
+  Enrollment,
+  Students,
+  Classes,
+  Users,
+  Attendance,
+  Grades,
+  GradeComponents,
+  Majors,
+  Schedules
+} = db;
+const { Op } = require('sequelize');
 
 class StudentClassRepository {
+  
   // Find all students enrolled in a specific class
   async findStudentsByClass(classId, options = {}) {
     try {
-      const { includeDeleted = false } = options; //Not include the data has been deleted
-      
+      const { includeDeleted = false } = options;
+
       const enrollments = await Enrollment.findAll({
         where: {
-          class_id: classId,  //Indexes: idx_enrollment_class_status
-          enrollment_status: {
-            [Op.in]: ['enrolled', 'completed']
-          }
+          class_id: classId,
+          enrollment_status: { [Op.in]: ['enrolled', 'completed'] }
         },
         include: [
           {
@@ -53,14 +63,27 @@ class StudentClassRepository {
         ],
         subQuery: false
       });
-      
+
       return enrollments;
     } catch (error) {
       throw new Error(`Repository Error - findStudentsByClass: ${error.message}`);
     }
   }
 
-  //Find students with pagination and sorting
+  // Find schedules by IDs
+  async findSchedulesByIds(scheduleIds) {
+    try {
+      const schedules = await Schedules.findAll({
+        where: { schedule_id: { [Op.in]: scheduleIds } },
+        attributes: ['schedule_id', 'class_id']
+      });
+      return schedules;
+    } catch (error) {
+      throw new Error(`Repository Error - findSchedulesByIds: ${error.message}`);
+    }
+  }
+
+  // Find students with pagination and sorting
   async findStudentsByClassPaginated(classId, options = {}) {
     try {
       const {
@@ -72,10 +95,8 @@ class StudentClassRepository {
       } = options;
 
       let whereClause = {
-        class_id: classId,  //indexes: idx_enrollement_class_status
-        enrollment_status: {
-          [Op.in]: ['enrolled', 'completed']
-        }
+        class_id: classId,
+        enrollment_status: { [Op.in]: ['enrolled', 'completed'] }
       };
 
       let userWhereClause = { is_deleted: false };
@@ -142,10 +163,8 @@ class StudentClassRepository {
     try {
       const enrollments = await Enrollment.findAll({
         where: {
-          class_id: classId,  // indexes: idx_enrollment_class_status
-          enrollment_status: {
-            [Op.in]: ['enrolled', 'completed']
-          }
+          class_id: classId,
+          enrollment_status: { [Op.in]: ['enrolled', 'completed'] }
         },
         include: [
           {
@@ -156,8 +175,8 @@ class StudentClassRepository {
               {
                 model: Users,
                 as: 'user',
-                attributes: ['user_id', 'first_name', 'last_name', 'email'],
-                where: { is_deleted: false }
+                attributes: ['user_id', 'first_name', 'last_name', 'email', 'is_deleted'],
+                required: false
               }
             ]
           },
@@ -178,15 +197,21 @@ class StudentClassRepository {
       });
 
       const studentIds = enrollments.map(e => e.student_id);
-      
+
       const attendanceRecords = await Attendance.findAll({
         where: {
-          class_id: classId,  // indexes: idx_attendance_class_date_status
-          student_id: {
-            [Op.in]: studentIds
-          }
+          class_id: classId,
+          student_id: { [Op.in]: studentIds }
         },
-        attributes: ['attendance_id', 'student_id', 'attendance_date', 'status', 'check_in_time'],
+        attributes: [
+          'attendance_id',
+          'student_id',
+          'attendance_date',
+          'session_number',
+          'schedule_id',
+          'status',
+          'check_in_time'
+        ],
         order: [['attendance_date', 'DESC']]
       });
 
@@ -213,10 +238,8 @@ class StudentClassRepository {
     try {
       const enrollments = await Enrollment.findAll({
         where: {
-          class_id: classId,  // indexes: idx_enrollment_class_status
-          enrollment_status: {
-            [Op.in]: ['enrolled', 'completed']
-          }
+          class_id: classId,
+          enrollment_status: { [Op.in]: ['enrolled', 'completed'] }
         },
         include: [
           {
@@ -252,13 +275,9 @@ class StudentClassRepository {
       });
 
       const enrollmentIds = enrollments.map(e => e.enrollment_id);
-      
+
       const grades = await Grades.findAll({
-        where: {
-          enrollment_id: {        // indexes idx_grades_enrollment
-            [Op.in]: enrollmentIds
-          }
-        },
+        where: { enrollment_id: { [Op.in]: enrollmentIds } },
         include: [
           {
             model: GradeComponents,
@@ -272,7 +291,6 @@ class StudentClassRepository {
 
       const result = enrollments.map(enrollment => {
         const enrollmentData = enrollment.toJSON();
-        
         const enrollmentGrades = grades.filter(
           grade => grade.enrollment_id === enrollment.enrollment_id
         );
@@ -294,10 +312,8 @@ class StudentClassRepository {
     try {
       const enrollments = await Enrollment.findAll({
         where: {
-          class_id: classId,    // indexes: idx_enrollment_class_status
-          enrollment_status: {
-            [Op.in]: ['enrolled', 'completed']
-          }
+          class_id: classId,
+          enrollment_status: { [Op.in]: ['enrolled', 'completed'] }
         },
         include: [
           {
@@ -340,6 +356,94 @@ class StudentClassRepository {
       return enrollments;
     } catch (error) {
       throw new Error(`Repository Error - findStudentsByClassWithSummary: ${error.message}`);
+    }
+  }
+
+  // Find class details by class id and include schedules
+  async findClassByIdWithSchedules(classId, options = {}) {
+    try {
+      const { includeInactive = false } = options;
+
+      const whereSchedules = includeInactive ? {} : { is_active: true };
+
+      const cls = await Classes.findOne({
+        where: { class_id: classId },
+        include: [
+          {
+            model: Schedules,
+            as: 'schedules',
+            where: whereSchedules,
+            required: false,
+            attributes: [
+              'schedule_id',
+              'day_of_week',
+              'start_time',
+              'end_time',
+              'room',
+              'building',
+              'schedule_type',
+              'is_active',
+              'effective_from',
+              'effective_to'
+            ]
+          }
+        ],
+        attributes: [
+          'class_id',
+          'class_code',
+          'class_name',
+          'course_id',
+          'semester_id',
+          'lecturer_id',
+          'start_date',
+          'end_date',
+          'class_type',
+          'class_status'
+        ],
+        subQuery: false
+      });
+
+      return cls;
+    } catch (error) {
+      throw new Error(`Repository Error - findClassByIdWithSchedules: ${error.message}`);
+    }
+  }
+
+  // Find all students in class
+  async findAllStudentsInClass(classId) {
+    try {
+      if (!classId) {
+        throw new Error('Class ID is required');
+      }
+
+      const enrollments = await Enrollment.findAll({
+        where: {
+          class_id: classId,
+          enrollment_status: { [Op.in]: ['enrolled', 'completed'] }
+        },
+        include: [
+          {
+            model: Students,
+            as: 'student',
+            attributes: ['user_id', 'student_code', 'major_id', 'admission_year'],
+            include: [
+              {
+                model: Users,
+                as: 'user',
+                attributes: ['user_id', 'first_name', 'last_name', 'email'],
+                where: { is_deleted: false }
+              }
+            ]
+          }
+        ],
+        attributes: ['enrollment_id', 'student_id', 'class_id', 'enrollment_status'],
+        order: [[{ model: Students, as: 'student' }, { model: Users, as: 'user' }, 'last_name', 'ASC']],
+        subQuery: false
+      });
+
+      return enrollments;
+    } catch (error) {
+      throw new Error(`Repository Error - findAllStudentsInClass: ${error.message}`);
     }
   }
 }

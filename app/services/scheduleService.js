@@ -512,10 +512,6 @@ class ScheduleService {
    * Build schedule payload from request data
    * @private
    */
-  /**
-   * Build schedule payload from request data
-   * @private
-   */
   _buildSchedulePayload(body = {}) {
     const classId = this._parseInteger(body.class_id, "class_id");
     const startTime = this._normalizeTime(body.start_time, "start_time");
@@ -848,4 +844,4 @@ class ScheduleService {
   }
 }
 
-module.exports = ScheduleService;
+module.exports = new ScheduleService();

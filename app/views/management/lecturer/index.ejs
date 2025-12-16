@@ -12,7 +12,6 @@
     <div id="class-grid" class="class-grid-container"></div>
 </div>
 <script>
-    // 1. CẤU HÌNH
     var rawRole = "<%= typeof role !== 'undefined' ? role : 'student' %>";
     var rawId = "<%= (typeof currentUserId !== 'undefined' && currentUserId) ? currentUserId : '' %>";
 
@@ -35,12 +34,8 @@
     const showDashNotification = (count, dateStr, targetDateKey) => {
         const seenKey = `seen_schedule_${targetDateKey}_${MY_ID}`;
 
-        // Kiểm tra đã xem chưa
-        if (localStorage.getItem(seenKey)) return;
-
         const toast = document.createElement("div");
 
-        // CSS: Góc trên bên phải, hiệu ứng trượt
         toast.style.cssText = `
             position: fixed; 
             top: 80px;  
@@ -65,7 +60,7 @@
         toast.innerHTML = `<i class="fa-solid fa-bell" style="color: #FFD700;"></i> <span>Reminder: You have <strong>${count} classes</strong> tomorrow (${dateStr}). Click to view.</span>`;
 
         toast.onclick = () => {
-            localStorage.setItem(seenKey, 'true');
+            localStorage.setItem(seenKey, count.toString());
             window.location.href = `${TIMETABLE_URL}?targetDate=${targetDateKey}`;
             toast.remove();
         };
@@ -79,6 +74,7 @@
             toast.style.backgroundColor = "#333";
         };
 
+        localStorage.setItem(seenKey, count.toString());
         document.body.appendChild(toast);
 
         requestAnimationFrame(() => {
@@ -102,9 +98,6 @@
 
         const tomorrowKey = getTomorrowKey();
 
-        // Check nhanh nếu đã xem rồi thì thoát luôn
-        if (localStorage.getItem(`seen_schedule_${tomorrowKey}_${MY_ID}`)) return;
-
         const [yyyy, mm, dd] = tomorrowKey.split('-');
 
         try {
@@ -113,7 +106,6 @@
             const payload = await response.json();
             let data = payload.data || [];
 
-            // --- [QUAN TRỌNG] BỘ LỌC CÁ NHÂN TUYỆT ĐỐI ---
             // Dù là Trưởng khoa (xem được hết) hay Giảng viên thường:
             // Chỉ giữ lại lịch nào có lecturer_id TRÙNG KHỚP với ID của mình.
             if (MY_ROLE === 'lecturer') {
@@ -142,9 +134,18 @@
                 return sch.is_active ? !isException : isException;
             });
 
-            if (tomorrowSchedules.length > 0) {
-                const dateDisplay = new Date(tomorrowKey).toLocaleDateString();
-                showDashNotification(tomorrowSchedules.length, dateDisplay, tomorrowKey);
+            const currentCount = tomorrowSchedules.length;
+
+            if (currentCount > 0) {
+                const seenKey = `seen_schedule_${tomorrowKey}_${MY_ID}`;
+                const lastSeenCount = localStorage.getItem(seenKey);
+
+                // Chỉ hiện thông báo nếu số lượng KHÁC số lượng lần trước đã xem
+                // (Ví dụ: Lần trước xem là 2, giờ fetch về là 3 -> Hiện lại. Nếu vẫn là 2 -> Không hiện)
+                if (lastSeenCount === null || parseInt(lastSeenCount) !== currentCount) {
+                    const dateDisplay = new Date(tomorrowKey).toLocaleDateString();
+                    showDashNotification(currentCount, dateDisplay, tomorrowKey);
+                }
             }
         } catch (e) { }
     };

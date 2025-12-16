@@ -29,6 +29,22 @@
         <link rel="stylesheet" href="/css/modules/management/common/_page-controls.css">
         <link rel="stylesheet" href="/css/modules/management/common/_responsive.css">
         
+        <!-- Role-specific CSS -->
+        <% if (role === 'lecturer') { %>
+        <link rel="stylesheet" href="/css/modules/management/lecturer/_classes.css">
+        <link rel="stylesheet" href="/css/modules/management/lecturer/_tables.css">
+        <link rel="stylesheet" href="/css/modules/management/lecturer/_attendanceClass.css">
+        <% } else if (role === 'student') { %>
+        <link rel="stylesheet" href="/css/modules/management/student/_results.css">
+        <% } else if (role === 'assistant') { %>
+        <link rel="stylesheet" href="/css/modules/management/assistant/_lecturer.css">
+        <% } else if (role === 'admin') { %>
+        <link rel="stylesheet" href="/css/modules/management/admin/_admin.css">
+        <link rel="stylesheet" href="/css/modules/management/admin/_lecturer.css">
+        <link rel="stylesheet" href="/css/modules/management/admin/_assistant.css">
+
+        <% } %>
+        <!-- Additional CSS -->
         <% if (locals.additionalCSS) { %>
             <% additionalCSS.forEach(css => { %>
                 <link rel="stylesheet" href="<%= css %>">

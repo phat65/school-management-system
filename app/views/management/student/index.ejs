@@ -10,14 +10,12 @@
 </script>
 
 <script>
-  // 1. CẤU HÌNH
   var rawRole = "<%= typeof role !== 'undefined' ? role : 'student' %>";
   var rawId = "<%= (typeof currentUserId !== 'undefined' && currentUserId) ? currentUserId : '' %>";
 
   const MY_ROLE = rawRole;
   const MY_ID = rawId ? String(rawId) : null;
 
-  // Link đến trang lịch
   const TIMETABLE_URL = MY_ROLE === 'student'
     ? '/student/timetable'
     : '/lecturer/timetable';
@@ -34,12 +32,8 @@
   const showDashNotification = (count, dateStr, targetDateKey) => {
     const seenKey = `seen_schedule_${targetDateKey}_${MY_ID}`;
 
-    // Kiểm tra đã xem chưa
-    if (localStorage.getItem(seenKey)) return;
-
     const toast = document.createElement("div");
 
-    // [CẬP NHẬT TỐC ĐỘ] transition: 0.3s (nhanh hơn)
     toast.style.cssText = `
             position: fixed; 
             top: 80px;  
@@ -58,13 +52,13 @@
             gap: 10px;
             opacity: 0;
             transform: translateY(-20px);
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Animation nhanh gọn */
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         `;
 
     toast.innerHTML = `<i class="fa-solid fa-bell" style="color: #FFD700;"></i> <span>Reminder: You have <strong>${count} classes</strong> tomorrow (${dateStr}). Click to view.</span>`;
 
     toast.onclick = () => {
-      localStorage.setItem(seenKey, 'true');
+      localStorage.setItem(seenKey, count.toString());
       window.location.href = `${TIMETABLE_URL}?targetDate=${targetDateKey}`;
       toast.remove();
     };
@@ -78,6 +72,7 @@
       toast.style.backgroundColor = "#333";
     };
 
+    localStorage.setItem(seenKey, count.toString());
     document.body.appendChild(toast);
 
     requestAnimationFrame(() => {
@@ -90,7 +85,7 @@
       if (document.body.contains(toast)) {
         toast.style.opacity = "0";
         toast.style.transform = "translateY(-20px)";
-        setTimeout(() => toast.remove(), 300);
+        setTimeout(() => toast.remove(), 400);
       }
     }, 15000);
   };
@@ -101,16 +96,20 @@
 
     const tomorrowKey = getTomorrowKey();
 
-    if (localStorage.getItem(`seen_schedule_${tomorrowKey}_${MY_ID}`)) return;
-
     const [yyyy, mm, dd] = tomorrowKey.split('-');
 
     try {
+      // API trả về toàn bộ lịch Khoa (nếu là Head)
       const response = await fetch(`/api/schedules?year=${yyyy}&month=${parseInt(mm)}&includeInactive=true`);
       const payload = await response.json();
       let data = payload.data || [];
 
+      // Dù là Trưởng khoa (xem được hết) hay Giảng viên thường:
+      // Chỉ giữ lại lịch nào có lecturer_id TRÙNG KHỚP với ID của mình.
       if (MY_ROLE === 'lecturer') {
+        // Backend của bạn đã xử lý: Nếu ông E dạy thay -> lecturer_id sẽ là ID ông E.
+        // Nếu ông A dạy -> lecturer_id sẽ là ID ông A.
+        // Nên ta chỉ cần so sánh bằng là đủ.
         data = data.filter(sch => String(sch.lecturer_id) === MY_ID);
       }
 
@@ -133,13 +132,21 @@
         return sch.is_active ? !isException : isException;
       });
 
-      if (tomorrowSchedules.length > 0) {
-        const dateDisplay = new Date(tomorrowKey).toLocaleDateString();
-        showDashNotification(tomorrowSchedules.length, dateDisplay, tomorrowKey);
+      const currentCount = tomorrowSchedules.length;
+
+      if (currentCount > 0) {
+        const seenKey = `seen_schedule_${tomorrowKey}_${MY_ID}`;
+        const lastSeenCount = localStorage.getItem(seenKey);
+
+        // Chỉ hiện thông báo nếu số lượng KHÁC số lượng lần trước đã xem
+        // (Ví dụ: Lần trước xem là 2, giờ fetch về là 3 -> Hiện lại. Nếu vẫn là 2 -> Không hiện)
+        if (lastSeenCount === null || parseInt(lastSeenCount) !== currentCount) {
+          const dateDisplay = new Date(tomorrowKey).toLocaleDateString();
+          showDashNotification(currentCount, dateDisplay, tomorrowKey);
+        }
       }
     } catch (e) { }
   };
 
-  // [CẬP NHẬT] Giảm thời gian chờ từ 1000 xuống 200 (Vừa đủ load trang xong là hiện luôn)
   setTimeout(checkScheduleAndNotify, 200);
 </script>

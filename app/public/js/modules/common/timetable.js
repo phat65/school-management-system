@@ -886,15 +886,15 @@ const closeActionModalFn = () => {
 };
 
 const renderClassOptions = (filterByCourseCode = null) => {
-    // Điền vào Modal (Luôn hiện tất cả hoặc lọc theo khoa nếu có)
     if (classSelect) {
-        // Giữ lại giá trị đang chọn (nếu có) để không bị reset khi render lại
         const currentValue = classSelect.value;
         
         let optionsHTML = '<option value="">-- Select a class --</option>';
         cachedClasses.forEach(cls => {
+             const courseName = cls.course ? cls.course.course_name : '';
+             
              optionsHTML += `<option value="${cls.class_id}" data-default-lecturer="${cls.lecturer_id}">
-                ${cls.class_code} - ${cls.class_name}
+                ${cls.class_code} - ${courseName} - ${cls.class_name}
             </option>`;
         });
         classSelect.innerHTML = optionsHTML;
@@ -903,18 +903,15 @@ const renderClassOptions = (filterByCourseCode = null) => {
         if (currentValue) classSelect.value = currentValue;
     }
 
-    // Điền vào Filter Class (Phụ thuộc vào Course đang chọn)
     if (classFilterSelect) {
         let filterHTML = '<option value="">All Classes</option>';
         
-        // Nếu filterByCourseCode có giá trị -> Lọc. Nếu null/rỗng -> Lấy hết
         const filteredList = filterByCourseCode 
             ? cachedClasses.filter(cls => cls.course && cls.course.course_code === filterByCourseCode)
             : cachedClasses;
 
         filteredList.forEach(cls => {
             const courseName = cls.course ? cls.course.course_name : '';
-            // Kiểm tra null an toàn
             const code = cls.class_code || '';
             const name = cls.class_name || '';
             
@@ -933,7 +930,6 @@ const fetchClassOptions = async () => {
     const payload = await requestJson('/api/schedules/options/classes');
     cachedClasses = payload.data || [];
 
-    // Điền dữ liệu cho ô lọc Course (Unique)
     if (courseFilterSelect) {
         const courseMap = new Map();
         const uniqueCourses = [];
@@ -948,7 +944,6 @@ const fetchClassOptions = async () => {
             }
         });
         
-        // Sắp xếp tên môn cho đẹp
         uniqueCourses.sort((a, b) => a.code.localeCompare(b.code));
 
         let courseHTML = '<option value="">All Courses</option>';
@@ -958,7 +953,6 @@ const fetchClassOptions = async () => {
         courseFilterSelect.innerHTML = courseHTML;
     }
 
-    // Gọi hàm render Class (Mặc định hiển thị tất cả)
     renderClassOptions(); 
 
   } catch (error) {
@@ -981,22 +975,18 @@ const fetchLecturerOptions = async () => {
     } catch (e) { console.error(e); }
 };
 
-// Thay thế hàm buildPayloadFromForm cũ
 const buildPayloadFromForm = () => {
   const isRecurring = isRecurringCheckbox.checked;
   
-  // Lấy giá trị từ ô chọn
   let finalLecturerId = lecturerSelect.value;
 
-  // Nếu là chuỗi rỗng "" (Default) -> Gửi null (hoặc backend tự hiểu "" là null)
-  // Nếu là Lecture/Exam (bị disabled) -> Cũng gửi null (để lấy giảng viên chủ nhiệm)
   if (finalLecturerId === "" || lecturerSelect.disabled) {
       finalLecturerId = null; 
   }
 
   const payload = {
     class_id: classSelect.value,
-    lecturer_id: finalLecturerId, // Gửi null nếu là Lecture hoặc chọn Default
+    lecturer_id: finalLecturerId,
     room: roomInput.value,
     building: buildingInput.value,
     campus: campusInput.value,
@@ -1479,7 +1469,6 @@ window.handleCancelRecurring = async (scheduleId, dateKey) => {
   openActionModal('cancel', schedule, dateKey);
 };
 
-// Sự kiện khi chọn Course -> Lọc lại danh sách Class -> Refresh Lịch
 if (courseFilterSelect) {
     courseFilterSelect.addEventListener("change", () => {
         const courseCode = courseFilterSelect.value;
@@ -1562,7 +1551,6 @@ if (scheduleForm) {
             console.error(error);
             alert(error.message || "Failed to save.");
         } finally {
-            // Mở lại nút Save
             if (saveBtn) {
                 saveBtn.disabled = false;
                 saveBtn.textContent = editingScheduleId ? "Update" : "Save";
@@ -1572,39 +1560,30 @@ if (scheduleForm) {
 }
 
 const goToDate = async (targetDate) => {
-    // Update biến ngày
     currentDate = new Date(targetDate);
     selectedDate = new Date(targetDate);
     
-    // Nếu đang ở Month View -> Cập nhật UI Picker và vẽ lại
     if (currentView === 'month') {
         if(typeof pickerCurrentYear !== 'undefined') pickerCurrentYear = currentDate.getFullYear();
         if(typeof updatePickerUI === 'function') updatePickerUI();
     }
     
-    // Tải lại dữ liệu
     await refreshSchedules();
 
-    // Hiệu ứng Visual: Highlight ngày đó
     if (currentView === 'month') {
         const dateKey = getDateKey(targetDate);
         const dateEl = document.querySelector(`.date[data-date="${dateKey}"]`);
         
-        // Xóa highlight cũ
         document.querySelectorAll('.date').forEach(el => el.classList.remove('selected'));
         
         if (dateEl) {
             dateEl.classList.add('selected');
             dateEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-        // Hiện chi tiết bên phải
         displayScheduleDetail(targetDate);
     } 
-    // Nếu bạn muốn tự động chuyển sang Week View để xem giờ cho rõ:
-    // else { switchView('week'); }
 };
 
-// Hàm kiểm tra URL xem có tham số targetDate không
 const checkUrlAndNavigate = async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const targetDateStr = urlParams.get('targetDate'); 

@@ -12,7 +12,7 @@ class UserClassController {
         this.getUserRoles = this.getUserRoles.bind(this);
         this.putForceChangePassword = this.putForceChangePassword.bind(this);
     }
-    async getUser(req, res) {
+    getUser = async(req, res) => {
         try {
         const userId = req.params.id;
         const user = await this.userRepository.findById(userId);
@@ -33,7 +33,7 @@ class UserClassController {
             console.error(error); 
             return res.status(500).json({ error: "An internal server error occurred" });        }
     }
-    async getUserRoles(req, res) {
+    getUserRoles = async(req, res) => {
         try {
             const userId = req.params.userId;
             const roles = await this.userRepository.getUserRoles(userId);
@@ -50,7 +50,7 @@ class UserClassController {
         }
     }
 
-    async putForceChangePassword(req, res) {
+    putForceChangePassword = async(req, res) => {
         try {
             const targetUserId = Number(req.params.id);
             const { newPassword } = req.body;
@@ -65,5 +65,5 @@ class UserClassController {
             res.status(status).json({ error: error.message });          
         }
     }
-    }
+}
 module.exports =  new UserClassController(userRepository, userSvc);
