@@ -2,30 +2,11 @@
     <!-- Breadcrumb -->
     <div class="breadcrumb-wrapper">
         <div class="breadcrumb-nav">
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-book"></i> Khóa học
-            </span>
-            <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-calendar-alt"></i> Học kỳ
-            </span>
-            <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item active">Lớp học</span>
         </div>
     </div>
 
-    <!-- Head Lecturer Info -->
+    <!-- Head Lecturer / Regular Lecturer Info -->
     <div id="headLecturerInfo" style="display: none;"></div>
-
-    <!-- Page Header -->
-    <div class="page-header-block">
-        <div style="display: flex; align-items: center; gap: 15px;">
-            <h2 class="page-title" style="margin: 0;">Lớp học</h2>
-        </div>
-        <div style="color: #666; font-size: 14px;">
-            <i class="fa-solid fa-info-circle"></i> Danh sách lớp học
-        </div>
-    </div>
 
     <!-- Filter -->
     <div class="filter-card">
@@ -35,7 +16,7 @@
                 <input type="text" id="classSearch" class="form-control" 
                        placeholder="Mã lớp, tên lớp...">
             </div>
-            <div class="filter-item lecturer-filter-item">
+            <div class="filter-item lecturer-filter-item" style="display: none;">
                 <label for="lecturerFilter">Giảng viên</label>
                 <select id="lecturerFilter" class="form-control">
                     <option value="">Tất cả giảng viên</option>
@@ -72,7 +53,8 @@
             <table class="custom-table">
                 <thead>
                     <tr>
-                        <th style="width: 200px;">Mã lớp</th>
+                        <th style="width: 50px;">STT</th>
+                        <th style="width: 150px;">Mã lớp</th>
                         <th>Tên lớp</th>
                         <th style="width: 120px;">Khóa học</th>
                         <th style="width: 150px;">Học kỳ</th>

@@ -46,17 +46,18 @@ async function loadSemesters() {
 
 function renderSemestersTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="6" class="text-center">Không có dữ liệu</td></tr>';
+        return '<tr><td colspan="7" class="text-center">Không có dữ liệu</td></tr>';
     }
     
-    return data.map(semester => {
+    return data.map((semester, index) => {
         const jsName = (semester.semester_name || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
         const enrollDate = semester.enrollment_date 
             ? new Date(semester.enrollment_date).toLocaleDateString('vi-VN') 
             : '-';
-
+        const stt = (state.page - 1) * state.limit + index + 1;
         return `
             <tr>
+                <td class="text-center">${stt}</td>
                 <td><span class="code-badge">${Utils.escapeHtml(semester.semester_code)}</span></td>
                 <td class="fw-bold" style="color: #1565c0">${Utils.escapeHtml(semester.semester_name)}</td>
                 <td>${Utils.escapeHtml(semester.academic_year)}</td>

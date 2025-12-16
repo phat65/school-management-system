@@ -29,7 +29,7 @@ const AcademicService = {
 
 /* --- DATA LOADING --- */
 async function loadCourses() {
-    Utils.showLoading('courseTableBody', 7);
+    Utils.showLoading('courseTableBody', 8);
     try {
         const params = {
             page: state.page,
@@ -61,13 +61,14 @@ async function loadCourses() {
 /* --- RENDER TABLE --- */
 function renderCoursesTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="8" class="text-center">Không có dữ liệu</td></tr>';
+        return '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
     }
-    return data.map(course => {
+    return data.map((course, index) => {
         const jsName = (course.course_name || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
-        
+        const stt = (state.page - 1) * state.limit + index + 1;
         return `
         <tr>
+            <td class="text-center">${stt}</td>
             <td><span class="code-badge">${Utils.escapeHtml(course.course_code)}</span></td>
             <td class="fw-bold" style="color: #1565c0">
                 ${Utils.escapeHtml(course.course_name)}
@@ -152,16 +153,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Check if head lecturer
     const headCheck = await AcademicService.checkHeadLecturer();
     state.isHeadLecturer = headCheck?.isHeadLecturer || false;
-    
-    // Show appropriate info message
+
     const pageHeader = document.querySelector('.page-header-block');
-    if (pageHeader && state.isHeadLecturer) {
+    if (pageHeader) {
         const infoDiv = document.createElement('div');
-        infoDiv.style.cssText = 'padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px; margin-bottom: 15px;';
-        infoDiv.innerHTML = `
-            <i class="fa-solid fa-info-circle"></i> 
-            <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả khóa học trong khoa
-        `;
+        infoDiv.style.cssText = 'margin-bottom: 15px;';
+        
+        if (state.isHeadLecturer) {
+            infoDiv.innerHTML = `
+                <div style="padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px;">
+                    <i class="fa-solid fa-info-circle"></i> 
+                    <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả khóa học trong khoa
+                </div>
+            `;
+        }
+        
         pageHeader.parentNode.insertBefore(infoDiv, pageHeader.nextSibling);
     }
     

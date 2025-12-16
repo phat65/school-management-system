@@ -1,12 +1,17 @@
 import { escapeHtml, getStatusBadge, DEGREE_MAP } from './utils.js';
 
 export const DepartmentUI = {
-    renderDepartmentsTable: (data) => {
+    renderDepartmentsTable: (data, page = 1, limit = 8) => {
         if (!data || !data.length) {
-            return '<tr><td colspan="10" class="text-center">Không có dữ liệu</td></tr>';
+            return '<tr><td colspan="11" class="text-center">Không có dữ liệu</td></tr>';
         }
-        return data.map(dept => `
+        return data.map((dept, index) => {
+            const stt = (page - 1) * limit + index + 1;
+
+            return `
             <tr class="department-row" onclick="window.departmentManager.selectDepartment(${dept.department_id}, '${escapeHtml(dept.department_name)}')">
+                <td class="text-center">${stt}</td>
+                
                 <td><span class="code-badge">${escapeHtml(dept.department_code)}</span></td>
                 <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(dept.department_name)}</td>
                 <td>${dept.head_lecturer ? escapeHtml(dept.head_lecturer.name) : '-'}</td>
@@ -34,15 +39,20 @@ export const DepartmentUI = {
                     </div>
                 </td>
             </tr>
-        `).join('');
+        `}).join('');
     },
 
-    renderMajorsTable: (data) => {
+    renderMajorsTable: (data, page = 1, limit = 8) => {
         if (!data || !data.length) {
-            return '<tr><td colspan="8" class="text-center">Không có dữ liệu</td></tr>';
+            return '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
         }
-        return data.map(major => `
+        return data.map((major, index) => {
+            const stt = (page - 1) * limit + index + 1;
+
+            return `
             <tr>
+                <td class="text-center">${stt}</td>
+
                 <td><span class="code-badge">${escapeHtml(major.major_code)}</span></td>
                 <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(major.major_name)}</td>
                 <td>${DEGREE_MAP[major.degree_type] || major.degree_type}</td>
@@ -61,12 +71,11 @@ export const DepartmentUI = {
                     </div>
                 </td>
             </tr>
-        `).join('');
+        `}).join('');
     },
 
     renderPagination: (type, totalPages, currentPage) => {
         if (!totalPages || totalPages <= 1) return '';
-        // Lưu ý: hàm goTo được gọi từ window.departmentManager
         return `
             <div class="pagination-controls">
                 <button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="window.departmentManager.goTo('${type}', ${currentPage - 1})">
@@ -87,7 +96,6 @@ export const DepartmentUI = {
                 const value = l.user_id ?? l.id ?? '';
                 const code = l.lecturer_code || l.lecturer?.lecturer_code || '';
                 const name = l.full_name || l.name || '';
-                // Nếu có cả code và tên, hiển thị "CODE - Tên", nếu thiếu thì hiển thị phần có sẵn
                 const label = code && name ? `${code} - ${name}` : (code || name || '');
                 return `<option value="${escapeHtml(String(value))}" data-lecturer-code="${escapeHtml(String(code))}" data-lecturer-name="${escapeHtml(String(name))}">${escapeHtml(String(label))}</option>`;
             }).join('');
@@ -106,7 +114,6 @@ export const DepartmentUI = {
             document.getElementById('head_lecturer_id').value = data.head_lecturer_id || '';
             document.getElementById('is_active').value = data.is_active ? 'true' : 'false';
         } else {
-            // Major
             document.getElementById('major_code').value = data.major_code || '';
             document.getElementById('major_name').value = data.major_name || '';
             document.getElementById('degree_type').value = data.degree_type || '';

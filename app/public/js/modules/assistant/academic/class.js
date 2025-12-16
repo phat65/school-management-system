@@ -79,16 +79,18 @@ async function loadLecturersForFilter() {
 
 function renderClassesTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="8" class="text-center">Không có dữ liệu</td></tr>';
+        return '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
     }
 
-    return data.map(cls => {
+    return data.map((cls, index) => {
         const jsName = (cls.class_name || cls.class_code || '')
             .replace(/'/g, "\\'")
             .replace(/"/g, '&quot;'); 
+            const stt = (state.page - 1) * state.limit + index + 1;
 
         return `
         <tr>
+            <td class="text-center">${stt}</td>
             <td><span class="code-badge">${Utils.escapeHtml(cls.class_code)}</span></td>
             <td class="fw-bold" style="color: var(--primary-color)">
                 ${Utils.escapeHtml(cls.class_name || cls.class_code)}

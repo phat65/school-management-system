@@ -2,7 +2,7 @@
     let currentPage = 1;
     let totalPages = 1;
     let totalRecordsCount = 0;
-    const ITEMS_PER_PAGE = 20;
+    const ITEMS_PER_PAGE = 10;
 
     // Read assistant department id from window (injected by EJS) with simple fallbacks.
     const ASSISTANT_DEPARTMENT_ID = (function() {
@@ -114,15 +114,18 @@
         const tbody = document.getElementById('lecturerTableBody');
         if (!tbody) return;
         if (!data || data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="11" class="text-center">Không tìm thấy giảng viên nào</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="12" class="text-center">Không tìm thấy giảng viên nào</td></tr>';
             return;
         }
-        tbody.innerHTML = data.map(item => {
+        tbody.innerHTML = data.map((item, index) => {
             const lec = item.lecturer || {};
             const gender = item.gender || '';
             const statusHtml = getStatusBadge(item.is_active);
+            const stt = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
+
             return `
                 <tr>
+                    <td class="text-center">${stt}</td>
                     <td class="fw-bold">${escapeHtml(item.full_name || (item.last_name + ' ' + item.first_name) || '')}</td>
                     <td><span class="code-badge">${escapeHtml(lec.lecturer_code || '')}</span></td>
                     <td>${escapeHtml(item.email || '')}</td>

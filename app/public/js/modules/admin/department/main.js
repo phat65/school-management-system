@@ -28,7 +28,11 @@ async function loadDepartments() {
 
         if (res && res.data) {
             document.getElementById('totalDepartments').textContent = res.total || 0;
-            document.getElementById('departmentTableBody').innerHTML = DepartmentUI.renderDepartmentsTable(res.data);
+            document.getElementById('departmentTableBody').innerHTML = DepartmentUI.renderDepartmentsTable(
+                res.data, 
+                state.department.page, 
+                state.department.limit
+            );
             document.getElementById('pagination-department').innerHTML = DepartmentUI.renderPagination('department', res.total_pages, res.current_page);
 
             // Highlight selected row if any
@@ -61,7 +65,11 @@ async function loadMajors() {
 
         if (res && res.data) {
             document.getElementById('totalMajors').textContent = res.total || 0;
-            document.getElementById('majorTableBody').innerHTML = DepartmentUI.renderMajorsTable(res.data);
+            document.getElementById('majorTableBody').innerHTML = DepartmentUI.renderMajorsTable(
+                res.data, 
+                state.major.page, 
+                state.major.limit
+            );
             document.getElementById('pagination-major').innerHTML = DepartmentUI.renderPagination('major', res.total_pages, res.current_page);
         } else {
             document.getElementById('majorTableBody').innerHTML = '<tr><td colspan="8" class="text-center">Không có dữ liệu</td></tr>';

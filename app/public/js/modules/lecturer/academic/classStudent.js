@@ -5,6 +5,7 @@ const API_BASE = '/lecturer/api';
 const state = {
     classId: null,
     classData: null,
+    gradeWeights: {},
     studentSearch: '',
     enrollmentTypeFilter: '',
     enrollmentStatusFilter: ''
@@ -20,6 +21,23 @@ const AcademicService = {
     getClassStudents: async (classId) => {
         const res = await fetch(`${API_BASE}/classes/${classId}/students`);
         return res.json();
+    },
+    
+    getGradeWeights: async (classId) => {
+        try {
+            const res = await fetch(`/lecturer/api/grade-weights/${classId}`);
+            return res.json();
+        } catch (e) {
+            console.error('Error fetching grade weights:', e);
+            return {
+                attendance: 0,
+                mini: 0,
+                assignment: 0,
+                lab: 0,
+                midterm: 0,
+                final: 0
+            };
+        }
     }
 };
 
@@ -34,6 +52,30 @@ async function loadClassInfo() {
         }
     } catch (err) {
         console.error('Error loading class info:', err);
+    }
+}
+
+async function loadGradeWeights() {
+    try {
+        const weights = await AcademicService.getGradeWeights(state.classId);
+        state.gradeWeights = weights || {
+            attendance: 0,
+            mini: 0,
+            assignment: 0,
+            lab: 0,
+            midterm: 0,
+            final: 0
+        };
+    } catch (err) {
+        console.error('Error loading grade weights:', err);
+        state.gradeWeights = {
+            attendance: 0,
+            mini: 0,
+            assignment: 0,
+            lab: 0,
+            midterm: 0,
+            final: 0
+        };
     }
 }
 
@@ -61,88 +103,177 @@ function displayClassInfo(classData) {
 }
 
 async function loadClassStudents() {
-    Utils.showLoading('studentsTableBody', 8);
+    const tbody = document.getElementById('studentsTableBody');
+    const thead = document.getElementById('studentsTableHead');
+    
+    // Show loading
+    Utils.showLoading('studentsTableBody', 15);
     
     try {
+        // Load students
         const res = await AcademicService.getClassStudents(state.classId);
         
-        if (res && res.data) {
-            // Apply filters
-            let filteredData = res.data;
-            
-            // Search filter
-            if (state.studentSearch) {
-                const searchLower = state.studentSearch.toLowerCase();
-                filteredData = filteredData.filter(enrollment => {
-                    const student = enrollment.student || {};
-                    const studentCode = (student.student_code || '').toLowerCase();
-                    const fullName = (student.full_name || student.name || '').toLowerCase();
-                    const email = (student.email || '').toLowerCase();
-                    return studentCode.includes(searchLower) || 
-                           fullName.includes(searchLower) || 
-                           email.includes(searchLower);
-                });
-            }
-            
-            // Enrollment type filter
-            if (state.enrollmentTypeFilter) {
-                filteredData = filteredData.filter(enrollment => 
-                    enrollment.enrollment_type === state.enrollmentTypeFilter
-                );
-            }
-            
-            // Enrollment status filter
-            if (state.enrollmentStatusFilter) {
-                filteredData = filteredData.filter(enrollment => 
-                    enrollment.enrollment_status === state.enrollmentStatusFilter
-                );
-            }
-            
-            document.getElementById('studentsTableBody').innerHTML = 
-                renderStudentsTable(filteredData);
-        } else {
-            document.getElementById('studentsTableBody').innerHTML = 
-                '<tr><td colspan="8" class="text-center">Không có học sinh</td></tr>';
+        if (!res || !res.data) {
+            tbody.innerHTML = '<tr><td colspan="15" class="text-center">Không có học sinh</td></tr>';
+            return;
         }
+
+        // Apply filters
+        let filteredData = res.data;
+        
+        // Search filter
+        if (state.studentSearch) {
+            const searchLower = state.studentSearch.toLowerCase();
+            filteredData = filteredData.filter(enrollment => {
+                const student = enrollment.student || {};
+                const studentCode = (student.student_code || '').toLowerCase();
+                const fullName = (student.full_name || student.name || '').toLowerCase();
+                const email = (student.email || '').toLowerCase();
+                return studentCode.includes(searchLower) || 
+                       fullName.includes(searchLower) || 
+                       email.includes(searchLower);
+            });
+        }
+        
+        // Enrollment type filter
+        if (state.enrollmentTypeFilter) {
+            filteredData = filteredData.filter(enrollment => 
+                enrollment.enrollment_type === state.enrollmentTypeFilter
+            );
+        }
+        
+        // Enrollment status filter
+        if (state.enrollmentStatusFilter) {
+            filteredData = filteredData.filter(enrollment => 
+                enrollment.enrollment_status === state.enrollmentStatusFilter
+            );
+        }
+        
+        // Render table with grades
+        renderTableHeaders(thead);
+        tbody.innerHTML = renderStudentsTable(filteredData);
+        
     } catch (err) {
         console.error('Error loading students:', err);
-        Utils.showError('studentsTableBody', err.message || 'Không thể tải danh sách', 8);
+        Utils.showError('studentsTableBody', err.message || 'Không thể tải danh sách', 15);
     }
 }
 
 /* --- RENDER --- */
+function renderTableHeaders(thead) {
+    const weights = state.gradeWeights;
+    
+    let html = `
+        <tr>
+            <th style="width: 50px;">STT</th>
+            <th style="width: 100px;">MSSV</th>
+            <th style="width: 200px;">Họ và tên</th>
+            <th style="width: 250px;">Email</th>
+            <th style="width: 150px;">Chuyên ngành</th>
+            <th style="width: 100px;" class="text-center">Năm nhập học</th>
+            <th style="width: 100px;" class="text-center">Chuyên cần</th>
+    `;
+    
+    if (weights.mini > 0) {
+        html += `<th style="width: 100px;" class="text-center">Mini Test</th>`;
+    }
+    
+    if (weights.assignment > 0) {
+        html += `<th style="width: 100px;" class="text-center">Assignment</th>`;
+    }
+    
+    if (weights.lab > 0) {
+        html += `<th style="width: 100px;" class="text-center">Lab Work</th>`;
+    }
+    
+    if (weights.midterm > 0) {
+        html += `<th style="width: 100px;" class="text-center">Giữa kỳ</th>`;
+    }
+    
+    if (weights.final > 0) {
+        html += `<th style="width: 100px;" class="text-center">Cuối kỳ</th>`;
+    }
+    
+    html += `
+            <th style="width: 100px;" class="text-center">Trung bình</th>
+            <th style="width: 80px;" class="text-center">Điểm chữ</th>
+            <th style="width: 80px;" class="text-center">GPA</th>
+            <th style="width: 120px;">Loại đăng ký</th>
+            <th style="width: 120px;">Trạng thái</th>
+        </tr>
+    `;
+    
+    thead.innerHTML = html;
+}
+
 function renderStudentsTable(students) {
     if (!students || students.length === 0) {
-        return '<tr><td colspan="8" class="text-center">Không có học sinh</td></tr>';
+        return '<tr><td colspan="16" class="text-center">Không có học sinh</td></tr>';
     }
 
-    return students.map(enrollment => {
+    const weights = state.gradeWeights;
+
+    return students.map((enrollment, index) => {
         const student = enrollment.student || {};
+        const grades = enrollment.grades || {};
+        
         const student_code = student.student_code || '';
         const full_name = student.full_name || student.name || '';
         const email = student.email || '';
         const major_name = student.major?.major_name || '';
         const admission_year = student.admission_year || '';
         
-        const enrollDate = enrollment.enrollment_date 
-            ? new Date(enrollment.enrollment_date).toLocaleDateString('vi-VN')
-            : '-';
-        
         const enrollStatus = enrollment.enrollment_status || 'enrolled';
         const enrollType = enrollment.enrollment_type || 'regular';
 
-        return `
+        // Calculate attendance score (20% of attendance_rate)
+        const attendanceRate = enrollment.attendance_rate || 0;
+        const attendanceScore = (attendanceRate * 0.2).toFixed(2);
+
+        const stt = index + 1;
+
+        let html = `
             <tr>
+                <td class="text-center">${stt}</td>
                 <td><span class="code-badge">${Utils.escapeHtml(student_code)}</span></td>
                 <td class="fw-bold">${Utils.escapeHtml(full_name)}</td>
                 <td>${Utils.escapeHtml(email)}</td>
                 <td>${Utils.escapeHtml(major_name)}</td>
                 <td class="text-center">${admission_year || '-'}</td>
+                <td class="text-center">${attendanceScore}</td>
+        `;
+        
+        // Dynamic grade columns
+        if (weights.mini > 0) {
+            html += `<td class="text-center">${grades.mini || '-'}</td>`;
+        }
+        
+        if (weights.assignment > 0) {
+            html += `<td class="text-center">${grades.assignment || '-'}</td>`;
+        }
+        
+        if (weights.lab > 0) {
+            html += `<td class="text-center">${grades.lab || '-'}</td>`;
+        }
+        
+        if (weights.midterm > 0) {
+            html += `<td class="text-center">${grades.midterm || '-'}</td>`;
+        }
+        
+        if (weights.final > 0) {
+            html += `<td class="text-center">${grades.final || '-'}</td>`;
+        }
+        
+        html += `
+                <td class="text-center fw-bold">${grades.total || '-'}</td>
+                <td class="text-center fw-bold">${grades.letter || '-'}</td>
+                <td class="text-center">${grades.gpa || '-'}</td>
                 <td>${getEnrollmentTypeBadge(enrollType)}</td>
                 <td>${getEnrollmentStatusBadge(enrollStatus)}</td>
-                <td>${enrollDate}</td>
             </tr>
         `;
+        
+        return html;
     }).join('');
 }
 
@@ -187,7 +318,7 @@ function setupEventListeners() {
 }
 
 /* --- INIT --- */
-function init() {
+async function init() {
     const urlParams = new URLSearchParams(window.location.search);
     state.classId = urlParams.get('classId');
 
@@ -199,8 +330,13 @@ function init() {
 
     state.classId = parseInt(state.classId);
 
-    loadClassInfo();
-    loadClassStudents();
+    // Load data in parallel
+    await Promise.all([
+        loadClassInfo(),
+        loadGradeWeights()
+    ]);
+    
+    await loadClassStudents();
     setupEventListeners();
 }
 

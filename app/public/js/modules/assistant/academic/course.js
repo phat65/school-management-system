@@ -44,13 +44,15 @@ async function loadCourses() {
 
 function renderCoursesTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="8" class="text-center">Không có dữ liệu</td></tr>';
+        return '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
     }
-    return data.map(course => {
+    return data.map((course, index) => {
         const jsName = (course.course_name || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
-        
+        const stt = (state.page - 1) * state.limit + index + 1;
+
         return `
         <tr>
+            <td class="text-center">${stt}</td>
             <td><span class="code-badge">${Utils.escapeHtml(course.course_code)}</span></td>
             <td class="fw-bold" style="color: #1565c0">
                 ${Utils.escapeHtml(course.course_name)}

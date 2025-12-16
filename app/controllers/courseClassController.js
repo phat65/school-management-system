@@ -175,16 +175,33 @@ class CourseClassController {
     // --- SEMESTER API ---
     getSemesters = async (req, res) => {
         try {
-            const { page, limit, search, is_active, academic_year } = req.query;
+            const { page, limit, search, is_active, academic_year, courseId } = req.query;
             const options = {
                 page: parseInt(page) || 1,
                 limit: parseInt(limit) || 10,
                 search: search || null,
                 is_active: is_active !== undefined ? is_active === 'true' : null,
-                academic_year: academic_year || null
+                academic_year: academic_year || null,
+                course_id: courseId ? parseInt(courseId) : null
             };
+
+            // Get user's department info
+            const { departmentId, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
             
-            const result = await this.semesterService.getAllSemesters(options);
+            // Check if head lecturer
+            let isHeadLecturer = false;
+            if (isLecturer && departmentId) {
+                isHeadLecturer = await this.isHeadLecturer(userId, departmentId);
+            }
+
+            // Filter semesters based on role
+            let lecturerId = null;
+            if (isLecturer && !isHeadLecturer) {
+                // Regular lecturer: only semesters they teach in
+                lecturerId = userId;
+            }
+            
+            const result = await this.semesterService.getAllSemesters(options, lecturerId);
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getSemesters:', error);
@@ -424,10 +441,23 @@ class CourseClassController {
             let userDepartmentId = null;
             let filterByLecturer = false;
 
+            // If user is assistant: force department filter to assistant's department
+            if (req.user.role === 'assistant') {
+                const assistantDept = req.user.Assistant?.department_id || null;
+                if (!assistantDept) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'Assistant does not belong to a department'
+                    });
+                }
+                // Override department filter (do not allow assistant to query other departments)
+                options.department_id = assistantDept;
+                userDepartmentId = assistantDept;
+            }
+
             if (isLecturer) {
-                userDepartmentId = departmentId;
+                userDepartmentId = userDepartmentId || departmentId;
                 if (!isHeadLecturer) {
-                    // Regular lecturer - will filter by courses they teach in service
                     filterByLecturer = true;
                 }
             }
@@ -460,6 +490,19 @@ class CourseClassController {
             }
 
             const result = await this.courseService.getCourseById(courseId);
+
+            // If assistant, ensure the course belongs to assistant's department
+            if (req.user.role === 'assistant') {
+                const assistantDept = req.user.Assistant?.department_id || null;
+                const courseDept = result?.data?.department?.department_id || null;
+                if (!assistantDept || courseDept !== assistantDept) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'Forbidden: cannot access course outside your department'
+                    });
+                }
+            }
+
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getCourseById:', error);
@@ -921,35 +964,57 @@ class CourseClassController {
     // --- ENROLLMENT API ---
     
     getClassStudents = async (req, res) => {
-        try {
-            const classId = parseInt(req.params.classId);
+    try {
+        const classId = parseInt(req.params.classId);
 
-            if (!classId || isNaN(classId)) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Invalid class ID'
-                });
-            }
-
-            // Get user's department for filtering
-            let departmentId = null;
-            if (req.user.Assistant) {
-                departmentId = req.user.Assistant.department_id;
-            } else if (req.user.Lecturer) {
-                departmentId = req.user.Lecturer.department_id;
-            }
-
-            const result = await this.classService.getClassStudents(classId, departmentId);
-            return res.status(200).json(result);
-        } catch (error) {
-            console.error('Controller Error - getClassStudents:', error);
-            return res.status(500).json({
+        if (!classId || isNaN(classId)) {
+            return res.status(400).json({
                 success: false,
-                message: 'Internal server error',
-                error: error.message
+                message: 'Invalid class ID'
             });
         }
+
+        const { departmentId, isAssistant, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
+
+        let isHeadLecturer = false;
+        if (isLecturer && departmentId) {
+            isHeadLecturer = await this.isHeadLecturer(userId, departmentId);
+        }
+
+
+        if (isLecturer && !isHeadLecturer) {
+            const classInfo = await this.classService.getClassById(classId);
+            
+            if (!classInfo || !classInfo.data) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Class not found'
+                });
+            }
+            
+            if (classInfo.data.lecturer.user_id !== userId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. You can only view students in your own classes.'
+                });
+            }
+            
+            const result = await this.classService.getClassStudents(classId, null);
+            return res.status(200).json(result);
+        }
+
+        const result = await this.classService.getClassStudents(classId, null);
+        return res.status(200).json(result);
+        
+    } catch (error) {
+        console.error('Controller Error - getClassStudents:', error);
+        return res.status(500).json({
+            success: false,
+            message: 'Internal server error',
+            error: error.message
+        });
     }
+}
 
     addStudentsToClass = async (req, res) => {
         try {
@@ -1048,9 +1113,8 @@ class CourseClassController {
     }
 
     getAvailableStudents = async (req, res) => {
-        try {
-            const departmentId = req.user?.Assistant?.department_id || null;
-            
+        try { 
+            const departmentId = null;
             const options = {
                 search: req.query.search || null,
                 major_id: req.query.major_id ? parseInt(req.query.major_id) : null,

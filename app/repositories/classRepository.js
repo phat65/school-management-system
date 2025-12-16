@@ -551,9 +551,26 @@ class ClassRepository {
         }
     }
 
-    async getClassStudents(classId, departmentId = null) {
-        try {
-            const whereConditions = { class_id: classId };
+   async getClassStudents(classId, departmentId = null) {
+    try {
+        // BƯỚC 1: Nếu có departmentId, kiểm tra class có thuộc department không
+        if (departmentId) {
+            const classRecord = await Classes.findOne({
+                where: { class_id: classId },
+                include: [{
+                    model: Courses,
+                    as: 'course',
+                    attributes: ['department_id'],
+                    where: { department_id: departmentId }
+                }]
+            });
+
+            if (!classRecord) {
+                throw new Error('Class not found or does not belong to your department');
+            }
+        }
+
+        const whereConditions = { class_id: classId };
             const includeOptions = [
                 {
                     model: Students,
@@ -579,20 +596,50 @@ class ClassRepository {
                     ]
                 }
             ];
-
-            if (departmentId) {
-                includeOptions[0].include[1].where = { department_id: departmentId };
-            }
-
+            
             const enrollments = await Enrollment.findAll({
                 where: whereConditions,
                 include: includeOptions,
+                attributes: [
+                    'enrollment_id',
+                    'student_id',
+                    'class_id',
+                    'enrollment_status',
+                    'enrollment_type',
+                    'enrollment_date',
+                    'drop_date',
+                    'attendance_rate',
+                    'mini_test_grade',
+                    'assignment_grade',
+                    'lab_work_grade',
+                    'midterm_grade',
+                    'final_grade',
+                    'total_grade',
+                    'letter_grade',
+                    'gpa_value',
+                    'notes'
+                ],
                 order: [
                     [{ model: Students, as: 'student' }, { model: Users, as: 'user' }, 'last_name', 'ASC']
                 ]
             });
 
-            return enrollments.map(e => e.toJSON());
+            return enrollments.map(e => {
+                const enrollment = e.toJSON();
+                return {
+                    ...enrollment,
+                    grades: {
+                        mini: enrollment.mini_test_grade,
+                        assignment: enrollment.assignment_grade,
+                        lab: enrollment.lab_work_grade,
+                        midterm: enrollment.midterm_grade,
+                        final: enrollment.final_grade,
+                        total: enrollment.total_grade,
+                        letter: enrollment.letter_grade,
+                        gpa: enrollment.gpa_value
+                    }
+                };
+            });
         } catch (error) {
             throw new Error(`Repository Error - getClassStudents: ${error.message}`);
         }

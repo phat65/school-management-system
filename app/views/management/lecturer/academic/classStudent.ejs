@@ -40,16 +40,6 @@
         </div>
     </div>
 
-    <!-- Page Header -->
-    <div class="page-header-block">
-        <div style="display: flex; align-items: center; gap: 15px;">
-            <h2 class="page-title" style="margin: 0;">Danh sách Học sinh</h2>
-        </div>
-        <div style="color: #666; font-size: 14px;">
-            <i class="fa-solid fa-info-circle"></i> Chế độ xem (Read-only)
-        </div>
-    </div>
-
     <!-- Filter -->
     <div class="filter-card">
         <div class="filter-row">
@@ -89,20 +79,22 @@
     <div class="main-card">
         <div class="table-responsive">
             <table class="custom-table">
-                <thead>
+                <thead id="studentsTableHead">
+                    <!-- Headers will be generated dynamically by JS -->
                     <tr>
-                        <th style="width: 120px;">MSSV</th>
+                        <th>STT</th>
+                        <th>MSSV</th>
                         <th>Họ và tên</th>
-                        <th style="width: 350px;">Email</th>
-                        <th style="width: 200px;">Chuyên ngành</th>
-                        <th style="width: 150px;" class="text-center">Năm nhập học</th>
-                        <th style="width: 120px;">Loại đăng ký</th>
-                        <th style="width: 120px;">Trạng thái</th>
-                        <th style="width: 150px;">Ngày đăng ký</th>
+                        <th>Email</th>
+                        <th>Chuyên ngành</th>
+                        <th>Năm nhập học</th>
+                        <th>Chuyên cần</th>
+                        <th>Loại đăng ký</th>
+                        <th>Trạng thái</th>
                     </tr>
                 </thead>
                 <tbody id="studentsTableBody">
-                    <tr><td colspan="8" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                    <tr><td colspan="15" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
                 </tbody>
             </table>
         </div>

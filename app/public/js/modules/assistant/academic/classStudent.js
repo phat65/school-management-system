@@ -175,10 +175,10 @@ async function loadAdmissionYears() {
 
 function renderStudentsTable(students) {
     if (!students || students.length === 0) {
-        return '<tr><td colspan="9" class="text-center">Không có học sinh</td></tr>';
+        return '<tr><td colspan="10" class="text-center">Không có học sinh</td></tr>';
     }
 
-    return students.map(enrollment => {
+    return students.map((enrollment, index) => {
         const student = enrollment.student || {};
         const user_id = student.user_id || enrollment.student_id;
         const student_code = student.student_code || '';
@@ -193,13 +193,13 @@ function renderStudentsTable(students) {
         
         const enrollStatus = enrollment.enrollment_status || 'enrolled';
         const enrollType = enrollment.enrollment_type || 'regular';
-
-        // FIX: Escape single quotes trong JavaScript string
         const safeEnrollType = enrollType.replace(/'/g, "\\'");
         const safeEnrollStatus = enrollStatus.replace(/'/g, "\\'");
-
+        const stt = (state.page - 1) * state.limit + index + 1;
+        
         return `
             <tr>
+                <td class="text-center">${stt}</td>
                 <td><span class="code-badge">${Utils.escapeHtml(student_code)}</span></td>
                 <td class="fw-bold">${Utils.escapeHtml(full_name)}</td>
                 <td>${Utils.escapeHtml(email)}</td>

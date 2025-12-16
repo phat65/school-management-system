@@ -39,8 +39,11 @@ async function loadData(type) {
         if (totalEl) totalEl.innerText = total;
 
         const tbody = document.getElementById(tableBodyId);
-        if (type === 'lecturer') tbody.innerHTML = StaffUI.renderLecturersTable(data);
-        else tbody.innerHTML = StaffUI.renderAssistantsTable(data);
+       if (type === 'lecturer') {
+            tbody.innerHTML = StaffUI.renderLecturersTable(data, currentPage, state[type].limit);
+        } else {
+            tbody.innerHTML = StaffUI.renderAssistantsTable(data, currentPage, state[type].limit);
+        }
 
         // Pagination
         const pagDiv = document.getElementById(`pagination-${type}`);

@@ -20,10 +20,24 @@ const AcademicService = {
         return res.json();
     },
     
-    getMyClasses: async (params) => {
-        const query = new URLSearchParams(params).toString();
-        const res = await fetch(`${API_BASE}/lecturer/classes?${query}`);
-        return res.json();
+    getCourseById: async (courseId) => {
+        try {
+            const res = await fetch(`${API_BASE}/courses/${courseId}`);
+            return res.json();
+        } catch (e) {
+            console.error('Error fetching course:', e);
+            return null;
+        }
+    },
+    
+    getSemesterById: async (semesterId) => {
+        try {
+            const res = await fetch(`${API_BASE}/semesters/${semesterId}`);
+            return res.json();
+        } catch (e) {
+            console.error('Error fetching semester:', e);
+            return null;
+        }
     },
     
     getLecturersForSelect: async () => {
@@ -49,7 +63,7 @@ const AcademicService = {
 
 /* --- DATA LOADING --- */
 async function loadClasses() {
-    Utils.showLoading('classTableBody', 8);
+    Utils.showLoading('classTableBody', 9);
     
     try {
         const params = {
@@ -59,9 +73,11 @@ async function loadClasses() {
             class_status: document.getElementById('classStatusFilter')?.value || ''
         };
 
+        // QUAN TRỌNG: Thêm courseId và semesterId vào params
         if (state.courseId) params.course_id = parseInt(state.courseId);
         if (state.semesterId) params.semester_id = parseInt(state.semesterId);
 
+        // Chỉ thêm lecturer filter nếu là head lecturer VÀ có chọn
         if (state.isHeadLecturer) {
             const lecturerFilter = document.getElementById('lecturerFilter')?.value;
             if (lecturerFilter) {
@@ -69,6 +85,7 @@ async function loadClasses() {
             }
         }
 
+        // Xóa các params null/undefined/empty
         Object.keys(params).forEach(k => {
             const v = params[k];
             if (v === null || v === undefined || v === '' || Number.isNaN(v)) {
@@ -76,7 +93,9 @@ async function loadClasses() {
             }
         });
 
-        // Dùng chung 1 endpoint - backend sẽ tự động filter dựa trên role
+        // Backend sẽ tự động filter:
+        // - Regular lecturer: chỉ thấy lớp của mình
+        // - Head lecturer: thấy tất cả lớp trong khoa
         const res = await AcademicService.getClasses(params);
 
         if (res && res.data) {
@@ -95,7 +114,7 @@ async function loadClasses() {
 }
 
 async function loadLecturersForFilter() {
-    // Only show lecturer filter for head-lecturers
+    // Chỉ hiện lecturer filter cho head-lecturers
     const filterItem = document.querySelector('.lecturer-filter-item');
     
     if (!state.isHeadLecturer) {
@@ -125,19 +144,89 @@ async function loadLecturersForFilter() {
     }
 }
 
+function updateBreadcrumb() {
+    const breadcrumb = document.querySelector('.breadcrumb-nav');
+    if (!breadcrumb) return;
+
+    let html = `
+        <span class="breadcrumb-item">
+            <i class="fa-solid fa-book"></i> Khóa học
+        </span>
+    `;
+
+    // Nếu có courseId, thêm course name
+    if (state.courseId && state.courseName) {
+        html += `
+            <i class="fa-solid fa-chevron-right"></i>
+            <span class="breadcrumb-item">
+                <i class="fa-solid fa-book"></i> ${Utils.escapeHtml(state.courseName)}
+            </span>
+        `;
+    }
+
+    // Nếu có semesterId, thêm semester name
+    if (state.semesterId && state.semesterName) {
+        html += `
+            <i class="fa-solid fa-chevron-right"></i>
+            <span class="breadcrumb-item">
+                <i class="fa-solid fa-calendar-alt"></i> ${Utils.escapeHtml(state.semesterName)}
+            </span>
+        `;
+    }
+
+    html += `
+        <i class="fa-solid fa-chevron-right"></i>
+        <span class="breadcrumb-item active">Lớp học</span>
+    `;
+
+    breadcrumb.innerHTML = html;
+}
+
+function updateContextInfo() {
+    const contextInfo = document.getElementById('contextInfo');
+    const contextCourse = document.getElementById('contextCourse');
+    const contextSemester = document.getElementById('contextSemester');
+    const contextCourseName = document.getElementById('contextCourseName');
+    const contextSemesterName = document.getElementById('contextSemesterName');
+
+    if (!contextInfo) return;
+
+    let hasContext = false;
+
+    if (state.courseId && state.courseName) {
+        contextCourse.style.display = 'block';
+        contextCourseName.textContent = state.courseName;
+        hasContext = true;
+    } else {
+        contextCourse.style.display = 'none';
+    }
+
+    if (state.semesterId && state.semesterName) {
+        contextSemester.style.display = 'block';
+        contextSemesterName.textContent = state.semesterName;
+        hasContext = true;
+    } else {
+        contextSemester.style.display = 'none';
+    }
+
+    contextInfo.style.display = hasContext ? 'block' : 'none';
+}
+
 /* --- RENDER TABLE --- */
 function renderClassesTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
+        return '<tr><td colspan="10" class="text-center">Không có dữ liệu</td></tr>';
     }
 
-    return data.map(cls => {
+    return data.map((cls, index) => {
         const jsName = (cls.class_name || cls.class_code || '')
             .replace(/'/g, "\\'")
             .replace(/"/g, '&quot;');
 
+        const stt = (state.page - 1) * state.limit + index + 1;
         return `
         <tr>
+            <td class="text-center">${stt}</td>
             <td><span class="code-badge">${Utils.escapeHtml(cls.class_code)}</span></td>
             <td class="fw-bold" style="color: var(--primary-color)">
                 ${Utils.escapeHtml(cls.class_name || cls.class_code)}
@@ -225,15 +314,41 @@ const PublicAPI = {
 document.addEventListener('DOMContentLoaded', async () => {
     window.lecturerClassManager = PublicAPI;
 
+    // ĐỌC URL PARAMS
+    const urlParams = new URLSearchParams(window.location.search);
+    state.courseId = urlParams.get('courseId');
+    state.courseName = urlParams.get('courseName') || '';
+    state.semesterId = urlParams.get('semesterId');
+    state.semesterName = urlParams.get('semesterName') || '';
+
+    // Nếu có courseId hoặc semesterId, fetch thông tin đầy đủ nếu thiếu
+    if (state.courseId && !state.courseName) {
+        const courseRes = await AcademicService.getCourseById(state.courseId);
+        if (courseRes?.data) {
+            state.courseName = courseRes.data.course_name;
+        }
+    }
+
+    if (state.semesterId && !state.semesterName) {
+        const semesterRes = await AcademicService.getSemesterById(state.semesterId);
+        if (semesterRes?.data) {
+            state.semesterName = semesterRes.data.semester_name;
+        }
+    }
+
+    // Cập nhật breadcrumb và context info
+    updateBreadcrumb();
+    updateContextInfo();
+
     // Check if head lecturer
     const headCheck = await AcademicService.checkHeadLecturer();
     state.isHeadLecturer = headCheck?.isHeadLecturer || false;
     
-    // Show appropriate info message
+    // Hiển thị thông báo vai trò
     const infoDiv = document.getElementById('headLecturerInfo');
     if (infoDiv) {
+        infoDiv.style.display = 'block';
         if (state.isHeadLecturer) {
-            infoDiv.style.display = 'block';
             infoDiv.innerHTML = `
                 <div style="padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px; margin-bottom: 15px;">
                     <i class="fa-solid fa-info-circle"></i> 
@@ -243,16 +358,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Load lecturer filter ONLY for head-lecturers
+    // Load lecturer filter CHỈ cho head-lecturers
     if (state.isHeadLecturer) {
         await loadLecturersForFilter();
     } else {
-        // Hide lecturer filter for regular lecturers
+        // Ẩn lecturer filter cho regular lecturers
         const filterItem = document.querySelector('.lecturer-filter-item');
         if (filterItem) filterItem.style.display = 'none';
     }
 
-    // ... rest of init code
     setupEventListeners();
     loadClasses();
 });

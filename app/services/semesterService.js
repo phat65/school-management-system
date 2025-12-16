@@ -5,9 +5,9 @@ class SemesterService {
         this.repository = SemesterRepository;
     }
 
-    async getAllSemesters(options = {}) {
+    async getAllSemesters(options = {}, lecturerId = null) {
         try {
-            const result = await this.repository.getAllSemesters(options);
+            const result = await this.repository.getAllSemesters(options, lecturerId);
 
             if (!result.data || result.data.length === 0) {
                 return {

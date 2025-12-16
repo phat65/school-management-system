@@ -323,53 +323,63 @@ class ClassService {
     }
 
     formatEnrollmentData(enrollmentData) {
-        const student = enrollmentData.student || {};
-        const user = student.user || {};
-        const major = student.major || {};
-        const department = major.department || {};
+    const student = enrollmentData.student || {};
+    const user = student.user || {};
+    const major = student.major || {};
+    const department = major.department || {};
+    
+    return {
+        enrollment_id: enrollmentData.enrollment_id,
+        student_id: enrollmentData.student_id,
         
-        return {
-            enrollment_id: enrollmentData.enrollment_id,
-            student_id: enrollmentData.student_id,
+        student: {
+            user_id: user.user_id || enrollmentData.student_id,
+            username: user.username || '',
+            student_code: student.student_code || '',
+            name: user.full_name || `${user.last_name || ''} ${user.first_name || ''}`.trim(),
+            first_name: user.first_name || '',
+            last_name: user.last_name || '',
+            full_name: user.full_name || `${user.last_name || ''} ${user.first_name || ''}`.trim(),
             
-            student: {
-                user_id: user.user_id || enrollmentData.student_id,
-                username: user.username || '',
-                student_code: student.student_code || '',
-                name: user.full_name || `${user.last_name || ''} ${user.first_name || ''}`.trim(),
-                first_name: user.first_name || '',
-                last_name: user.last_name || '',
-                full_name: user.full_name || `${user.last_name || ''} ${user.first_name || ''}`.trim(),
-                
-                email: user.email || '',
-                phone: user.phone || '',
-                admission_year: student.admission_year || null,
-                
-                major: {
-                    major_id: major.major_id || null,
-                    major_code: major.major_code || '',
-                    major_name: major.major_name || '',
-                    department: {
-                        department_id: department.department_id || null,
-                        department_code: department.department_code || '',
-                        department_name: department.department_name || ''
-                    }
+            email: user.email || '',
+            phone: user.phone || '',
+            admission_year: student.admission_year || null,
+            
+            major: {
+                major_id: major.major_id || null,
+                major_code: major.major_code || '',
+                major_name: major.major_name || '',
+                department: {
+                    department_id: department.department_id || null,
+                    department_code: department.department_code || '',
+                    department_name: department.department_name || ''
                 }
-            },
-            
-            enrollment_status: enrollmentData.enrollment_status || 'enrolled',
-            enrollment_type: enrollmentData.enrollment_type || 'regular',
-            enrollment_date: enrollmentData.enrollment_date || null,
-            drop_date: enrollmentData.drop_date || null,
-            
-            grades: {
-                midterm: enrollmentData.midterm_grade || null,
-                final: enrollmentData.final_grade || null,
-                total: enrollmentData.total_grade || null,
-                letter: enrollmentData.letter_grade || null
             }
-        };
-    }
+        },
+        
+        enrollment_status: enrollmentData.enrollment_status || 'enrolled',
+        enrollment_type: enrollmentData.enrollment_type || 'regular',
+        enrollment_date: enrollmentData.enrollment_date || null,
+        drop_date: enrollmentData.drop_date || null,
+        
+        // Attendance
+        attendance_rate: enrollmentData.attendance_rate || 0,
+        
+        // Grades
+        grades: {
+            mini: enrollmentData.mini_test_grade || enrollmentData.grades?.mini || null,
+            assignment: enrollmentData.assignment_grade || enrollmentData.grades?.assignment || null,
+            lab: enrollmentData.lab_work_grade || enrollmentData.grades?.lab || null,
+            midterm: enrollmentData.midterm_grade || enrollmentData.grades?.midterm || null,
+            final: enrollmentData.final_grade || enrollmentData.grades?.final || null,
+            total: enrollmentData.total_grade || enrollmentData.grades?.total || null,
+            letter: enrollmentData.letter_grade || enrollmentData.grades?.letter || null,
+            gpa: enrollmentData.gpa_value || enrollmentData.grades?.gpa || null
+        },
+        
+        notes: enrollmentData.notes || ''
+    };
+}
 
     formatStudentData(studentData) {
         const studentProfile = studentData.Student || {};

@@ -18,6 +18,16 @@ const AcademicService = {
         return res.json();
     },
     
+    getCourseById: async (courseId) => {
+        try {
+            const res = await fetch(`${API_BASE}/courses/${courseId}`);
+            return res.json();
+        } catch (e) {
+            console.error('Error fetching course:', e);
+            return null;
+        }
+    },
+    
     checkHeadLecturer: async () => {
         try {
             const res = await fetch(`${API_BASE}/check-head-lecturer`);
@@ -31,14 +41,15 @@ const AcademicService = {
 
 /* --- DATA LOADING --- */
 async function loadSemesters() {
-    Utils.showLoading('semesterTableBody', 5);
+    Utils.showLoading('semesterTableBody', 6);
 
     try {
         const params = {
             page: state.page,
             limit: state.limit,
             search: document.getElementById('semesterSearch')?.value.trim() || '',
-            is_active: document.getElementById('semesterStatusFilter')?.value || ''
+            is_active: document.getElementById('semesterStatusFilter')?.value || '',
+            courseId: state.courseId || ''
         };
         
         if (params.is_active === '') delete params.is_active;
@@ -60,20 +71,52 @@ async function loadSemesters() {
     }
 }
 
+function updateBreadcrumb() {
+    const breadcrumb = document.querySelector('.breadcrumb-nav');
+    if (!breadcrumb) return;
+
+    let html = `
+        <span class="breadcrumb-item">
+            <i class="fa-solid fa-book"></i> Khóa học
+        </span>
+    `;
+
+    // Nếu có courseId, thêm course name
+    if (state.courseId && state.courseName) {
+        html += `
+            <i class="fa-solid fa-chevron-right"></i>
+            <span class="breadcrumb-item">
+                <i class="fa-solid fa-book"></i> ${Utils.escapeHtml(state.courseName)}
+            </span>
+        `;
+    }
+
+    html += `
+        <i class="fa-solid fa-chevron-right"></i>
+        <span class="breadcrumb-item active">
+            <i class="fa-solid fa-calendar-alt"></i> Học kỳ
+        </span>
+    `;
+
+    breadcrumb.innerHTML = html;
+}
+
 /* --- RENDER TABLE --- */
 function renderSemestersTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="6" class="text-center">Không có dữ liệu</td></tr>';
+        return '<tr><td colspan="7" class="text-center">Không có dữ liệu</td></tr>';
     }
     
-    return data.map(semester => {
+    return data.map((semester, index) => {
         const jsName = (semester.semester_name || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
         const enrollDate = semester.enrollment_date 
             ? new Date(semester.enrollment_date).toLocaleDateString('vi-VN') 
             : '-';
+        const stt = (state.page - 1) * state.limit + index + 1;
 
         return `
             <tr>
+                <td class="text-center">${stt}</td>
                 <td><span class="code-badge">${Utils.escapeHtml(semester.semester_code)}</span></td>
                 <td class="fw-bold" style="color: #1565c0">${Utils.escapeHtml(semester.semester_name)}</td>
                 <td>${Utils.escapeHtml(semester.academic_year)}</td>
@@ -142,6 +185,7 @@ const PublicAPI = {
         params.set('semesterId', semesterId);
         params.set('semesterName', semesterName);
 
+        // Truyền courseId và courseName nếu có
         if (state.courseId) {
             params.set('courseId', state.courseId);
             params.set('courseName', state.courseName);
@@ -155,38 +199,41 @@ const PublicAPI = {
 document.addEventListener('DOMContentLoaded', async () => {
     window.lecturerSemesterManager = PublicAPI;
     
-    // Check if head lecturer
-    const headCheck = await AcademicService.checkHeadLecturer();
-    state.isHeadLecturer = headCheck?.isHeadLecturer || false;
-    
+    // ĐỌC URL PARAMS
     const urlParams = new URLSearchParams(window.location.search);
     state.courseId = urlParams.get('courseId');
     state.courseName = urlParams.get('courseName') || '';
 
-    if (state.courseId || state.courseName) {
-        const breadcrumb = document.querySelector('.breadcrumb-nav');
-        if (breadcrumb) {
-            breadcrumb.innerHTML = `
-                <span class="breadcrumb-item">
-                    <i class="fa-solid fa-book"></i> Khóa học
-                </span>
-                <i class="fa-solid fa-chevron-right"></i>
-                <span class="breadcrumb-item active">
-                    <i class="fa-solid fa-calendar-alt"></i> ${Utils.escapeHtml(state.courseName || 'Học kỳ')}
-                </span>
-            `;
+    // Nếu có courseId nhưng không có courseName, fetch thông tin
+    if (state.courseId && !state.courseName) {
+        const courseRes = await AcademicService.getCourseById(state.courseId);
+        if (courseRes?.data) {
+            state.courseName = courseRes.data.course_name;
         }
     }
+
+    // Cập nhật breadcrumb
+    updateBreadcrumb();
     
-    // Show role info
+    // Check if head lecturer
+    const headCheck = await AcademicService.checkHeadLecturer();
+    state.isHeadLecturer = headCheck?.isHeadLecturer || false;
+    
+    // Hiển thị thông báo vai trò
     const pageHeader = document.querySelector('.page-header-block');
-    if (pageHeader && state.isHeadLecturer) {
+    if (pageHeader) {
         const infoDiv = document.createElement('div');
-        infoDiv.style.cssText = 'padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px; margin-bottom: 15px;';
-        infoDiv.innerHTML = `
-            <i class="fa-solid fa-info-circle"></i> 
-            <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả học kỳ
-        `;
+        infoDiv.style.cssText = 'margin-bottom: 15px;';
+        
+        if (state.isHeadLecturer) {
+            infoDiv.innerHTML = `
+                <div style="padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px;">
+                    <i class="fa-solid fa-info-circle"></i> 
+                    <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả học kỳ và lớp học trong khoa
+                </div>
+            `;
+        }
+        
         pageHeader.parentNode.insertBefore(infoDiv, pageHeader.nextSibling);
     }
 

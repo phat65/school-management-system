@@ -88,13 +88,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tbody) return;
 
     if (!Array.isArray(list) || list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="11">Không có dữ liệu</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="12" class="text-center">Không có dữ liệu</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = list.map((s) => `
+    tbody.innerHTML = list.map((s, index) => {
+      const stt = (state.page - 1) * state.limit + index + 1;
+
+      return `
       <tr data-id="${getId(s)}">
-        <td>${safe(getName(s))}</td>
+        <td class="text-center fw-bold">${stt}</td> <td>${safe(getName(s))}</td>
         <td>${safe(getCode(s))}</td>
         <td>${safe(getEmail(s))}</td>
         <td>${safe(getDob(s))}</td>
@@ -109,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button class="action-btn delete-btn"><i class="fa-solid fa-trash-can"></i></button>
         </td>
       </tr>
-    `).join("");
+    `}).join("");
   }
 
   function updatePager() {
