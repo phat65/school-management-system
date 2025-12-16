@@ -1,5 +1,6 @@
 const authService = require('../services/authService');
 const userRepository = require('../repositories/userRepository');
+const{pushToast, consumeToasts} = require('../utils/sessionToast');
 const {
     UnauthorizedError,
     ValidationError,
@@ -14,6 +15,9 @@ class AuthController {
 
     // View pages
     getLogin = (req, res) => {
+        if(req.query.logout === '1') {
+            pushToast(req, 'success', 'You have been logged out successfully.');
+        }
         res.render('auth/login', {
             layout: 'layouts/auth',
             title: 'Login',
@@ -28,6 +32,7 @@ class AuthController {
         try {
             const { identifier, password } = req.body;
             if (!identifier || !password) {
+                pushToast(req, 'error', 'Email/Username and password are required');
                 return res.render('auth/login', {
                     layout: 'layouts/auth',
                     title: 'Login',
@@ -35,6 +40,7 @@ class AuthController {
                     pageJS: '/js/components/fa-eye.js',
                     error: 'Email/Username and password are required',
                     identifier,
+                    
                 });
             }
 
@@ -66,6 +72,9 @@ class AuthController {
 
             const { roles = [] } = user;
 
+            pushToast(req, {type:'success', 
+                message: 'Login successful.'});
+
             if (roles.includes('admin')) return res.redirect('/admin');
             if (roles.includes('assistant')) return res.redirect('/assistant');
             if (roles.includes('lecturer')) return res.redirect('/lecturer');
@@ -73,6 +82,9 @@ class AuthController {
             return res.redirect('/');
         } catch (error) {
             console.error('Login error:', error);
+            const msg = error.message || 'Login failed. Please try again.';
+            pushToast(req,{type: 'error', message: msg});
+
             return res.render('auth/login', {
                 layout: 'layouts/auth',
                 title: 'Login',
@@ -80,6 +92,7 @@ class AuthController {
                 pageJS: '/js/components/fa-eye.js',
                 error: error.message || 'Login failed. Please try again.',
                 identifier: req.body.identifier,
+                toast: consumeToasts(req),
             });
         }
     };
@@ -101,12 +114,13 @@ class AuthController {
             res.clearCookie('connect.sid');
 
             if (req.session) {
-                req.session.destroy((err) => {
+                return req.session.destroy((err) => {
                     if (err) console.error('Session destroy error:', err);
+                    return res.redirect('/auth/login?logout=1');
                 });
             }
 
-            return res.redirect('/auth/login');
+            return res.redirect('/auth/login?logout=1');
         } catch (error) {
             console.error('Logout error:', error);
             res.clearCookie('access_token', { path: '/' });

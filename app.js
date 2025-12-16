@@ -4,7 +4,8 @@ const expressLayouts = require("express-ejs-layouts");
 const registerRoutes = require("./app/routes/indexRoute");
 const { sequelize, initDatabase } = require("./app/config/db");
 const useragent = require("express-useragent");
-
+const {consumeToasts} =require ('./app/utils/sessionToast')
+const sessionMiddleware = require('./app/middlewares/sessionMiddleware');
 
 const app = express();
 const cookieParser = require('cookie-parser');
@@ -24,6 +25,14 @@ app.use(express.static(path.join(__dirname, "app", "public")));
 // Set messages empty for EJS 
 app.use((req, res, next) => {
   res.locals.messages = [];
+  next();
+});
+
+
+//Notification
+app.use(sessionMiddleware);
+app.use((req, res, next) => {
+  res.locals.toasts = consumeToasts(req); 
   next();
 });
 
