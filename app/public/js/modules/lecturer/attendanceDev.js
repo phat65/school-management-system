@@ -13,17 +13,11 @@
     }
 
     // Normalize user ID
-    config._currentUserIdStr = config.currentUserId || '';
-    if (config._currentUserIdStr && config._currentUserIdStr !== '') {
-        config.currentUserId = Number(config._currentUserIdStr);
-    } else {
-        config.currentUserId = null;
-    }
-    delete config._currentUserIdStr;
+    if (config.currentUserId) config.currentUserId = Number(config.currentUserId);
+    else config.currentUserId = null;
 
     let originalStates = {};
 
-    // Update select color based on value
     function updateSelectStyle(sel){
         sel.classList.remove('bg-green-100','text-green-700','bg-red-100','text-red-700','bg-orange-100','text-orange-700', 'bg-blue-100', 'text-blue-700');
         const v = sel.value;
@@ -33,7 +27,6 @@
         else if (v === 'excused') sel.classList.add('bg-blue-100','text-blue-700');
     }
 
-    // Snapshot initial state for change detection
     function captureInitialState() {
         const selects = document.querySelectorAll('.status-select');
         selects.forEach(function(sel) {
@@ -47,12 +40,11 @@
         });
     }
 
-    // Fetch session data and update UI
     function loadSession(sessionNumber) {
+        // Load data logic (giữ nguyên logic hiển thị vì nó đang ổn)
         const url = new URL(`${config.apiBaseUrl}/${config.classId}/students/attendance`, window.location.origin);
         if (sessionNumber) url.searchParams.set('sessionNumber', sessionNumber);
-        if (config.scheduleId) url.searchParams.set('scheduleId', config.scheduleId);
-
+        
         fetch(url.toString(), { 
             method: 'GET', 
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } 
@@ -65,37 +57,26 @@
             enrollments.forEach(enrollment => {
                 const studentId = enrollment.student_id;
                 const enrollmentId = enrollment.enrollment_id;
-                
-                // Find matching record in attendance_all
                 const allRecs = enrollment.attendance_all || enrollment.attendance_records || [];
                 let rec = null;
 
                 if (allRecs.length > 0 && sessionNumber) {
                     const sNum = String(sessionNumber);
-                    const schedId = config.scheduleId ? String(config.scheduleId) : null;
-
                     rec = allRecs.find(a => {
                         if (!a) return false;
                         const aSess = a.session_number !== undefined ? String(a.session_number) : null;
-                        const aSched = a.schedule_id !== undefined ? String(a.schedule_id) : null;
-                        
-                        if (aSess !== sNum) return false;
-                        if (schedId && aSched && aSched !== schedId) return false;
-                        return true;
+                        return aSess === sNum;
                     });
                 }
 
-                // Update DOM element
                 const sel = document.querySelector(`.status-select[data-student-id="${studentId}"][data-enrollment-id="${enrollmentId}"]`);
                 if (sel) {
                     if (rec) {
-                        // Match found: Set existing state
                         sel.value = rec.status || 'present';
                         sel.setAttribute('data-attendance-id', rec.attendance_id || '');
                         sel.setAttribute('data-attendance-date', rec.attendance_date || '');
                         sel.setAttribute('data-session-number', rec.session_number);
                     } else {
-                        // No match: Reset to Create mode state
                         sel.value = 'present';
                         sel.setAttribute('data-attendance-id', '');
                         sel.setAttribute('data-attendance-date', '');
@@ -109,55 +90,23 @@
         .catch(err => console.error('Error loading session:', err));
     }
 
-    // Get list of modified records
-    function getChangedRecords() {
-        const selects = document.querySelectorAll('.status-select');
-        const changed = [];
-        const today = new Date().toISOString().split('T')[0];
-        
-        selects.forEach(function(sel) {
-            const key = sel.getAttribute('data-student-id') + '-' + sel.getAttribute('data-enrollment-id');
-            const currentValue = sel.value;
-            const orig = originalStates[key] ? originalStates[key].value : undefined;
-
-            if (orig !== currentValue && currentValue !== '') {
-                const attDate = sel.getAttribute('data-attendance-date');
-                const sess = sel.getAttribute('data-session-number');
-                changed.push({
-                    student_id: parseInt(sel.getAttribute('data-student-id')),
-                    status: currentValue,
-                    attendance_id: sel.getAttribute('data-attendance-id') ? parseInt(sel.getAttribute('data-attendance-id')) : null,
-                    session_number: (sess && sess !== '') ? Number(sess) : null,
-                    attendance_date: (config.sessionNumber) ? null : ((attDate) ? attDate : today),
-                    schedule_id: (config.scheduleId) ? Number(config.scheduleId) : null
-                });
-            }
-        });
-        return changed;
-    }
-
     document.addEventListener('DOMContentLoaded', function(){
-        // Init styles
         const selects = document.querySelectorAll('.status-select');
         selects.forEach(function(s){
             updateSelectStyle(s);
             s.addEventListener('change', function(){ updateSelectStyle(s); });
         });
-
-        // Capture initial
         captureInitialState();
 
-        // Handle Session Dropdown Change
         const sessionSelect = document.getElementById('sessionSelect');
         if (sessionSelect) {
             sessionSelect.addEventListener('change', function(){
                 const val = sessionSelect.value ? String(sessionSelect.value).trim() : '';
-                config.sessionNumber = val; // Update config state
-                loadSession(val || null);   // Reload grid data
+                config.sessionNumber = val;
+                loadSession(val || null);
             });
         }
 
-        // Handle Save Button
         const saveBtn = document.getElementById('saveAttendanceBtn');
         if (saveBtn) {
             saveBtn.addEventListener('click', function(e) {
@@ -168,91 +117,65 @@
                     return;
                 }
 
-                const changed = getChangedRecords();
-                const isCreateMode = (!config.sessionNumber || config.sessionNumber === '');
+                const originalText = saveBtn.innerHTML;
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<span>Saving...</span>';
 
-                // Handle no changes case
-                if (!changed || changed.length === 0) {
-                    if (isCreateMode) {
-                        if (!confirm("No changes detected. Create new session with all students marked 'Present'?")) return;
-                    } else {
-                        alert('No changes to save.');
-                        return;
-                    }
-                }
-
-                const toUpdate = changed.filter(r => r.attendance_id && Number(r.attendance_id) > 0);
-                const toCreate = changed.filter(r => !r.attendance_id);
-
-                // Helper: Post new records
-                function postCreates(records) {
-                    if ((!records || records.length === 0) && !isCreateMode) {
-                        return Promise.resolve({ success: true });
-                    }
-
-                    const today = new Date().toISOString().split('T')[0];
-                    const payloadRecords = (records || []).map(rec => ({
-                        student_id: rec.student_id,
-                        status: rec.status,
-                        session_number: isCreateMode ? undefined : rec.session_number,
-                        attendance_date: rec.attendance_date || today,
-                        schedule_id: rec.schedule_id, 
-                        recorded_by: config.currentUserId
-                    }));
-
-                    const payload = {
-                        class_id: parseInt(config.classId),
-                        recorded_by: config.currentUserId,
-                        attendanceArray: payloadRecords,
-                        create_for_all: isCreateMode // Tell backend to auto-fill missing students if creating
-                    };
-
-                    if (config.scheduleId) payload.schedule_id = parseInt(config.scheduleId);
-
-                    return fetch(`${config.apiBaseUrl}/${config.classId}/attendance/bulk`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                        body: JSON.stringify(payload)
-                    }).then(r => r.json());
-                }
-
-                // Helper: Patch existing records
-                function patchUpdates(records) {
-                    if (!records || records.length === 0) return Promise.resolve([]);
-                    const promises = records.map(record => {
-                        const payload = { 
-                            attendance_id: record.attendance_id,
-                            status: record.status, 
-                            recorded_by: config.currentUserId 
-                        };
-                        return fetch(`${config.apiBaseUrl}/${config.classId}/attendance`, {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                            body: JSON.stringify(payload)
-                        }).then(r => r.json());
+                // [QUAN TRỌNG] Tạo payload khớp với LecturerController
+                const attendanceUpdates = []; // Đổi tên biến cho khớp
+                const domSelects = document.querySelectorAll('.status-select');
+                
+                domSelects.forEach(function(sel) {
+                    attendanceUpdates.push({
+                        student_id: parseInt(sel.getAttribute('data-student-id')),
+                        status: sel.value,
+                        notes: '' // Thêm notes nếu cần
                     });
-                    return Promise.all(promises);
+                });
+
+                if (attendanceUpdates.length === 0) {
+                    alert('No students found.');
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = originalText;
+                    return;
                 }
 
-                // Execute Save
-                Promise.resolve()
-                .then(() => postCreates(toCreate))
-                .then(createResult => {
-                    if (createResult && createResult.success === false) throw new Error(createResult.message);
-                    return patchUpdates(toUpdate);
+                // Payload chuẩn cho LecturerController
+                const payload = {
+                    classId: parseInt(config.classId),
+                    scheduleId: config.scheduleId ? Number(config.scheduleId) : null,
+                    sessionNumber: config.sessionNumber || null,
+                    attendanceUpdates: attendanceUpdates // Gửi danh sách cập nhật
+                };
+
+                // [SỬA URL] Gọi vào Route của Lecturer (Luồng 2)
+                // Giả sử lecturerRoute được mount tại /lecturer
+                const API_URL = '/lecturer/attendance/bulk-update'; 
+
+                console.log("Sending to:", API_URL, payload);
+
+                fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify(payload)
                 })
-                .then(patchResults => {
-                    const anyFailed = Array.isArray(patchResults) && patchResults.some(r => !(r && r.success === true));
-                    if (anyFailed) {
-                        alert('Some records failed to update.');
+                .then(r => {
+                    if (!r.ok) throw new Error(`Server returned ${r.status}`);
+                    return r.json();
+                })
+                .then(data => {
+                    if (data && data.success) {
+                        saveBtn.innerHTML = '<span>Saved! Reloading...</span>';
+                        setTimeout(() => window.location.reload(), 800);
                     } else {
-                        alert('Attendance saved successfully!');
-                        window.location.reload(); 
+                        throw new Error(data.message || 'Unknown error occurred');
                     }
                 })
                 .catch(err => {
                     console.error('Save error:', err);
                     alert('Error: ' + (err.message || err));
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = originalText;
                 });
             });
         }

@@ -117,19 +117,19 @@ class LecturerController {
       }
 
       // 4. FILTER STUDENTS BY CURRENT SCHEDULE ID
-      if (currentScheduleId) {
-          const targetScheduleId = Number(currentScheduleId);
-          if (Array.isArray(students)) {
-              students.forEach(student => {
-                  if (student.attendance_all && Array.isArray(student.attendance_all)) {
-                      // Discard records not belonging to this schedule
-                      student.attendance_all = student.attendance_all.filter(a => 
-                          Number(a.schedule_id) === targetScheduleId
-                      );
-                  }
-              });
-          }
-      }
+      // if (currentScheduleId) {
+      //     const targetScheduleId = Number(currentScheduleId);
+      //     if (Array.isArray(students)) {
+      //         students.forEach(student => {
+      //             if (student.attendance_all && Array.isArray(student.attendance_all)) {
+      //                 // Discard records not belonging to this schedule
+      //                 student.attendance_all = student.attendance_all.filter(a => 
+      //                     Number(a.schedule_id) === targetScheduleId
+      //                 );
+      //             }
+      //         });
+      //     }
+      // }
 
       // 5. CREATE DROPDOWN OPTIONS (Based on filtered data)
       const sessionSet = new Set();
@@ -228,15 +228,16 @@ class LecturerController {
 
   async bulkUpdateAttendanceApi(req, res) {
      try {
+      const recordedBy = req.user ? (req.user.user_id || req.user.sub) : null;
       const { classId, scheduleId, attendanceUpdates, sessionNumber } = req.body;
       
       if (!classId || !scheduleId || !attendanceUpdates) { 
           return res.status(400).json({ success: false, message: 'Missing required fields' }); 
       }
 
-      const currentSession = sessionNumber ? Number(sessionNumber) : 1;
+      const currentSession = sessionNumber ? Number(sessionNumber) : null;
 
-      const result = await this.attendanceClassService.bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, currentSession);
+      const result = await this.attendanceClassService.bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, currentSession, recordedBy);
       return res.status(200).json(result);
     } catch (error) {
       return res.status(500).json({ success: false, message: error.message });

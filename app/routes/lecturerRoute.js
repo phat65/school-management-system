@@ -24,6 +24,8 @@ router.get('/attendance/classes/:classId', LecturerController.getCheckAttendance
 router.get('/classes/:classId/attendance', (req, res) => {
 	return res.redirect(`/lecturer/attendance/classes/${req.params.classId}`);
 });
+// Bulk update attendance API 
+router.post('/attendance/bulk-update', LecturerController.bulkUpdateAttendanceApi);
 
 // mount class-related (API) routes under /lecturer/classes
 router.use('/classes', studentClassRoute);
