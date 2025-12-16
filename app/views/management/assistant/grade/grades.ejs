@@ -57,13 +57,14 @@
                   <td>
                     <input
                       type="number"
-                      step="0.01"
+                      step="1"
                       min="0"
-                      max="1"
-                      value="<%= c.weight %>"
+                      max="100"
+                      value="<%= c.weight * 100 %>"
                       class="weight-input"
                       data-id="<%= c.component_id %>"
-                      data-type="<%= c.component_type %>">
+                      data-type="<%= c.component_type %>"
+                    > %
                   </td>
                 </tr>
               <% }) %>
@@ -265,8 +266,11 @@ function saveWeights() {
   const components = [];
 
   inputs.forEach(i => {
-    const w = parseFloat(i.value) || 0;
+    const wPercent = parseFloat(i.value) || 0;
+    const w = wPercent / 100;
+
     sum += w;
+
     components.push({
       component_id: i.dataset.id,
       component_type: i.dataset.type,
@@ -275,7 +279,7 @@ function saveWeights() {
   });
 
   if (Math.abs(sum - 1) > 0.001) {
-    alert("Tổng trọng số phải bằng 1");
+    alert("Tổng trọng số phải bằng 100%");
     return;
   }
 

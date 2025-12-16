@@ -296,7 +296,6 @@ class AssistantManagementService {
 
     for (const u of updates) {
 
-        // 🔑 LẤY attendance_rate % TỪ DB
         const enrollment = await db.Enrollment.findOne({
             where: {
                 class_id: classId,
@@ -307,7 +306,6 @@ class AssistantManagementService {
 
         const weights = await this.getGradeWeights(classId);
 
-        // ✅ RAW SCORES (KHÔNG NHÂN GÌ Ở ĐÂY)
         const scores = {
             attendance_rate: enrollment?.attendance_rate ?? null,
             mini_test: u.mini_test ?? null,
@@ -317,11 +315,9 @@ class AssistantManagementService {
             final: u.final ?? null
         };
 
-        // 🎯 TÍNH ĐIỂM CHUẨN
         const { total, letter, gpa } =
             this.calculateTotalAndGPA(scores, weights);
 
-        // 💾 UPDATE DB
         await db.Enrollment.update(
             {
                 mini_test_grade: scores.mini_test,
