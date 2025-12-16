@@ -715,12 +715,12 @@ class AssistantController {
             // ===== CHECK CLASS ID =====
             const firstCell = sheet.getCell("A1").value;
             if (!firstCell || !String(firstCell).startsWith("CLASS_ID=")) {
-                return res.redirect(`/assistant/${classId}/grades?upload=invalid_file`);
+                return res.redirect(`/assistant/grade/${classId}?upload=invalid_file`);
             }
 
             const fileClassId = String(firstCell).split("=")[1];
             if (String(fileClassId) !== String(classId)) {
-                return res.redirect(`/assistant/${classId}/grades?upload=wrong_class`);
+                return res.redirect(`/assistant/grade/${classId}?upload=wrong_class`);
             }
 
             // ===== MAP HEADER -> COLUMN INDEX =====
@@ -790,11 +790,11 @@ class AssistantController {
 
             await assistantManagementService.updateStudentGrades(classId, updates);
 
-            res.redirect(`/assistant/${classId}/grades?upload=success`);
+            return res.redirect(`/assistant/grade/${classId}?upload=success`);
 
         } catch (err) {
             console.error(err);
-            res.status(500).send("Import failed");
+            return res.redirect(`/assistant/grade/${req.params.classId}?upload=invalid_file`);
         }
     }
 
