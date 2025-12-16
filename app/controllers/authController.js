@@ -92,7 +92,7 @@ class AuthController {
                 pageJS: '/js/components/fa-eye.js',
                 error: error.message || 'Login failed. Please try again.',
                 identifier: req.body.identifier,
-                toast: consumeToasts(req),
+                // toast: consumeToasts(req),
             });
         }
     };
