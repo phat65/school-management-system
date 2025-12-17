@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
         : undefined,
       Duration_year: fd.get('Duration_year') ? Number(fd.get('Duration_year')) : undefined,
       student_status: (fd.get('student_status') || '').toLowerCase() || undefined,
-
+      major_id: fd.get('major_name') ? Number(fd.get('major_name')) : undefined,
     };
 
     try {
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       alert('Update successful!');
-      window.location.href = `/assistant/students`;
+      window.location.href = `/assistant/student`;
     } catch (err) {
       console.error(err);
       alert('Error updating student');
