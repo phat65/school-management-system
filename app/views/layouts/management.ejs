@@ -17,7 +17,8 @@
     <link rel="stylesheet" href="/css/components/button.css">
     <link rel="stylesheet" href="/css/components/input.css">
     <link rel="stylesheet" href="/css/components/logo.css">
-
+    <!-- Notifications -->
+    <link rel="stylesheet" href="/css/components/toast.css">
     <link rel="stylesheet" href="/css/layouts/base.css">
 
     <% if (locals.role) { %>
@@ -86,6 +87,9 @@
     <% if(typeof pageJS !== 'undefined' && pageJS){ %>
       <script src="<%- pageJS %>"></script>
     <% } %>
+
+    <%- include('../partials/toast_container') %>
+
 </body>
 
 </html>
