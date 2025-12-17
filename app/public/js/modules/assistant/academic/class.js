@@ -159,7 +159,6 @@ async function openModal(mode, data = null) {
     const courseSelect = document.getElementById('class_course_id');
     const semesterSelect = document.getElementById('class_semester_id');
     
-    // Mặc định enable trước khi xử lý logic
     if(courseSelect) courseSelect.disabled = false;
     if(semesterSelect) semesterSelect.disabled = false;
 
@@ -235,11 +234,11 @@ async function openModal(mode, data = null) {
             // Chế độ thêm mới (ADD)
             if (state.courseId) {
                 courseSelect.value = state.courseId;
-                courseSelect.disabled = true; // Khóa nếu đã lọc theo course
+                courseSelect.disabled = true;
             }
             if (state.semesterId) {
                 semesterSelect.value = state.semesterId;
-                semesterSelect.disabled = true; // Khóa nếu đã lọc theo semester
+                semesterSelect.disabled = true;
             }
             
             document.getElementById('max_capacity').value = 50;
@@ -272,7 +271,6 @@ async function handleFormSubmit(e) {
     try {
         const formData = new FormData(form);
         
-        // Helper để lấy giá trị int (bao gồm cả trường bị disabled)
         const getInt = (elementId) => {
             const el = document.getElementById(elementId);
             return (el && el.value) ? parseInt(el.value) : null;
@@ -281,13 +279,11 @@ async function handleFormSubmit(e) {
         let lecturerVal = formData.get('lecturer_id');
         if (!lecturerVal) lecturerVal = document.getElementById('lecturer_id')?.value;
 
-        // Lưu ý: course_id và semester_id có thể bị disabled nên formData không lấy được
-        // Ta phải lấy trực tiếp từ DOM
         const body = {
             class_code: formData.get('class_code'),
             class_name: formData.get('class_name') || null,
-            course_id: getInt('class_course_id'),    // Lấy trực tiếp vì có thể disabled
-            semester_id: getInt('class_semester_id'), // Lấy trực tiếp vì có thể disabled
+            course_id: getInt('class_course_id'),
+            semester_id: getInt('class_semester_id'),
             lecturer_id: lecturerVal ? parseInt(lecturerVal) : null,
             max_capacity: parseInt(formData.get('max_capacity')) || 50,
             class_type: formData.get('class_type'),

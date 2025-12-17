@@ -37,8 +37,12 @@ class UserRepository {
   }
 
   async findByUsername(identifier) {
+    if (!identifier || typeof identifier !== 'string') return null;
     return await Users.findOne({
-      where: { username: identifier },
+      where: sequelize.where(
+        sequelize.fn("LOWER", sequelize.col("username")),
+        identifier.toLowerCase()
+      ),
     });
   }
   async updatePasswordHash(userId, newPasswordHash, transaction = null) {

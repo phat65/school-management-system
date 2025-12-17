@@ -33,18 +33,19 @@ class AuthService {
             if (!identifier || !password) {
                 throw new ValidationError('Identifier and password are required');
             }
-            const loginType = identifyLoginType(identifier);
-            let user;
+            const normalized = String(identifier).trim();
+            let user = null;
 
-            switch (loginType) {
-                case 'email':
-                    user = await this.userRepository.findByEmail(identifier);
-                    break;
-                case 'student_code':
-                    user = await this.userRepository.findByStudentCode(identifier);
-                    break;
-                default:
-                    user = await this.userRepository.findByUsername(identifier);
+            if (normalized.includes('@')) {
+                user = await this.userRepository.findByEmail(normalized);
+            }
+
+            if (!user) {
+                user = await this.userRepository.findByUsername(normalized);
+            }
+
+            if (!user) {
+                user = await this.userRepository.findByStudentCode(normalized);
             }
 
             if (!user) throw new NotFoundError('User not found');

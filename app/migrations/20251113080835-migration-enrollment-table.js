@@ -88,7 +88,7 @@ module.exports = {
         defaultValue: 0
       },
       attended_sessions: {
-        type: Sequelize.INTEGER,
+        type: Sequelize.DECIMAL(3,1),
         defaultValue: 0
       },
       attendance_rate: {

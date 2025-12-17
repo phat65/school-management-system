@@ -55,7 +55,7 @@ module.exports = (sequelize, DataTypes) => {
             defaultValue: 0
         },
         attended_sessions: { 
-            type: DataTypes.INTEGER, 
+            type: DataTypes.DECIMAL(3,1), 
             defaultValue: 0
         },
         attendance_rate: DataTypes.DECIMAL(5, 2),
