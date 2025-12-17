@@ -304,6 +304,19 @@ class AssistantManagementReporsitory {
                 throw new Error('Assistant not found');
             }
 
+            if (userData.username && userData.username !== user.username) {
+                const usernameExists = await Users.count({
+                    where: { 
+                        username: userData.username,
+                        is_deleted: false,
+                        user_id: { [Op.ne]: userId }
+                    }
+                });
+                if (usernameExists > 0) {
+                    throw new Error('Username already exists');
+                }
+            }
+
             // Validate email if changed
             if (userData.email && userData.email !== user.email) {
                 const emailExists = await Users.count({

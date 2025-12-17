@@ -1,5 +1,6 @@
 import { AcademicService } from './api.service.js';
 import * as Utils from './utils.js';
+import { ConfirmModal } from '/js/components/confirm-modal.js';
 
 const state = {
     page: 1,
@@ -9,7 +10,6 @@ const state = {
     availableStudents: [],
     filteredStudents: [],
     selectedStudents: new Set(),
-    deleteCallback: null,
     updateCallback: null,
     currentEnrollmentId: null,
     currentStudentId: null,
@@ -378,8 +378,6 @@ async function openAddStudentsModal() {
 }
 
 function openUpdateEnrollmentModal(enrollmentId, studentId, currentType, currentStatus) {
-    console.log('Opening update modal:', { enrollmentId, studentId, currentType, currentStatus });
-    
     state.currentEnrollmentId = enrollmentId;
     state.currentStudentId = studentId;
     
@@ -421,7 +419,7 @@ async function handleAddStudents(e) {
     e.preventDefault();
 
     if (state.selectedStudents.size === 0) {
-        alert('Vui lòng chọn ít nhất 1 học sinh');
+        window.showToast('error', 'Vui lòng chọn ít nhất 1 sinh viên!');
         return;
     }
 
@@ -430,7 +428,7 @@ async function handleAddStudents(e) {
 
     const validIds = studentIds.filter(id => !isNaN(id) && id > 0);
     if (validIds.length === 0) {
-        alert('Không có ID học sinh hợp lệ để thêm');
+        window.showToast('error', 'Không có ID học sinh hợp lệ để thêm!');
         return;
     }
 
@@ -453,23 +451,15 @@ async function handleAddStudents(e) {
             const failCount = res.data?.failed?.length || 0;
             
             let message = `Đã thêm ${successCount} học sinh thành công`;
-            
+            let type = 'success';
+
             if (failCount > 0) {
-                message += `\n\nThất bại: ${failCount} học sinh`;
-                
-                const failedDetails = res.data?.failed?.slice(0, 5).map(f => 
-                    `- ID ${f.student_id}: ${f.reason}`
-                ).join('\n');
-                
-                if (failedDetails) {
-                    message += '\n\n' + failedDetails;
-                    if (failCount > 5) {
-                        message += `\n... và ${failCount - 5} lỗi khác`;
-                    }
-                }
+                message += `. Thất bại: ${failCount}`;
+                if(successCount === 0) type = 'error';
+                else type = 'warning';
             }
             
-            alert(message);
+            window.showToast(type, message);
             
             if (successCount > 0) {
                 closeModal('addStudents');
@@ -479,12 +469,12 @@ async function handleAddStudents(e) {
                 ]);
             }
         } else {
-            alert(res?.message || 'Có lỗi xảy ra khi thêm học sinh');
+            window.showToast('error', res.message || 'Có lỗi xảy ra khi thêm sinh viên!');
         }
         
     } catch (err) {
         console.error('Error adding students:', err);
-        alert('Lỗi: ' + (err.message || 'Không thể kết nối server'));
+        window.showToast('error', 'Lỗi hệ thống: ' + (err.message || err));
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -499,13 +489,6 @@ async function handleUpdateEnrollment(e) {
     const newType = document.getElementById('updateEnrollmentType').value;
     const newStatus = document.getElementById('updateEnrollmentStatus').value;
     
-    console.log('Updating enrollment:', {
-        classId: state.classId,
-        studentId: state.currentStudentId,
-        newType,
-        newStatus
-    });
-
     const submitBtn = e.target.querySelector('button[type="submit"]');
     const originalText = submitBtn?.innerHTML;
     
@@ -520,32 +503,27 @@ async function handleUpdateEnrollment(e) {
             enrollment_status: newStatus
         };
 
-        console.log('Sending payload:', payload);
-
         const res = await AcademicService.updateEnrollmentType(
             state.classId, 
             state.currentStudentId, 
             payload
         );
 
-        console.log('Update response:', res);
-
         if (res && res.success) {
-            alert('Cập nhật thành công');
+            window.showToast('success', 'Cập nhật thành công!');
             closeModal('updateEnrollment');
             
-            // Reload data
             await Promise.all([
                 loadClassInfo(),
                 loadClassStudents()
             ]);
         } else {
-            alert(res?.message || 'Có lỗi xảy ra khi cập nhật');
+            window.showToast('error', res.message || 'Cập nhật thất bại!');
         }
         
     } catch (err) {
         console.error('Error updating enrollment:', err);
-        alert('Lỗi: ' + (err.message || 'Không thể kết nối server'));
+        window.showToast('error', 'Lỗi hệ thống: ' + (err.message || err));
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -556,40 +534,36 @@ async function handleUpdateEnrollment(e) {
 
 function removeStudent(enrollmentId, studentId) {
     if (!studentId || isNaN(studentId)) {
-        alert('ID học sinh không hợp lệ');
+        window.showToast('error', 'ID học sinh không hợp lệ');
         return;
     }
     
-    showConfirm('Bạn có chắc chắn muốn xóa học sinh khỏi lớp?', async () => {
-        try {
-            const res = await AcademicService.removeStudentFromClass(state.classId, studentId);
-            
-            if (res && res.success) {
-                alert('Đã xóa thành công');
-                await Promise.all([
-                    loadClassInfo(),
-                    loadClassStudents()
-                ]);
-            } else {
-                alert(res?.message || 'Lỗi khi xóa học sinh');
+    ConfirmModal.show(
+        'Bạn có chắc chắn muốn xóa học sinh khỏi lớp?',
+        async () => {
+            try {
+                const res = await AcademicService.removeStudentFromClass(state.classId, studentId);
+                
+                if (res && res.success) {
+                    window.showToast('success', 'Đã xóa học sinh thành công');
+                    await Promise.all([
+                        loadClassInfo(),
+                        loadClassStudents()
+                    ]);
+                } else {
+                    window.showToast('error', res?.message || 'Lỗi khi xóa học sinh');
+                }
+            } catch (err) {
+                console.error('Error removing student:', err);
+                window.showToast('error', 'Lỗi mạng: ' + (err.message || 'Không thể kết nối server'));
             }
-        } catch (err) {
-            console.error('Error removing student:', err);
-            alert('Lỗi mạng: ' + (err.message || 'Không thể kết nối server'));
-        }
-        closeConfirm();
-    });
+        },
+        'Xóa', 'Xóa Học sinh'
+    );
 }
 
-function showConfirm(message, callback) {
-    document.getElementById('confirmMessage').textContent = message;
-    state.deleteCallback = callback;
-    document.getElementById('confirmModal').style.display = 'flex';
-}
-
-function closeConfirm() {
-    document.getElementById('confirmModal').style.display = 'none';
-    state.deleteCallback = null;
+function goBack() {
+    window.history.back();
 }
 
 /* --- SEARCH & FILTER --- */
@@ -637,10 +611,6 @@ function setupEventListeners() {
     document.getElementById('selectAllStudents')?.addEventListener('change', handleSelectAll);
     document.getElementById('addStudentsForm')?.addEventListener('submit', handleAddStudents);
     document.getElementById('updateEnrollmentForm')?.addEventListener('submit', handleUpdateEnrollment);
-    
-    document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
-        if (state.deleteCallback) state.deleteCallback();
-    });
 
     document.getElementById('backBtn')?.addEventListener('click', goBack);
 
@@ -670,8 +640,15 @@ function init() {
     state.classId = urlParams.get('classId');
 
     if (!state.classId || isNaN(state.classId)) {
-        alert('Không tìm thấy thông tin lớp học hợp lệ');
-        window.location.href = '/assistant/course/semester/class';
+        if (window.showToast) {
+            window.showToast('error', 'Không tìm thấy thông tin lớp học hợp lệ. Đang chuyển hướng...');
+            setTimeout(() => {
+                window.location.href = '/assistant/course/semester/class';
+            }, 2000);
+        } else {
+            alert('Không tìm thấy thông tin lớp học hợp lệ');
+            window.location.href = '/assistant/course/semester/class';
+        }
         return;
     }
 

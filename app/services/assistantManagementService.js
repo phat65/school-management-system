@@ -454,24 +454,20 @@ class AssistantManagementService {
             total += Number(value) * Number(weight);
         };
 
-        // ===== ATTENDANCE: % → 20 =====
         if (scores.attendance_rate != null && weights.attendance) {
             const attendance20 =
                 (Number(scores.attendance_rate) / 100) * 20;
             add(attendance20, weights.attendance);
         }
 
-        // ===== CÁC ĐẦU ĐIỂM KHÁC (HỆ 20) =====
         add(scores.assignment, weights.assignment);
         add(scores.mini_test, weights.mini_test);
         add(scores.lab_work, weights.lab_work);
         add(scores.midterm, weights.exam_midterm);
         add(scores.final, weights.exam_final);
 
-        // ===== CHỐT HỆ 20 =====
         total = Math.min(Number(total.toFixed(2)), 20);
 
-        // ===== LETTER & GPA =====
         let letter = "F", gpa = 0, notes = "Fail";
 
         if (total >= 18) { letter = "A+"; gpa = 4.0; }
@@ -504,7 +500,6 @@ class AssistantManagementService {
     const transaction = await db.sequelize.transaction();
 
     try {
-        // 1️⃣ UPDATE WEIGHTS
         for (const c of components) {
             await db.GradeComponents.update(
                 {
@@ -521,7 +516,6 @@ class AssistantManagementService {
             );
         }
 
-        // 2️⃣ LẤY LẠI WEIGHTS SAU KHI UPDATE (TRONG TRANSACTION)
         const componentsInDb = await db.GradeComponents.findAll({
             where: { class_id: classId, is_active: 1 },
             transaction
@@ -532,7 +526,6 @@ class AssistantManagementService {
             weights[c.component_type] = Number(c.weight);
         });
 
-        // 3️⃣ RECALCULATE
         const enrollments = await db.Enrollment.findAll({
             where: { class_id: classId },
             transaction

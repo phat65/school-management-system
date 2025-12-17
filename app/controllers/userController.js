@@ -1,4 +1,3 @@
-// controllers/userController.js
 const { verifyAccessToken } = require('../utils/jwt');
 const authService = require('../services/authService');
 const userRepo = require('../repositories/userRepository');

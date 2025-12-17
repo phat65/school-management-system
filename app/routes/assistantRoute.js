@@ -80,24 +80,16 @@ router.put('/api/classes/:classId/students/:studentId/enrollment', CourseClassCo
 router.get('/timetable', scheduleController.getAssistantTimetable);
 
 // Grades - Bulk update
-router.post(
-  '/grades/bulk-update',
-  AssistantController.bulkUpdateGrades
+router.post('/grades/bulk-update', AssistantController.bulkUpdateGrades
 );
 
 // Grades - Weight update
-router.post(
-  '/grades/weights/update',
-  AssistantController.updateGradeWeights
+router.post('/grades/weights/update', AssistantController.updateGradeWeights
 );
 // API - GRADE MANAGEMENT
 router.get('/:classId/students/grades/export', AssistantController.exportGradesTemplate);
-router.post(
-  '/grade/:classId/students/grades/import',
-  upload.single('file'),
-  AssistantController.importGradesFromExcel
+router.post('/grade/:classId/students/grades/import', upload.single('file'), AssistantController.importGradesFromExcel
 );
-
 
 // API - MAJORS(DEPARTMENT)
 router.get('/api/majors', DepartmentController.getMajors)

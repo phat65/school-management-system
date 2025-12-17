@@ -1,6 +1,7 @@
 import { StaffService } from './api.service.js';
 import { StaffUI } from './ui.renderer.js';
 import * as Utils from './utils.js';
+import { ConfirmModal } from '/js/components/confirm-modal.js';
 
 // State Management
 const state = {
@@ -71,7 +72,7 @@ function openModal(type, mode, id = null) {
     const dropdown = document.getElementById('addDropdown');
     if (dropdown) dropdown.style.display = 'none';
 
-    // Ensure corresponding tab is highlighted (optional UX)
+    // Ensure corresponding tab is highlighted
     setActiveTab(type);
 
     // Prepare UI
@@ -92,8 +93,7 @@ function openModal(type, mode, id = null) {
     if (mode === 'edit') {
         titleEl.textContent = `Cập nhật ${type === 'lecturer' ? 'Giảng viên' : 'Trợ lý'}`;
         if (usernameInput) {
-            usernameInput.readOnly = true;
-            usernameInput.classList.add('bg-read-only');
+            usernameInput.readOnly = false;
         }
         if (passwordReq) passwordReq.style.display = 'none';
         passwordInput.removeAttribute('required');
@@ -107,6 +107,8 @@ function openModal(type, mode, id = null) {
 
                 if (res.success || res.data) {
                     StaffUI.fillForm(type, res.data || res);
+                } else {
+                    alert('Không thể tải dữ liệu: ' + (res.message || 'Lỗi không xác định'));
                 }
             } catch (e) {
                 alert('Lỗi tải dữ liệu: ' + e.message);
@@ -122,8 +124,6 @@ function openModal(type, mode, id = null) {
         }
         if (passwordReq) passwordReq.style.display = 'inline';
         passwordInput.setAttribute('required', 'required');
-
-        // load fresh departments for add modal
         loadDepartments();
     }
 
@@ -158,7 +158,7 @@ async function handleFormSubmit(e, type) {
     const pwd = formData.get('password');
     if (pwd && pwd.trim()) userData.password = pwd.trim();
     else if (mode === 'add') {
-        alert('Mật khẩu là bắt buộc');
+        window.showToast('warning', 'Phải nhập mật khẩu!');
         return;
     }
 
@@ -202,14 +202,15 @@ async function handleFormSubmit(e, type) {
         }
 
         if (res.success || res.user_id) {
-            alert('Thành công!');
+            window.showToast('success', 'Thành công!');
             closeModal(type);
             loadData(type);
         } else {
-            alert(res.message || 'Có lỗi xảy ra');
+            window.showToast('error', res.message || 'Thất bại!');
         }
     } catch (e) {
-        alert('Lỗi: ' + e.message);
+        console.error(e);
+        window.showToast('error', 'Lỗi hệ thống: ' + (e.message || e));
     }
 }
 
@@ -246,22 +247,32 @@ const PublicAPI = {
     },
     openModal,
     closeModal,
-    deleteItem: async (type, id) => {
-        if (!confirm('Bạn có chắc chắn muốn xóa?')) return;
-        try {
-            const res = type === 'lecturer'
-                ? await StaffService.deleteLecturer(id)
-                : await StaffService.deleteAssistant(id);
+    deleteItem: (type, id) => {
+        const title = type === 'lecturer' ? 'Xóa Giảng viên' : 'Xóa Trợ lý';
+        const message = `Bạn có chắc chắn muốn xóa ${type === 'lecturer' ? 'giảng viên' : 'trợ lý'} này không?`;
 
-            if (res.success || res.message === 'Deleted successfully') {
-                alert('Đã xóa thành công');
-                loadData(type);
-            } else {
-                alert(res.message || 'Lỗi xóa');
-            }
-        } catch (e) {
-            alert('Lỗi: ' + e.message);
-        }
+        ConfirmModal.show(
+            message,
+            async () => {
+                try {
+                    const res = type === 'lecturer'
+                        ? await StaffService.deleteLecturer(id)
+                        : await StaffService.deleteAssistant(id);
+
+                    if (res.success || res.message === 'Deleted successfully') {
+                        window.showToast('success', 'Đã xóa thành công!');
+                        loadData(type);
+                    } else {
+                        window.showToast('error', res.message || 'Đã xóa thất bại!');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    window.showToast('error', 'Lỗi hệ thống: ' + (e.message || e));
+                }
+            },
+            'Xóa',
+            title
+        );
     },
     goTo: (type, page) => {
         if (page < 1) return;
@@ -296,6 +307,12 @@ function setupEventListeners() {
         });
     }
 
+    const statusFilter = document.getElementById('staffStatusFilter');
+    if (statusFilter) {
+        statusFilter.addEventListener('change', () => {
+            PublicAPI.performSearch();
+        });
+    }
     // Window Clicks (Close Modals/Dropdowns)
     window.addEventListener('click', (e) => {
         if (e.target.classList.contains('modal-overlay')) {

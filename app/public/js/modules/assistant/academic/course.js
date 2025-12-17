@@ -1,11 +1,11 @@
 import { AcademicService } from './api.service.js';
 import * as Utils from './utils.js';
+import { ConfirmModal } from '/js/components/confirm-modal.js';
 
 const state = {
     page: 1,
     limit: 9,
     editingId: null,
-    deleteCallback: null
 };
 
 /* --- DATA LOADING --- */
@@ -145,36 +145,28 @@ async function editCourse(id) {
             openModal('edit', res.data || res);
         }
     } catch (e) {
-        alert('Lỗi tải dữ liệu: ' + e.message);
+        window.showToast('error', 'Lỗi tải dữ liệu: ' + e.message);
     }
 }
 
 function deleteCourse(id) {
-    showConfirm('Bạn có chắc chắn muốn xóa khóa học này?', async () => {
-        try {
-            const res = await AcademicService.deleteCourse(id);
-            if (res && res.success) {
-                alert('Đã xóa thành công');
-                loadCourses();
-            } else {
-                alert(res?.message || 'Lỗi khi xóa');
+    ConfirmModal.show(
+        'Bạn có chắc chắn muốn xóa khóa học này không?',
+        async () => {
+            try {
+                const res = await AcademicService.deleteCourse(id);
+                if (res && res.success) {
+                    window.showToast('success', 'Xóa thành công!');
+                    loadCourses();
+                } else {
+                    window.showToast('error', res.message || 'Xóa thất bại!');
+                }
+            } catch (e) {
+                window.showToast('error', 'Lỗi hệ thống: ' + (e.message || e));
             }
-        } catch (e) {
-            alert('Lỗi mạng: ' + e.message);
-        }
-        closeConfirm();
-    });
-}
-
-function showConfirm(message, callback) {
-    document.getElementById('confirmMessage').textContent = message;
-    state.deleteCallback = callback;
-    document.getElementById('confirmModal').style.display = 'flex';
-}
-
-function closeConfirm() {
-    document.getElementById('confirmModal').style.display = 'none';
-    state.deleteCallback = null;
+        },
+        'Xóa', 'Xóa Khóa học'
+    );
 }
 
 async function handleFormSubmit(e) {
@@ -207,14 +199,15 @@ async function handleFormSubmit(e) {
         }
 
         if (res && res.success) {
-            alert('Thành công!');
+            window.showToast('success', 'Thành công!');
             closeModal();
             loadCourses();
         } else {
-            alert(res?.message || 'Có lỗi xảy ra');
+            window.showToast('error', res.message || 'Thao tác thất bại!');
         }
     } catch (err) {
-        alert('Lỗi: ' + (err.message || err));
+        console.error(err);
+        window.showToast('error', 'Lỗi hệ thống: ' + (err.message || err));
     } finally {
         if (btn) { btn.innerHTML = oldText; btn.disabled = false; }
     }
@@ -231,9 +224,6 @@ function setupEventListeners() {
     document.getElementById('courseTypeFilter')?.addEventListener('change', () => { state.page = 1; loadCourses(); });
     document.getElementById('courseStatusFilter')?.addEventListener('change', () => { state.page = 1; loadCourses(); });
     document.getElementById('courseForm')?.addEventListener('submit', handleFormSubmit);
-    document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
-        if (state.deleteCallback) state.deleteCallback();
-    });
 
     window.addEventListener('click', (e) => {
         if (e.target.classList?.contains('modal-overlay')) {
