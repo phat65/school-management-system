@@ -31,7 +31,8 @@ router.get('/students/:userId/edit', AssistantController.getStudentEditPage);
 
 // Grade Management Pages
 router.get('/grade', AssistantController.getAllClassesForGrade);
-router.get('/:classId/grades', AssistantController.renderGradeImportPage);
+router.get('/grade/:classId', AssistantController.renderGradeImportPage);
+
 
 // API - LECTURER Management
 router.get('/api/lecturers', AssistantController.getLecturers);
@@ -91,10 +92,12 @@ router.post(
 );
 // API - GRADE MANAGEMENT
 router.get('/:classId/students/grades/export', AssistantController.exportGradesTemplate);
-router.post('/:classId/students/grades/import', 
-    upload.single('file'), 
-    AssistantController.importGradesFromExcel
-)
+router.post(
+  '/grade/:classId/students/grades/import',
+  upload.single('file'),
+  AssistantController.importGradesFromExcel
+);
+
 
 // API - MAJORS(DEPARTMENT)
 router.get('/api/majors', DepartmentController.getMajors)

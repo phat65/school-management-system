@@ -29,7 +29,7 @@
           Tải file Excel mẫu
         </button>
 
-        <form action="/assistant/<%= classId %>/students/grades/import"
+        <form action="/assistant/grade/<%= classId %>/students/grades/import"
               method="POST"
               enctype="multipart/form-data"
               class="upload-form">
@@ -237,10 +237,10 @@ function saveAll() {
   .then(res => res.json())
   .then(res => {
     if (res.success) {
-      alert("✅ Lưu & tính lại điểm thành công");
+      alert("Lưu & tính lại điểm thành công");
       location.reload();
     } else {
-      alert(res.message || "❌ Lỗi khi lưu điểm");
+      alert(res.message || "Lỗi khi lưu điểm");
     }
   });
 }
@@ -317,10 +317,17 @@ th,td { border:1px solid #ccc; padding:6px }
 .upload-form { display:flex; gap:6px }
 
 .modal-overlay {
-  position:fixed; inset:0;
-  background:rgba(0,0,0,.45);
-  display:none; justify-content:center; align-items:center; z-index:999;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
 }
+
 .modal-overlay.show { display:flex }
 
 .modal-box {
