@@ -1,6 +1,7 @@
 const authService = require('../services/authService');
 const userRepository = require('../repositories/userRepository');
 const { pushToast, consumeToasts } = require('../utils/sessionToast');
+const { parseErrorMessage } = require('../utils/errorHelper');
 const {
   UnauthorizedError,
   ValidationError,
@@ -76,7 +77,7 @@ class AuthController {
       });
 
       const { roles = [] } = user;
-      pushToast(req, { type: 'success', message: 'Login successful.' });
+      pushToast(req, { type: 'success', message: 'Login successfully.' });
 
       // Redirect based on roles (priority)
       if (roles.includes('admin')) return res.redirect('/admin');
@@ -88,8 +89,9 @@ class AuthController {
     } catch (error) {
       console.error('Login error:', error);
 
-      // Show friendly message via toast and render login with the toasts
-      const msg = error.message || 'Login failed. Please try again.';
+      // Use helper to clean error message
+      const msg = parseErrorMessage(error);
+      
       pushToast(req, { type: 'error', message: msg });
       const toasts = consumeToasts(req);
 
@@ -176,7 +178,11 @@ class AuthController {
       console.error('Refresh token error:', error);
       res.clearCookie('refresh_token', { path: '/auth' });
       res.clearCookie('access_token', { path: '/' });
-      return res.status(401).json({ success: false, message: error.message || 'Token refresh failed' });
+      
+      return res.status(401).json({ 
+        success: false, 
+        message: parseErrorMessage(error) 
+      });
     }
   };
 
@@ -205,13 +211,17 @@ class AuthController {
         newPassword,
       });
 
+      // Clear cookies to force re-login with new credentials (optional but recommended)
       res.clearCookie('refresh_token', { path: '/auth' });
       res.clearCookie('access_token', { path: '/' });
 
       return res.json({ success: true, message: result.message });
     } catch (error) {
       console.error('Change password error:', error);
-      return res.status(400).json({ success: false, message: error.message || 'Password change failed' });
+      return res.status(400).json({ 
+        success: false, 
+        message: parseErrorMessage(error) 
+      });
     }
   };
 }

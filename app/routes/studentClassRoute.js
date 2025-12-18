@@ -4,8 +4,8 @@ const AttendanceController = require('../controllers/attendanceController');
 // const authMiddleware = require('../middlewares/authMiddleware'); // Commented out for now
 
 const router = express.Router();
-const studentClassController = new StudentClassController();
-const attendanceController = new AttendanceController();
+const studentClassController = StudentClassController;
+const attendanceController = AttendanceController;
 
 // GET /classes/:classId/students
 router.get('/:classId/students', (req, res) => {

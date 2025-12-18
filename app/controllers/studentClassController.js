@@ -1,11 +1,13 @@
+'use strict';
 const StudentClassService = require('../services/studentClassService');
+const { parseErrorMessage } = require('../utils/errorHelper');
 
 class StudentClassController {
   constructor() {
     this.studentClassService = StudentClassService;
   }
 
-  async getStudentsByClass(req, res) {
+  getStudentsByClass = async (req, res) => {
     try {
       const { classId } = req.params;
 
@@ -13,15 +15,16 @@ class StudentClassController {
 
       return res.status(200).json(result);
     } catch (error) {
+      console.error('Controller Error - getStudentsByClass:', error);
       return res.status(500).json({
         success: false,
-        message: error.message,
-        data: null
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
       });
     }
   }
 
-  async getStudentsByClassPaginated(req, res) {
+  getStudentsByClassPaginated = async (req, res) => {
     try {
       const { classId } = req.params;
       const { limit = 10, offset = 0, sortBy = 'last_name', sortOrder = 'ASC', search } = req.query;
@@ -36,15 +39,16 @@ class StudentClassController {
 
       return res.status(200).json(result);
     } catch (error) {
+      console.error('Controller Error - getStudentsByClassPaginated:', error);
       return res.status(500).json({
         success: false,
-        message: error.message,
-        data: null
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
       });
     }
   }
 
-  async getStudentsByClassWithAttendance(req, res) {
+  getStudentsByClassWithAttendance = async (req, res) => {
     try {
       const { classId } = req.params;
       const { sessionNumber, scheduleId } = req.query;
@@ -53,35 +57,56 @@ class StudentClassController {
 
       // If caller requested a specific sessionNumber or scheduleId, filter attendance_records
       if (result && result.data && (sessionNumber !== undefined || scheduleId !== undefined)) {
-        const sNum = sessionNumber !== undefined && sessionNumber !== null && sessionNumber !== '' ? Number(sessionNumber) : null;
-        const sId = scheduleId !== undefined && scheduleId !== null && scheduleId !== '' ? Number(scheduleId) : null;
+        const sNum = (sessionNumber !== undefined && sessionNumber !== null && sessionNumber !== '') 
+          ? Number(sessionNumber) 
+          : null;
+        
+        const sId = (scheduleId !== undefined && scheduleId !== null && scheduleId !== '') 
+          ? Number(scheduleId) 
+          : null;
+
         result.data = result.data.map(enrollment => {
           const recs = enrollment.attendance_records || enrollment.attendance || [];
-          // keep a copy of the full attendance list so frontend can fallback
           const all = Array.isArray(recs) ? recs : [];
+          
           const filtered = all.filter(a => {
             if (!a) return false;
-            if (sNum !== null && (a.session_number === undefined || a.session_number === null)) return false;
-            if (sNum !== null && Number(a.session_number) !== sNum) return false;
-            if (sId !== null && (a.schedule_id === undefined || a.schedule_id === null)) return false;
-            if (sId !== null && Number(a.schedule_id) !== sId) return false;
+            
+            // Filter by session number
+            if (sNum !== null) {
+              if (a.session_number === undefined || a.session_number === null) return false;
+              if (Number(a.session_number) !== sNum) return false;
+            }
+
+            // Filter by schedule ID
+            if (sId !== null) {
+              if (a.schedule_id === undefined || a.schedule_id === null) return false;
+              if (Number(a.schedule_id) !== sId) return false;
+            }
+
             return true;
           });
-          return Object.assign({}, enrollment, { attendance_records: filtered, attendance_all: all });
+          
+          return {
+            ...enrollment,
+            attendance_records: filtered,
+            attendance_all: all 
+          };
         });
       }
 
       return res.status(200).json(result);
     } catch (error) {
+      console.error('Controller Error - getStudentsByClassWithAttendance:', error);
       return res.status(500).json({
         success: false,
-        message: error.message,
-        data: null
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
       });
     }
   }
 
-  async getStudentsByClassWithGrades(req, res) {
+  getStudentsByClassWithGrades = async (req, res) => {
     try {
       const { classId } = req.params;
 
@@ -89,15 +114,16 @@ class StudentClassController {
 
       return res.status(200).json(result);
     } catch (error) {
+      console.error('Controller Error - getStudentsByClassWithGrades:', error);
       return res.status(500).json({
         success: false,
-        message: error.message,
-        data: null
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
       });
     }
   }
 
-  async getStudentsByClassWithSummary(req, res) {
+  getStudentsByClassWithSummary = async (req, res) => {
     try {
       const { classId } = req.params;
 
@@ -105,15 +131,16 @@ class StudentClassController {
 
       return res.status(200).json(result);
     } catch (error) {
+      console.error('Controller Error - getStudentsByClassWithSummary:', error);
       return res.status(500).json({
         success: false,
-        message: error.message,
-        data: null
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
       });
     }
   }
 
-  async getClassByIdWithSchedules(req, res) {
+  getClassByIdWithSchedules = async (req, res) => {
     try {
       const { classId } = req.params;
       const { includeInactive = 'false' } = req.query;
@@ -129,15 +156,16 @@ class StudentClassController {
 
       return res.status(200).json(result);
     } catch (error) {
+      console.error('Controller Error - getClassByIdWithSchedules:', error);
       return res.status(500).json({
         success: false,
-        message: error.message,
-        data: null
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
       });
     }
   }
 
-  async getAllStudentsInClass(req, res) {
+  getAllStudentsInClass = async (req, res) => {
     try {
       const { classId } = req.params;
 
@@ -145,13 +173,14 @@ class StudentClassController {
 
       return res.status(200).json(result);
     } catch (error) {
+      console.error('Controller Error - getAllStudentsInClass:', error);
       return res.status(500).json({
         success: false,
-        message: error.message,
-        data: null
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
       });
     }
   }
 }
 
-module.exports = StudentClassController;
+module.exports = new StudentClassController();

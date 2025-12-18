@@ -5,7 +5,7 @@ const { Op } = require('sequelize');
 
 class AttendanceService {
   constructor() {
-    this.repository = new AttendanceRepository();
+    this.repository = AttendanceRepository;
   }
 
   async markAttendanceBulk(classId, records = [], options = {}) {

@@ -11,7 +11,7 @@ class ValidationError extends Error {
 
 class ScheduleService {
   constructor() {
-    this.repository = new ScheduleRepository();
+    this.repository = ScheduleRepository;
   }
 
   /**

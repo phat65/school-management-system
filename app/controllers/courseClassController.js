@@ -3,6 +3,7 @@ const CourseService = require('../services/courseService');
 const ClassService = require('../services/classService');
 const SemesterService = require('../services/semesterService');
 const { Departments } = require('../models');
+const { parseErrorMessage } = require('../utils/errorHelper');
 
 class CourseClassController {
     constructor() {
@@ -167,7 +168,8 @@ class CourseClassController {
             return res.status(500).json({
                 success: false,
                 isHeadLecturer: false,
-                message: 'Internal server error'
+                message: 'Internal server error',
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -208,7 +210,7 @@ class CourseClassController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -228,18 +230,19 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getSemesterById:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -253,7 +256,7 @@ class CourseClassController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -267,7 +270,7 @@ class CourseClassController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -294,20 +297,21 @@ class CourseClassController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createSemester:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -343,11 +347,12 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateSemester:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -356,14 +361,14 @@ class CourseClassController {
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -390,25 +395,26 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteSemester:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             if (error.message.includes('Cannot delete')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -473,7 +479,7 @@ class CourseClassController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -506,18 +512,19 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getCourseById:', error);
+            const errorMessage = parseErrorMessage(error);
             
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -545,6 +552,7 @@ class CourseClassController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createCourse:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
@@ -552,14 +560,14 @@ class CourseClassController {
                 error.message.includes('must be')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -600,11 +608,12 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateCourse:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -615,14 +624,14 @@ class CourseClassController {
                 error.message.includes('must be')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -650,25 +659,26 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteCourse:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             if (error.message.includes('Cannot delete')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -711,7 +721,7 @@ class CourseClassController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -769,7 +779,7 @@ class CourseClassController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -789,18 +799,19 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getClassById:', error);
+            const errorMessage = parseErrorMessage(error);
             
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -834,6 +845,7 @@ class CourseClassController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createClass:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
@@ -841,14 +853,14 @@ class CourseClassController {
                 error.message.includes('must be')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -889,11 +901,12 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateClass:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -903,14 +916,14 @@ class CourseClassController {
                 error.message.includes('must be')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -938,25 +951,26 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteClass:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             if (error.message.includes('Cannot delete')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -964,57 +978,57 @@ class CourseClassController {
     // --- ENROLLMENT API ---
     
     getClassStudents = async (req, res) => {
-    try {
-        const classId = parseInt(req.params.classId);
+        try {
+            const classId = parseInt(req.params.classId);
 
-        if (!classId || isNaN(classId)) {
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid class ID'
-            });
-        }
-
-        const { departmentId, isAssistant, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
-
-        let isHeadLecturer = false;
-        if (isLecturer && departmentId) {
-            isHeadLecturer = await this.isHeadLecturer(userId, departmentId);
-        }
-
-
-        if (isLecturer && !isHeadLecturer) {
-            const classInfo = await this.classService.getClassById(classId);
-            
-            if (!classInfo || !classInfo.data) {
-                return res.status(404).json({
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
                     success: false,
-                    message: 'Class not found'
+                    message: 'Invalid class ID'
                 });
             }
-            
-            if (classInfo.data.lecturer.user_id !== userId) {
-                return res.status(403).json({
-                    success: false,
-                    message: 'Access denied. You can only view students in your own classes.'
-                });
+
+            const { departmentId, isAssistant, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
+
+            let isHeadLecturer = false;
+            if (isLecturer && departmentId) {
+                isHeadLecturer = await this.isHeadLecturer(userId, departmentId);
             }
-            
+
+
+            if (isLecturer && !isHeadLecturer) {
+                const classInfo = await this.classService.getClassById(classId);
+                
+                if (!classInfo || !classInfo.data) {
+                    return res.status(404).json({
+                        success: false,
+                        message: 'Class not found'
+                    });
+                }
+                
+                if (classInfo.data.lecturer.user_id !== userId) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'Access denied. You can only view students in your own classes.'
+                    });
+                }
+                
+                const result = await this.classService.getClassStudents(classId, null);
+                return res.status(200).json(result);
+            }
+
             const result = await this.classService.getClassStudents(classId, null);
             return res.status(200).json(result);
+            
+        } catch (error) {
+            console.error('Controller Error - getClassStudents:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: parseErrorMessage(error)
+            });
         }
-
-        const result = await this.classService.getClassStudents(classId, null);
-        return res.status(200).json(result);
-        
-    } catch (error) {
-        console.error('Controller Error - getClassStudents:', error);
-        return res.status(500).json({
-            success: false,
-            message: 'Internal server error',
-            error: error.message
-        });
     }
-}
 
     addStudentsToClass = async (req, res) => {
         try {
@@ -1050,18 +1064,19 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - addStudentsToClass:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || error.message.includes('must not be empty')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -1096,18 +1111,19 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - removeStudentFromClass:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -1130,7 +1146,7 @@ class CourseClassController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -1199,18 +1215,19 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateEnrollmentType:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }

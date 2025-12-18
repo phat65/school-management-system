@@ -2,7 +2,7 @@ const { Op } = require('sequelize');
 const { Users, Assistants, Departments, Roles, UserRoles, sequelize, Enrollment } = require('../models');
 const bcrypt = require('bcryptjs');
 
-class AssistantManagementReporsitory {
+class AssistantManagementRepository {
     async getAllAssistants(options = {}) {
         try {
             const { 
@@ -494,4 +494,4 @@ class AssistantManagementReporsitory {
     }
 }
 
-module.exports = new AssistantManagementReporsitory();
+module.exports = new AssistantManagementRepository();

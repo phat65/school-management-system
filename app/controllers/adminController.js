@@ -1,6 +1,7 @@
 const navigation = require('../config/navigation');
 const AssistantManagementService = require('../services/assistantManagementService');
 const LecturerManagementService = require('../services/lecturerManagementService');
+const { parseErrorMessage } = require('../utils/errorHelper');
 
 class AdminController {
     constructor() {
@@ -78,7 +79,7 @@ class AdminController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -98,18 +99,18 @@ class AdminController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getAssistantById:', error);
-            
+            const errorMessage = parseErrorMessage(error);
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -129,20 +130,20 @@ class AdminController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createAssistant:', error);
-
+            const errorMessage = parseErrorMessage(error);
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -175,11 +176,12 @@ class AdminController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateAssistant:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -188,14 +190,14 @@ class AdminController {
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -215,18 +217,34 @@ class AdminController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteAssistant:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
+            });
+        }
+    }
+
+    restoreAssistant = async (req, res) => {
+        try {
+            const userId = parseInt(req.params.userId);
+            const result = await this.assistantService.restoreAssistant(userId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreAssistant:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -250,7 +268,7 @@ class AdminController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -270,18 +288,19 @@ class AdminController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getLecturerById:', error);
+            const errorMessage = parseErrorMessage(error);
             
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -301,20 +320,21 @@ class AdminController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createLecturer:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -347,11 +367,12 @@ class AdminController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateLecturer:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -362,14 +383,14 @@ class AdminController {
                 error.message.includes('Cannot modify')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -389,6 +410,7 @@ class AdminController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteLecturer:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
@@ -401,14 +423,29 @@ class AdminController {
                 error.message.includes('Cannot modify')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
+            });
+        }
+    }
+
+    restoreLecturer = async (req, res) => {
+        try {
+            const userId = parseInt(req.params.userId);
+            const result = await this.lecturerService.restoreLecturer(userId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreLecturer:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: parseErrorMessage(error)
             });
         }
     }

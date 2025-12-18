@@ -1,6 +1,7 @@
 const { verifyAccessToken } = require('../utils/jwt');
 const authService = require('../services/authService');
 const userRepo = require('../repositories/userRepository');
+const { parseErrorMessage } = require('../utils/errorHelper');
 
 // Helper: map role -> dashboard path
 function getDashboardPath(roles = []) {
@@ -21,7 +22,7 @@ exports.getLoadingCheck = async (req, res) => {
         const decoded = verifyAccessToken(accessToken); 
         const roles = await userRepo.getUserRoles(decoded.sub);
         return res.redirect(getDashboardPath(roles));
-      } catch (e) {
+      } catch (error) {
 
       }
     }
@@ -40,23 +41,24 @@ exports.getLoadingCheck = async (req, res) => {
           secure: process.env.NODE_ENV === 'production',
           sameSite: 'strict',
           path: '/auth',
-          maxAge: 14 * 24 * 60 * 60 * 1000,
+          maxAge: 14 * 24 * 60 * 60 * 1000, // 14 days
         });
         res.cookie('access_token', newAccess, {
           httpOnly: true,
           secure: process.env.NODE_ENV === 'production',
           sameSite: 'strict',
           path: '/',
-          maxAge: 60 * 60 * 1000,
+          maxAge: 60 * 60 * 1000, // 1 hour
         });
 
         const decoded = verifyAccessToken(newAccess);
         const roles = await userRepo.getUserRoles(decoded.sub);
         return res.redirect(getDashboardPath(roles));
-      } catch (e) {
+      } catch (error) {
+        console.error('Refresh token failed in loading check:', parseErrorMessage(error));
       }
     }
-
+    
     return res.render('shared/loadingCheck', {
       layout: 'layouts/shared',
       title: 'Checking User',
@@ -64,6 +66,7 @@ exports.getLoadingCheck = async (req, res) => {
       redirectUrl: '/auth/login',
     });
   } catch (err) {
+    console.error('Controller Error - getLoadingCheck:', parseErrorMessage(err));
     return res.redirect('/auth/login');
   }
 };

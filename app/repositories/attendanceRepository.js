@@ -52,4 +52,4 @@ class AttendanceRepository {
   }
 }
 
-module.exports = AttendanceRepository;
+module.exports = new AttendanceRepository();

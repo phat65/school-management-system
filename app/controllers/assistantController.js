@@ -4,6 +4,7 @@ const StudentDepartmentManagementService = require('../services/studentDepartmen
 const db = require("../models"); 
 const ExcelJS = require('exceljs');
 const assistantManagementService = require("../services/assistantManagementService");
+const { parseErrorMessage } = require('../utils/errorHelper');
 
 class AssistantController {
     constructor() {
@@ -129,7 +130,7 @@ class AssistantController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -165,18 +166,19 @@ class AssistantController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getLecturerById:', error);
+            const errorMessage = parseErrorMessage(error);
             
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -225,7 +227,7 @@ class AssistantController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -256,18 +258,19 @@ class AssistantController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getStudentById:', error);
+            const errorMessage = parseErrorMessage(error);
             
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -300,6 +303,7 @@ class AssistantController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createStudent:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
@@ -307,14 +311,14 @@ class AssistantController {
                 error.message.includes('does not belong')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -356,12 +360,13 @@ class AssistantController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateStudent:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found') || 
                 error.message.includes('does not belong')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -370,14 +375,14 @@ class AssistantController {
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -408,12 +413,13 @@ class AssistantController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteStudent:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found') || 
                 error.message.includes('does not belong')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -421,14 +427,14 @@ class AssistantController {
                 error.message.includes('active enrollments')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -451,6 +457,7 @@ class AssistantController {
             });
         } catch (error) {
             console.error("Error loading class list for grades:", error);
+            const errorMessage = parseErrorMessage(error);
 
             return res.render("management/assistant/grade/class_list", {
                 layout: "layouts/management",
@@ -460,7 +467,7 @@ class AssistantController {
                 pageCSS: "/css/modules/management/assistant/grade/class_list.css",
                 user: req.user,
                 classes: [],
-                message: "Lỗi khi tải danh sách lớp học"
+                message: errorMessage
             });
         }
     }
@@ -537,13 +544,15 @@ class AssistantController {
 
         } catch (err) {
             console.error("Error loading grade page:", err);
+            const errorMessage = parseErrorMessage(err);
+            
             res.status(500).render("errors/500", {
                 layout: "layouts/management",
                 title: "Lỗi hệ thống",
                 role: "assistant",
                 navItems: navigation.assistant,
                 user: req.user,
-                error: err.message
+                error: errorMessage
             });
         }
     }
@@ -578,7 +587,7 @@ class AssistantController {
             console.error("Update grade weights error:", error);
             return res.status(500).json({
                 success: false,
-                message: error.message
+                message: parseErrorMessage(error)
             });
         }
     }
@@ -690,7 +699,7 @@ class AssistantController {
 
         } catch (err) {
             console.error("Export grades error:", err);
-            res.status(500).send("Xuất file Excel thất bại");
+            res.status(500).send(`Xuất file Excel thất bại: ${parseErrorMessage(err)}`);
         }
     }
 
@@ -807,9 +816,9 @@ class AssistantController {
 
         } catch (e) {
             console.error("Bulk update grades error:", e);
-            res.status(500).json({
+            return res.status(500).json({
                 success: false,
-                message: e.message
+                message: parseErrorMessage(e)
             });
         }
     }

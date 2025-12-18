@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const AttendanceController = require('../controllers/attendanceController');
 
-const attendanceController = new AttendanceController();
+const attendanceController = AttendanceController;
 
 // POST /classes/:classId/attendance/bulk -> attendance controller
 router.post('/:classId/attendance/bulk', (req, res) => {

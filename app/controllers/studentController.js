@@ -2,6 +2,7 @@
 const navigation = require('../config/navigation');
 const enrollmentService = require('../services/enrollmentService');
 const classManagementService = require('../services/classService');
+const { parseErrorMessage } = require('../utils/errorHelper');
 
 class StudentController {
     constructor() {
@@ -88,11 +89,11 @@ class StudentController {
                 data: result,
             });
         } catch (error) {
-            console.error('Error in getEnrollmentsByStudent:', error);
+            console.error('Controller Error - getEnrollmentsByStudent:', error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message,
+                error: parseErrorMessage(error),
             });
         }
     }
@@ -130,7 +131,7 @@ class StudentController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message,
+                error: parseErrorMessage(error),
             });
         }
     }
@@ -166,11 +167,11 @@ class StudentController {
                 },
             });
         } catch (error) {
-            console.error('Error getting student profile:', error);
+            console.error('Controller Error - getProfile:', error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message,
+                error: parseErrorMessage(error),
             });
         }
     }

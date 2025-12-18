@@ -1,69 +1,102 @@
 const userRepository = require("../repositories/userRepository");
 const userSvc = require("../services/userService");
-const {
-    NotFoundError,
-} = require("../errors");
+const { parseErrorMessage } = require('../utils/errorHelper');
+const { NotFoundError } = require("../errors");
+
 class UserClassController {
     constructor(userRepository, userSvc) {
         this.userRepository = userRepository;
         this.userSvc = userSvc;
-
-        this.getUser = this.getUser.bind(this);
-        this.getUserRoles = this.getUserRoles.bind(this);
-        this.putForceChangePassword = this.putForceChangePassword.bind(this);
     }
-    getUser = async(req, res) => {
+
+    getUser = async (req, res) => {
         try {
-        const userId = req.params.id;
-        const user = await this.userRepository.findById(userId);
+            const userId = req.params.id;
+            const user = await this.userRepository.findById(userId);
 
-        if (!user) {
-            throw new NotFoundError("User not found");
-        }
-
-        return res.status(200).json({
-            message: "Success",
-            data: user,
-        });
-        } catch (error) {
-            const status = error.status || 500; 
-            if (status < 500) {
-                return res.status(status).json({ error: error.message });
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "User not found"
+                });
             }
-            console.error(error); 
-            return res.status(500).json({ error: "An internal server error occurred" });        }
+
+            return res.status(200).json({
+                success: true,
+                message: "Success",
+                data: user,
+            });
+        } catch (error) {
+            console.error('Controller Error - getUser:', error);
+            
+            if (error instanceof NotFoundError) {
+                return res.status(404).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: "An internal server error occurred",
+                error: parseErrorMessage(error)
+            });
+        }
     }
-    getUserRoles = async(req, res) => {
+
+    getUserRoles = async (req, res) => {
         try {
             const userId = req.params.userId;
             const roles = await this.userRepository.getUserRoles(userId);
 
-        return res.json({ roles });
+            return res.status(200).json({ 
+                success: true,
+                roles 
+            });
         } catch (error) {
-            const status = error.status || 500; 
-            if (status < 500) {
-                return res.status(status).json({ error: error.message });
-            }
-
-            console.error(error);
-            return res.status(500).json({ error: "Failed to retrieve user roles (Internal Error)" });
+            console.error('Controller Error - getUserRoles:', error);
+            return res.status(500).json({
+                success: false,
+                message: "Failed to retrieve user roles",
+                error: parseErrorMessage(error)
+            });
         }
     }
 
-    putForceChangePassword = async(req, res) => {
+    putForceChangePassword = async (req, res) => {
         try {
             const targetUserId = Number(req.params.id);
             const { newPassword } = req.body;
-            const out = await this.userSvc.forceChangePassword({
+            
+            const result = await this.userSvc.forceChangePassword({
                 targetUserId,
                 newPassword,
                 currentUser: req.user,
             });
-            res.json(out);
-        } catch (e) {
-            const status = error.status || 400; 
-            res.status(status).json({ error: error.message });          
+
+            return res.status(200).json({
+                success: true,
+                data: result
+            });
+        } catch (error) {
+            console.error('Controller Error - putForceChangePassword:', error);
+            const errorMessage = parseErrorMessage(error);
+            const status = error.status || 500;
+
+            if (status < 500) {
+                return res.status(status).json({ 
+                    success: false, 
+                    message: errorMessage 
+                });
+            }
+            
+            return res.status(500).json({ 
+                success: false,
+                message: "Internal server error",
+                error: errorMessage 
+            });
         }
     }
 }
-module.exports =  new UserClassController(userRepository, userSvc);
+
+module.exports = new UserClassController(userRepository, userSvc);

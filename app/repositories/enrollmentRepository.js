@@ -118,5 +118,23 @@ class EnrollmentRepository {
             throw new Error(`Repository Error - getEnrollmentsByStudent: ${error.message}`);
         }
     }
+    
+    async findOne(whereCondition) {
+        try {
+            return await Enrollment.findOne({ where: whereCondition });
+        } catch (error) {
+            throw new Error(`Repository Error - findOne: ${error.message}`);
+        }
+    }
+
+    async update(id, updateData) {
+        try {
+            const enrollment = await Enrollment.findByPk(id);
+            if (!enrollment) return null;
+            return await enrollment.update(updateData);
+        } catch (error) {
+            throw new Error(`Repository Error - update: ${error.message}`);
+        }
+    }
 }
 module.exports = new EnrollmentRepository();
