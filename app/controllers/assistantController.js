@@ -71,7 +71,8 @@ class AssistantController {
             navItems: navigation.assistant,
             pageCSS: '/css/modules/management/assistant/studentCreate.css',
             pageJS: '/js/modules/assistant/studentCreate.js',
-            user: req.user
+            user: req.user,
+            departmentId: req.user?.Assistant?.department_id || ''
         });
     }
 
@@ -83,7 +84,8 @@ class AssistantController {
             navItems: navigation.assistant,
             pageCSS: '/css/modules/management/assistant/studentEdit.css',
             pageJS: '/js/modules/assistant/studentEdit.js',
-            user: req.user
+            user: req.user,
+            departmentId: req.user?.Assistant?.department_id || ''
         });
     }
 
@@ -214,7 +216,8 @@ class AssistantController {
                 major_code: major_code || null,                       
                 admission_year: admission_year ? parseInt(admission_year) : null,
                 student_status: student_status || null,
-                is_active: is_active !== undefined ? is_active === 'true' : null
+                is_active: is_active !== undefined ? is_active === 'true' : null,
+                include_deleted: true
             };
 
             const result = await this.studentService.getStudentsByDepartment(
@@ -438,6 +441,22 @@ class AssistantController {
             });
         }
     }
+
+     restoreStudent = async (req, res) => {
+        try {
+            const userId = parseInt(req.params.userId);
+            const result = await this.studentService.restoreStudent(userId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreStudent:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: parseErrorMessage(error)
+            });
+        }
+    }
+
 
     // ===== GRADE MANAGEMENT - CLASS LIST =====
     async getAllClassesForGrade(req, res) {

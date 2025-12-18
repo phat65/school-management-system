@@ -3,6 +3,7 @@
 
   <div class="student-index-container">
     <form id="edit-student-form" autocomplete="off" novalidate>
+      <input type="hidden" id="current-department-id" value="<%= typeof departmentId !== 'undefined' ? departmentId : '' %>">
       <h3>Account Information</h3>
 
       <div>

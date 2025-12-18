@@ -45,6 +45,7 @@ router.get('/api/students/:userId', AssistantController.getStudentById);
 router.post('/api/students', AssistantController.createStudent);
 router.put('/api/students/:userId', AssistantController.updateStudent);
 router.delete('/api/students/:userId', AssistantController.deleteStudent);
+router.post('/api/student/:userId/restore', AssistantController.restoreStudent);
 
 // API - SEMESTER Management (Assistant only)
 router.get('/api/semesters', CourseClassController.getSemesters);
@@ -91,7 +92,8 @@ router.get('/:classId/students/grades/export', AssistantController.exportGradesT
 router.post('/grade/:classId/students/grades/import', upload.single('file'), AssistantController.importGradesFromExcel
 );
 
-// API - MAJORS(DEPARTMENT)
+// API - MAJORS
 router.get('/api/majors', DepartmentController.getMajors)
+router.get('/api/department/:departmentId/majors', DepartmentController.getMajorsByDepartment)
 
 module.exports = router;

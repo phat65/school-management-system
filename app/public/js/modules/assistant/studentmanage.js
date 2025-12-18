@@ -95,9 +95,18 @@ document.addEventListener('DOMContentLoaded', () => {
     tbody.innerHTML = list.map((s, index) => {
       const stt = (state.page - 1) * state.limit + index + 1;
 
+      const deleted = !!s.is_deleted;
+      const actions = deleted
+        ? `<button class="action-btn restore-btn"><i class="fa-solid fa-rotate-left"></i></button>`
+        : `
+          <button class="action-btn edit-btn"><i class="fa-regular fa-pen-to-square"></i></button>
+          <button class="action-btn delete-btn"><i class="fa-solid fa-trash-can"></i></button>
+        `;
+
       return `
       <tr data-id="${getId(s)}">
-        <td class="text-center fw-bold">${stt}</td> <td>${safe(getName(s))}</td>
+        <td class="text-center fw-bold">${stt}</td>
+        <td>${safe(getName(s))}</td>
         <td>${safe(getCode(s))}</td>
         <td>${safe(getEmail(s))}</td>
         <td>${safe(getDob(s))}</td>
@@ -108,8 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <td>${safe(getMajor(s))}</td>
         <td>${statusBadge(getStatus(s))}</td>
         <td>
-          <button class="action-btn edit-btn"><i class="fa-regular fa-pen-to-square"></i></button>
-          <button class="action-btn delete-btn"><i class="fa-solid fa-trash-can"></i></button>
+          ${actions}
         </td>
       </tr>
     `}).join("");
@@ -185,6 +193,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  async function restoreStudent(id) {
+    if (!confirm(`Restore Student ${id}?`)) return;
+
+    try {
+      const res = await fetch(`/assistant/api/student/${id}/restore`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(json.message || "Restore failed");
+        return;
+      }
+
+      alert("Restore successful");
+      loadStudents();
+    } catch (err) {
+      console.error(err);
+      alert("Restore failed due to error");
+    }
+  }
+
   if (createNewBtn) {
     createNewBtn.addEventListener("click", () => {
       window.location.href = "/assistant/students/create";
@@ -203,6 +234,8 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = `/assistant/students/${id}/edit`;
       else if (btn.classList.contains("delete-btn"))
         deleteStudent(id);
+      else if (btn.classList.contains("restore-btn"))
+        restoreStudent(id);
     });
   }
 

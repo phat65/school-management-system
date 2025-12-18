@@ -2,6 +2,7 @@
   <div class="page-title">Add New Student</div>
 
   <div class="student-index-container">
+    <input type="hidden" id="current-department-id" value="<%= typeof departmentId !== 'undefined' ? departmentId : '' %>">
     <form id="create-student-form" autocomplete="off" novalidate>
       <h3>Account Information</h3>
 

@@ -54,10 +54,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const sel = form.elements['major_name'];
     const majorIdHidden = form.elements['major_id'];
     const degreeType = form.elements['degree_type'];
+
+    const deptInput = document.getElementById('current-department-id');
+    const department = deptInput ? deptInput.value : null;
+
+    if (!department) {
+      console.error("Không tìm thấy Department ID");
+      return; 
+    }
+    if (!sel) return;
+
     if (!sel || !majorIdHidden) return;
 
     try {
-      const res = await fetch('/assistant/api/majors', { credentials: 'include' });
+      const res = await fetch(`/assistant/api/department/${department}/majors`, { credentials: 'include' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.message || 'Không tải được danh sách ngành');
 

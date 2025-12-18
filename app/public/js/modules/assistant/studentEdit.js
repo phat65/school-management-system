@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+  console.log('studentEdit.js: script loaded and DOMContentLoaded fired');
   const root = document.getElementById('student-edit-page');
   if (!root) return;
 
@@ -34,10 +35,17 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadMajors(selectedMajorId = null) {
     const selectMajor = form.elements['major_name'];
     const degreeTypeEl = form.elements['degree_type'];
+
+    const deptInput = document.getElementById('current-department-id');
+    const department = deptInput ? deptInput.value : null;
+
+    if (!department) {
+        console.error("Không tìm thấy Department ID");
+        return; 
+    }
     if (!selectMajor) return;
 
-    const res = await fetch('/assistant/api/majors', { credentials: 'include' });
-    const json = await res.json();
+    const url = `/assistant/api/department/${department}/majors`;
     const list = Array.isArray(json.data) ? json.data : [];
 
     selectMajor.innerHTML = '<option value="">-- Select major --</option>';
