@@ -72,7 +72,7 @@ class LecturerController {
         classes: result.data || [],
         error: null,
         currentDate: targetDateStr,
-        additionalCSS: ['/css/modules/management/lecturer/attendance_class.css']
+        pageCSS: '/css/modules/management/lecturer/attendance_class.css',
       });
     } catch (error) {
       console.error('Controller Error - getAttendance:', error);
@@ -107,6 +107,7 @@ class LecturerController {
       res.render('management/lecturer/attendance', {
         layout: 'layouts/management',
         title: 'Class Attendance',
+        pageCSS: '/css/modules/management/lecturer/attendance.css',
         role: 'lecturer',
         navItems: navigation.lecturer,
         user: req.user,

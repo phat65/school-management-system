@@ -2,223 +2,173 @@ document.addEventListener('DOMContentLoaded', () => {
   const root = document.getElementById('assistant-student-page');
   if (!root) return;
 
+  // DOM Elements
   const tbody = root.querySelector('.student-table tbody');
-  const createNewBtn = root.querySelector('.create-new-btn');
-  const searchMainBtn = root.querySelector('.search-btn-main');
   const searchInput = root.querySelector('.search-keyword-input');
+  const searchBtn = root.querySelector('.search-btn-main');
   const specializationSelect = root.querySelector('.specialization-select');
-  const totalAllEl = root.querySelector('[data-total="all"]');
   const prevBtn = root.querySelector('#prevPage');
   const nextBtn = root.querySelector('#nextPage');
   const pageInfo = root.querySelector('#pageInfo');
+  const totalAllEl = root.querySelector('[data-total="all"]');
 
   const API_BASE = "/assistant/api/students";
 
+  // State
   const state = {
     page: 1,
-    limit: 9,
+    limit: 10,
     search: "",
-    major_id: "",
     major_code: "",
     totalPages: 1,
   };
 
-  function buildQuery() {
-    const p = new URLSearchParams();
-    p.set("page", state.page);
-    p.set("limit", state.limit);
-    if (state.search) p.set("search", state.search);
-    if (state.major_id) p.set("major_id", state.major_id);
-    if (state.major_code) p.set('major_code', state.major_code);
-    p.set('all_depts', 'true');
-    return p.toString();
-  }
+  // --- Helpers ---
+  const notify = (type, msg) => {
+    if (window.showToast) window.showToast(type, msg);
+    else alert(msg);
+  };
 
-  // === helpers ===
-  const safe = (v, fb = '—') => (v === undefined || v === null || v === '' ? fb : v);
-  const fmtDate = (d) => {
+  const formatDate = (d) => {
     if (!d) return '';
-    const dt = new Date(d);
-    if (Number.isNaN(dt.getTime())) return d;
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, '0');
-    const day = String(dt.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  };
-  const renderTotalAll = (n) => {
-    if (!totalAllEl) return;
-    const val = Number.isFinite(n) ? n : 0;
-    totalAllEl.textContent = val;
+    const date = new Date(d);
+    return isNaN(date.getTime()) ? d : date.toISOString().split('T')[0];
   };
 
-  if (searchInput) {
-    searchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        state.page = 1;
-        state.search = searchInput.value.trim();
-        state.major_code = specializationSelect ? specializationSelect.value : '';
-        loadStudents();
+  // --- Main Logic ---
+
+  async function loadStudents() {
+    try {
+      if (tbody) tbody.style.opacity = '0.5';
+
+      const params = new URLSearchParams({
+        page: state.page,
+        limit: state.limit,
+        all_depts: 'true'
+      });
+      if (state.search) params.set("search", state.search);
+      if (state.major_code) params.set("major_code", state.major_code);
+
+      const res = await fetch(`${API_BASE}?${params.toString()}`, { credentials: "include" });
+      
+      if (!res.ok) {
+        throw new Error(`Lỗi tải dữ liệu (${res.status})`);
       }
-    });
-  }
 
-  // getters
-  const getId = (s) => s.student?.id ?? s.user_id ?? s.id ?? s.student?.student_id ?? "";
-  const getName = (s) => s.full_name || s.name || "";
-  const getCode = (s) => s.student?.student_code || "";
-  const getMajor = (s) =>
-    s.student?.major_name ||
-    s.student?.major_code ||
-    "";
-  const getEmail = (s) => s.email || "";
-  const getPhone = (s) => s.phone || "";
-  const getDob = (s) => fmtDate(s.date_of_birth);
-  const getDegree = (s) => s.student?.degree_type || "";
-  const getAdmission = (s) => s.student?.admission_year ?? "";
-  const getStatus = (s) => s.student?.student_status || "";
-  const statusBadge = (st) => {
-    const t = (st || "").toLowerCase();
-    if (t === "active") return `<span class="badge-soft badge-soft--green">Active</span>`;
-    if (t === "suspended") return `<span class="badge-soft badge-soft--amber">Suspended</span>`;
-    if (t === "graduated") return `<span class="badge-soft badge-soft--gray">Graduated</span>`;
-    return `<span class="badge-soft badge-soft--gray">${t}</span>`;
-  };
+      const data = await res.json();
+      
+      // Update State
+      const list = Array.isArray(data.data) ? data.data : [];
+      state.page = data.current_page || 1;
+      state.totalPages = data.total_pages || 1;
+      
+      renderTable(list);
+      updatePagination();
+      
+      if (totalAllEl) {
+        totalAllEl.textContent = data.total_items || data.total || list.length;
+      }
+
+    } catch (err) {
+      console.error(err);
+      notify('error', 'Không thể tải danh sách sinh viên: ' + err.message);
+      renderTable([]); 
+    } finally {
+      if (tbody) tbody.style.opacity = '1';
+    }
+  }
 
   function renderTable(list) {
     if (!tbody) return;
 
-    if (!Array.isArray(list) || list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="12" class="text-center">Không có dữ liệu</td></tr>`;
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4">Không tìm thấy dữ liệu</td></tr>`;
       return;
     }
 
     tbody.innerHTML = list.map((s, index) => {
       const stt = (state.page - 1) * state.limit + index + 1;
-
-      const deleted = !!s.is_deleted;
-      const actions = deleted
-        ? `<button class="action-btn restore-btn"><i class="fa-solid fa-rotate-left"></i></button>`
-        : `
-          <button class="action-btn edit-btn"><i class="fa-regular fa-pen-to-square"></i></button>
-          <button class="action-btn delete-btn"><i class="fa-solid fa-trash-can"></i></button>
-        `;
+      const isDeleted = !!s.is_deleted;
+      const id = s.student?.id || s.user_id || s.id;
+      
+      // Badge Status
+      const status = (s.student?.student_status || '').toLowerCase();
+      let badgeClass = 'badge-soft--gray';
+      if (status === 'active') badgeClass = 'badge-soft--green';
+      else if (status === 'suspended') badgeClass = 'badge-soft--amber';
+      
+      // Actions
+      const actions = isDeleted
+        ? `<button class="action-btn restore-btn" title="Khôi phục"><i class="fa-solid fa-rotate-left"></i></button>`
+        : `<button class="action-btn edit-btn" title="Sửa"><i class="fa-regular fa-pen-to-square"></i></button>
+           <button class="action-btn delete-btn" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>`;
 
       return `
-      <tr data-id="${getId(s)}">
-        <td class="text-center fw-bold">${stt}</td>
-        <td>${safe(getName(s))}</td>
-        <td>${safe(getCode(s))}</td>
-        <td>${safe(getEmail(s))}</td>
-        <td>${safe(getDob(s))}</td>
-        <td>${safe(s.gender)}</td>
-        <td>${safe(getPhone(s))}</td>
-        <td>${safe(getDegree(s))}</td>
-        <td>${safe(getAdmission(s))}</td>
-        <td>${safe(getMajor(s))}</td>
-        <td>${statusBadge(getStatus(s))}</td>
-        <td>
-          ${actions}
-        </td>
-      </tr>
-    `}).join("");
+        <tr data-id="${id}">
+          <td class="text-center fw-bold">${stt}</td>
+          <td>${s.full_name || '—'}</td>
+          <td>${s.student?.student_code || '—'}</td>
+          <td>${s.email || '—'}</td>
+          <td>${formatDate(s.date_of_birth)}</td>
+          <td>${s.gender || '—'}</td>
+          <td>${s.phone || '—'}</td>
+          <td>${s.student?.degree_type || '—'}</td>
+          <td>${s.student?.admission_year || '—'}</td>
+          <td>${s.student?.major_name || '—'}</td>
+          <td><span class="badge-soft ${badgeClass}">${status || '—'}</span></td>
+          <td>${actions}</td>
+        </tr>
+      `;
+    }).join('');
   }
 
-  function updatePager() {
-    if (!pageInfo) return;
-    pageInfo.textContent = `Page ${state.page} / ${state.totalPages}`;
+  function updatePagination() {
+    if (pageInfo) pageInfo.textContent = `Trang ${state.page} / ${state.totalPages}`;
     if (prevBtn) prevBtn.disabled = state.page <= 1;
     if (nextBtn) nextBtn.disabled = state.page >= state.totalPages;
   }
 
-  async function loadStudents() {
-    try {
-      const query = buildQuery();
-      const url = `${API_BASE}?${query}`;
-      console.log("Fetch:", url);
+  // --- Actions: Delete / Restore ---
 
-      const res = await fetch(url, { credentials: "include" });
-      const raw = await res.text();
+  async function handleAction(id, type) {
+    const isDelete = type === 'delete';
+    const msg = isDelete 
+      ? "Bạn có chắc muốn xóa sinh viên này?" 
+      : "Bạn có chắc muốn khôi phục sinh viên này?";
+    
+    if (!confirm(msg)) return;
 
-      let data;
-      try { data = JSON.parse(raw); } catch { throw new Error("Error "); }
-
-      if (!res.ok) {
-        console.error("API ERROR:", data);
-        throw new Error(data.message || "Could not load students");
-      }
-
-      const list = Array.isArray(data.data) ? data.data : [];
-      state.page = data.current_page || 1;
-      state.totalPages = data.total_pages || 1;
-
-      const total =
-        data.total_items ??
-        data.total ??
-        data.count ??
-        data.pagination?.total ??
-        list.length;
-
-      renderTable(list);
-      updatePager();
-      renderTotalAll(Number(total));
-    } catch (err) {
-      console.error("loadStudents ERROR:", err);
-      renderTable([]);
-      updatePager();
-      renderTotalAll(0);
-      alert(err.message);
-    }
-  }
-
-  async function deleteStudent(id) {
-    if (!confirm(`Delete Student ${id}?`)) return;
+    const url = isDelete ? `${API_BASE}/${id}` : `/assistant/api/student/${id}/restore`;
+    const method = isDelete ? 'DELETE' : 'POST';
 
     try {
-      const res = await fetch(`${API_BASE}/${id}`, {
-        method: "DELETE",
+      const res = await fetch(url, { 
+        method, 
         credentials: "include",
+        headers: { "Content-Type": "application/json" }
       });
+      
+      const result = await res.json();
 
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        alert(json.message || "Delete failed");
-        return;
+      if (result.success) {
+        notify('success', result.message || (isDelete ? "Xóa thành công!" : "Khôi phục thành công!"));
+        loadStudents();
+      } else {
+        notify('error', result.message || "Thao tác thất bại");
       }
-
-      alert("Delete successful");
-      loadStudents();
     } catch (err) {
       console.error(err);
-      alert("Delete failed due to error");
+      notify('error', "Lỗi kết nối đến máy chủ");
     }
   }
 
-  async function restoreStudent(id) {
-    if (!confirm(`Restore Student ${id}?`)) return;
+  // --- Event Listeners ---
 
-    try {
-      const res = await fetch(`/assistant/api/student/${id}/restore`, {
-        method: "POST",
-        credentials: "include",
-      });
-
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        alert(json.message || "Restore failed");
-        return;
-      }
-
-      alert("Restore successful");
-      loadStudents();
-    } catch (err) {
-      console.error(err);
-      alert("Restore failed due to error");
-    }
-  }
-
-  if (createNewBtn) {
-    createNewBtn.addEventListener("click", () => {
-      window.location.href = "/assistant/students/create";
+  // Create new button: navigate to create page
+  const createBtn = root.querySelector('.create-new-btn');
+  if (createBtn) {
+    createBtn.addEventListener('click', () => {
+      window.location.href = '/assistant/students/create';
     });
   }
 
@@ -226,48 +176,38 @@ document.addEventListener('DOMContentLoaded', () => {
     tbody.addEventListener("click", (e) => {
       const btn = e.target.closest(".action-btn");
       if (!btn) return;
-
       const row = btn.closest("tr");
       const id = row.dataset.id;
+      if (!id) return;
 
-      if (btn.classList.contains("edit-btn"))
+      if (btn.classList.contains("edit-btn")) {
         window.location.href = `/assistant/students/${id}/edit`;
-      else if (btn.classList.contains("delete-btn"))
-        deleteStudent(id);
-      else if (btn.classList.contains("restore-btn"))
-        restoreStudent(id);
+      } else if (btn.classList.contains("delete-btn")) {
+        handleAction(id, 'delete');
+      } else if (btn.classList.contains("restore-btn")) {
+        handleAction(id, 'restore');
+      }
     });
   }
 
-  let t;
-  if (searchMainBtn) {
-    searchMainBtn.addEventListener("click", () => {
-      clearTimeout(t);
-      t = setTimeout(() => {
-        state.page = 1;
-        state.search = searchInput ? searchInput.value.trim() : '';
-        state.major_code = specializationSelect ? specializationSelect.value : '';
-        loadStudents();
-      }, 200);
+  if (searchBtn) {
+    searchBtn.addEventListener("click", () => {
+      state.page = 1;
+      state.search = searchInput ? searchInput.value.trim() : "";
+      state.major_code = specializationSelect ? specializationSelect.value : "";
+      loadStudents();
     });
   }
 
-  if (prevBtn) {
-    prevBtn.onclick = () => {
-      if (state.page > 1) {
-        state.page--;
-        loadStudents();
-      }
-    };
-  }
-  if (nextBtn) {
-    nextBtn.onclick = () => {
-      if (state.page < state.totalPages) {
-        state.page++;
-        loadStudents();
-      }
-    };
+  if (searchInput) {
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchBtn.click();
+    });
   }
 
+  if (prevBtn) prevBtn.onclick = () => { if (state.page > 1) { state.page--; loadStudents(); }};
+  if (nextBtn) nextBtn.onclick = () => { if (state.page < state.totalPages) { state.page++; loadStudents(); }};
+
+  // Init
   loadStudents();
 });

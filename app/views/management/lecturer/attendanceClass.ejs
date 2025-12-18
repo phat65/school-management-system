@@ -1,27 +1,30 @@
 <div class="attendance-page">
-    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="page-header">
         <div class="page-title">
-            <h1>Lịch dạy ngày: 
-                <span style="color: var(--primary-color);">
-                    <%= new Date(currentDate).toLocaleDateString('vi-VN') %>
-                </span>
-            </h1>
+            <h2>
+                Lịch dạy ngày <span class="highlight-date"><%= new Date(currentDate).toLocaleDateString('vi-VN') %></span>
+            </h2>
         </div>
-
-        <div class="date-picker-container">
-            <input type="date" 
-                   id="attendanceDate" 
-                   class="form-control"
-                   style="padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd; font-weight: 500;"
-                   value="<%= currentDate %>" 
-                   onchange="changeDate(this.value)">
+        <div class="header-actions">
+            <div class="date-picker-wrapper">
+                <input type="date" 
+                       id="attendanceDate" 
+                       class="form-control date-input"
+                       value="<%= currentDate %>" 
+                       onchange="changeDate(this.value)">
+            </div>
         </div>
     </div>
 
     <% if (error) { %>
-        <div class="error-box">
-            <i class="fas fa-exclamation-circle"></i>
-            <span><%= error %></span>
+        <div class="alert alert-error">
+            <div class="alert-icon">
+                <span class="material-symbols-outlined">error</span>
+            </div>
+            <div class="alert-content">
+                <h3>Đã xảy ra lỗi</h3>
+                <p><%= error %></p>
+            </div>
         </div>
     <% } %>
 
@@ -34,36 +37,46 @@
                         linkUrl += `?scheduleId=${cls.schedules[0].schedule_id}`;
                     }
                 %>
-
+                
                 <a href="<%= linkUrl %>" class="class-card">
                     <div class="card-body">
+                        <div class="card-top">
+                            <span class="class-code-badge">
+                                <%= cls.class_code %>
+                            </span>
+                            <span class="student-count">
+                                <span class="material-symbols-outlined icon-sm">group</span>
+                                <%= cls.current_enrollment %> / <%= cls.max_capacity %>
+                            </span>
+                        </div>
+                        
                         <h3 class="course-name" title="<%= cls.class_name %>">
                              <%= cls.class_name %>
                         </h3>
-                        <p class="course-code"><%= cls.class_code %></p>
+                        
+                        <div class="card-info">
+                            <div class="info-row">
+                                <span class="material-symbols-outlined icon-sm">schedule</span>
+                                <span class="info-text"><%= cls.start_time.slice(0,5) %> - <%= cls.end_time.slice(0,5) %></span>
+                            </div>
+                            <div class="info-row">
+                                <span class="material-symbols-outlined icon-sm">location_on</span>
+                                <span class="info-text"><%= cls.room %></span>
+                            </div>
+                        </div>
                     </div>
-
-                    <div class="card-divider"></div>
-
-                    <div class="card-details">
-                        <div class="detail-item">
-                            <span class="material-icons-outlined">Lịch học </span>
-                             <span><strong><%= cls.start_time.slice(0,5) %></strong> - <strong><%= cls.end_time.slice(0,5) %></strong></span>
-                        </div>
-                        <div class="detail-item">
-                             <span class="material-icons-outlined">Địa điểm</span>
-                            <span><%= cls.room %></span>
-                        </div>
-                        <div class="detail-item">
-                             <span class="material-icons-outlined">số người</span>
-                            <span><%= cls.current_enrollment %> / <%= cls.max_capacity %> SV</span>
-                        </div>
+                    
+                    <div class="card-footer">
+                        <span class="footer-text">Điểm danh ngay</span>
+                        <span class="material-symbols-outlined icon-arrow">arrow_forward</span>
                     </div>
                 </a>
             <% }); %>
         <% } else { %>
-            <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #666;">
-                <p>Không có lịch dạy nào trong ngày này.</p>
+            <div class="empty-state">
+                <span class="material-symbols-outlined empty-icon">calendar_today</span>
+                <h3 class="empty-title">Không có lịch dạy</h3>
+                <p class="empty-desc">Bạn không có lớp nào trong ngày <%= new Date(currentDate).toLocaleDateString('vi-VN') %>.</p>
             </div>
         <% } %>
     </div>

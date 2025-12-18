@@ -1,53 +1,74 @@
+// attendanceDev.js
 (function(){ 
-    // Parse config
+    // 1. Parse Config
     let config = {};
     try {
         const node = document.getElementById('attendance-config');
         if (node) {
-            const txt = node.textContent || node.innerText || '';
-            if (txt) config = JSON.parse(txt);
+            config = JSON.parse(node.textContent || '{}');
         }
     } catch (e) {
         console.warn('Failed to parse config', e);
-        config = { classId: '', scheduleId: '', sessionNumber: '', currentUserId: '', apiBaseUrl: '/classes' };
     }
 
     // Normalize user ID
     if (config.currentUserId) config.currentUserId = Number(config.currentUserId);
-    else config.currentUserId = null;
 
-    let originalStates = {};
+    // 2. Helper: Toast Notification (Giống grades.js / studentmanage.js)
+    const notify = (type, msg) => {
+        if (window.showToast) {
+            window.showToast(type, msg);
+        } else {
+            // Fallback nếu chưa load thư viện toast
+            if (type === 'error') alert('Lỗi: ' + msg);
+            else if (type === 'success') console.log('Success:', msg); // Success ko cần alert gây phiền
+            else alert(msg);
+        }
+    };
 
-    function updateSelectStyle(sel){
-        sel.classList.remove('bg-green-100','text-green-700','bg-red-100','text-red-700','bg-orange-100','text-orange-700', 'bg-blue-100', 'text-blue-700');
-        const v = sel.value;
-        if(v === 'present') sel.classList.add('bg-green-100','text-green-700');
-        else if(v === 'absent') sel.classList.add('bg-red-100','text-red-700');
-        else if(v === 'late') sel.classList.add('bg-orange-100','text-orange-700');
-        else if (v === 'excused') sel.classList.add('bg-blue-100','text-blue-700');
+    // 3. Styling Logic
+    const STYLE_MAP = {
+    'present': { bg: 'bg-green-50', text: 'text-green-700' }, // CSS mới đã override lại các class này để đẹp hơn
+    'absent': { bg: 'bg-red-50', text: 'text-red-700' },
+    'late': { bg: 'bg-orange-50', text: 'text-orange-700' },
+    'excused': { bg: 'bg-blue-50', text: 'text-blue-700' }
+};
+
+    function updateSelectStyle(sel) {
+    // Reset classes cũ
+    const allClasses = [];
+    Object.values(STYLE_MAP).forEach(s => allClasses.push(s.bg, s.text));
+    sel.classList.remove(...allClasses);
+    
+    // Add classes mới
+    const val = sel.value;
+    const style = STYLE_MAP[val] || STYLE_MAP['present'];
+    sel.classList.add(style.bg, style.text);
+
+    // [New] Thêm animation nhỏ "pop"
+    sel.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+        sel.style.transform = 'scale(1)';
+    }, 100);
+}
+
+    // Đánh dấu có thay đổi chưa lưu
+    function markUnsaved() {
+        const indicator = document.getElementById('unsaved-changes-indicator');
+        if (indicator) indicator.classList.remove('hidden');
     }
 
-    function captureInitialState() {
-        const selects = document.querySelectorAll('.status-select');
-        selects.forEach(function(sel) {
-            const key = sel.getAttribute('data-student-id') + '-' + sel.getAttribute('data-enrollment-id');
-            originalStates[key] = {
-                value: sel.value,
-                attendance_id: sel.getAttribute('data-attendance-id') || '',
-                attendance_date: sel.getAttribute('data-attendance-date') || '',
-                session_number: sel.getAttribute('data-session-number') || ''
-            };
-        });
-    }
-
+    // 4. Load Session Data
     function loadSession(sessionNumber) {
-        // Load data logic (giữ nguyên logic hiển thị vì nó đang ổn)
         const url = new URL(`${config.apiBaseUrl}/${config.classId}/students/attendance`, window.location.origin);
         if (sessionNumber) url.searchParams.set('sessionNumber', sessionNumber);
         
+        // UI Loading effect cho bảng
+        const tableContainer = document.querySelector('.table-container');
+        if(tableContainer) tableContainer.style.opacity = '0.5';
+
         fetch(url.toString(), { 
-            method: 'GET', 
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } 
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } 
         })
         .then(r => r.json())
         .then(data => {
@@ -56,126 +77,168 @@
             
             enrollments.forEach(enrollment => {
                 const studentId = enrollment.student_id;
-                const enrollmentId = enrollment.enrollment_id;
-                const allRecs = enrollment.attendance_all || enrollment.attendance_records || [];
+                const recs = enrollment.attendance_all || enrollment.attendance_records || [];
+                
+                // Tìm record khớp sessionNumber
                 let rec = null;
-
-                if (allRecs.length > 0 && sessionNumber) {
-                    const sNum = String(sessionNumber);
-                    rec = allRecs.find(a => {
-                        if (!a) return false;
-                        const aSess = a.session_number !== undefined ? String(a.session_number) : null;
-                        return aSess === sNum;
-                    });
+                if (sessionNumber && recs.length) {
+                    rec = recs.find(a => String(a.session_number) === String(sessionNumber));
                 }
 
-                const sel = document.querySelector(`.status-select[data-student-id="${studentId}"][data-enrollment-id="${enrollmentId}"]`);
+                // Tìm DOM elements tương ứng
+                const sel = document.querySelector(`.status-select[data-student-id="${studentId}"]`);
                 if (sel) {
+                    const row = sel.closest('tr');
+                    const noteInput = row ? row.querySelector('.note-input') : null;
+
+                    // Update UI
                     if (rec) {
                         sel.value = rec.status || 'present';
                         sel.setAttribute('data-attendance-id', rec.attendance_id || '');
-                        sel.setAttribute('data-attendance-date', rec.attendance_date || '');
-                        sel.setAttribute('data-session-number', rec.session_number);
+                        if(noteInput) noteInput.value = rec.notes || '';
                     } else {
+                        // Reset về mặc định nếu là buổi mới hoặc chưa có dữ liệu
                         sel.value = 'present';
                         sel.setAttribute('data-attendance-id', '');
-                        sel.setAttribute('data-attendance-date', '');
-                        sel.setAttribute('data-session-number', '');
+                        if(noteInput) noteInput.value = '';
                     }
                     updateSelectStyle(sel);
                 }
             });
-            captureInitialState();
         })
-        .catch(err => console.error('Error loading session:', err));
+        .catch(err => {
+            console.error('Error loading session:', err);
+            notify('error', 'Không thể tải dữ liệu buổi học này.');
+        })
+        .finally(() => {
+            if(tableContainer) tableContainer.style.opacity = '1';
+        });
     }
 
+    // 5. Main Event Listeners
     document.addEventListener('DOMContentLoaded', function(){
+        // Init styles cho tất cả select box
         const selects = document.querySelectorAll('.status-select');
-        selects.forEach(function(s){
+        selects.forEach(s => {
             updateSelectStyle(s);
-            s.addEventListener('change', function(){ updateSelectStyle(s); });
+            s.addEventListener('change', () => {
+                updateSelectStyle(s);
+                markUnsaved();
+            });
         });
-        captureInitialState();
 
+        // Track changes on notes
+        const noteInputs = document.querySelectorAll('.note-input');
+        noteInputs.forEach(inp => {
+            inp.addEventListener('input', markUnsaved);
+        });
+
+        // Handle Session Dropdown Change
         const sessionSelect = document.getElementById('sessionSelect');
         if (sessionSelect) {
             sessionSelect.addEventListener('change', function(){
-                const val = sessionSelect.value ? String(sessionSelect.value).trim() : '';
+                const val = sessionSelect.value.trim();
                 config.sessionNumber = val;
                 loadSession(val || null);
             });
         }
 
+        // Handle Save Button
         const saveBtn = document.getElementById('saveAttendanceBtn');
         if (saveBtn) {
             saveBtn.addEventListener('click', function(e) {
                 e.preventDefault();
 
                 if (!config.currentUserId) {
-                    alert('Please login to save attendance.');
+                    notify('error', 'Phiên đăng nhập không hợp lệ. Vui lòng tải lại trang.');
                     return;
                 }
 
-                const originalText = saveBtn.innerHTML;
+                // UI Loading state
+                const originalContent = saveBtn.innerHTML;
                 saveBtn.disabled = true;
-                saveBtn.innerHTML = '<span>Saving...</span>';
+                saveBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span> Đang lưu...';
 
-                // [QUAN TRỌNG] Tạo payload khớp với LecturerController
-                const attendanceUpdates = []; // Đổi tên biến cho khớp
+                // Collect Data
+                const attendanceUpdates = [];
                 const domSelects = document.querySelectorAll('.status-select');
                 
                 domSelects.forEach(function(sel) {
+                    const row = sel.closest('tr');
+                    const noteInput = row ? row.querySelector('.note-input') : null;
+                    
                     attendanceUpdates.push({
                         student_id: parseInt(sel.getAttribute('data-student-id')),
                         status: sel.value,
-                        notes: '' // Thêm notes nếu cần
+                        notes: noteInput ? noteInput.value.trim() : ''
                     });
                 });
 
                 if (attendanceUpdates.length === 0) {
-                    alert('No students found.');
+                    notify('warning', 'Không tìm thấy dữ liệu sinh viên để lưu.');
                     saveBtn.disabled = false;
-                    saveBtn.innerHTML = originalText;
+                    saveBtn.innerHTML = originalContent;
                     return;
                 }
 
-                // Payload chuẩn cho LecturerController
+                // Prepare Payload
                 const payload = {
                     classId: parseInt(config.classId),
                     scheduleId: config.scheduleId ? Number(config.scheduleId) : null,
-                    sessionNumber: config.sessionNumber || null,
-                    attendanceUpdates: attendanceUpdates // Gửi danh sách cập nhật
+                    sessionNumber: config.sessionNumber || null, 
+                    attendanceUpdates: attendanceUpdates
                 };
 
-                // [SỬA URL] Gọi vào Route của Lecturer (Luồng 2)
-                // Giả sử lecturerRoute được mount tại /lecturer
-                const API_URL = '/lecturer/attendance/bulk-update'; 
-
-                console.log("Sending to:", API_URL, payload);
-
-                fetch(API_URL, {
+                // API Call
+                fetch('/lecturer/attendance/bulk-update', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
                     body: JSON.stringify(payload)
                 })
                 .then(r => {
-                    if (!r.ok) throw new Error(`Server returned ${r.status}`);
+                    if (!r.ok) throw new Error(`Lỗi server (${r.status})`);
                     return r.json();
                 })
                 .then(data => {
-                    if (data && data.success) {
-                        saveBtn.innerHTML = '<span>Saved! Reloading...</span>';
-                        setTimeout(() => window.location.reload(), 800);
+                    if (data.success) {
+                        // Success UI
+                        saveBtn.classList.remove('bg-primary', 'hover:bg-blue-700');
+                        saveBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                        saveBtn.innerHTML = '<span class="material-symbols-outlined">check</span> Đã lưu!';
+                        
+                        // Hide unsaved indicator
+                        const indicator = document.getElementById('unsaved-changes-indicator');
+                        if (indicator) indicator.classList.add('hidden');
+
+                        // Show Toast Success
+                        notify('success', 'Lưu điểm danh thành công!');
+
+                        // Reload logic
+                        setTimeout(() => {
+                            if (!config.sessionNumber && data.session_number) {
+                                // Nếu vừa tạo buổi mới (sessionNumber cũ là null), reload kèm session mới
+                                const url = new URL(window.location.href);
+                                url.searchParams.set('sessionNumber', data.session_number);
+                                window.location.href = url.toString();
+                            } else {
+                                window.location.reload();
+                            }
+                        }, 1000);
                     } else {
-                        throw new Error(data.message || 'Unknown error occurred');
+                        throw new Error(data.message || 'Lỗi không xác định từ server');
                     }
                 })
                 .catch(err => {
                     console.error('Save error:', err);
-                    alert('Error: ' + (err.message || err));
+                    notify('error', err.message || 'Không thể lưu điểm danh. Vui lòng thử lại.');
+                    
+                    // Reset button
                     saveBtn.disabled = false;
-                    saveBtn.innerHTML = originalText;
+                    saveBtn.innerHTML = originalContent;
                 });
             });
         }

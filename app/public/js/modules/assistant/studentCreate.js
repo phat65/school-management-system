@@ -5,147 +5,147 @@ document.addEventListener('DOMContentLoaded', () => {
   const API_BASE = '/assistant/api/students';
   const submitBtn = form.querySelector('button[type="submit"]');
 
-  const val = (name) => (form.elements[name]?.value ?? '').trim();
-  const toNumOrUndef = (s) => {
-    if (s === '' || s == null) return undefined;
-    const n = Number(s);
-    return Number.isNaN(n) ? undefined : n;
+  // --- Helpers ---
+  const notify = (type, msg) => {
+    if (window.showToast) window.showToast(type, msg);
+    else alert(type === 'error' ? `Lỗi: ${msg}` : msg);
   };
-  const normalizeVNPhone = (raw) => {
+
+  const normalizePhone = (raw) => {
     if (!raw) return raw;
     let s = raw.trim().replace(/\s+/g, '');
     if (s.startsWith('84')) s = '+' + s;
-    if (s.startsWith('+84')) return s;
     if (s.startsWith('0')) return s;
     return s;
   };
 
-  function extraValidate() {
+  // --- Load Majors ---
+  async function loadMajors() {
+    const majorSelect = form.elements['major_name'];
+    const majorIdHidden = form.elements['major_id'];
+    const degreeInput = form.elements['degree_type'];
+    const deptInput = document.getElementById('current-department-id');
+    const departmentId = deptInput ? deptInput.value : null;
+
+    if (!departmentId || !majorSelect) return;
+
+    try {
+      const res = await fetch(`/assistant/api/department/${departmentId}/majors`, { credentials: 'include' });
+      const json = await res.json();
+      
+      if (!json.success && !Array.isArray(json.data)) {
+        console.warn("Không tải được danh sách ngành");
+        return;
+      }
+
+      const list = json.data || [];
+      majorSelect.innerHTML = '<option value="">-- Chọn chuyên ngành --</option>';
+
+      list.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.major_id;
+        opt.textContent = `${m.major_code} — ${m.major_name}`;
+        opt.dataset.degree = m.degree_type || '';
+        majorSelect.appendChild(opt);
+      });
+
+      majorSelect.addEventListener('change', () => {
+        const selected = majorSelect.selectedOptions[0];
+        if (majorIdHidden) majorIdHidden.value = selected ? selected.value : '';
+        if (degreeInput) degreeInput.value = selected ? selected.dataset.degree : '';
+      });
+
+    } catch (err) {
+      console.error("Lỗi load major:", err);
+    }
+  }
+  loadMajors();
+
+  // --- Validation ---
+  function validate() {
     if (!form.checkValidity()) {
       form.reportValidity();
       return false;
     }
 
-    const email = val('email');
-    const eduRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.edu\.vn$/;
-    if (!eduRegex.test(email)) {
-      alert('Email phải kết thúc bằng .edu.vn');
-      form.elements['email'].focus();
+    const email = form.elements['email'].value.trim();
+    if (!email.endsWith('.edu.vn')) {
+      notify('error', 'Email phải kết thúc bằng .edu.vn');
       return false;
     }
 
-    const adYear = toNumOrUndef(val('admission_year'));
-    const gradYear = toNumOrUndef(val('expected_graduation_year'));
+    const adYear = Number(form.elements['admission_year']?.value);
+    const gradYear = Number(form.elements['expected_graduation_year']?.value);
+
     if (adYear && gradYear && gradYear < adYear) {
-      alert('Expected graduation year phải ≥ Admission year');
-      form.elements['expected_graduation_year'].focus();
+      notify('error', 'Năm tốt nghiệp dự kiến phải lớn hơn hoặc bằng năm nhập học');
       return false;
     }
 
-    if (!val('major_name')) {
-      alert('Vui lòng chọn chuyên ngành');
-      form.elements['major_name'].focus();
+    if (!form.elements['major_id']?.value && !form.elements['major_name']?.value) {
+      notify('error', 'Vui lòng chọn chuyên ngành');
       return false;
     }
+
     return true;
   }
 
-  async function loadMajors() {
-    const sel = form.elements['major_name'];
-    const majorIdHidden = form.elements['major_id'];
-    const degreeType = form.elements['degree_type'];
-
-    const deptInput = document.getElementById('current-department-id');
-    const department = deptInput ? deptInput.value : null;
-
-    if (!department) {
-      console.error("Không tìm thấy Department ID");
-      return; 
-    }
-    if (!sel) return;
-
-    if (!sel || !majorIdHidden) return;
-
-    try {
-      const res = await fetch(`/assistant/api/department/${department}/majors`, { credentials: 'include' });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Không tải được danh sách ngành');
-
-      const majors = Array.isArray(json.data) ? json.data : [];
-      sel.innerHTML = '<option value="">-- Select major --</option>';
-
-      majors.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = String(m.major_id);
-        opt.textContent = `${m.major_code} — ${m.major_name}`;
-        opt.dataset.degree = m.degree_type || '';
-        sel.appendChild(opt);
-      });
-
-      const sync = () => {
-        const o = sel.selectedOptions[0];
-        majorIdHidden.value = o ? o.value : '';
-        if (degreeType) degreeType.value = o?.dataset?.degree || '';
-      };
-
-      sel.addEventListener('change', sync);
-      sync(); // init
-    } catch (err) {
-      console.error(err);
-    }
-  }
-  loadMajors().catch(console.error);
-
-  // Submit
+  // --- Submit Handler ---
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!extraValidate()) return;
+    if (!validate()) return;
 
-    if (submitBtn) submitBtn.disabled = true;
+    // UI Loading
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang tạo...';
 
-    const userData = {
-      username: val('username') || undefined,
-      password: val('password') || undefined,
-      first_name: val('first_name') || undefined,
-      last_name: val('last_name') || undefined,
-      email: val('email') || undefined,
-      phone: form.elements['phone'] ? normalizeVNPhone(val('phone')) : undefined,
-      date_of_birth: form.elements['date_of_birth'] ? (val('date_of_birth') || undefined) : undefined,
-      gender: form.elements['gender'] ? (val('gender')?.toLowerCase() || undefined) : undefined,
-    };
-
-    const studentData = {
-      student_code: val('student_code') || undefined,
-      major_id: toNumOrUndef(val('major_id')),
-      admission_year: toNumOrUndef(val('admission_year')),
-      expected_graduation_year: toNumOrUndef(val('expected_graduation_year')),
-      Duration_year: toNumOrUndef(val('Duration_year')) ?? 4,
+    // Build Payload
+    const fd = new FormData(form);
+    const payload = {
+      userData: {
+        username: fd.get('username')?.trim(),
+        password: fd.get('password')?.trim(),
+        first_name: fd.get('first_name')?.trim(),
+        last_name: fd.get('last_name')?.trim(),
+        email: fd.get('email')?.trim(),
+        phone: normalizePhone(fd.get('phone')),
+        date_of_birth: fd.get('date_of_birth'),
+        gender: fd.get('gender')
+      },
+      studentData: {
+        student_code: fd.get('student_code')?.trim(),
+        major_id: Number(fd.get('major_id') || fd.get('major_name')),
+        admission_year: Number(fd.get('admission_year')) || null,
+        expected_graduation_year: Number(fd.get('expected_graduation_year')) || null,
+        Duration_year: Number(fd.get('Duration_year')) || 4
+      }
     };
 
     try {
       const res = await fetch(API_BASE, {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userData, studentData })
+        credentials: 'include',
+        body: JSON.stringify(payload)
       });
 
-      const bodyText = await res.text();
-      let body;
-      try { body = JSON.parse(bodyText); } catch { body = { message: bodyText }; }
+      const result = await res.json();
 
-      if (!res.ok) {
-        alert(body.message || 'Tạo sinh viên thất bại');
-        return;
+      if (result.success) {
+        notify('success', 'Tạo sinh viên thành công!');
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        console.error("Server Error:", result);
+        notify('error', result.message || 'Tạo thất bại do lỗi dữ liệu');
       }
 
-      alert('Tạo sinh viên thành công!');
-      window.location.href = '/assistant/students/create';
     } catch (err) {
       console.error(err);
-      alert('Có lỗi khi tạo sinh viên');
+      notify('error', 'Lỗi kết nối đến máy chủ');
     } finally {
-      if (submitBtn) submitBtn.disabled = false;
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalText;
     }
   });
 });
