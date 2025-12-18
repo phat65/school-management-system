@@ -27,11 +27,12 @@ class LecturerManagementRepository {
         search = null,
         department_id = null,
         is_active = null,
-        academic_rank = null
+        academic_rank = null,
+        include_deleted = true
       } = options;
 
       const offset = (page - 1) * limit;
-      const whereConditions = { is_deleted: false };
+      const whereConditions = include_deleted ? {} : { is_deleted: false };
 
       if (search) {
         whereConditions[Op.or] = [
@@ -108,12 +109,15 @@ class LecturerManagementRepository {
           'address',
           'avatar_url',
           'is_active',
+          'is_deleted',
+          'deleted_at',
           'created_at',
           'updated_at'
         ],
         limit,
         offset,
         order: [
+          ['is_deleted', 'ASC'],
           [{ model: Lecturers, as: 'Lecturer' }, 'academic_rank', 'DESC'],
           ['last_name', 'ASC']
         ],
@@ -137,7 +141,6 @@ class LecturerManagementRepository {
       const user = await Users.findOne({
         where: {
           user_id: userId,
-          is_deleted: false
         },
         include: [
           {
@@ -498,6 +501,42 @@ class LecturerManagementRepository {
     } catch (error) {
       await transaction.rollback();
       throw new Error(`Repository Error - deleteLecturer: ${error.message}`);
+    }
+  }
+
+  async restoreLecturer(userId) {
+    const transaction = await sequelize.transaction();
+    try {
+      const user = await Users.findOne({
+        where: { 
+          user_id: userId,
+          is_deleted: true
+        },
+        include: [{
+          model: Lecturers,
+          as: 'Lecturer',
+          required: true
+        }],
+        transaction
+      });
+      if (!user) {
+        throw new Error('Lecturer not found or not deleted');
+      }
+      // Restore user
+      await user.update({
+        is_deleted: false,
+        deleted_at: null,
+        is_active: true
+      }, { transaction });
+      // Restore lecturer record
+      await user.Lecturer.update({
+        is_active: true
+      }, { transaction });
+      await transaction.commit();
+      return await this.getLecturerById(userId);
+    } catch (error) {
+      await transaction.rollback();
+      throw new Error(`Repository Error - restoreLecturer: ${error.message}`);
     }
   }
 

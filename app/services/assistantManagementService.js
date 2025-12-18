@@ -96,6 +96,20 @@ class AssistantManagementService {
         }
     }
 
+    async restoreAssistant(userId) {
+        try {
+            const restored = await this.repository.restoreAssistant(userId);
+            
+            return {
+                success: true,
+                message: 'Assistant restored successfully',
+                data: this.formatAssistantData(restored)
+            };
+        } catch (error) {
+            throw new Error(`Service Error - restoreAssistant: ${error.message}`);
+        }
+    }
+
     // Validation helpers
     validateUserData(userData) {
         if (!userData.username) throw new Error('username is required');
@@ -154,10 +168,11 @@ class AssistantManagementService {
                 department_name: rawAssistant?.department?.department_name ?? null,
                 is_active: typeof rawAssistant?.is_active === 'boolean' ? rawAssistant.is_active : (userData.is_active ?? false)
             },
-            role: userData.user_role?.role?.role_name || 'assistant',
             is_active: userData.is_active,
-            created_at: userData.created_at,
-            updated_at: userData.updated_at
+is_deleted: !!userData.is_deleted,
+deleted_at: userData.deleted_at ? userData.deleted_at : null,
+created_at: userData.created_at,
+updated_at: userData.updated_at
         };
     }
     // GET ALL CLASSES FOR GRADE PAGE

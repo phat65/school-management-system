@@ -22,6 +22,7 @@ router.get('/api/assistants/:userId', AdminController.getAssistantById);
 router.post('/api/assistants', AdminController.createAssistant);
 router.put('/api/assistants/:userId', AdminController.updateAssistant);
 router.delete('/api/assistants/:userId', AdminController.deleteAssistant);
+router.post('/api/assistants/:userId/restore', AdminController.restoreAssistant);
 
 // Lecturer
 router.get('/api/lecturers', AdminController.getLecturers);
@@ -29,5 +30,6 @@ router.get('/api/lecturers/:userId', AdminController.getLecturerById);
 router.post('/api/lecturers', AdminController.createLecturer);
 router.put('/api/lecturers/:userId', AdminController.updateLecturer);
 router.delete('/api/lecturers/:userId', AdminController.deleteLecturer);
+router.post('/api/lecturers/:userId/restore', AdminController.restoreLecturer);
 
 module.exports = router;

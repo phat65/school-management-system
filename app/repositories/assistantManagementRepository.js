@@ -10,12 +10,13 @@ class AssistantManagementRepository {
                 limit = 10, 
                 search = null, 
                 department_id = null,
-                is_active = null 
+                is_active = null,
+                include_deleted = true
             } = options;
             
             const offset = (page - 1) * limit;
 
-            const whereConditions = { is_deleted: false };
+            const whereConditions = include_deleted ? {} : { is_deleted: false };
 
             if (search) {
                 whereConditions[Op.or] = [
@@ -96,12 +97,17 @@ class AssistantManagementRepository {
                     'address',
                     'avatar_url',
                     'is_active',
+                    'is_deleted',
+                    'deleted_at',
                     'created_at',
                     'updated_at'
                 ],
                 limit,
                 offset,
-                order: [['created_at', 'DESC']],
+                order: [
+                    ['is_deleted', 'ASC'],
+                    ['created_at', 'DESC']
+                ],
                 distinct: true
             });
 
@@ -121,7 +127,6 @@ class AssistantManagementRepository {
             const user = await Users.findOne({
                 where: { 
                     user_id: userId,
-                    is_deleted: false 
                 },
                 include: [
                     {
@@ -448,6 +453,47 @@ class AssistantManagementRepository {
             throw new Error(`Repository Error - deleteAssistant: ${error.message}`);
         }
     }
+
+    async restoreAssistant(userId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const user = await Users.findOne({
+                where: { 
+                    user_id: userId,
+                    is_deleted: true
+                },
+                include: [{
+                    model: Assistants,
+                    as: 'Assistant',
+                    required: true
+                }],
+                transaction
+            });
+
+            if (!user) {
+                throw new Error('Assistant not found or not deleted');
+            }
+
+            // Restore user
+            await user.update({
+                is_deleted: false,
+                deleted_at: null,
+                is_active: true
+            }, { transaction });
+
+            // Restore assistant record
+            await user.Assistant.update({
+                is_active: true
+            }, { transaction });
+
+            await transaction.commit();
+            return await this.getAssistantById(userId);
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - restoreAssistant: ${error.message}`);
+        }
+    }
+    
     async findStudentsByClassWithGrades(classId) {
         return await Enrollment.findAll({
         where: { class_id: classId },

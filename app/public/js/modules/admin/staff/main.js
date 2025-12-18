@@ -40,7 +40,7 @@ async function loadData(type) {
         if (totalEl) totalEl.innerText = total;
 
         const tbody = document.getElementById(tableBodyId);
-       if (type === 'lecturer') {
+        if (type === 'lecturer') {
             tbody.innerHTML = StaffUI.renderLecturersTable(data, currentPage, state[type].limit);
         } else {
             tbody.innerHTML = StaffUI.renderAssistantsTable(data, currentPage, state[type].limit);
@@ -57,7 +57,7 @@ async function loadData(type) {
 }
 
 async function loadDepartments() {
-    const depts = await StaffService.getDepartments(true); // Load active departments
+    const depts = await StaffService.getDepartments(true);
     const optionsHtml = StaffUI.renderDepartmentOptions(depts);
 
     ['lec_department_id', 'asst_department_id'].forEach(id => {
@@ -68,14 +68,11 @@ async function loadDepartments() {
 
 // --- MODAL & FORM HANDLING ---
 function openModal(type, mode, id = null) {
-    // Hide dropdown
     const dropdown = document.getElementById('addDropdown');
     if (dropdown) dropdown.style.display = 'none';
 
-    // Ensure corresponding tab is highlighted
     setActiveTab(type);
 
-    // Prepare UI
     const modal = document.getElementById(`${type}Modal`);
     const form = document.getElementById(`${type}Form`);
     if (!modal || !form) return;
@@ -92,13 +89,10 @@ function openModal(type, mode, id = null) {
 
     if (mode === 'edit') {
         titleEl.textContent = `Cập nhật ${type === 'lecturer' ? 'Giảng viên' : 'Trợ lý'}`;
-        if (usernameInput) {
-            usernameInput.readOnly = false;
-        }
+        if (usernameInput) usernameInput.readOnly = false;
         if (passwordReq) passwordReq.style.display = 'none';
         passwordInput.removeAttribute('required');
 
-        // Fetch Detail and Fill Form
         (async () => {
             try {
                 const res = type === 'lecturer'
@@ -116,7 +110,6 @@ function openModal(type, mode, id = null) {
         })();
 
     } else {
-        // Add Mode
         titleEl.textContent = `Thêm mới ${type === 'lecturer' ? 'Giảng viên' : 'Trợ lý'}`;
         if (usernameInput) {
             usernameInput.readOnly = false;
@@ -154,7 +147,6 @@ async function handleFormSubmit(e, type) {
         is_active: formData.get('is_active') === 'true'
     };
 
-    // Handle password
     const pwd = formData.get('password');
     if (pwd && pwd.trim()) userData.password = pwd.trim();
     else if (mode === 'add') {
@@ -188,7 +180,6 @@ async function handleFormSubmit(e, type) {
         };
     }
 
-    // Call API
     try {
         let res;
         if (mode === 'add') {
@@ -214,7 +205,6 @@ async function handleFormSubmit(e, type) {
     }
 }
 
-// --- UTILS: tab highlighting helper ---
 function setActiveTab(type) {
     state.activeTab = type;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -228,17 +218,19 @@ function setActiveTab(type) {
     if (asstPane) asstPane.style.display = type === 'assistant' ? 'block' : 'none';
 }
 
-// --- PUBLIC API (Exposed to Window for EJS onclick) ---
+// --- PUBLIC API ---
 const PublicAPI = {
     toggleDropdown: (e) => {
         if (e) e.stopPropagation();
         const dd = document.getElementById('addDropdown');
         if (dd) dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
     },
+    
     switchTab: (type) => {
         setActiveTab(type);
         loadData(type);
     },
+    
     performSearch: () => {
         state.lecturer.page = 1;
         state.assistant.page = 1;
@@ -246,7 +238,9 @@ const PublicAPI = {
         loadData('assistant');
     },
     openModal,
+
     closeModal,
+    
     deleteItem: (type, id) => {
         const title = type === 'lecturer' ? 'Xóa Giảng viên' : 'Xóa Trợ lý';
         const message = `Bạn có chắc chắn muốn xóa ${type === 'lecturer' ? 'giảng viên' : 'trợ lý'} này không?`;
@@ -274,6 +268,34 @@ const PublicAPI = {
             title
         );
     },
+    
+    restoreItem: (type, id) => {
+        const title = type === 'lecturer' ? 'Khôi phục Giảng viên' : 'Khôi phục Trợ lý';
+        const message = `Bạn có muốn khôi phục ${type === 'lecturer' ? 'giảng viên' : 'trợ lý'} này không?`;
+
+        ConfirmModal.show(
+            message,
+            async () => {
+                try {
+                    const res = type === 'lecturer'
+                        ? await StaffService.restoreLecturer(id)
+                        : await StaffService.restoreAssistant(id);
+
+                    if (res.success) {
+                        window.showToast('success', 'Đã khôi phục thành công!');
+                        loadData(type);
+                    } else {
+                        window.showToast('error', res.message || 'Khôi phục thất bại!');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    window.showToast('error', 'Lỗi hệ thống: ' + (e.message || e));
+                }
+            },
+            'Khôi phục',
+            title
+        );
+    },
     goTo: (type, page) => {
         if (page < 1) return;
         state[type].page = page;
@@ -293,13 +315,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function setupEventListeners() {
-    // Form Submits
     const lecForm = document.getElementById('lecturerForm');
     const asstForm = document.getElementById('assistantForm');
     if (lecForm) lecForm.addEventListener('submit', (e) => handleFormSubmit(e, 'lecturer'));
     if (asstForm) asstForm.addEventListener('submit', (e) => handleFormSubmit(e, 'assistant'));
 
-    // Global Search Enter Key
     const searchInput = document.getElementById('globalSearch');
     if (searchInput) {
         searchInput.addEventListener('keypress', (e) => {
@@ -313,7 +333,7 @@ function setupEventListeners() {
             PublicAPI.performSearch();
         });
     }
-    // Window Clicks (Close Modals/Dropdowns)
+    
     window.addEventListener('click', (e) => {
         if (e.target.classList.contains('modal-overlay')) {
             e.target.style.display = 'none';

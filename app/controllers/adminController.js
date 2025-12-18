@@ -69,7 +69,8 @@ class AdminController {
                 limit: parseInt(limit) || 10,
                 search: search || null,
                 department_id: department_id ? parseInt(department_id) : null,
-                is_active: is_active !== undefined ? is_active === 'true' : null
+                is_active: is_active !== undefined ? is_active === 'true' : null,
+                include_deleted: true
             };
             
             const result = await this.assistantService.getAllAssistants(options);
@@ -258,7 +259,8 @@ class AdminController {
                 search: search || null,
                 department_id: department_id ? parseInt(department_id) : null,
                 is_active: is_active !== undefined ? is_active === 'true' : null,
-                academic_rank: academic_rank || null
+                academic_rank: academic_rank || null,
+                include_deleted: true
             };
             
             const result = await this.lecturerService.getAllLecturers(options);

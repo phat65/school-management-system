@@ -37,6 +37,13 @@ export const StaffService = {
         return res.json();
     },
 
+    restoreLecturer: async (id) => {
+        const res = await fetch(`${API_BASE}/lecturers/${id}/restore`, { 
+            method: 'POST' 
+        });
+        return res.json();
+    },
+
     // === ASSISTANTS ===
     getAssistants: async (params) => {
         const query = new URLSearchParams(params).toString();
@@ -69,6 +76,13 @@ export const StaffService = {
 
     deleteAssistant: async (id) => {
         const res = await fetch(`${API_BASE}/assistants/${id}`, { method: 'DELETE' });
+        return res.json();
+    },
+
+    restoreAssistant: async (id) => {
+        const res = await fetch(`${API_BASE}/assistants/${id}/restore`, { 
+            method: 'POST' 
+        });
         return res.json();
     },
 
