@@ -1,39 +1,36 @@
 <footer class="main-footer">
     <div class="footer-content">
         
-        <!-- About Section -->
         <div class="footer-column footer-about">
             <img src="/images/Logo1.png" alt="USTH Logo" class="footer-logo">
             <p>
                 <span data-i18n-key="name_uni1">
-                    Đại học Khoa học và Công nghệ Hà Nội
+                    <%= __('footer_uni_name_1') %>
                 </span>
                 <br>
                 <span data-i18n-key="name_uni2">
-                    Trường Đại học Việt Pháp
+                    <%= __('footer_uni_name_2') %>
                 </span>
             </p>
         </div>
 
-        <!-- Links Section -->
         <div class="footer-column footer-links">
-            <h4 data-i18n-key="Sinh_viên">Sinh viên</h4>
+            <h4 data-i18n-key="Sinh_viên"><%= __('footer_col_student') %></h4>
             <ul>
-                <li><a href="#" data-i18n-key="congthongtin">Cổng thông tin sinh viên</a></li>
-                <li><a href="#" data-i18n-key="Thư_viện">Thư viện</a></li>
-                <li><a href="#" data-i18n-key="Ký_túc_xá">Ký túc xá</a></li>
-                <li><a href="#" data-i18n-key="Hoạt_đong_sinh_viên">Hoạt động sinh viên</a></li>
+                <li><a href="#" data-i18n-key="congthongtin"><%= __('footer_link_portal') %></a></li>
+                <li><a href="#" data-i18n-key="Thư_viện"><%= __('footer_link_library') %></a></li>
+                <li><a href="#" data-i18n-key="Ký_túc_xá"><%= __('footer_link_dormitory') %></a></li>
+                <li><a href="#" data-i18n-key="Hoạt_đong_sinh_viên"><%= __('footer_link_activities') %></a></li>
             </ul>
         </div>
 
-        <!-- Contact Section -->
         <div class="footer-column footer-contact">
-            <h4 data-i18n-key="Liên_hệ">Liên hệ</h4>
+            <h4 data-i18n-key="Liên_hệ"><%= __('footer_col_contact') %></h4>
             <ul>
                 <li>
                     <i class="fa-solid fa-location-dot"></i>
                     <span data-i18n-key="Địa_chỉ">
-                        Tòa nhà A21, 18 Hoàng Quốc Việt, Cầu Giấy, Hà Nội
+                        <%= __('footer_address') %>
                     </span>
                 </li>
                 <li>
@@ -47,9 +44,8 @@
             </ul>
         </div>
 
-        <!-- Social Media Section -->
         <div class="footer-column footer-social">
-            <h4 data-i18n-key="Theo_dõi_chúng_tôi">Theo dõi chúng tôi</h4>
+            <h4 data-i18n-key="Theo_dõi_chúng_tôi"><%= __('footer_col_follow_us') %></h4>
             <div class="social-links">
                 <a href="https://www.facebook.com/USTH.official" target="_blank" aria-label="Facebook">
                     <i class="fa-brands fa-facebook"></i>

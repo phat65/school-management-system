@@ -9,13 +9,13 @@ module.exports = {
         { 
             href: '/admin/department', 
             icon: 'fa-solid fa-building-columns', 
-            i18nKey: 'quản_lý_khoa', 
+            i18nKey: 'sidebar_department', 
             text: 'Khoa' 
         },
         { 
             href: '/admin/staff', 
             icon: 'fa-solid fa-user-tie', 
-            i18nKey: 'quản_lý_nhân_sự', 
+            i18nKey: 'sidebar_staff', 
             text: 'Nhân sự' 
         },
         { 
@@ -43,31 +43,31 @@ module.exports = {
         { 
             href: '/assistant/timetable', 
             icon: 'fa-solid fa-calendar-days', 
-            i18nKey: 'schedule_manage', 
+            i18nKey: 'sidebar_schedule_study', 
             text: 'Lịch học' 
         },
         { 
             href: '/assistant/course',
             icon: 'fa-solid fa-graduation-cap',
-            i18nKey: 'class_list', 
+            i18nKey: 'sidebar_courses', 
             text: 'Khóa học'
         },
         { 
             href: '/assistant/lecturer', 
             icon: 'fa-solid fa-chalkboard-user', 
-            i18nKey: 'lecturer_manage', 
+            i18nKey: 'sidebar_lecturers', 
             text: 'Giảng viên' 
         },
         { 
             href: '/assistant/student', 
             icon: 'fa-solid fa-graduation-cap', 
-            i18nKey: 'student_manage', 
+            i18nKey: 'sidebar_students', 
             text: 'Sinh Viên' 
         },
         { 
             href: '/assistant/grade', 
             icon: 'fa-solid fa-clipboard-check', 
-            i18nKey: 'grade_manage', 
+            i18nKey: 'sidebar_grades', 
             text: 'Điểm' 
         },
         { 
@@ -95,19 +95,19 @@ module.exports = {
         { 
             href: '/lecturer/course', 
             icon: 'fa-solid fa-users-rectangle', 
-            i18nKey: 'class_list', 
+            i18nKey: 'sidebar_grades', 
             text: 'Điểm' 
         },
         { 
             href: '/lecturer/attendance', 
             icon: 'fa-solid fa-calendar-check', 
-            i18nKey: 'attendance', 
+            i18nKey: 'sidebar_attendance', 
             text: 'Điểm danh' 
         },
         { 
             href: '/lecturer/timetable', 
             icon: 'fa-solid fa-calendar-days', 
-            i18nKey: 'schedule_manage', 
+            i18nKey: 'sidebar_schedule_teaching', 
             text: 'Lịch giảng dạy' 
         },
         { 
@@ -135,7 +135,7 @@ module.exports = {
         { 
             href: '/student/timetable', 
             icon: 'fa-solid fa-calendar-days', 
-            i18nKey: 'sidebar_schedule', 
+            i18nKey: 'sidebar_timetable', 
             text: 'Thời khóa biểu' 
         },
         { 

@@ -1,62 +1,58 @@
 <div class="main-content">
-    <!-- Breadcrumb -->
     <div class="breadcrumb-wrapper">
         <div class="breadcrumb-nav">
             <span class="breadcrumb-item">
-                <i class="fa-solid fa-book"></i> Khóa học
+                <i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %>
             </span>
             <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item active">Học kỳ</span>
+            <span class="breadcrumb-item active"><%= __('breadcrumb_semester') %></span>
         </div>
     </div>
 
-    <!-- Filter -->
     <div class="filter-card">
         <div class="filter-row">
             <div class="filter-item flex-grow-1">
-                <label for="semesterSearch">Tìm kiếm</label>
+                <label for="semesterSearch"><%= __('lecturer_semester_filter_search_label') %></label>
                 <input type="text" id="semesterSearch" class="form-control" 
-                       placeholder="Mã học kỳ, tên, năm học...">
+                       placeholder="<%= __('lecturer_semester_filter_search_placeholder') %>">
             </div>
             <div class="filter-item">
-                <label for="semesterStatusFilter">Trạng thái</label>
+                <label for="semesterStatusFilter"><%= __('lecturer_semester_filter_status_label') %></label>
                 <select id="semesterStatusFilter" class="form-control">
-                    <option value="">Tất cả</option>
-                    <option value="true">Hoạt động</option>
-                    <option value="false">Ngừng</option>
+                    <option value=""><%= __('lecturer_semester_filter_all') %></option>
+                    <option value="true"><%= __('lecturer_semester_status_active') %></option>
+                    <option value="false"><%= __('lecturer_semester_status_inactive') %></option>
                 </select>
             </div>
             <div class="filter-item">
                 <label>&nbsp;</label>
                 <button type="button" class="btn-search" id="searchSemesterBtn">
-                    <i class="fa-solid fa-search"></i> Tìm
+                    <i class="fa-solid fa-search"></i> <%= __('lecturer_semester_btn_search') %>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Stats -->
     <div style="margin-bottom: 15px; color: #666; font-size: 14px;">
-        Tổng: <strong id="totalSemesters" style="color: #1565c0;">0</strong> học kỳ
+        <%= __('lecturer_semester_stats_total') %>: <strong id="totalSemesters" style="color: #1565c0;">0</strong> <%= __('lecturer_semester_stats_unit') %>
     </div>
 
-    <!-- Table -->
     <div class="main-card">
         <div class="table-responsive">
             <table class="custom-table">
                 <thead>
                     <tr>
-                        <th style="width: 50px;">STT</th>
-                        <th style="width: 200px;">Mã học kỳ</th>
-                        <th>Tên học kỳ</th>
-                        <th style="width: 150px;">Năm học</th>
-                        <th style="width: 130px;">Ngày đăng ký</th>
-                        <th style="width: 120px;">Trạng thái</th>
-                        <th style="width: 100px;" class="text-center">Hành động</th>
+                        <th style="width: 50px;"><%= __('lecturer_semester_table_stt') %></th>
+                        <th style="width: 200px;"><%= __('lecturer_semester_table_code') %></th>
+                        <th><%= __('lecturer_semester_table_name') %></th>
+                        <th style="width: 150px;"><%= __('lecturer_semester_table_year') %></th>
+                        <th style="width: 130px;"><%= __('lecturer_semester_table_enroll_date') %></th>
+                        <th style="width: 120px;"><%= __('lecturer_semester_table_status') %></th>
+                        <th style="width: 100px;" class="text-center"><%= __('lecturer_semester_table_action') %></th>
                     </tr>
                 </thead>
                 <tbody id="semesterTableBody">
-                    <tr><td colspan="6" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                    <tr><td colspan="6" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('lecturer_semester_table_loading') %></td></tr>
                 </tbody>
             </table>
         </div>

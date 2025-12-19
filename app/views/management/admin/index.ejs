@@ -3,8 +3,8 @@
         <%- include('../../components/banner') %>
     <% } catch(e) { %>
         <div style="padding: 20px; background: #fff; border-radius: 8px; margin-bottom: 20px;">
-            <h2>Welcome Banner</h2>
-            <p>Banner component will be displayed here.</p>
+            <h2><%= __('home_fallback_banner_title') %></h2>
+            <p><%= __('home_fallback_banner_desc') %></p>
         </div>
     <% } %>
     
@@ -12,8 +12,8 @@
         <%- include('../../components/stats') %>
     <% } catch(e) { %>
         <div style="padding: 20px; background: #fff; border-radius: 8px; margin-bottom: 20px;">
-            <h3>Statistics</h3>
-            <p>Stats component will be displayed here.</p>
+            <h3><%= __('home_fallback_stats_title') %></h3>
+            <p><%= __('home_fallback_stats_desc') %></p>
         </div>
     <% } %>
     
@@ -21,8 +21,8 @@
         <%- include('../../components/news') %>
     <% } catch(e) { %>
         <div style="padding: 20px; background: #fff; border-radius: 8px;">
-            <h3>News & Events</h3>
-            <p>News component will be displayed here.</p>
+            <h3><%= __('home_fallback_news_title') %></h3>
+            <p><%= __('home_fallback_news_desc') %></p>
         </div>
     <% } %>
 </div>

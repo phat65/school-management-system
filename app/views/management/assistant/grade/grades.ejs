@@ -1,6 +1,5 @@
 <div class="container-fluid py-4">
   
-  <!-- Page Header -->
   <div class="row mb-4">
     <div class="col-12">
       <div class="d-flex justify-content-between align-items-center">
@@ -9,10 +8,10 @@
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
               <li class="breadcrumb-item">
-                <a href="/assistant/grade">Danh sách lớp</a>
+                <a href="/assistant/grade"><%= __('grade_grades_breadcrumb_list') %></a>
               </li>
               <li class="breadcrumb-item active" aria-current="page">
-                Quản lý điểm
+                <%= __('grade_grades_breadcrumb_manage') %>
               </li>
             </ol>
           </nav>
@@ -21,11 +20,10 @@
     </div>
   </div>
 
-  <!-- Alert Messages -->
   <% if (upload === 'success') { %>
     <div class="alert alert-success alert-dismissible fade show" role="alert">
       <i class="bi bi-check-circle-fill me-2"></i>
-      Upload Excel thành công!
+      <%= __('grade_grades_alert_upload_success') %>
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <% } %>
@@ -33,7 +31,7 @@
   <% if (upload === 'wrong_class') { %>
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
       <i class="bi bi-exclamation-triangle-fill me-2"></i>
-      File Excel không đúng lớp!
+      <%= __('grade_grades_alert_upload_wrong_class') %>
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <% } %>
@@ -41,7 +39,7 @@
   <% if (upload === 'invalid_file') { %>
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
       <i class="bi bi-exclamation-triangle-fill me-2"></i>
-      File Excel không hợp lệ!
+      <%= __('grade_grades_alert_upload_invalid') %>
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <% } %>
@@ -54,19 +52,18 @@
     </div>
   <% } %>
 
-  <!-- Action Bar -->
   <div class="card shadow-sm mb-4">
     <div class="card-body">
       <div class="action-bar">
         <button class="btn btn-outline-primary" onclick="openWeightModal()">
           <i class="bi bi-sliders me-2"></i>
-          Cấu hình trọng số điểm
+          <%= __('grade_grades_btn_config_weights') %>
         </button>
 
         <button class="btn btn-outline-success" 
                 onclick="window.location='/assistant/<%= classId %>/students/grades/export'">
           <i class="bi bi-download me-2"></i>
-          Tải file Excel mẫu
+          <%= __('grade_grades_btn_download_template') %>
         </button>
 
         <form action="/assistant/grade/<%= classId %>/students/grades/import"
@@ -81,14 +78,13 @@
                  id="fileInput">
           <button type="submit" class="btn btn-primary">
             <i class="bi bi-upload me-2"></i>
-            Upload Excel
+            <%= __('grade_grades_btn_upload_excel') %>
           </button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Grade Table -->
   <div class="card shadow-sm">
     <div class="card-body p-0">
       <div class="table-responsive">
@@ -96,36 +92,36 @@
           <thead class="table-light">
             <tr>
               <th class="text-center">STT</th>
-              <th>Họ và tên</th>
-              <th class="text-center">Mã SV</th>
-              <th class="text-center">Ngày sinh</th>
-              <th>Chuyên ngành</th>
-              <th class="text-center">Chuyên cần</th>
+              <th><%= __('grade_grades_table_fullname') %></th>
+              <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
+              <th class="text-center"><%= __('grade_grades_table_dob') %></th>
+              <th><%= __('grade_grades_table_major') %></th>
+              <th class="text-center"><%= __('grade_grades_table_attendance') %></th>
               
               <% if (gradeWeights.mini_test > 0) { %>
-                <th class="text-center">Mini test</th>
+                <th class="text-center"><%= __('grade_grades_table_mini_test') %></th>
               <% } %>
 
               <% if (gradeWeights.assignment > 0) { %>
-                <th class="text-center">Assignment</th>
+                <th class="text-center"><%= __('grade_grades_table_assignment') %></th>
               <% } %>
 
               <% if (gradeWeights.lab_work > 0) { %>
-                <th class="text-center">Lab work</th>
+                <th class="text-center"><%= __('grade_grades_table_lab_work') %></th>
               <% } %>
 
               <% if (gradeWeights.midterm > 0) { %>
-                <th class="text-center">Giữa kỳ</th>
+                <th class="text-center"><%= __('grade_grades_table_midterm') %></th>
               <% } %>
 
               <% if (gradeWeights.final > 0) { %>
-                <th class="text-center">Cuối kỳ</th>
+                <th class="text-center"><%= __('grade_grades_table_final') %></th>
               <% } %>
               
-              <th class="text-center">Trung bình</th>
-              <th class="text-center">Điểm chữ</th>
-              <th class="text-center">GPA</th>
-              <th>Ghi chú</th>
+              <th class="text-center"><%= __('grade_grades_table_average') %></th>
+              <th class="text-center"><%= __('grade_grades_table_letter') %></th>
+              <th class="text-center"><%= __('grade_grades_table_gpa') %></th>
+              <th><%= __('grade_grades_table_notes') %></th>
             </tr>
           </thead>
 
@@ -142,7 +138,6 @@
                   <td><%= s.student?.major?.major_name || "—" %></td>
                   <td class="text-center"><%= (s.attendance_display ?? 0).toFixed(2) %></td>
 
-                  <!-- Editable Grade Cells -->
                   <% if (gradeWeights.mini_test > 0) { %>
                     <td class="text-center editable"
                         data-field="mini_test_grade"
@@ -183,7 +178,6 @@
                     </td>
                   <% } %>
 
-                  <!-- Read-only Summary Cells -->
                   <td class="text-center readonly">
                     <%= s.grades_summary?.total ?? "" %>
                   </td>
@@ -197,7 +191,7 @@
                   <td class="editable" 
                       data-field="notes" 
                       data-id="<%= s.enrollment_id %>">
-                    <%= s.notes ?? "" %>
+                      <%= s.notes ?? "" %>
                   </td>
                 </tr>
               <% }) %>
@@ -205,7 +199,7 @@
               <tr>
                 <td colspan="20" class="text-center py-5 text-muted">
                   <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                  Không có dữ liệu sinh viên
+                  <%= __('grade_grades_empty_msg') %>
                 </td>
               </tr>
             <% } %>
@@ -215,26 +209,24 @@
     </div>
   </div>
 
-  <!-- Bulk Actions -->
   <div class="bulk-actions mt-4">
     <button class="btn btn-success btn-lg" onclick="saveAll()">
       <i class="bi bi-save me-2"></i>
-      Lưu tất cả
+      <%= __('grade_grades_btn_save_all') %>
     </button>
     <button class="btn btn-secondary btn-lg" onclick="location.reload()">
       <i class="bi bi-arrow-clockwise me-2"></i>
-      Hủy
+      <%= __('grade_grades_btn_reload') %>
     </button>
   </div>
 
 </div>
 
-<!-- Weight Configuration Modal -->
 <div id="weightModal" class="modal-overlay">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Cấu hình trọng số điểm</h5>
+        <h5 class="modal-title"><%= __('grade_grades_modal_weight_title') %></h5>
         <button type="button" class="btn-close" onclick="closeWeightModal()"></button>
       </div>
       
@@ -242,8 +234,8 @@
         <table class="table table-bordered weight-table">
           <thead class="table-light">
             <tr>
-              <th>Đầu điểm</th>
-              <th class="text-center" style="width: 40%;">Trọng số (%)</th>
+              <th><%= __('grade_grades_modal_weight_header_component') %></th>
+              <th class="text-center" style="width: 40%;"><%= __('grade_grades_modal_weight_header_value') %></th>
             </tr>
           </thead>
           <tbody>
@@ -265,7 +257,7 @@
           </tbody>
           <tfoot>
             <tr class="table-light">
-              <td class="text-end fw-bold">Tổng:</td>
+              <td class="text-end fw-bold"><%= __('grade_grades_modal_weight_total') %></td>
               <td class="text-center">
                 <span id="totalWeight" class="fw-bold">100</span>%
               </td>
@@ -276,10 +268,10 @@
       
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="closeWeightModal()">
-          Hủy
+          <%= __('btn_cancel') %>
         </button>
         <button type="button" class="btn btn-primary" onclick="confirmSaveWeights()">
-          Lưu
+          <%= __('btn_save') %>
         </button>
       </div>
     </div>

@@ -1,18 +1,18 @@
 <div id="assistant-student-page" class="assistant-student-page">
   <div class="student-index-container">
     <div class="actions-row">
-      <button class="create-new-btn"><div>+</div>Create New</button>
+      <button class="create-new-btn"><div>+</div><%= __('student_btn_create') %></button>
     </div>
 
     <div class="search-filter-row">
           <div class="search-group">
-      <label>Tìm kiếm</label>
-      <input type="text" class="search-keyword-input" placeholder="Tên, email, mã sinh viên...">
+      <label><%= __('student_label_search') %></label>
+      <input type="text" class="search-keyword-input" placeholder="<%= __('student_placeholder_search') %>">
     </div>
     <div class="search-group">
-      <label >Major</label>
+      <label ><%= __('student_label_major') %></label>
       <select class="specialization-select">
-        <option value="">All Specialization</option>
+        <option value=""><%= __('student_option_all_spec') %></option>
             <option value="SE">SE</option>
             <option value="AI">AI</option>
             <option value="IS">IS</option>
@@ -25,8 +25,8 @@
       </select>
     </div> 
       
-      <button class="search-btn-main"> <i class="fa-solid fa-search"></i> Search</button>
-      <div class="inline-total">Total: <strong data-total="all">0</strong> students</div>
+      <button class="search-btn-main"> <i class="fa-solid fa-search"></i> <%= __('student_btn_search') %></button>
+      <div class="inline-total"><%= __('student_total_prefix') %>: <strong data-total="all">0</strong> <%= __('student_total_suffix') %></div>
 
     </div>
 
@@ -34,17 +34,17 @@
       <thead>
           <tr>
             <th style="width: 50px;">STT</th>
-            <th style="width: 200px;">Student Name</th>
-            <th style="width: 100px;">Student Id</th>
-            <th>Email</th>
-            <th style="width: 100px;">Date of Birth</th>
-            <th style="width: 50px;">Gender</th>
-            <th style="width: 200px;">Phone</th>
-            <th style="width: 100px;">Degree</th>
-            <th style="width: 50px;">Admission Year</th>
-            <th style="width: 250px;">Major</th>
-            <th style="width: 80px;">Status</th>
-            <th style="width: 150px;">Actions</th>
+            <th style="width: 200px;"><%= __('student_table_name') %></th>
+            <th style="width: 100px;"><%= __('student_table_code') %></th>
+            <th><%= __('student_table_email') %></th>
+            <th style="width: 100px;"><%= __('student_table_dob') %></th>
+            <th style="width: 50px;"><%= __('student_table_gender') %></th>
+            <th style="width: 200px;"><%= __('student_table_phone') %></th>
+            <th style="width: 100px;"><%= __('student_table_degree') %></th>
+            <th style="width: 50px;"><%= __('student_table_admission') %></th>
+            <th style="width: 250px;"><%= __('student_table_major') %></th>
+            <th style="width: 80px;"><%= __('student_table_status') %></th>
+            <th style="width: 150px;"><%= __('student_table_action') %></th>
             <th></th>
         </tr>
       </thead>
@@ -54,8 +54,8 @@
           <td>Tran Thi Thu</td>
           <td>IT</td>
           <td>
-            <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn delete-btn">Delete</button>
+            <button class="action-btn edit-btn"><%= __('student_btn_edit') %></button>
+            <button class="action-btn delete-btn"><%= __('student_btn_delete') %></button>
           </td>
         </tr>
         <tr>
@@ -63,8 +63,8 @@
           <td>Hoang Van Bao</td>
           <td>IT</td>
           <td>
-            <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn delete-btn">Delete</button>
+            <button class="action-btn edit-btn"><%= __('student_btn_edit') %></button>
+            <button class="action-btn delete-btn"><%= __('student_btn_delete') %></button>
           </td>
         </tr>
         <tr>
@@ -72,16 +72,16 @@
           <td>Ngo Thi Ha</td>
           <td>BIS</td>
           <td>
-            <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn delete-btn">Delete</button>
+            <button class="action-btn edit-btn"><%= __('student_btn_edit') %></button>
+            <button class="action-btn delete-btn"><%= __('student_btn_delete') %></button>
           </td>
         </tr>
       </tbody>
     </table>
     <div class="pagination">
-      <button id="prevPage">Prev</button>
-      <span id="pageInfo">Page 1 / 1</span>
-      <button id="nextPage">Next</button>
+      <button id="prevPage"><%= __('student_pagination_prev') %></button>
+      <span id="pageInfo"><%= __('student_pagination_page') %> 1 / 1</span>
+      <button id="nextPage"><%= __('student_pagination_next') %></button>
     </div>
 
   </div>

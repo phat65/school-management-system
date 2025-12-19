@@ -1,62 +1,59 @@
 <div class="main-content">
-    <!-- Filter -->
     <div class="filter-card">
         <div class="filter-row">
             <div class="filter-item flex-grow-1">
-                <label for="courseSearch">Tìm kiếm</label>
+                <label for="courseSearch"><%= __('lecturer_course_filter_search_label') %></label>
                 <input type="text" id="courseSearch" class="form-control" 
-                       placeholder="Mã khóa học, tên...">
+                       placeholder="<%= __('lecturer_course_filter_search_placeholder') %>">
             </div>
             <div class="filter-item">
-                <label for="courseTypeFilter">Loại</label>
+                <label for="courseTypeFilter"><%= __('lecturer_course_filter_type_label') %></label>
                 <select id="courseTypeFilter" class="form-control">
-                    <option value="">Tất cả</option>
-                    <option value="mandatory">Bắt buộc</option>
-                    <option value="elective">Tự chọn</option>
-                    <option value="general">Đại cương</option>
+                    <option value=""><%= __('lecturer_course_filter_all') %></option>
+                    <option value="mandatory"><%= __('lecturer_course_type_mandatory') %></option>
+                    <option value="elective"><%= __('lecturer_course_type_elective') %></option>
+                    <option value="general"><%= __('lecturer_course_type_general') %></option>
                 </select>
             </div>
             <div class="filter-item">
-                <label for="courseStatusFilter">Trạng thái</label>
+                <label for="courseStatusFilter"><%= __('lecturer_course_filter_status_label') %></label>
                 <select id="courseStatusFilter" class="form-control">
-                    <option value="">Tất cả</option>
-                    <option value="true">Hoạt động</option>
-                    <option value="false">Ngừng</option>
+                    <option value=""><%= __('lecturer_course_filter_all') %></option>
+                    <option value="true"><%= __('lecturer_course_status_active') %></option>
+                    <option value="false"><%= __('lecturer_course_status_inactive') %></option>
                 </select>
             </div>
             <div class="filter-item">
                 <label>&nbsp;</label>
                 <button type="button" class="btn-search" id="searchCourseBtn">
-                    <i class="fa-solid fa-search"></i> Tìm
+                    <i class="fa-solid fa-search"></i> <%= __('lecturer_course_btn_search') %>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Stats -->
     <div style="margin-bottom: 15px; color: #666; font-size: 14px;">
-        Tổng: <strong id="totalCourses" style="color: #1565c0;">0</strong> khóa học
+        <%= __('lecturer_course_stats_total') %>: <strong id="totalCourses" style="color: #1565c0;">0</strong> <%= __('lecturer_course_stats_unit') %>
     </div>
 
-    <!-- Table -->
     <div class="main-card">
         <div class="table-responsive">
             <table class="custom-table">
                 <thead>
                     <tr>
-                        <th style="width: 50px;">STT</th>
-                        <th style="width: 150px;">Mã</th>
-                        <th>Tên khóa học</th>
-                        <th style="width: 120px;">Loại</th>
-                        <th style="width: 120px;" class="text-center">Tín chỉ</th>
-                        <th style="width: 120px;" class="text-center">Lý thuyết</th>
-                        <th style="width: 120px;" class="text-center">Thực hành</th>
-                        <th style="width: 120px;">Trạng thái</th>
-                        <th style="width: 100px;" class="text-center">Hành động</th>
+                        <th style="width: 50px;"><%= __('lecturer_course_table_stt') %></th>
+                        <th style="width: 150px;"><%= __('lecturer_course_table_code') %></th>
+                        <th><%= __('lecturer_course_table_name') %></th>
+                        <th style="width: 120px;"><%= __('lecturer_course_table_type') %></th>
+                        <th style="width: 120px;" class="text-center"><%= __('lecturer_course_table_credits') %></th>
+                        <th style="width: 120px;" class="text-center"><%= __('lecturer_course_table_theory') %></th>
+                        <th style="width: 120px;" class="text-center"><%= __('lecturer_course_table_practice') %></th>
+                        <th style="width: 120px;"><%= __('lecturer_course_table_status') %></th>
+                        <th style="width: 100px;" class="text-center"><%= __('lecturer_course_table_action') %></th>
                     </tr>
                 </thead>
                 <tbody id="courseTableBody">
-                    <tr><td colspan="9" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                    <tr><td colspan="9" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('lecturer_course_table_loading') %></td></tr>
                 </tbody>
             </table>
         </div>

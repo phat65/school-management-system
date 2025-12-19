@@ -1,8 +1,8 @@
 <div class="container-fluid py-4">
   <div class="row mb-4">
     <div class="col-12">
-      <h2 class="page-title">Quản lý điểm theo lớp</h2>
-      <p class="text-muted">Chọn lớp học để nhập và quản lý điểm sinh viên</p>
+      <h2 class="page-title"><%= __('grade_list_page_title') %></h2>
+      <p class="text-muted"><%= __('grade_list_page_desc') %></p>
     </div>
   </div>
 
@@ -14,10 +14,10 @@
             <table class="table table-hover align-middle mb-0 class-list-table">
               <thead class="table-light">
                 <tr>
-                  <th class="col-no">STT</th>
-                  <th class="col-class-name">Lớp học</th>
-                  <th class="col-code">Mã lớp</th>
-                  <th class="col-action">Hành động</th>
+                  <th class="col-no"><%= __('grade_list_table_stt') %></th>
+                  <th class="col-class-name"><%= __('grade_list_table_class_name') %></th>
+                  <th class="col-code"><%= __('grade_list_table_class_code') %></th>
+                  <th class="col-action"><%= __('grade_list_table_action') %></th>
                 </tr>
               </thead>
 
@@ -46,7 +46,7 @@
                         <a href="/assistant/grade/<%= c.class_id %>"
                            class="btn btn-primary btn-sm btn-grade">
                           <i class="bi bi-pencil-square me-1"></i>
-                          Nhập điểm
+                          <%= __('grade_list_btn_enter_grade') %>
                         </a>
                       </td>
                     </tr>
@@ -55,7 +55,7 @@
                   <tr>
                     <td colspan="4" class="text-center py-5 text-muted">
                       <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                      Không có lớp học nào
+                      <%= __('grade_list_empty_msg') %>
                     </td>
                   </tr>
                 <% } %>
