@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       alert('Update successful!');
-      window.location.href = `/assistant/students`;
+      window.location.href = `/assistant/student`;
     } catch (err) {
       console.error(err);
       alert('Error updating student');
