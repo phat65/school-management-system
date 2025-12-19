@@ -96,6 +96,20 @@ class AssistantManagementService {
         }
     }
 
+    async restoreAssistant(userId) {
+        try {
+            const restored = await this.repository.restoreAssistant(userId);
+            
+            return {
+                success: true,
+                message: 'Assistant restored successfully',
+                data: this.formatAssistantData(restored)
+            };
+        } catch (error) {
+            throw new Error(`Service Error - restoreAssistant: ${error.message}`);
+        }
+    }
+
     // Validation helpers
     validateUserData(userData) {
         if (!userData.username) throw new Error('username is required');
@@ -154,10 +168,11 @@ class AssistantManagementService {
                 department_name: rawAssistant?.department?.department_name ?? null,
                 is_active: typeof rawAssistant?.is_active === 'boolean' ? rawAssistant.is_active : (userData.is_active ?? false)
             },
-            role: userData.user_role?.role?.role_name || 'assistant',
             is_active: userData.is_active,
-            created_at: userData.created_at,
-            updated_at: userData.updated_at
+is_deleted: !!userData.is_deleted,
+deleted_at: userData.deleted_at ? userData.deleted_at : null,
+created_at: userData.created_at,
+updated_at: userData.updated_at
         };
     }
     // GET ALL CLASSES FOR GRADE PAGE
@@ -454,24 +469,20 @@ class AssistantManagementService {
             total += Number(value) * Number(weight);
         };
 
-        // ===== ATTENDANCE: % → 20 =====
         if (scores.attendance_rate != null && weights.attendance) {
             const attendance20 =
                 (Number(scores.attendance_rate) / 100) * 20;
             add(attendance20, weights.attendance);
         }
 
-        // ===== CÁC ĐẦU ĐIỂM KHÁC (HỆ 20) =====
         add(scores.assignment, weights.assignment);
         add(scores.mini_test, weights.mini_test);
         add(scores.lab_work, weights.lab_work);
         add(scores.midterm, weights.exam_midterm);
         add(scores.final, weights.exam_final);
 
-        // ===== CHỐT HỆ 20 =====
         total = Math.min(Number(total.toFixed(2)), 20);
 
-        // ===== LETTER & GPA =====
         let letter = "F", gpa = 0, notes = "Fail";
 
         if (total >= 18) { letter = "A+"; gpa = 4.0; }
@@ -504,7 +515,6 @@ class AssistantManagementService {
     const transaction = await db.sequelize.transaction();
 
     try {
-        // 1️⃣ UPDATE WEIGHTS
         for (const c of components) {
             await db.GradeComponents.update(
                 {
@@ -521,7 +531,6 @@ class AssistantManagementService {
             );
         }
 
-        // 2️⃣ LẤY LẠI WEIGHTS SAU KHI UPDATE (TRONG TRANSACTION)
         const componentsInDb = await db.GradeComponents.findAll({
             where: { class_id: classId, is_active: 1 },
             transaction
@@ -532,7 +541,6 @@ class AssistantManagementService {
             weights[c.component_type] = Number(c.weight);
         });
 
-        // 3️⃣ RECALCULATE
         const enrollments = await db.Enrollment.findAll({
             where: { class_id: classId },
             transaction

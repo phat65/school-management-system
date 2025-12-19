@@ -369,4 +369,4 @@ class ScheduleRepository {
   }
 }
 
-module.exports = ScheduleRepository;
+module.exports = new ScheduleRepository();

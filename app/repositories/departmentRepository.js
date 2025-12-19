@@ -161,6 +161,13 @@ class DepartmentRepository {
                 throw new Error('Department code already exists');
             }
 
+            const nameExists = await Departments.count({
+                where: { department_name: departmentData.department_name }
+            });
+            if (nameExists > 0) {
+                throw new Error('Department name already exists');
+            }
+
             // Validate head_lecturer if provided
             if (departmentData.head_lecturer_id) {
                 const lecturer = await Lecturers.findOne({
@@ -213,6 +220,19 @@ class DepartmentRepository {
                 });
                 if (codeExists > 0) {
                     throw new Error('Department code already exists');
+                }
+            }
+
+            if (departmentData.department_name && 
+                departmentData.department_name !== department.department_name) {
+                const nameExists = await Departments.count({
+                    where: { 
+                        department_name: departmentData.department_name,
+                        department_id: { [Op.ne]: departmentId }
+                    }
+                });
+                if (codeExists > 0) {
+                    throw new Error('Department name already exists');
                 }
             }
 

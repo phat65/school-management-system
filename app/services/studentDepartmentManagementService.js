@@ -98,6 +98,20 @@ class StudentDepartmentManagementService {
         }
     }
 
+    async restoreStudent(userId) {
+        try {
+            const restored = await this.repository.restoreStudent(userId);
+            
+            return {
+                success: true,
+                message: 'Student restored successfully',
+                data: this.formatStudentData(restored)
+            };
+        } catch (error) {
+            throw new Error(`Service Error - restoreStudent: ${error.message}`);
+        }
+    }
+
     // Validation helpers
     validateUserData(userData) {
         if (!userData.username) throw new Error('username is required');
@@ -164,6 +178,8 @@ class StudentDepartmentManagementService {
             },
             role: userData.user_role?.role?.role_name || 'student',
             is_active: userData.is_active,
+            is_deleted: !!userData.is_deleted,
+            deleted_at: userData.deleted_at ? userData.deleted_at : null,
             created_at: userData.created_at,
             updated_at: userData.updated_at
         };

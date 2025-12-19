@@ -7,12 +7,16 @@ export const StaffUI = {
         }
         return data.map((item, index) => {
             const l = item.lecturer || {};
-            // Tính STT
             const stt = (page - 1) * limit + index + 1;
+            
+            const isDeleted = item.is_deleted === true;
+            const rowClass = isDeleted ? 'deleted-row' : '';
+            const opacity = isDeleted ? 'opacity: 0.5;' : '';
 
             return `
-                <tr>
-                    <td class="text-center">${stt}</td> <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(item.full_name || item.name)}</td>
+                <tr class="${rowClass}" style="${opacity}">
+                    <td class="text-center">${stt}</td>
+                    <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(item.full_name || item.name)}</td>
                     <td><span class="code-badge">${escapeHtml(l.lecturer_code) || '-'}</span></td>
                     <td>${escapeHtml(item.email) || '-'}</td>
                     <td>${escapeHtml(item.phone) || '-'}</td>
@@ -21,16 +25,30 @@ export const StaffUI = {
                     <td>${escapeHtml(l.academic_rank) || '-'}</td>
                     <td>${escapeHtml(l.degree) || '-'}</td>
                     <td>${escapeHtml(l.office_room) || '-'}</td>
-                    <td>${getStatusBadge(l.is_active)}</td>
+                    <td>${isDeleted ? '<span class="status-badge status-deleted">Đã xóa</span>' : getStatusBadge(l.is_active)}</td>
                     <td class="text-center">
-                        <div class="action-buttons">
-                            <button type="button" class="btn-icon btn-edit" onclick="window.staffManager.openModal('lecturer', 'edit', ${item.user_id})" title="Chỉnh sửa">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button type="button" class="btn-icon btn-delete" onclick="window.staffManager.deleteItem('lecturer', ${item.user_id})" title="Xóa">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
+                        ${isDeleted ? `
+                            <div class="action-buttons">
+                                <button type="button" class="btn-icon btn-restore" 
+                                    onclick="window.staffManager.restoreItem('lecturer', ${item.user_id})" 
+                                    title="Khôi phục">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="action-buttons">
+                                <button type="button" class="btn-icon btn-edit" 
+                                    onclick="window.staffManager.openModal('lecturer', 'edit', ${item.user_id})" 
+                                    title="Chỉnh sửa">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" class="btn-icon btn-delete" 
+                                    onclick="window.staffManager.deleteItem('lecturer', ${item.user_id})" 
+                                    title="Xóa">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        `}
                     </td>
                 </tr>`;
         }).join('');
@@ -42,12 +60,16 @@ export const StaffUI = {
         }
         return data.map((item, index) => {
             const a = item.assistant || {};
-
             const stt = (page - 1) * limit + index + 1;
+            
+            const isDeleted = item.is_deleted === true;
+            const rowClass = isDeleted ? 'deleted-row' : '';
+            const opacity = isDeleted ? 'opacity: 0.5;' : '';
 
             return `
-                <tr>
-                    <td class="text-center">${stt}</td> <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(item.full_name || item.name)}</td>
+                <tr class="${rowClass}" style="${opacity}">
+                    <td class="text-center">${stt}</td>
+                    <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(item.full_name || item.name)}</td>
                     <td><span class="code-badge">${escapeHtml(a.assistant_code) || '-'}</span></td>
                     <td>${escapeHtml(item.email) || '-'}</td>
                     <td>${escapeHtml(item.phone) || '-'}</td>
@@ -56,16 +78,30 @@ export const StaffUI = {
                     <td>${escapeHtml(a.academic_rank) || '-'}</td>
                     <td>${escapeHtml(a.degree) || '-'}</td>
                     <td>${escapeHtml(a.office_room) || '-'}</td>
-                    <td>${getStatusBadge(a.is_active)}</td>
+                    <td>${isDeleted ? '<span class="status-badge status-deleted">Đã xóa</span>' : getStatusBadge(a.is_active)}</td>
                     <td class="text-center">
-                        <div class="action-buttons">
-                            <button type="button" class="btn-icon btn-edit" onclick="window.staffManager.openModal('assistant', 'edit', ${item.user_id})" title="Chỉnh sửa">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button type="button" class="btn-icon btn-delete" onclick="window.staffManager.deleteItem('assistant', ${item.user_id})" title="Xóa">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
+                        ${isDeleted ? `
+                            <div class="action-buttons">
+                                <button type="button" class="btn-icon btn-restore" 
+                                    onclick="window.staffManager.restoreItem('assistant', ${item.user_id})" 
+                                    title="Khôi phục">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="action-buttons">
+                                <button type="button" class="btn-icon btn-edit" 
+                                    onclick="window.staffManager.openModal('assistant', 'edit', ${item.user_id})" 
+                                    title="Chỉnh sửa">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" class="btn-icon btn-delete" 
+                                    onclick="window.staffManager.deleteItem('assistant', ${item.user_id})" 
+                                    title="Xóa">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        `}
                     </td>
                 </tr>`;
         }).join('');

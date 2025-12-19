@@ -9,9 +9,8 @@ export const DepartmentUI = {
             const stt = (page - 1) * limit + index + 1;
 
             return `
-            <tr class="department-row" onclick="window.departmentManager.selectDepartment(${dept.department_id}, '${escapeHtml(dept.department_name)}')">
-                <td class="text-center">${stt}</td>
-                
+            <tr class="department-row">
+                <td class="text-center">${stt}</td>        
                 <td><span class="code-badge">${escapeHtml(dept.department_code)}</span></td>
                 <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(dept.department_name)}</td>
                 <td>${dept.head_lecturer ? escapeHtml(dept.head_lecturer.name) : '-'}</td>

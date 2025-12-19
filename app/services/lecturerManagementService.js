@@ -118,6 +118,21 @@ class LecturerManagementService {
     }
   }
 
+  // Restore lecturer
+  async restoreLecturer(userId) {
+    try {
+        const restored = await this.repository.restoreLecturer(userId);
+        
+        return {
+            success: true,
+            message: 'Lecturer restored successfully',
+            data: this.formatLecturerData(restored)
+        };
+    } catch (error) {
+        throw new Error(`Service Error - restoreLecturer: ${error.message}`);
+    }
+}
+
   // Get lecturer's classes
   async getLecturerClasses(lecturerId, options = {}) {
     try {
@@ -331,6 +346,7 @@ class LecturerManagementService {
       },
       role: userData.user_role?.role?.role_name || 'lecturer',
       is_active: userData.is_active,
+      is_deleted: userData.is_deleted,
       created_at: userData.created_at,
       updated_at: userData.updated_at
     };

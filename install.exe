@@ -12,6 +12,7 @@ npm install bcryptjs
 npm install express-useragent                       
 npm install connect-ensure-login
 npm install cookie-parser
+npm install express-session
 
 //Run
 npm start

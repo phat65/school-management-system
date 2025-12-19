@@ -150,6 +150,14 @@ class MajorRepository {
                 throw new Error('Major code already exists');
             }
 
+            // Validate major_name uniqueness
+            const nameExists = await Majors.count({
+                where: { major_name: majorData.major_name }
+            });
+            if (nameExists > 0) {
+                throw new Error('Major name already exists');
+            }
+
             // Validate department
             const department = await Departments.findByPk(majorData.department_id);
             if (!department) {
@@ -197,6 +205,19 @@ class MajorRepository {
                 });
                 if (codeExists > 0) {
                     throw new Error('Major code already exists');
+                }
+            }
+
+            // Validate major_name if changed
+            if (majorData.major_name && majorData.major_name !== major.major_name) {
+                const nameExists = await Majors.count({
+                    where: { 
+                        major_name: majorData.major_name,
+                        major_id: { [Op.ne]: majorId }
+                    }
+                });
+                if (nameExists > 0) {
+                    throw new Error('Major name already exists');
                 }
             }
 

@@ -1,11 +1,11 @@
 import { AcademicService } from './api.service.js';
 import * as Utils from './utils.js';
+import { ConfirmModal } from '/js/components/confirm-modal.js';
 
 const state = {
     page: 1,
     limit: 7,
     editingId: null,
-    deleteCallback: null,
     courseId: null,
     courseName: ''
 };
@@ -162,14 +162,19 @@ async function handleFormSubmit(e) {
         }
 
         if (res && res.success) {
-            alert(state.editingId ? 'Cập nhật thành công!' : 'Thêm mới thành công!');
+            if(state.editingId) {
+                window.showToast('success', 'Cập nhật thành công!');
+            } else {
+                window.showToast('success', 'Thêm mới Thành công!');
+            }
             closeModal();
             loadSemesters();
         } else {
-            alert(res?.message || 'Có lỗi xảy ra');
+            window.showToast('error', res.message || 'Thao tác thất bại!');
         }
     } catch (err) {
-        alert('Lỗi hệ thống: ' + (err.message || err));
+        console.error(err);
+        window.showToast('error', 'Lỗi hệ thống: ' + (err.message || err));
     } finally {
         if (btn) { btn.innerHTML = oldText; btn.disabled = false; }
     }
@@ -183,39 +188,31 @@ async function editSemester(id) {
         if (res && (res.data || res.semester_id)) {
             openModal('edit', res.data || res);
         } else {
-            alert('Không tìm thấy dữ liệu');
+            window.showToast('error', 'Không tìm thấy dữ liệu');
         }
     } catch (e) {
-        alert('Lỗi tải dữ liệu: ' + e.message);
+        window.showToast('error', 'Lỗi tải dữ liệu: ' + e.message);
     }
 }
 
 function deleteSemester(id) {
-    showConfirm('Bạn có chắc chắn muốn xóa học kỳ này?', async () => {
-        try {
-            const res = await AcademicService.deleteSemester(id);
-            if (res && res.success) {
-                alert('Đã xóa thành công');
-                loadSemesters();
-            } else {
-                alert(res?.message || 'Không thể xóa');
+    ConfirmModal.show(
+        'Bạn có chắc chắn muốn xóa học kỳ này không?',
+        async () => {
+            try {
+                const res = await AcademicService.deleteSemester(id);
+                if (res && res.success) {
+                    window.showToast('success', 'Đã xóa thành công!');
+                    loadSemesters();
+                } else {
+                    window.showToast('error', res.message || 'Xóa thất bại!');
+                }
+            } catch (e) {
+                window.showToast('error', 'Lỗi mạng: ' + e.message);
             }
-        } catch (e) {
-            alert('Lỗi mạng: ' + e.message);
-        }
-        closeConfirm();
-    });
-}
-
-function showConfirm(message, callback) {
-    document.getElementById('confirmMessage').textContent = message;
-    state.deleteCallback = callback;
-    document.getElementById('confirmModal').style.display = 'flex';
-}
-
-function closeConfirm() {
-    document.getElementById('confirmModal').style.display = 'none';
-    state.deleteCallback = null;
+        },
+        'Xóa', 'Xóa Học kỳ'
+    );
 }
 
 /* --- EVENTS --- */
@@ -229,17 +226,12 @@ function setupEventListeners() {
         if (e.key === 'Enter') { state.page = 1; loadSemesters(); } 
     });
     document.getElementById('semesterStatusFilter')?.addEventListener('change', () => { state.page = 1; loadSemesters(); });
-    document.getElementById('semesterForm')?.addEventListener('submit', handleFormSubmit);
-    
-    document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
-        if (state.deleteCallback) state.deleteCallback();
-    });
+    document.getElementById('semesterForm')?.addEventListener('submit', handleFormSubmit);   
 
     window.addEventListener('click', (e) => {
         if (e.target.classList?.contains('modal-overlay')) {
             const id = e.target.id;
             if (id === 'semesterModal') closeModal();
-            if (id === 'confirmModal') closeConfirm();
         }
     });
 

@@ -448,4 +448,4 @@ class StudentClassRepository {
   }
 }
 
-module.exports = StudentClassRepository;
+module.exports = new StudentClassRepository();

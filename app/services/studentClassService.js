@@ -3,7 +3,7 @@ const AttendanceService = require('./attendanceService');
 
 class StudentClassService {
   constructor() {
-    this.repository = new StudentClassRepository();
+    this.repository = StudentClassRepository;
     this.attendanceService = AttendanceService;
   }
 

@@ -31,7 +31,8 @@ router.get('/students/:userId/edit', AssistantController.getStudentEditPage);
 
 // Grade Management Pages
 router.get('/grade', AssistantController.getAllClassesForGrade);
-router.get('/:classId/grades', AssistantController.renderGradeImportPage);
+router.get('/grade/:classId', AssistantController.renderGradeImportPage);
+
 
 // API - LECTURER Management
 router.get('/api/lecturers', AssistantController.getLecturers);
@@ -44,6 +45,7 @@ router.get('/api/students/:userId', AssistantController.getStudentById);
 router.post('/api/students', AssistantController.createStudent);
 router.put('/api/students/:userId', AssistantController.updateStudent);
 router.delete('/api/students/:userId', AssistantController.deleteStudent);
+router.post('/api/student/:userId/restore', AssistantController.restoreStudent);
 
 // API - SEMESTER Management (Assistant only)
 router.get('/api/semesters', CourseClassController.getSemesters);
@@ -79,24 +81,19 @@ router.put('/api/classes/:classId/students/:studentId/enrollment', CourseClassCo
 router.get('/timetable', scheduleController.getAssistantTimetable);
 
 // Grades - Bulk update
-router.post(
-  '/grades/bulk-update',
-  AssistantController.bulkUpdateGrades
+router.post('/grades/bulk-update', AssistantController.bulkUpdateGrades
 );
 
 // Grades - Weight update
-router.post(
-  '/grades/weights/update',
-  AssistantController.updateGradeWeights
+router.post('/grades/weights/update', AssistantController.updateGradeWeights
 );
 // API - GRADE MANAGEMENT
 router.get('/:classId/students/grades/export', AssistantController.exportGradesTemplate);
-router.post('/:classId/students/grades/import', 
-    upload.single('file'), 
-    AssistantController.importGradesFromExcel
-)
+router.post('/grade/:classId/students/grades/import', upload.single('file'), AssistantController.importGradesFromExcel
+);
 
-// API - MAJORS(DEPARTMENT)
+// API - MAJORS
 router.get('/api/majors', DepartmentController.getMajors)
+router.get('/api/department/:departmentId/majors', DepartmentController.getMajorsByDepartment)
 
 module.exports = router;

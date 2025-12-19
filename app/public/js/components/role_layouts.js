@@ -39,16 +39,16 @@ function initializeNavigation() {
         }
     });
 
-    document.querySelectorAll('a[href*="/logout"]').forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
-                localStorage.removeItem('authToken');
-                sessionStorage.clear();
-                window.location.href = '/auth/logout';
-            }
-        });
-    });
+    // document.querySelectorAll('a[href*="/logout"]').forEach(link => {
+    //     link.addEventListener('click', function(e) {
+    //         e.preventDefault();
+    //         if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+    //             localStorage.removeItem('authToken');
+    //             sessionStorage.clear();
+    //             window.location.href = '/auth/logout';
+    //         }
+    //     });
+    // });
 
     const pageLinks = document.querySelectorAll('.nav-item a[href]:not([href*="logout"])');
     pageLinks.forEach(link => {

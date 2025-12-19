@@ -4,6 +4,7 @@ const StudentDepartmentManagementService = require('../services/studentDepartmen
 const db = require("../models"); 
 const ExcelJS = require('exceljs');
 const assistantManagementService = require("../services/assistantManagementService");
+const { parseErrorMessage } = require('../utils/errorHelper');
 
 class AssistantController {
     constructor() {
@@ -70,8 +71,9 @@ class AssistantController {
             navItems: navigation.assistant,
             pageCSS: '/css/modules/management/assistant/studentCreate.css',
             pageJS: '/js/modules/assistant/studentCreate.js',
-            user: req.user
-            });
+            user: req.user,
+            departmentId: req.user?.Assistant?.department_id || ''
+        });
     }
 
     getStudentEditPage = (req, res) => {
@@ -82,18 +84,8 @@ class AssistantController {
             navItems: navigation.assistant,
             pageCSS: '/css/modules/management/assistant/studentEdit.css',
             pageJS: '/js/modules/assistant/studentEdit.js',
-            user: req.user
-        });
-    }
-  
-
-    getGrade = (req, res) => {
-        res.render('management/assistant/grade', {
-            layout: 'layouts/management',
-            title: 'Grade Manage',
-            role: 'assistant',
-            navItems: navigation.assistant,
-            user: req.user
+            user: req.user,
+            departmentId: req.user?.Assistant?.department_id || ''
         });
     }
 
@@ -109,6 +101,7 @@ class AssistantController {
         });
     }
 
+    // ===== LECTURER MANAGEMENT =====
     getLecturers = async (req, res) => {
         try {
             const departmentId = req.user?.Assistant?.department_id || null;
@@ -139,7 +132,7 @@ class AssistantController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -175,26 +168,27 @@ class AssistantController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getLecturerById:', error);
+            const errorMessage = parseErrorMessage(error);
             
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
 
+    // ===== STUDENT MANAGEMENT =====
     getStudents = async (req, res) => {
         try {
             const departmentId = req.user?.Assistant?.department_id;
-    
 
             if (!departmentId) {
                 return res.status(403).json({
@@ -222,7 +216,8 @@ class AssistantController {
                 major_code: major_code || null,                       
                 admission_year: admission_year ? parseInt(admission_year) : null,
                 student_status: student_status || null,
-                is_active: is_active !== undefined ? is_active === 'true' : null
+                is_active: is_active !== undefined ? is_active === 'true' : null,
+                include_deleted: true
             };
 
             const result = await this.studentService.getStudentsByDepartment(
@@ -235,7 +230,7 @@ class AssistantController {
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: parseErrorMessage(error)
             });
         }
     }
@@ -266,18 +261,19 @@ class AssistantController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getStudentById:', error);
+            const errorMessage = parseErrorMessage(error);
             
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -310,6 +306,7 @@ class AssistantController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createStudent:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
@@ -317,14 +314,14 @@ class AssistantController {
                 error.message.includes('does not belong')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -366,12 +363,13 @@ class AssistantController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateStudent:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found') || 
                 error.message.includes('does not belong')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -380,14 +378,14 @@ class AssistantController {
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -418,12 +416,13 @@ class AssistantController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteStudent:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found') || 
                 error.message.includes('does not belong')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -431,53 +430,153 @@ class AssistantController {
                 error.message.includes('active enrollments')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
+            });
+        }
+    }
+
+     restoreStudent = async (req, res) => {
+        try {
+            const userId = parseInt(req.params.userId);
+            const result = await this.studentService.restoreStudent(userId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreStudent:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: parseErrorMessage(error)
             });
         }
     }
 
 
-    // CLASS MANAGEMENT FOR SCORE
+    // ===== GRADE MANAGEMENT - CLASS LIST =====
     async getAllClassesForGrade(req, res) {
         try {
             const assistantId = req.user.user_id;
-
             const classes = await assistantManagementService.getClassesByAssistant(assistantId);
 
             return res.render("management/assistant/grade/class_list", {
                 layout: "layouts/management",
-                title: "Class List - Grade Management",
+                title: "Quản lý điểm - Danh sách lớp",
                 role: "assistant",
                 navItems: navigation.assistant,
+                pageCSS: "/css/modules/management/assistant/grade/class_list.css",
                 user: req.user,
                 classes,
                 message: null
             });
-
         } catch (error) {
             console.error("Error loading class list for grades:", error);
+            const errorMessage = parseErrorMessage(error);
 
             return res.render("management/assistant/grade/class_list", {
                 layout: "layouts/management",
-                title: "Class List - Grade Management",
+                title: "Quản lý điểm - Danh sách lớp",
                 role: "assistant",
                 navItems: navigation.assistant,
+                pageCSS: "/css/modules/management/assistant/grade/class_list.css",
                 user: req.user,
                 classes: [],
-                message: "Error loading class list"
+                message: errorMessage
             });
         }
     }
-    
 
-    // UPDATE GRADE COMPONENT WEIGHTS
+    // ===== GRADE MANAGEMENT - RENDER GRADE PAGE =====
+    async renderGradeImportPage(req, res) {
+        try {
+            const classId = req.params.classId;
+            const upload = req.query.upload || null;
+
+            const classData = await db.Classes.findOne({
+                where: { class_id: classId },
+                attributes: ["class_id", "class_name"]
+            });
+
+            if (!classData) {
+                return res.status(404).render("errors/404", {
+                    layout: "layouts/management",
+                    title: "Không tìm thấy lớp học",
+                    role: "assistant",
+                    navItems: navigation.assistant,
+                    user: req.user
+                });
+            }
+
+            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+
+            const gradeComponents = await db.GradeComponents.findAll({
+                where: {
+                    class_id: classId,
+                    is_active: 1
+                },
+                order: [["order_index", "ASC"]],
+                attributes: ["component_id", "component_name", "component_type", "weight"]
+            });
+
+            const gradeWeights = {
+                attendance: 0,
+                mini_test: 0,
+                assignment: 0,
+                lab_work: 0,
+                midterm: 0,
+                final: 0
+            };
+
+            gradeComponents.forEach(c => {
+                const name = c.component_name.toLowerCase();
+                const weight = Number(c.weight);
+
+                if (name.includes("chuyên cần")) gradeWeights.attendance = weight;
+                else if (name.includes("mini")) gradeWeights.mini_test = weight;
+                else if (name.includes("assignment")) gradeWeights.assignment = weight;
+                else if (name.includes("lab")) gradeWeights.lab_work = weight;
+                else if (name.includes("giữa")) gradeWeights.midterm = weight;
+                else if (name.includes("cuối")) gradeWeights.final = weight;
+            });
+
+            res.render("management/assistant/grade/grades", {
+                layout: "layouts/management",
+                title: `Quản lý điểm - ${classData.class_name}`,
+                role: "assistant",
+                navItems: navigation.assistant,
+                pageCSS: "/css/modules/management/assistant/grade/grades.css",
+                pageJS: "/js/modules/assistant/grades.js",
+                user: req.user,
+                classId,
+                className: classData.class_name,
+                gradeComponents,
+                gradeWeights, 
+                data: result.data,
+                upload,
+                errorMessage: null
+            });
+
+        } catch (err) {
+            console.error("Error loading grade page:", err);
+            const errorMessage = parseErrorMessage(err);
+            
+            res.status(500).render("errors/500", {
+                layout: "layouts/management",
+                title: "Lỗi hệ thống",
+                role: "assistant",
+                navItems: navigation.assistant,
+                user: req.user,
+                error: errorMessage
+            });
+        }
+    }
+
+    // ===== GRADE MANAGEMENT - UPDATE WEIGHTS =====
     async updateGradeWeights(req, res) {
         try {
             const { classId, components } = req.body;
@@ -496,107 +595,32 @@ class AssistantController {
                 });
             }
 
-            await assistantManagementService
-                .updateGradeWeightsAndRecalculate(classId, components);
+            await assistantManagementService.updateGradeWeightsAndRecalculate(classId, components);
 
             return res.json({
                 success: true,
-                message: "Weights updated & grades recalculated"
+                message: "Cập nhật trọng số và tính lại điểm thành công"
             });
 
         } catch (error) {
             console.error("Update grade weights error:", error);
             return res.status(500).json({
                 success: false,
-                message: error.message
+                message: parseErrorMessage(error)
             });
         }
     }
 
-
-    // RENDER PAGE
-    async renderGradeImportPage(req, res) {
-        try {
-            const classId = req.params.classId;
-            const upload = req.query.upload || null;
-
-            const classData = await db.Classes.findOne({
-                where: { class_id: classId },
-                attributes: ["class_id", "class_name"]
-            });
-
-            if (!classData) return res.status(404).send("Class not found");
-
-            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
-
-            const gradeComponents = await db.GradeComponents.findAll({
-                where: {
-                    class_id: classId,
-                    is_active: 1
-                },
-                order: [["order_index", "ASC"]],
-                attributes: ["component_id", "component_name", "weight"]
-            });
-
-            // MAP TRỌNG SỐ
-            // ===== MAP TRỌNG SỐ ĐÚNG KEY CHO VIEW =====
-            const gradeWeights = {
-                attendance: 1,
-                mini_test: 0,
-                assignment: 0,
-                lab_work: 0,
-                midterm: 0,
-                final: 0
-            };
-
-            gradeComponents.forEach(c => {
-                const name = c.component_name.toLowerCase();
-
-                if (name.includes("chuyên cần")) gradeWeights.attendance = Number(c.weight);
-                if (name.includes("mini")) gradeWeights.mini_test = Number(c.weight);
-                if (name.includes("assignment")) gradeWeights.assignment = Number(c.weight);
-                if (name.includes("lab")) gradeWeights.lab_work = Number(c.weight);
-                if (name.includes("giữa")) gradeWeights.midterm = Number(c.weight);
-                if (name.includes("cuối")) gradeWeights.final = Number(c.weight);
-            });
-
-            res.render("management/assistant/grade/grades", {
-                layout: "layouts/management",
-                title: `Grades - ${classData.class_name}`,
-                role: "assistant",
-                navItems: navigation.assistant,
-                user: req.user,
-
-                classId,
-                className: classData.class_name,
-
-                gradeComponents,
-                gradeWeights, 
-
-                data: result.data,
-                upload,
-                errorMessage: null
-            });
-
-        } catch (err) {
-            console.error("Error loading grade page:", err);
-            res.status(500).send("Error loading grade page");
-        }
-    }
-
-
-
-    // EXPORT GRADES TO EXCEL
+    // ===== GRADE MANAGEMENT - EXPORT TO EXCEL =====
     async exportGradesTemplate(req, res) {
         try {
             const classId = req.params.classId;
 
-            const result = await assistantManagementService
-                .getStudentsByClassWithGrades(classId);
-
+            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
             const data = result.data;
+            
             if (!data || data.length === 0) {
-                return res.status(404).send("No student data");
+                return res.status(404).send("Không có dữ liệu sinh viên");
             }
 
             let className = data[0]?.class?.class_name || `class_${classId}`;
@@ -606,7 +630,8 @@ class AssistantController {
                 .replace(/[\u0300-\u036f]/g, "");
 
             const gradeComponents = await db.GradeComponents.findAll({
-                where: { class_id: classId, is_active: 1 }
+                where: { class_id: classId, is_active: 1 },
+                order: [["order_index", "ASC"]]
             });
 
             const weightMap = {
@@ -620,20 +645,18 @@ class AssistantController {
             gradeComponents.forEach(c => {
                 const name = c.component_name.toLowerCase();
                 if (name.includes("mini")) weightMap.mini_test = c.weight;
-                if (name.includes("assignment")) weightMap.assignment = c.weight;
-                if (name.includes("lab")) weightMap.lab_work = c.weight;
-                if (name.includes("giữa")) weightMap.midterm = c.weight;
-                if (name.includes("cuối")) weightMap.final = c.weight;
+                else if (name.includes("assignment")) weightMap.assignment = c.weight;
+                else if (name.includes("lab")) weightMap.lab_work = c.weight;
+                else if (name.includes("giữa")) weightMap.midterm = c.weight;
+                else if (name.includes("cuối")) weightMap.final = c.weight;
             });
 
             const workbook = new ExcelJS.Workbook();
             const ws = workbook.addWorksheet("Grades");
 
-            // ===== META =====
             ws.getCell("A1").value = `CLASS_ID=${classId}`;
             ws.addRow([]);
 
-            // ===== HEADER =====
             const headers = [
                 "STT",
                 "Họ và tên",
@@ -652,7 +675,6 @@ class AssistantController {
             headers.push("Trung bình", "Điểm chữ", "GPA", "Ghi chú");
             ws.addRow(headers);
 
-            // ===== DATA =====
             let index = 1;
             data.forEach(s => {
                 const row = [
@@ -663,9 +685,7 @@ class AssistantController {
                         ? new Date(s.student.user.date_of_birth).toLocaleDateString("vi-VN")
                         : "",
                     s.student.major?.major_name ?? "",
-                    s.attendance_rate != null
-                        ? Number(s.attendance_rate) * 0.2
-                        : 0
+                    s.attendance_rate != null ? Number(s.attendance_rate) * 0.2 : 0
                 ];
 
                 if (weightMap.mini_test > 0) row.push(s.mini_test_grade ?? "");
@@ -697,33 +717,34 @@ class AssistantController {
             res.end();
 
         } catch (err) {
-            console.error(err);
-            res.status(500).send("Export failed");
+            console.error("Export grades error:", err);
+            res.status(500).send(`Xuất file Excel thất bại: ${parseErrorMessage(err)}`);
         }
     }
 
-
-    // IMPORT GRADES FROM EXCEL
+    // ===== GRADE MANAGEMENT - IMPORT FROM EXCEL =====
     async importGradesFromExcel(req, res) {
         try {
             const classId = req.params.classId;
+
+            if (!req.file) {
+                return res.redirect(`/assistant/grade/${classId}?upload=invalid_file`);
+            }
 
             const workbook = new ExcelJS.Workbook();
             await workbook.xlsx.readFile(req.file.path);
             const sheet = workbook.getWorksheet(1);
 
-            // ===== CHECK CLASS ID =====
             const firstCell = sheet.getCell("A1").value;
             if (!firstCell || !String(firstCell).startsWith("CLASS_ID=")) {
-                return res.redirect(`/assistant/${classId}/grades?upload=invalid_file`);
+                return res.redirect(`/assistant/grade/${classId}?upload=invalid_file`);
             }
 
             const fileClassId = String(firstCell).split("=")[1];
             if (String(fileClassId) !== String(classId)) {
-                return res.redirect(`/assistant/${classId}/grades?upload=wrong_class`);
+                return res.redirect(`/assistant/grade/${classId}?upload=wrong_class`);
             }
 
-            // ===== MAP HEADER -> COLUMN INDEX =====
             const headerRow = sheet.getRow(3);
             const headerMap = {};
 
@@ -733,10 +754,7 @@ class AssistantController {
                 }
             });
 
-            // ===== MAP STUDENT CODE → ID =====
-            const result = await assistantManagementService
-                .getStudentsByClassWithGrades(classId);
-
+            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
             const mapCodeToId = {};
             result.data.forEach(s => {
                 mapCodeToId[String(s.student.student_code)] = s.student_id;
@@ -756,10 +774,7 @@ class AssistantController {
                 const studentCodeCol = headerMap["mã sv"];
                 if (!studentCodeCol) return;
 
-                const studentCode = String(
-                    row.getCell(studentCodeCol).value || ""
-                ).trim();
-
+                const studentCode = String(row.getCell(studentCodeCol).value || "").trim();
                 const studentId = mapCodeToId[studentCode];
                 if (!studentId) return;
 
@@ -790,38 +805,42 @@ class AssistantController {
 
             await assistantManagementService.updateStudentGrades(classId, updates);
 
-            res.redirect(`/assistant/${classId}/grades?upload=success`);
+            return res.redirect(`/assistant/grade/${classId}?upload=success`);
 
         } catch (err) {
-            console.error(err);
-            res.status(500).send("Import failed");
+            console.error("Import grades error:", err);
+            return res.redirect(`/assistant/grade/${req.params.classId}?upload=invalid_file`);
         }
     }
 
-
-    // BULK UPDATE GRADES (INLINE EDIT)
+    // ===== GRADE MANAGEMENT - BULK UPDATE =====
     async bulkUpdateGrades(req, res) {
         try {
             const { classId, updates } = req.body;
 
-            await assistantManagementService.bulkUpdateGrades(updates);
+            if (!classId || !updates) {
+                return res.status(400).json({
+                    success: false,
+                    message: "classId và updates là bắt buộc"
+                });
+            }
 
-            await assistantManagementService
-                .recalculateGradesByClass(classId);
+            await assistantManagementService.bulkUpdateGrades(updates);
+            await assistantManagementService.recalculateGradesByClass(classId);
 
             res.json({
                 success: true,
-                message: "Bulk update & recalc success"
+                message: "Cập nhật và tính lại điểm thành công"
             });
 
         } catch (e) {
-            res.status(500).json({
+            console.error("Bulk update grades error:", e);
+            return res.status(500).json({
                 success: false,
-                message: e.message
+                message: parseErrorMessage(e)
             });
         }
     }
-
 }
 
 module.exports = new AssistantController();

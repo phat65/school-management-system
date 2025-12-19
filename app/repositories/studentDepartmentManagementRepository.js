@@ -13,12 +13,13 @@ class StudentDepartmentManagementRepository {
                 major_code = null, 
                 admission_year = null,
                 student_status = null,
-                is_active = null
+                is_active = null,
+                include_deleted = true
             } = options;
             
             const offset = (page - 1) * limit;
 
-            const whereConditions = { is_deleted: false };
+            const whereConditions = include_deleted ? {} : { is_deleted: false };
 
             if (search && search.trim()) {
                 const q = `%${search.trim()}%`;
@@ -143,12 +144,15 @@ class StudentDepartmentManagementRepository {
                     'address',
                     'avatar_url',
                     'is_active',
+                    'is_deleted',
+                    'deleted_at',
                     'created_at',
                     'updated_at'
                 ],
                 limit,
                 offset,
                 order: [
+                    ['is_deleted', 'ASC'],
                     [{ model: Students, as: 'Student' }, 'admission_year', 'DESC'],
                     ['last_name', 'ASC']
                 ],
@@ -572,6 +576,46 @@ class StudentDepartmentManagementRepository {
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - deleteStudent: ${error.message}`);
+        }
+    }
+
+    async restoreStudent(userId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const user = await Users.findOne({
+                where: { 
+                    user_id: userId,
+                    is_deleted: true
+                },
+                include: [{
+                    model: Students,
+                    as: 'Student',
+                    required: true
+                }],
+                transaction
+            });
+
+            if (!user) {
+                throw new Error('Student not found or not deleted');
+            }
+
+            // Restore user
+            await user.update({
+                is_deleted: false,
+                deleted_at: null,
+                is_active: true
+            }, { transaction });
+
+            // Restore assistant record
+            await user.Student.update({
+                is_active: true
+            }, { transaction });
+
+            await transaction.commit();
+            return await this.getStudentById(userId);
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - restoreStudent: ${error.message}`);
         }
     }
 }

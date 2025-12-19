@@ -1,6 +1,7 @@
 const navigation = require('../config/navigation');
 const DepartmentService = require('../services/departmentService');
 const MajorService = require('../services/majorService');
+const { parseErrorMessage } = require('../utils/errorHelper');
 
 class DepartmentController {
     constructor() {
@@ -33,10 +34,11 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getDepartments:', error);
+            const errorMessage = parseErrorMessage(error)
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -56,18 +58,19 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getDepartmentById:', error);
+            const errorMessage = parseErrorMessage(error);
             
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -87,20 +90,21 @@ class DepartmentController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createDepartment:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -132,11 +136,12 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateDepartment:', error);
+            const clearMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: clearMessage
                 });
             }
 
@@ -145,14 +150,14 @@ class DepartmentController {
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: clearMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: clearMessage
             });
         }
     }
@@ -172,25 +177,26 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteDepartment:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             if (error.message.includes('Cannot delete')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -204,10 +210,11 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getDepartmentsSimple:', error);
+            const errorMessage = parseErrorMessage(error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -228,10 +235,11 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getMajors:', error);
+            const errorMessage = parseErrorMessage(error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -255,10 +263,11 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getMajorsByDepartment:', error);
+            const errorMessage = parseErrorMessage(error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -278,18 +287,18 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getMajorById:', error);
-            
+            const errorMessage = parseErrorMessage(error);
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -309,6 +318,7 @@ class DepartmentController {
             return res.status(201).json(result);
         } catch (error) {
             console.error('Controller Error - createMajor:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('required') || 
                 error.message.includes('Invalid') ||
@@ -316,14 +326,14 @@ class DepartmentController {
                 error.message.includes('must be')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -352,11 +362,12 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateMajor:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
@@ -367,14 +378,14 @@ class DepartmentController {
                 error.message.includes('must be')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -394,25 +405,26 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - deleteMajor:', error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             if (error.message.includes('Cannot delete')) {
                 return res.status(400).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }
@@ -427,10 +439,11 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getMajorsSimple:', error);
+            const errorMessage = parseErrorMessage(error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: error.message
+                error: errorMessage
             });
         }
     }

@@ -1,6 +1,7 @@
 import { DepartmentService } from './api.service.js';
 import { DepartmentUI } from './ui.renderer.js';
 import * as Utils from './utils.js';
+import { ConfirmModal } from '/js/components/confirm-modal.js';
 
 const state = {
     department: { page: 1, limit: 8 },
@@ -8,7 +9,6 @@ const state = {
     selectedDepartmentId: null,
     selectedDepartmentName: null,
     editingId: null,
-    deleteCallback: null
 };
 
 /* --- Data Loading --- */
@@ -97,19 +97,23 @@ function selectDepartment(deptId, deptName) {
     const selNameEl = document.getElementById('selectedDepartmentName');
     if (selNameEl) selNameEl.textContent = deptName;
 
-    // Show major tab and mark active tab button
-    document.getElementById('majorTab').style.display = 'block';
-    document.getElementById('departmentTab').classList.remove('active');
-    document.getElementById('majorTab').classList.add('active');
+    const filterSection = document.getElementById('departmentFilterSection');
+    if (filterSection) filterSection.style.display = 'none';
 
-    // Switch panes
+    document.getElementById('addDepartmentBtn').style.display = 'none';
+    document.getElementById('addMajorBtn').style.display = 'flex';
+
+    const deptTab = document.getElementById('departmentTab');
+    const majorTab = document.getElementById('majorTab');
+
+    majorTab.style.display = 'block'; 
+    majorTab.classList.add('active'); 
+    deptTab.classList.remove('active');
+
     document.getElementById('tab-department').style.display = 'none';
     document.getElementById('tab-major').style.display = 'block';
 
-    // Highlight the chosen department row
     markSelectedDepartmentRow();
-
-    // Load majors for this department
     loadMajors();
 }
 
@@ -117,20 +121,25 @@ function backToDepartments() {
     state.selectedDepartmentId = null;
     state.selectedDepartmentName = null;
 
-    // Hide major tab and restore department tab active
-    document.getElementById('majorTab').style.display = 'none';
-    document.getElementById('majorTab').classList.remove('active');
-    document.getElementById('departmentTab').classList.add('active');
+    const filterSection = document.getElementById('departmentFilterSection');
+    if (filterSection) filterSection.style.display = 'block';
 
-    // Switch panes
+    document.getElementById('addDepartmentBtn').style.display = 'flex';
+    document.getElementById('addMajorBtn').style.display = 'none';
+
+    const deptTab = document.getElementById('departmentTab');
+    const majorTab = document.getElementById('majorTab');
+
+    majorTab.style.display = 'none';
+    majorTab.classList.remove('active');
+    deptTab.classList.add('active');
+
     document.getElementById('tab-department').style.display = 'block';
     document.getElementById('tab-major').style.display = 'none';
 
-    // Reset major table
     const majorBody = document.getElementById('majorTableBody');
     if (majorBody) majorBody.innerHTML = '<tr><td colspan="8" class="text-center">Chọn khoa để xem chuyên ngành</td></tr>';
 
-    // Remove highlight
     document.querySelectorAll('.department-row.selected').forEach(r => r.classList.remove('selected'));
 }
 
@@ -151,8 +160,7 @@ async function openModal(type, mode, data = null) {
     state.editingId = data ? (type === 'department' ? data.department_id : data.major_id) : null;
 
     if (type === 'department') {
-        title.textContent = mode === 'edit' ? 'Cập nhật Khoa' : 'Thêm Khoa';
-        // Load lecturers for select (DepartmentService.getLecturersForSelect returns array or paged shape)
+        title.textContent = mode === 'edit' ? 'Cập nhật khoa' : 'Thêm khoa';
         try {
             const raw = await DepartmentService.getLecturersForSelect();
             // Normalize into { user_id, lecturer_code, full_name }
@@ -168,10 +176,10 @@ async function openModal(type, mode, data = null) {
         } catch (err) {
             console.error('Error loading lecturers for select', err);
             const selectEl = document.getElementById('head_lecturer_id');
-            if (selectEl) selectEl.innerHTML = '<option value="">-- Chọn trưởng khoa --</option>';
+            if (selectEl) selectEl.innerHTML = '<option value="">-- Select Head-lecturer --</option>';
         }
     } else {
-        title.textContent = mode === 'edit' ? 'Cập nhật Chuyên ngành' : 'Thêm Chuyên ngành';
+        title.textContent = mode === 'edit' ? 'Cập nhật khoa' : 'Thêm khoa';
     }
 
     if (data) {
@@ -197,7 +205,7 @@ async function editDepartment(deptId) {
             openModal('department', 'edit', res);
         }
     } catch (e) {
-        alert('Lỗi tải dữ liệu: ' + e.message);
+        window.showToast('error', 'Lỗi dữ liệu!');
     }
 }
 
@@ -207,7 +215,7 @@ async function editMajor(majorId) {
         if (res && res.data) openModal('major', 'edit', res.data);
         else if (res && res.major_id) openModal('major', 'edit', res);
     } catch (e) {
-        alert('Lỗi tải dữ liệu: ' + e.message);
+        alert('Lỗi Server: ' + e.message);
     }
 }
 
@@ -218,38 +226,44 @@ function showConfirm(message, callback) {
 }
 
 function deleteDepartment(deptId) {
-    showConfirm('Bạn có chắc chắn muốn xóa khoa này?', async () => {
-        try {
-            const res = await DepartmentService.deleteDepartment(deptId);
-            if (res && res.success) {
-                alert('Đã xóa thành công');
-                loadDepartments();
-                if (state.selectedDepartmentId === deptId) backToDepartments();
-            } else {
-                alert(res?.message || 'Lỗi khi xóa');
+    ConfirmModal.show(
+        'Bạn có chắc chắn muốn xóa khoa này?',
+        async () => {
+            try {
+                const res = await DepartmentService.deleteDepartment(deptId);
+                if (res && res.success) {
+                    window.showToast('success', 'Xóa khoa thành công!');
+                    loadDepartments();
+                    if (state.selectedDepartmentId === deptId) backToDepartments();
+                } else {
+                    window.showToast('error', res.message || 'Xóa khoa thất bại!');
+                }
+            } catch (e) {
+                window.showToast('error', 'Lỗi Server: ' + e.message);
             }
-        } catch (e) {
-            alert('Lỗi mạng: ' + e.message);
-        }
-        closeModal('confirm');
-    });
+        },
+        'Xóa',
+        'Xóa Khoa'
+    );
 }
 
 function deleteMajor(majorId) {
-    showConfirm('Bạn có chắc chắn muốn xóa chuyên ngành này?', async () => {
-        try {
-            const res = await DepartmentService.deleteMajor(majorId);
-            if (res && res.success) {
-                alert('Đã xóa thành công');
-                loadMajors();
-            } else {
-                alert(res?.message || 'Lỗi khi xóa');
+    ConfirmModal.show(
+        'Bạn có chắc chắn muốn xóa chuyên ngành này?',
+        async () => {
+            try {
+                const res = await DepartmentService.deleteMajor(majorId);
+                if (res && res.success) {
+                    window.showToast('success', 'Xóa chuyên ngành thành công');
+                    loadMajors();
+                } else {
+                    window.showToast('error', res.message || 'Xóa chuyên ngành thất bại!');
+                }
+            } catch (e) {
+                window.showToast('error', 'Lỗi Server: ' + e.message);
             }
-        } catch (e) {
-            alert('Lỗi mạng: ' + e.message);
         }
-        closeModal('confirm');
-    });
+    );
 }
 
 async function handleFormSubmit(e, type) {
@@ -299,14 +313,15 @@ async function handleFormSubmit(e, type) {
         }
 
         if (res && res.success) {
-            alert('Thành công!');
+            window.showToast('success', 'Thành công!');
             closeModal(type);
             if (type === 'department') loadDepartments(); else loadMajors();
         } else {
-            alert(res?.message || 'Có lỗi xảy ra');
+            window.showToast('error', res.message || 'Thao tác thất bại!');
         }
     } catch (err) {
-        alert('Lỗi: ' + (err.message || err));
+        console.error(e);
+        window.showToast('error', 'Lỗi hệ thống: ' + (e.message || e));
     } finally {
         if (btn) { btn.innerHTML = oldText; btn.disabled = false; }
     }

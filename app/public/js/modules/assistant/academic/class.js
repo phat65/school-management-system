@@ -1,11 +1,11 @@
 import { AcademicService } from './api.service.js';
 import * as Utils from './utils.js';
+import { ConfirmModal } from '/js/components/confirm-modal.js';
 
 const state = {
     page: 1,
     limit: 7,
     editingId: null,
-    deleteCallback: null,
     courseId: null,
     courseName: '',
     semesterId: null,
@@ -15,7 +15,7 @@ const state = {
 /* --- DATA LOADING --- */
 
 async function loadClasses() {
-    Utils.showLoading('classTableBody', 8);
+    Utils.showLoading('classTableBody', 9);
     
     try {
         const params = {
@@ -46,11 +46,11 @@ async function loadClasses() {
             document.getElementById('classTableBody').innerHTML = renderClassesTable(res.data);
             document.getElementById('pagination-class').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('classTableBody').innerHTML = '<tr><td colspan="8" class="text-center">Không có dữ liệu</td></tr>';
+            document.getElementById('classTableBody').innerHTML = '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
         }
     } catch (err) {
         console.error('loadClasses error', err);
-        Utils.showError('classTableBody', err.message, 8);
+        Utils.showError('classTableBody', err.message, 9);
     }
 }
 
@@ -159,10 +159,10 @@ async function openModal(mode, data = null) {
     const courseSelect = document.getElementById('class_course_id');
     const semesterSelect = document.getElementById('class_semester_id');
     
-    // Mặc định enable trước khi xử lý logic
     if(courseSelect) courseSelect.disabled = false;
     if(semesterSelect) semesterSelect.disabled = false;
 
+    // Load Dropdown Data
     try {
         const [lecturersRes, semestersRes, coursesRes] = await Promise.all([
             AcademicService.getLecturersForSelect(),
@@ -192,9 +192,10 @@ async function openModal(mode, data = null) {
 
     } catch (e) {
         console.error('Error loading dropdowns:', e);
-        alert('Cảnh báo: Không thể tải danh sách dữ liệu (Khóa học/Học kỳ/Giảng viên).');
+        if(window.showToast) window.showToast('warning', 'Không thể tải đầy đủ danh sách lựa chọn (Giảng viên/Học kỳ/Khóa học)');
     }
 
+    // Fill Data (Edit Mode)
     try {
         if (mode === 'edit' && data) {
             document.getElementById('class_code').value = data.class_code || '';
@@ -235,11 +236,11 @@ async function openModal(mode, data = null) {
             // Chế độ thêm mới (ADD)
             if (state.courseId) {
                 courseSelect.value = state.courseId;
-                courseSelect.disabled = true; // Khóa nếu đã lọc theo course
+                courseSelect.disabled = true;
             }
             if (state.semesterId) {
                 semesterSelect.value = state.semesterId;
-                semesterSelect.disabled = true; // Khóa nếu đã lọc theo semester
+                semesterSelect.disabled = true;
             }
             
             document.getElementById('max_capacity').value = 50;
@@ -248,7 +249,7 @@ async function openModal(mode, data = null) {
         }
     } catch (fillError) {
         console.error('Error filling form data:', fillError);
-        alert('Có lỗi khi hiển thị dữ liệu chi tiết. Vui lòng thử lại.');
+        window.showToast('error', 'Có lỗi khi hiển thị dữ liệu chi tiết');
         return;
     }
 
@@ -260,7 +261,7 @@ function closeModal(type = 'class') {
     if (type === 'class') state.editingId = null;
 }
 
-/* --- FORM SUBMIT --- */
+/* --- FORM SUBMIT (Updated to use Toast) --- */
 
 async function handleFormSubmit(e) {
     e.preventDefault();
@@ -272,7 +273,6 @@ async function handleFormSubmit(e) {
     try {
         const formData = new FormData(form);
         
-        // Helper để lấy giá trị int (bao gồm cả trường bị disabled)
         const getInt = (elementId) => {
             const el = document.getElementById(elementId);
             return (el && el.value) ? parseInt(el.value) : null;
@@ -281,13 +281,11 @@ async function handleFormSubmit(e) {
         let lecturerVal = formData.get('lecturer_id');
         if (!lecturerVal) lecturerVal = document.getElementById('lecturer_id')?.value;
 
-        // Lưu ý: course_id và semester_id có thể bị disabled nên formData không lấy được
-        // Ta phải lấy trực tiếp từ DOM
         const body = {
             class_code: formData.get('class_code'),
             class_name: formData.get('class_name') || null,
-            course_id: getInt('class_course_id'),    // Lấy trực tiếp vì có thể disabled
-            semester_id: getInt('class_semester_id'), // Lấy trực tiếp vì có thể disabled
+            course_id: getInt('class_course_id'),
+            semester_id: getInt('class_semester_id'),
             lecturer_id: lecturerVal ? parseInt(lecturerVal) : null,
             max_capacity: parseInt(formData.get('max_capacity')) || 50,
             class_type: formData.get('class_type'),
@@ -310,30 +308,31 @@ async function handleFormSubmit(e) {
         }
 
         if (res && res.success) {
-            alert(state.editingId ? 'Cập nhật thành công!' : 'Thêm mới thành công!');
+            window.showToast('success', state.editingId ? 'Cập nhật thành công!' : 'Thêm mới thành công!');
             closeModal('class');
             loadClasses();
         } else {
-            alert(res?.message || 'Có lỗi xảy ra từ server');
+            // Hiển thị lỗi chi tiết từ server
+            window.showToast('error', res?.message || 'Có lỗi xảy ra từ server');
         }
     } catch (err) {
         console.error(err);
-        alert('Lỗi: ' + (err.message || err));
+        window.showToast('error', 'Lỗi: ' + (err.message || err));
     } finally {
         if (btn) { btn.innerHTML = oldText; btn.disabled = false; }
     }
 }
 
-/* --- CRUD API --- */
+/* --- CRUD API (Updated to use Toast) --- */
 
 async function editClass(id) {
     if (!id) {
-        alert('Lỗi: ID lớp học không hợp lệ.');
+        window.showToast('error', 'Lỗi: ID lớp học không hợp lệ.');
         return;
     }
 
     try {
-        document.body.style.cursor = 'wait';
+        document.body.style.cursor = 'wait'; // UX: hiện con trỏ loading
         const res = await AcademicService.getClassById(id);
         document.body.style.cursor = 'default';
 
@@ -350,8 +349,8 @@ async function editClass(id) {
         if (classData) {
             openModal('edit', classData);
         } else {
-            const msg = res?.message || 'Dữ liệu trả về từ Server không đúng cấu trúc mong đợi.';
-            alert(`Không tìm thấy dữ liệu lớp học.\nChi tiết: ${msg}`);
+            const msg = res?.message || 'Dữ liệu không đúng cấu trúc.';
+            window.showToast('error', `Không tìm thấy lớp học. ${msg}`);
         }
 
     } catch (e) {
@@ -359,29 +358,32 @@ async function editClass(id) {
         console.error('Lỗi khi gọi editClass:', e);
         
         if (e.message.includes('404')) {
-            alert('Lớp học này không còn tồn tại trên hệ thống (404).');
+            window.showToast('error', 'Lớp học này không còn tồn tại.');
             loadClasses();
         } else {
-            alert('Lỗi kết nối hoặc lỗi Server: ' + e.message);
+            window.showToast('error', 'Lỗi kết nối hoặc lỗi Server: ' + e.message);
         }
     }
 }
 
 function deleteClass(id) {
-    showConfirm('Bạn có chắc chắn muốn xóa lớp học này?', async () => {
-        try {
-            const res = await AcademicService.deleteClass(id);
-            if (res && res.success) {
-                alert('Đã xóa thành công');
-                loadClasses();
-            } else {
-                alert(res?.message || 'Lỗi khi xóa');
+    ConfirmModal.show(
+        'Bạn có chắc chắn muốn xóa lớp học này không?',
+        async () => {
+            try {
+                const res = await AcademicService.deleteClass(id);
+                if (res && res.success) {
+                    window.showToast('success', 'Đã xóa lớp học thành công');
+                    loadClasses();
+                } else {
+                    window.showToast('error', res?.message || 'Xóa thất bại');
+                }
+            } catch (e) {
+                window.showToast('error', 'Lỗi mạng: ' + e.message);
             }
-        } catch (e) {
-            alert('Lỗi mạng: ' + e.message);
-        }
-        closeConfirm();
-    });
+        },
+        'Xóa', 'Xóa Lớp học'
+    );
 }
 
 function viewStudents(classId, className) {
@@ -389,19 +391,6 @@ function viewStudents(classId, className) {
     params.set('classId', classId);
     params.set('className', className);
     window.location.href = `/assistant/course/semester/class/students?${params.toString()}`;
-}
-
-/* --- CONFIRM MODAL --- */
-
-function showConfirm(message, callback) {
-    document.getElementById('confirmMessage').textContent = message;
-    state.deleteCallback = callback;
-    document.getElementById('confirmModal').style.display = 'flex';
-}
-
-function closeConfirm() {
-    document.getElementById('confirmModal').style.display = 'none';
-    state.deleteCallback = null;
 }
 
 /* --- EVENT LISTENERS & INIT --- */
@@ -418,10 +407,6 @@ function setupEventListeners() {
     
     document.getElementById('classForm')?.addEventListener('submit', handleFormSubmit);
     
-    document.getElementById('confirmDeleteBtn')?.addEventListener('click', () => {
-        if (state.deleteCallback) state.deleteCallback();
-    });
-
     window.addEventListener('click', (e) => {
         if (e.target.classList?.contains('modal-overlay')) {
             const id = e.target.id;
