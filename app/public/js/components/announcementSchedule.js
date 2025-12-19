@@ -2,12 +2,12 @@
   const DEFAULTS = {
     apiPath: '/api/schedules',
     includeInactive: true,
-    notifyDelayMs: 500, //wait for app load
+    notifyDelayMs: 500, // wait for app load
     sessionPrefix: 'has_notified_',
     debug: false
   };
 
-function log(...args) {
+  function log(...args) {
     if (currentOptions.debug) console.debug('[announcementSchedule]', ...args);
   }
 
@@ -73,7 +73,8 @@ function log(...args) {
     return sch.is_active ? !isException : isException;
   }
 
-  function _showToast(countToday, countTomorrow, dateStrToday, dateStrTomorrow, navigateDateKey) {
+  // [FIX] Thêm tham số userRole vào hàm này để đảm bảo logic đúng
+  function _showToast(countToday, countTomorrow, dateStrToday, dateStrTomorrow, navigateDateKey, userRole) {
     const toast = document.createElement('div');
     toast.className = 'announcement-toast';
     
@@ -103,8 +104,10 @@ function log(...args) {
       <div>${messageHtml}</div>`;
       
     toast.onclick = () => {
-      // Ưu tiên hôm nay nếu có lịch, không thì ngày mai
-      const base = (currentOptions.role === 'student') ? '/student/timetable' : '/lecturer/timetable';
+      const safeRole = String(userRole || '').toLowerCase();
+      
+      // Nếu là student thì về trang student, ngược lại về trang lecturer
+      const base = (safeRole === 'student') ? '/student/timetable' : '/lecturer/timetable';
       window.location.href = `${base}?targetDate=${navigateDateKey}`;
     };
     
@@ -152,7 +155,7 @@ function log(...args) {
         return;
       }
 
-      //trường hợp Today và Tomorrow khác tháng
+      // trường hợp Today và Tomorrow khác tháng
       let rawData = await _fetchSchedulesForMonth(today);
       
       // nếu ngày mai sang tháng mới, fetch thêm tháng sau
@@ -179,7 +182,8 @@ function log(...args) {
             countTomorrow, 
             today.toLocaleDateString(), 
             tomorrow.toLocaleDateString(), 
-            targetNavKey
+            targetNavKey,
+            role 
         );
         
         sessionStorage.setItem(sessionKey, 'true');
