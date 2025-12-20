@@ -5,8 +5,8 @@
             <div class="controls-left">
                 <button id="todayBtn" class="control-btn">Today</button>
                 <div class="view-switcher">
-                    <button id="viewMonthBtn" class="view-btn active">Month</button>
                     <button id="viewWeekBtn" class="view-btn">Week</button>
+                    <button id="viewMonthBtn" class="view-btn active">Month</button>
                 </div>
             </div>
     
@@ -45,6 +45,16 @@
                     </select>
                     <i class="fa-solid fa-chevron-down custom-arrow"></i>
                 </div>
+
+                <% if (role==='assistant' || (typeof isHeadLecturer !=='undefined' && isHeadLecturer)) { %>
+                    <div class="filter-group">
+                        <i class="fa-solid fa-chalkboard-user filter-icon"></i>
+                        <select id="lecturerFilterSelect" class="filter-select">
+                            <option value="">All Lecturers</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down custom-arrow"></i>
+                    </div>
+                    <% } %>
             </div>
         
             <div id="monthViewContainer">
@@ -278,10 +288,12 @@
 </div>
 
 <script>
-    // Set role for JavaScript
     window.USER_ROLE = 'assistant';
     window.CURRENT_DATE_KEY = null;
 
     var rawDeptId = "<%= (typeof userDeptId !== 'undefined' && userDeptId) ? userDeptId : '' %>";
     window.MY_DEPT_ID = rawDeptId ? Number(rawDeptId) : null;
+
+    console.log('=== Assistant Config ===');
+    console.log('My Dept ID:', window.MY_DEPT_ID);
 </script>

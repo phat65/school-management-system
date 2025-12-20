@@ -75,7 +75,7 @@ let pendingSchedule = null;
 let pendingDateKey = null;
 let cachedLecturers = [];
 let pickerCurrentYear = new Date().getFullYear();
-let currentView = 'month';
+let currentView = 'week';
 
 
 const switchView = async (view) => {
@@ -122,7 +122,7 @@ const switchView = async (view) => {
         // Expand Toolbar (to 100%)
         if (controlsContainer) controlsContainer.classList.add('full-width');
         
-        renderWeekView();
+        await refreshSchedules();
     }
 };
 
@@ -290,7 +290,13 @@ const renderWeekView = () => {
 
                 div.onclick = (e) => { 
                     e.stopPropagation(); 
-                    if (window.USER_ROLE === 'assistant') {
+                    // allow edit depend on department
+                    const myDeptId = window.MY_DEPT_ID ? Number(window.MY_DEPT_ID) : null;
+                    const scheduleDeptId = sch.department_id ? Number(sch.department_id) : null;
+                    
+                    // assistants can only edit schedule from their department
+                    const isMyDepartment = (myDeptId && scheduleDeptId && myDeptId === scheduleDeptId);
+                    if (window.USER_ROLE === 'assistant' && isMyDepartment) {
                         // Check: If recurring schedule (Effective From != Effective To) -> Open Edit Only
                         const isRecurring = sch.effective_from !== sch.effective_to;
                         
@@ -437,13 +443,18 @@ const requestJson = async (url, options = {}) => {
 const fetchSchedulesFromApi = async () => {
   const selectedClassId = classFilterSelect ? classFilterSelect.value : "";
   const selectedCourseCode = courseFilterSelect ? courseFilterSelect.value : "";
+  const lecturerFilter = document.getElementById("lecturerFilterSelect");
+  const selectedLecturerId = lecturerFilter ? lecturerFilter.value : "";
+  const canViewAll = (window.USER_ROLE === 'assistant' || window.IS_HEAD_LECTURER);
 
   const params = new URLSearchParams({
     month: currentDate.getMonth() + 1,
     year: currentDate.getFullYear(),
     includeInactive: "true",
+    ...(canViewAll && { departmentId: 'all' }),
     ...(selectedClassId && { classId: selectedClassId }),
-    ...(selectedCourseCode && { courseCode: selectedCourseCode })
+    ...(selectedCourseCode && { courseCode: selectedCourseCode }),
+    ...(selectedLecturerId && { lecturerId: selectedLecturerId }),
   });
 
   const payload = await requestJson(`${API_ENDPOINT}?${params.toString()}`);
@@ -965,12 +976,24 @@ const fetchLecturerOptions = async () => {
         const payload = await requestJson('/api/schedules/options/lecturers');
         cachedLecturers = payload.data || [];
         
-        let html = '<option value="">-- Default (Class Lecturer) --</option>';
+        let modalHtml = '<option value="">-- Default (Class Lecturer) --</option>';
         cachedLecturers.forEach(lec => {
           const name = lec.user ? lec.user.full_name : lec.lecturer_code;
-          html += `<option value="${lec.user_id}">${name} (${lec.lecturer_code})</option>`;
+          modalHtml += `<option value="${lec.user_id}">${name} (${lec.lecturer_code})</option>`;
         });
-        if(lecturerSelect) lecturerSelect.innerHTML = html;
+        if(lecturerSelect) lecturerSelect.innerHTML = modalHtml;
+
+        const filterSelect = document.getElementById("lecturerFilterSelect");
+        if (filterSelect) {
+             let filterHtml = '<option value="">All Lecturers</option>';
+             cachedLecturers.forEach(lec => {
+                const name = lec.user ? lec.user.full_name : lec.lecturer_code;
+                filterHtml += `<option value="${lec.user_id}">${name} (${lec.lecturer_code})</option>`;
+             });
+             filterSelect.innerHTML = filterHtml;
+             filterSelect.onchange = () => refreshSchedules();
+        }
+
     } catch (e) { console.error(e); }
 };
 
@@ -1599,6 +1622,7 @@ const checkUrlAndNavigate = async () => {
 (async () => {
   await fetchClassOptions();
   await fetchLecturerOptions();
+  await switchView(currentView)
   await refreshSchedules();
   if (!IS_ASSISTANT) {
       await checkUrlAndNavigate();

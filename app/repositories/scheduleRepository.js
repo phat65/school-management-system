@@ -1,8 +1,7 @@
 'use strict';
 
-const { Op, where } = require("sequelize");
+const { Op } = require("sequelize");
 const db = require("../models");
-const { lecturer } = require("../config/navigation");
 
 class ScheduleRepository {
   // Find schedule by ID with associations
@@ -139,7 +138,8 @@ class ScheduleRepository {
   // Find all schedules with filters
   async findAll(filters = {}) {
     try {
-      const { 
+      // Destructure and provide defaults
+      let { 
         scheduleWhere = {}, 
         classWhere = {}, 
         courseWhere = {},
@@ -149,11 +149,18 @@ class ScheduleRepository {
         order = [['day_of_week', 'ASC'], ['start_time', 'ASC']]
       } = filters;
 
+      if (lecturerId) {
+        scheduleWhere = {
+            ...scheduleWhere,
+            [Op.or]: [{ lecturer_id: lecturerId }, {[Op.and]: [{ lecturer_id: null }, { '$class.lecturer_id$': lecturerId }]}]
+        };
+      }
+
+      // Pass remaining filters to include builder
       const includeOptions = this._buildScheduleInclude({ 
           classWhere, 
           courseWhere, 
           studentId,
-          lecturerId,
           departmentId
       });
 
@@ -199,7 +206,7 @@ class ScheduleRepository {
       throw new Error(`Repository Error - delete: ${error.message}`);
     }
   }
-  // sync all total_sessions seeder
+  
   async getAllClassIds() {
     try {
       const classes = await db.Classes.findAll({
@@ -210,14 +217,13 @@ class ScheduleRepository {
       throw new Error(`Repository Error - getAllClassIds: ${error.message}`);
     }
   }
-  //
 
   async findAllByClassId(classId) {
     try {
       return await db.Schedules.findAll({
         where: { 
           class_id: classId,
-          is_active: true //only take active schedule
+          is_active: true 
         }
       });
     } catch (error) {
@@ -225,10 +231,8 @@ class ScheduleRepository {
     }
   }
 
-  // update total_sessions for all students in that class
   async updateEnrollmentTotalSessions(classId, totalSessions) {
     try {
-      // Update table Enrollment
       await db.Enrollment.update(
         { total_sessions: totalSessions },
         { where: { class_id: classId } }
@@ -266,7 +270,7 @@ class ScheduleRepository {
       return await this.findAll({ 
         scheduleWhere,
         studentId,
-        lecturerId,
+        lecturerId, 
         departmentId
       });
     } catch (error) {
@@ -274,7 +278,6 @@ class ScheduleRepository {
     }
   }
 
-  // Find schedules by class ID
   async findByClassId(classId, options = {}) {
     try {
       const classWhere = { class_id: classId };
@@ -284,7 +287,6 @@ class ScheduleRepository {
     }
   }
 
-  // Check schedule exists
   async exists(scheduleId) {
     try {
       const count = await db.Schedules.count({
@@ -296,8 +298,7 @@ class ScheduleRepository {
     }
   }
 
-  // Build include options for associations
-  _buildScheduleInclude({ classWhere, courseWhere, studentId, lecturerId, departmentId } = {}) {
+  _buildScheduleInclude({ classWhere, courseWhere, studentId, departmentId } = {}) {
     const resolvedClassWhere = classWhere && Object.keys(classWhere).length ? classWhere : undefined;
     const resolvedCourseWhere = courseWhere && Object.keys(courseWhere).length ? courseWhere : undefined;
     
@@ -320,11 +321,6 @@ class ScheduleRepository {
         required: false
     };
     
-    if (lecturerId) {
-        lecturerInclude.where = { user_id: lecturerId };
-        lecturerInclude.required = true; 
-    }
-
     const courseInclude = {
         model: db.Courses,
         as: "course",
@@ -344,7 +340,7 @@ class ScheduleRepository {
     const classInclude = {
         model: db.Classes,
         as: "class",
-        attributes: ["class_id", "class_code", "class_name", "class_type", "semester_id"],
+        attributes: ["class_id", "class_code", "class_name", "class_type", "semester_id", "lecturer_id"],
         where: resolvedClassWhere,
         required: true, 
         include: [
