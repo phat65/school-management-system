@@ -82,7 +82,7 @@ const switchView = async (view) => {
     currentView = view;
     
     const mainContainer = document.querySelector('.main-container');
-    // Tìm thanh công cụ để toggle class
+    // Toolbar controls to toggle class
     const controlsContainer = document.querySelector('.timetable-controls'); 
 
     if (view === 'month') {
@@ -93,16 +93,16 @@ const switchView = async (view) => {
         monthViewContainer.style.display = "block";
         weekViewContainer.style.display = "none";
         
-        // Thu nhỏ Main Container & Calendar
+        // Shrink Main Container & Calendar
         if (mainContainer) mainContainer.classList.remove('full-week-mode');
-        // Thu nhỏ Thanh công cụ (về 1010px)
+        // Shrink Toolbar (to 1010px)
         if (controlsContainer) controlsContainer.classList.remove('full-width');
 
         // Reset text
         const monthYearString = currentDate.toLocaleDateString("default", { month: "long", year: "numeric" });
         monthYearElement.textContent = monthYearString;
         
-        // Hiện lại bảng chi tiết
+        // Show detail panel again
         if(document.querySelector('.schedule-detail')) {
              document.querySelector('.schedule-detail').style.display = ''; 
         }
@@ -116,10 +116,10 @@ const switchView = async (view) => {
         monthViewContainer.style.display = "none";
         weekViewContainer.style.display = "flex";
         
-        // Mở rộng Main Container & Calendar
+        // Expand Main Container & Calendar
         if (mainContainer) mainContainer.classList.add('full-week-mode');
 
-        // Mở rộng Thanh công cụ (về 100%)
+        // Expand Toolbar (to 100%)
         if (controlsContainer) controlsContainer.classList.add('full-width');
         
         renderWeekView();
@@ -158,7 +158,7 @@ const renderWeekView = () => {
     weekGrid.innerHTML = gridHTML;
     const cols = weekGrid.querySelectorAll('.week-col');
 
-    // --- LỌC DỮ LIỆU ---
+    // --- DATA FILTERING ---
     const schedulesByDayCol = Array(7).fill(null).map(() => []);
 
     allSchedules.forEach(sch => {
@@ -166,7 +166,7 @@ const renderWeekView = () => {
             const dateKey = getDateKey(date);
             const dayOfW = getDayOfWeekValue(date);
             
-            // Logic lọc cơ bản
+            // Basic filtering logic
             if ((sch.deleted_dates || []).includes(dateKey)) return;
 
             let isMatch = false;
@@ -182,7 +182,7 @@ const renderWeekView = () => {
             const isActive = sch.is_active ? !isException : isException;
 
             if (isMatch && isActive) {
-                // Thêm vào danh sách vẽ
+                // Add to render list
                 schedulesByDayCol[colIndex].push({
                     ...sch,
                     startMinutes: parseTimeToMinutes(sch.start_time),
@@ -193,13 +193,13 @@ const renderWeekView = () => {
     });
 
     schedulesByDayCol.forEach((daySchedules, colIndex) => {
-        // [QUAN TRỌNG] Lọc trùng lặp dữ liệu (Duplicate Data Fix)
-        // Nếu có 2 lịch giống hệt nhau về Giờ + Phòng + Tên môn -> Chỉ giữ 1 cái để vẽ
+        // [IMPORTANT] Fix Duplicate Data
+        // If 2 schedules are identical (Time + Room + Course) -> Keep only one
         const uniqueSchedules = [];
         const seen = new Set();
         
         daySchedules.forEach(item => {
-            // Tạo key duy nhất để nhận diện bản sao
+            // Create unique key to identify duplicates
             const uniqueKey = `${item.start_time}-${item.end_time}-${item.room}-${item.course_name}`;
             if (!seen.has(uniqueKey)) {
                 seen.add(uniqueKey);
@@ -209,20 +209,20 @@ const renderWeekView = () => {
 
         uniqueSchedules.forEach(sch => {
             
-            // [HÀM PHỤ] Giải mã: NULL nghĩa là ai?
+            // Helper: Who is NULL?
             const getRealLecturerId = (scheduleItem) => {
-                // Nếu có ID cụ thể -> Dùng luôn
+                // If specific ID exists -> Use it
                 if (scheduleItem.lecturer_id) return String(scheduleItem.lecturer_id);
                 
-                // Nếu là NULL -> Tìm giảng viên chủ nhiệm của lớp đó trong cachedClasses
+                // If NULL -> Find homeroom lecturer in cachedClasses
                 const classInfo = cachedClasses.find(c => c.class_id === scheduleItem.class_id);
-                // Trả về ID chủ nhiệm, hoặc 'unknown' nếu không tìm thấy
+                // Return homeroom ID, or 'unknown' if not found
                 return classInfo ? String(classInfo.lecturer_id) : 'unknown-' + scheduleItem.class_id;
             };
 
             const myLecturerId = getRealLecturerId(sch);
 
-            // LOGIC CHECK CONFLICT
+            // CHECK CONFLICT
             const isConflict = uniqueSchedules.some(other => {
                 if (String(other.schedule_id) === String(sch.schedule_id)) return false;
 
@@ -233,13 +233,13 @@ const renderWeekView = () => {
                 const isManagerCheck = (window.USER_ROLE === 'assistant' || window.IS_HEAD_LECTURER);
 
                 if (isManagerCheck) {
-                    // Check Phòng
+                    // Check Room
                     const roomA = (sch.room || "").trim().toLowerCase();
                     const roomB = (other.room || "").trim().toLowerCase();              
                     const buildingA = (sch.building || "").trim().toLowerCase();
                     const buildingB = (other.building || "").trim().toLowerCase();
 
-                    // Chỉ coi là trùng nếu: Tên phòng giống nhau VÀ Tòa nhà giống nhau
+                    // Conflict when: Room & Building match
                     const isRoomConflict = (
                         roomA !== "" && 
                         roomB !== "" && 
@@ -247,10 +247,9 @@ const renderWeekView = () => {
                         buildingA === buildingB
                     );
 
-                    // Check Giảng viên (Dùng ID ĐÃ GIẢI MÃ để so sánh)
                     const otherLecturerId = getRealLecturerId(other);
                     
-                    // So sánh 2 ID thực sự (đã quy đổi từ Null ra ID nếu cần)
+                    // Compare real IDs (converted from Null if needed)
                     const isLecturerConflict = (myLecturerId !== 'unknown' && otherLecturerId !== 'unknown' && myLecturerId === otherLecturerId);
 
                     return isRoomConflict || isLecturerConflict;
@@ -260,7 +259,7 @@ const renderWeekView = () => {
                 }
             });
 
-            // TÍNH TOÁN VỊ TRÍ (HTML của bạn bắt đầu từ 00:00 -> Mốc 0)
+            // CALCULATE POSITION (start from 00:00 -> Index 0)
             const START_HOUR = 5; 
             const top = (sch.startMinutes - (START_HOUR * 60)); 
             const height = sch.endMinutes - sch.startMinutes;
@@ -287,27 +286,27 @@ const renderWeekView = () => {
                     <span style="margin-top:auto;"><i class="fa-solid fa-user"></i> ${instructorName}</span>
                 `;
                 
-                // Tooltip debug
                 div.title = `ID: ${sch.schedule_id}\n${sch.course_name}\n${timeStr}`;
 
                 div.onclick = (e) => { 
                     e.stopPropagation(); 
                     if (window.USER_ROLE === 'assistant') {
-                        // Kiểm tra: Nếu là lịch lặp (Effective From != Effective To) -> Mở Edit Only
+                        // Check: If recurring schedule (Effective From != Effective To) -> Open Edit Only
                         const isRecurring = sch.effective_from !== sch.effective_to;
                         
                         if (isRecurring) {
-                            // Lấy ngày của cột hiện tại (weekDates[colIndex])
+                            // Get date of current column
                             const colDateKey = getDateKey(weekDates[colIndex]);
-                            // Mở modal chế độ Edit Only (tham số thứ 3 là ngày cụ thể)
+                            // Open modal in Edit Only mode (3rd param is specific date)
                             openModal(true, sch, colDateKey);
                         } else {
-                            // Lịch đơn -> Sửa bình thường
+                            // Single schedule -> Edit normally
                             handleEditSchedule(sch.schedule_id);
                         }
                     } 
                     else {
-                        alert(`Class: ${sch.course_name}\nRoom: ${sch.room}`);
+                        // Added Lecturer Name and Time to the alert
+                        alert(`Class: ${sch.course_name}\nTime: ${timeStr}\nRoom: ${sch.room}\nLecturer: ${instructorName}`);
                     }
                 };
 
@@ -376,7 +375,7 @@ const renderWeekView = () => {
     }
 };
 
-// [Hàm phụ] Chuyển giờ "07:30" thành số phút (450)
+// Convert time "07:30" to minutes (450)
 const parseTimeToMinutes = (timeStr) => {
   if (!timeStr) return 0;
   const [h, m] = timeStr.split(':').map(Number);
@@ -450,8 +449,8 @@ const fetchSchedulesFromApi = async () => {
   const payload = await requestJson(`${API_ENDPOINT}?${params.toString()}`);
   let data = payload.data || [];
 
-  // --- LOGIC LỌC: "CỦA AI TRẢ VỀ NGƯỜI ĐÓ" ---
-  // Áp dụng: Lecturer thường (Không phải Head, Không phải Assistant)
+  // --- FILTER LOGIC: "RETURN OWN DATA" ---
+  // Standard Lecturer (Not Head, Not Assistant)
   if (window.USER_ROLE === 'lecturer' && !window.IS_HEAD_LECTURER && window.CURRENT_USER_ID) {
       
       const myId = String(window.CURRENT_USER_ID); 
@@ -459,14 +458,14 @@ const fetchSchedulesFromApi = async () => {
       data = data.filter(sch => {
           let realTeacherId = null;
 
-          // ƯU TIÊN: Kiểm tra xem có ai được chỉ định dạy thay không?
+          // PRIORITY: Check for substitute teacher
           if (sch.lecturer_id) {
-              // Có người dạy cụ thể (Override) -> Người đó là giáo viên
+              // Specific teacher assigned (Override) -> That person is the teacher
               realTeacherId = String(sch.lecturer_id);
           } 
-          // MẶC ĐỊNH: Nếu không ai dạy thay -> Lấy giáo viên chủ nhiệm
+          // Default: If no substitute -> Get homeroom teacher
           else {
-              // Tìm thông tin lớp trong cache để biết ai là chủ nhiệm
+              // Find class info in cache to know homeroom teacher
               const classInfo = cachedClasses.find(c => String(c.class_id) === String(sch.class_id));
               if (classInfo && classInfo.lecturer_id) {
                   realTeacherId = String(classInfo.lecturer_id);
@@ -579,14 +578,14 @@ const buildCalendarSchedules = () => {
 if (todayBtn) {
     todayBtn.addEventListener("click", async () => {
         const now = new Date();
-        // Cập nhật biến toàn cục
+        // Update global variables
         currentDate = new Date(); 
         selectedDate = new Date();
         
-        // Gọi hàm refresh
+        // Call refresh function
         await refreshSchedules();
         
-        // Hiệu ứng visual: focus vào ngày hôm nay
+        // Visual effect: focus on today
         const todayKey = getDateKey(now);
         const dates = document.querySelectorAll(".date");
         dates.forEach(d => d.classList.remove("selected"));
@@ -597,19 +596,19 @@ if (todayBtn) {
 
 if (monthYearElement) {
     monthYearElement.addEventListener("click", () => {
-        // Toggle hiển thị
+        // Toggle visibility
         const isHidden = monthPicker.style.display === "none" || !monthPicker.classList.contains("active");
         
         if (isHidden) {
-            // Mở lên
+            // Open up
             monthPicker.classList.add("active");
             monthPicker.style.display = "flex";
             
-            // Sync năm hiện tại vào picker
+            // Sync current year to picker
             pickerCurrentYear = currentDate.getFullYear();
             updatePickerUI();
         } else {
-            // Đóng lại
+            // Close it
             closePicker();
         }
     });
@@ -623,13 +622,13 @@ const closePicker = () => {
 const updatePickerUI = () => {
     pickerYearDisplay.textContent = pickerCurrentYear;
     
-    // Highlight tháng hiện tại đang xem
+    // Highlight currently viewing month
     const viewingMonth = currentDate.getMonth(); 
-    // (Lưu ý: Nếu pickerYear khác currentYear của lịch thì không highlight tháng, hoặc highlight theo logic tùy bạn)
+    // (Note: Logic to highlight month based on year)
     
     monthItems.forEach(item => {
         item.classList.remove("selected");
-        // Chỉ highlight nếu năm của picker trùng năm đang xem lịch
+        // Highlight only if picker year matches calendar year
         if (parseInt(item.dataset.month) === viewingMonth && pickerCurrentYear === currentDate.getFullYear()) {
             item.classList.add("selected");
         }
@@ -653,10 +652,10 @@ monthItems.forEach(item => {
     item.addEventListener("click", async () => {
         const selectedMonth = parseInt(item.dataset.month);
         
-        // Cập nhật currentDate sang tháng/năm mới chọn
-        // Giữ ngày là 1 để tránh lỗi ngày 31 nhảy sang tháng sau
+        // Update currentDate to selected month/year
+        // Set day to 1 to avoid date overflow issues
         currentDate = new Date(pickerCurrentYear, selectedMonth, 1);
-        selectedDate = new Date(pickerCurrentYear, selectedMonth, 1); // Reset selected date về đầu tháng
+        selectedDate = new Date(pickerCurrentYear, selectedMonth, 1); // Reset selected date to start of month
 
         closePicker();
         await refreshSchedules();
@@ -725,13 +724,13 @@ const resetForm = () => {
 
 const handleScheduleTypeChange = () => {
     const type = scheduleTypeInput.value;
-    // Nếu là Lecture hoặc Exam -> Bắt buộc dùng giáo viên chính (Default)
+    // If Lecture or Exam -> Must use main lecturer (Default)
     const isLocked = (type === 'lecture' || type === 'exam');
 
     if (isLocked) {
-        lecturerSelect.value = ""; // Reset về default
+        lecturerSelect.value = ""; // Reset to default
         lecturerSelect.disabled = true;
-        lecturerSelect.style.backgroundColor = "#f5f5f5"; // Xám đi
+        lecturerSelect.style.backgroundColor = "#f5f5f5"; // Gray out
     } else {
         lecturerSelect.disabled = false;
         lecturerSelect.style.backgroundColor = "#fff";
@@ -1236,7 +1235,7 @@ const updateCalendar = () => {
   }
 };
 
-// Thay thế toàn bộ hàm refreshSchedules cũ bằng hàm này
+// Replace old refreshSchedules with this one
 const refreshSchedules = async () => {
   if (isLoadingSchedules) return;
 
@@ -1245,17 +1244,17 @@ const refreshSchedules = async () => {
   showStatusMessage("Loading schedule...");
 
   try {
-    // Lấy dữ liệu mới từ Server (đã áp dụng bộ lọc)
+    // Fetch new data from Server (filters applied)
     allSchedules = await fetchSchedulesFromApi();
     
-    // [QUAN TRỌNG] Kiểm tra đang ở View nào thì vẽ lại View đó
+    // [IMPORTANT] Check current View and re-render
     if (currentView === 'week') {
-        renderWeekView(); // Vẽ lại lịch tuần
+        renderWeekView(); // Re-render week view
     } else {
-        updateCalendar(); // Vẽ lại lịch tháng
+        updateCalendar(); // Re-render month view
     }
     
-    // Nếu đang ở view tháng thì hiện chi tiết bên phải, view tuần thì thôi
+    // If month view, show details on right; if week view, do not
     if (currentView === 'month') {
         displayScheduleDetail(selectedDate);
     }
@@ -1272,20 +1271,20 @@ const navigateCalendar = async (delta) => {
     if (currentView === 'month') {
         currentDate.setMonth(currentDate.getMonth() + delta);
         
-        currentDate.setDate(1); // Reset về ngày 1 để tránh lỗi ngày 31 nhảy tháng
+        currentDate.setDate(1); // Reset to day 1 to avoid month overflow
     } else {
-        // Week View: Nhảy +/- 7 ngày
+        // Week View: Jump +/- 7 days
         currentDate.setDate(currentDate.getDate() + (delta * 7));
     }
     selectedDate = new Date(currentDate);
     await refreshSchedules();
 };
 
-// Gắn sự kiện mới
+// Attach new events
 if (prevBtn) prevBtn.onclick = () => navigateCalendar(-1);
 if (nextBtn) nextBtn.onclick = () => navigateCalendar(1);
 
-// Sự kiện nút chuyển View
+// Switch View button event
 if(viewMonthBtn) viewMonthBtn.addEventListener("click", () => switchView('month'));
 if(viewWeekBtn) viewWeekBtn.addEventListener("click", () => switchView('week'));
 
@@ -1477,7 +1476,7 @@ if (courseFilterSelect) {
     });
 }
 
-// Sự kiện khi chọn Class -> Refresh Lịch
+// Class selection event -> Refresh Schedule
 if (classFilterSelect) {
     classFilterSelect.addEventListener("change", () => {
         refreshSchedules();
@@ -1485,18 +1484,18 @@ if (classFilterSelect) {
 }
 
 document.addEventListener("click", (e) => {
-    // Nếu picker chưa mở thì thôi
+    // If picker not open, return
     if (!monthPicker || !monthPicker.classList.contains("active")) return;
-    // Kiểm tra xem click vào đâu
+    // Check click target
     const isClickInsidePicker = monthPicker.contains(e.target);
     const isClickOnToggle = monthYearElement.contains(e.target);
-    // Nếu click RA NGOÀI (không trúng picker, không trúng nút mở) -> Đóng
+    // If click OUTSIDE -> Close
     if (!isClickInsidePicker && !isClickOnToggle) {
         closePicker();
     }
 });
 const showNotification = (message) => {
-    // Tạo thẻ div thông báo
+    // Create toast div
     const toast = document.createElement("div");
     toast.className = "toast-notification";
     toast.innerHTML = `<i class="fa-solid fa-bell"></i> <span>${message}</span>`;
@@ -1506,10 +1505,10 @@ const showNotification = (message) => {
         toast.classList.add("show");
     });
 
-    // Tự động ẩn sau 5 giây
+    // Auto hide after 5 seconds
     setTimeout(() => {
         toast.classList.remove("show");
-        // Xóa khỏi DOM sau khi ẩn xong
+        // Remove from DOM after hidden
         setTimeout(() => toast.remove(), 500);
     }, 5000);
 };
@@ -1518,7 +1517,7 @@ if (scheduleForm) {
     scheduleForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         
-        // Khóa nút save để tránh bấm nhiều lần
+        // Lock save button to prevent multiple clicks
         if (saveBtn) {
             saveBtn.disabled = true;
             saveBtn.textContent = "Saving...";
@@ -1527,22 +1526,22 @@ if (scheduleForm) {
         try {
             const payload = buildPayloadFromForm();
 
-            // KIỂM TRA: Đang sửa 1 ngày (Edit Only) hay sửa hết?
-            // (editingOccurrenceDate được gán khi ta gọi openModal với tham số ngày)
+            // CHECK: Editing single day (Edit Only) or all?
+            // (editingOccurrenceDate assigned when calling openModal with date param)
             if (editingScheduleId && editingOccurrenceDate) {
-                // Case 1: Sửa 1 ngày cụ thể của chuỗi lặp
+                // Case 1: Edit specific day of recurring series
                 await editSingleOccurrenceRequest(editingScheduleId, editingOccurrenceDate, payload);
             } 
             else if (editingScheduleId) {
-                // Case 2: Sửa toàn bộ (hoặc lịch đơn)
+                // Case 2: Edit all (or single schedule)
                 await updateScheduleRequest(editingScheduleId, payload);
             } 
             else {
-                // Case 3: Tạo mới
+                // Case 3: Create new
                 await createScheduleRequest(payload);
             }
 
-            // Đóng modal và tải lại lịch ngay lập tức
+            // Close modal and reload immediately
             closeModal();
             await refreshSchedules();
             showNotification("Saved successfully!");
@@ -1605,4 +1604,3 @@ const checkUrlAndNavigate = async () => {
       await checkUrlAndNavigate();
   }
 })();
-

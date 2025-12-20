@@ -199,7 +199,7 @@ class ScheduleRepository {
       throw new Error(`Repository Error - delete: ${error.message}`);
     }
   }
-  // sync lại all total_sessions seeder
+  // sync all total_sessions seeder
   async getAllClassIds() {
     try {
       const classes = await db.Classes.findAll({
@@ -217,7 +217,7 @@ class ScheduleRepository {
       return await db.Schedules.findAll({
         where: { 
           class_id: classId,
-          is_active: true // Chỉ lấy lịch đang hoạt động
+          is_active: true //only take active schedule
         }
       });
     } catch (error) {
@@ -225,10 +225,10 @@ class ScheduleRepository {
     }
   }
 
-  // Cập nhật total_sessions cho TẤT CẢ sinh viên trong lớp đó
+  // update total_sessions for all students in that class
   async updateEnrollmentTotalSessions(classId, totalSessions) {
     try {
-      // Update bảng Enrollment
+      // Update table Enrollment
       await db.Enrollment.update(
         { total_sessions: totalSessions },
         { where: { class_id: classId } }
