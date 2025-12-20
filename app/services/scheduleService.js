@@ -172,7 +172,7 @@ class ScheduleService {
     }
   }
   async _validateConflict(payload, excludeScheduleId = null) {
-    // Chỉ check conflict nếu lịch là Active
+    // check conflict only with active schedule
     if (payload.is_active === false) return;
 
     const conflict = await this.repository.findConflict({
@@ -188,23 +188,23 @@ class ScheduleService {
 
     if (!conflict) return;
 
-    // Check xem ngày đó có bị Cancel lẻ không (Exceptions)
-    // Nếu bạn đang thêm lịch vào đúng 1 ngày (Single Day)
+    // Check if that day is individually Cancelled (Exceptions)
+    // If adding schedule for a specific Single Day
     if (payload.is_single_day && payload.single_date) {
         let cancelledDates = conflict.cancelled_dates || [];
         
-        // Parse JSON nếu DB lưu dạng string
+        // Parse JSON if DB stores as string
         if (typeof cancelledDates === 'string') {
             try { cancelledDates = JSON.parse(cancelledDates); } catch(e) { cancelledDates = []; }
         }
 
-        // Nếu ngày bạn định thêm nằm trong danh sách nghỉ của lịch kia -> KHÔNG TRÙNG
+        // If the day to add is in the cancelled list of the other schedule -> NO CONFLICT
         if (cancelledDates.includes(payload.single_date)) {
-            return; // Cho phép lưu
+            return; // allow to save
         }
     }
 
-    // Nếu không thuộc ngoại lệ trên -> BÁO LỖI
+    // If not in the exceptions above -> THROW ERROR
     const conflictingClass = conflict.class ? conflict.class.class_code : 'another class';
     throw new ValidationError(
       `Room conflict detected! Room ${payload.room} (${payload.building}) is already occupied by ${conflictingClass} ...`
@@ -273,17 +273,17 @@ class ScheduleService {
         throw new ValidationError('Invalid schedule ID');
       }
 
-      // [QUAN TRỌNG] Lấy thông tin lịch trước khi xóa để biết nó thuộc lớp nào
+      // [IMPORTANT] Get schedule info before deleting to identify the class
       const schedule = await this.repository.findById(Number(scheduleId));
       if (!schedule) {
         return { success: false, message: 'Schedule not found' };
       }
-      const classId = schedule.class_id; // Lưu lại ID lớp
+      const classId = schedule.class_id; // save class id
 
-      // Thực hiện xóa
+      // deletion
       await this.repository.delete(Number(scheduleId));
       
-      // [FIX] Gọi hàm đồng bộ lại Enrollment
+      // call Enrollment sync func
       if (classId) {
           await this._syncClassSessions(classId);
       }
@@ -332,7 +332,7 @@ class ScheduleService {
 
       await this.repository.update(Number(scheduleId), updatePayload);
 
-      // [FIX] Đồng bộ lại Enrollment sau khi Cancel/Restore toàn bộ
+      // Resync Enrollment after full Cancel/Restore
       if (schedule.class_id) {
           await this._syncClassSessions(schedule.class_id);
       }
@@ -438,7 +438,7 @@ class ScheduleService {
         cancelled_dates: newCancelled
       });
 
-      // [FIX] Gọi hàm đồng bộ lại để trừ đi 1 buổi
+      // Call sync function to deduct 1 session
       if (schedule.class_id) {
           await this._syncClassSessions(schedule.class_id);
       }
@@ -459,7 +459,7 @@ class ScheduleService {
         return { success: false, message: 'Original schedule not found' };
       }
 
-      // Tạo lịch mới (Lịch con đè lên)
+      // Create new schedule (Child schedule overrides)
       const overrideData = {
         ...updateData,
         is_single_day: true,
@@ -476,23 +476,23 @@ class ScheduleService {
       await this._validateConflict(payload, Number(scheduleId));
       const createdSchedule = await this.repository.create(payload);
 
-      // XỬ LÝ LỊCH CŨ (restore)
+      // HANDLE OLD SCHEDULE (restore)
       let cancelled = originalSchedule.cancelled_dates || [];
       if (typeof cancelled === 'string') {
           try { cancelled = JSON.parse(cancelled); } catch(e) { cancelled = []; }
       }
 
-      // Logic "Ẩn mình" thông minh:
+      // hide logic:
       if (originalSchedule.is_active) {
-          // Lịch cha đang CHẠY -> Cần THÊM vào ds hủy để ẩn nó đi
+          // Parent schedule is ACTIVE -> Need to ADD to cancelled list to hide it
           if (!cancelled.includes(dateStr)) {
               cancelled.push(dateStr);
               await this.repository.update(Number(scheduleId), { cancelled_dates: cancelled });
           }
       } else {
-          // Lịch cha đang TẮT (Cancel All) -> Cần XÓA khỏi ds hủy
-          // Tại sao? Vì nếu để trong ds hủy, Frontend sẽ tưởng đây là ngày được Restore (Ngoại lệ).
-          // Ta muốn nó tắt hẳn theo cha để nhường chỗ cho lịch mới hiển thị.
+          // Parent schedule is OFF (Cancel All) -> Need to REMOVE from cancelled list
+          // Why? If left in cancelled list, Frontend will think this is a Restored day (Exception).
+          // We want it fully off like the parent to make room for the new schedule.
           if (cancelled.includes(dateStr)) {
               cancelled = cancelled.filter(d => d !== dateStr);
               await this.repository.update(Number(scheduleId), { cancelled_dates: cancelled });
@@ -638,7 +638,7 @@ class ScheduleService {
       is_active: schedule.is_active,
       is_online: schedule.is_online,
       online_meeting_url: schedule.online_meeting_url,
-      lecturer_id: finalLecturer.user_id, // Để frontend biết đang chọn ai
+      lecturer_id: finalLecturer.user_id, // For frontend to know selected lecturer
       lecturer_rank: finalLecturer.academic_rank || '',
       lecturer_degree: finalLecturer.degree || '',
       lecturer_email: finalUser.email || '',
@@ -650,8 +650,7 @@ class ScheduleService {
     };
   }
 
-  // ========== Validation & Helper Methods ==========
-  // sync từng lớp
+  // sync individual class
   // async syncClassSessionsPublic(classId) {
   //     return await this._syncClassSessions(classId);
   // }
@@ -659,12 +658,12 @@ class ScheduleService {
   // sync all
   async syncAllClassesPublic() {
     try {
-      // Lấy danh sách tất cả lớp
+      // get list all classes
       const classIds = await this.repository.getAllClassIds();
       // console.log(`[Sync All] Found ${classIds.length} classes. Starting sync...`);
 
-      //  Chạy sync cho từng lớp
-      // Dùng Promise.all để chạy song song cho nhanh (hoặc for loop nếu sợ quá tải DB)
+      // run sync for each class
+      // use Promise.all for parallel execution
       const promises = classIds.map(id => this._syncClassSessions(id));
       await Promise.all(promises);
       // console.log(`[Sync All] Finished syncing ${classIds.length} classes.`);
@@ -677,26 +676,26 @@ class ScheduleService {
   //
 
   /**
-   * Tính toán và đồng bộ lại tổng số buổi học của lớp
+   * Calculate and resync total class sessions
    */
   async _syncClassSessions(classId) {
     if (!classId) return;
 
     try {
-      // Lấy tất cả lịch ACTIVE của lớp
+      // get all ACTIVE schedule of the class
       const schedules = await this.repository.findAllByClassId(classId);
       
       let totalSessions = 0;
 
-      // Duyệt qua từng lịch để đếm số buổi
+      // Iterate through each schedule to count sessions
       for (const sch of schedules) {
 
         if (sch.schedule_type === 'exam' || sch.schedule_type === 'review') continue;
-        // Nếu là lịch đơn (Single Day)
+        // if Single Day schedule
         if (sch.is_single_day || (sch.effective_from === sch.effective_to)) {
              totalSessions += 1;
         } 
-        // Nếu là lịch lặp (Recurring)
+        // if Recurring schedule
         else {
              const occurrences = this._calculateOccurrences(
                  sch.effective_from, 
@@ -710,15 +709,15 @@ class ScheduleService {
              if (typeof cancelled === 'string') try { cancelled = JSON.parse(cancelled) } catch(e) { cancelled = [] }
              if (typeof deleted === 'string') try { deleted = JSON.parse(deleted) } catch(e) { deleted = [] }
 
-             // Gộp danh sách ngày nghỉ và ngày xóa
+             // Merge cancelled and deleted dates
              const excludedDates = new Set([...cancelled, ...deleted]);
              
-             // Chỉ trừ đi những ngày thực sự nằm trong danh sách occurrences
-             // (Tránh trường hợp data rác: ngày cancel nằm ngoài khoảng effective vẫn bị trừ)
+             // Only deduct days actually within occurrences
+             // (Avoid garbage data: cancelled dates outside effective range)
              let validExclusions = 0;
              excludedDates.forEach(dateStr => {
-                 // Có thể thêm check xem dateStr có nằm trong range effective không
-                 // Nhưng đơn giản nhất là trừ thẳng vì FE/BE đã validate lúc add rồi
+                 // Could check if dateStr is in effective range
+                 // But simply deducting is fine as FE/BE validates on add
                  validExclusions++;
              });
              
@@ -726,7 +725,7 @@ class ScheduleService {
         }
       }
 
-      // Cập nhật vào DB
+      // update to db
       // console.log(`[Sync] Updating Class ${classId} Total Sessions to: ${totalSessions}`);
       await this.repository.updateEnrollmentTotalSessions(classId, totalSessions);
 
@@ -735,28 +734,28 @@ class ScheduleService {
     }
   }
 
-  // Hàm phụ: Tính số lần lặp chuẩn xác
+  // calculate exact occurrences
   _calculateOccurrences(startDateStr, endDateStr, dayOfWeek) {
       if (!startDateStr || !endDateStr || !dayOfWeek) return 0;
       
       const start = new Date(startDateStr);
       const end = new Date(endDateStr);
-      // Reset giờ về 0 để so sánh ngày chuẩn
+      // Reset time to 0 for accurate date comparison
       start.setHours(0,0,0,0);
       end.setHours(0,0,0,0);
 
       let count = 0;
       let current = new Date(start);
       
-      // Quy đổi: Input DB (1=Mon...7=Sun) sang JS (1=Mon...0=Sun)
-      // dayOfWeek % 7 sẽ biến 7 thành 0, 1 thành 1... chuẩn JS getDay()
+      // Convert: DB Input (1=Mon...7=Sun) to JS (1=Mon...0=Sun)
+      // dayOfWeek % 7 turns 7 into 0, 1 into 1... standard JS getDay()
       const targetJsDay = dayOfWeek % 7; 
 
       while (current <= end) {
           if (current.getDay() === targetJsDay) {
               count++;
           }
-          // Tăng ngày an toàn
+          // safe increment day
           current.setDate(current.getDate() + 1);
       }
       return count;
@@ -825,7 +824,7 @@ class ScheduleService {
     if (!value) {
       return null;
     }
-    // FIX: Thêm .000Z để force UTC
+    // add .000Z to force UTC
     const parsed = new Date(`${value}T00:00:00.000Z`);
     if (Number.isNaN(parsed.getTime())) {
       throw new ValidationError(`Invalid ${fieldName}`);
@@ -834,7 +833,7 @@ class ScheduleService {
   }
 
   _deriveDayOfWeekFromDate(value) {
-    // FIX: Thêm .000Z và dùng getUTCDay()
+    // add .000Z and use getUTCDay()
     const parsed = new Date(`${value}T00:00:00.000Z`);
     if (Number.isNaN(parsed.getTime())) {
       throw new ValidationError("Invalid date for day_of_week derivation");

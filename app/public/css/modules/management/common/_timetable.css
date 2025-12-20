@@ -500,7 +500,7 @@ body.sidebar-collapsed .main-container {
 .schedule-card:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     transform: translateY(-2px);
-    border-color: #de3163;
+    border-color: #3711f4;
 }
 
 .schedule-card.cancelled {
