@@ -1,280 +1,191 @@
 <div class="container-fluid py-4">
   
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <h2 class="page-title mb-1"><%= className %></h2>
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mb-0">
-              <li class="breadcrumb-item">
-                <a href="/assistant/grade"><%= __('grade_grades_breadcrumb_list') %></a>
-              </li>
-              <li class="breadcrumb-item active" aria-current="page">
-                <%= __('grade_grades_breadcrumb_manage') %>
-              </li>
-            </ol>
-          </nav>
-        </div>
-      </div>
-    </div>
+  <div class="page-header">
+    <h2 class="page-title"><%= className %></h2>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+          <a href="/assistant/grade"><%= __('grade_grades_breadcrumb_list') %></a>
+        </li>
+        <li class="breadcrumb-item active"><%= __('grade_grades_breadcrumb_manage') %></li>
+      </ol>
+    </nav>
   </div>
 
   <% if (upload === 'success') { %>
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-      <i class="bi bi-check-circle-fill me-2"></i>
-      <%= __('grade_grades_alert_upload_success') %>
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> <%= __('grade_grades_alert_upload_success') %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <% } %>
-
   <% if (upload === 'wrong_class') { %>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      <i class="bi bi-exclamation-triangle-fill me-2"></i>
-      <%= __('grade_grades_alert_upload_wrong_class') %>
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= __('grade_grades_alert_upload_wrong_class') %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <% } %>
-
-  <% if (upload === 'invalid_file') { %>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      <i class="bi bi-exclamation-triangle-fill me-2"></i>
-      <%= __('grade_grades_alert_upload_invalid') %>
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  <% } %>
-
   <% if (errorMessage) { %>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      <i class="bi bi-exclamation-triangle-fill me-2"></i>
-      <%= errorMessage %>
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= errorMessage %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <% } %>
 
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <div class="action-bar">
-        <button class="btn btn-outline-primary" onclick="openWeightModal()">
-          <i class="bi bi-sliders me-2"></i>
-          <%= __('grade_grades_btn_config_weights') %>
-        </button>
+  <div class="grade-container">
+    
+    <div class="action-row">
+      <button class="btn-secondary-custom" onclick="openWeightModal()">
+        <i class="bi bi-sliders"></i> <%= __('grade_grades_btn_config_weights') %>
+      </button>
 
-        <button class="btn btn-outline-success" 
-                onclick="window.location='/assistant/<%= classId %>/students/grades/export'">
-          <i class="bi bi-download me-2"></i>
-          <%= __('grade_grades_btn_download_template') %>
-        </button>
+      <button class="btn-secondary-custom" 
+              onclick="window.location='/assistant/<%= classId %>/students/grades/export'">
+        <i class="bi bi-file-earmark-excel"></i> <%= __('grade_grades_btn_download_template') %>
+      </button>
 
-        <form action="/assistant/grade/<%= classId %>/students/grades/import"
-              method="POST"
-              enctype="multipart/form-data"
-              class="upload-form">
-          <input type="file" 
-                 name="file" 
-                 accept=".xlsx" 
-                 required 
-                 class="form-control form-control-sm"
-                 id="fileInput">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-upload me-2"></i>
-            <%= __('grade_grades_btn_upload_excel') %>
-          </button>
-        </form>
-      </div>
+      <form action="/assistant/grade/<%= classId %>/students/grades/import"
+            method="POST"
+            enctype="multipart/form-data"
+            class="upload-wrapper">
+        <input type="file" name="file" accept=".xlsx" required class="file-input" id="fileInput">
+        <button type="submit" class="btn-primary-custom">
+          <i class="bi bi-cloud-upload"></i> <%= __('grade_grades_table_upload') %>
+        </button>
+      </form>
     </div>
-  </div>
 
-  <div class="card shadow-sm">
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover grade-table mb-0" data-class-id="<%= classId %>">
-          <thead class="table-light">
-            <tr>
-              <th class="text-center">STT</th>
-              <th><%= __('grade_grades_table_fullname') %></th>
-              <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
-              <th class="text-center"><%= __('grade_grades_table_dob') %></th>
-              <th><%= __('grade_grades_table_major') %></th>
-              <th class="text-center"><%= __('grade_grades_table_attendance') %></th>
-              
-              <% if (gradeWeights.mini_test > 0) { %>
-                <th class="text-center"><%= __('grade_grades_table_mini_test') %></th>
-              <% } %>
-
-              <% if (gradeWeights.assignment > 0) { %>
-                <th class="text-center"><%= __('grade_grades_table_assignment') %></th>
-              <% } %>
-
-              <% if (gradeWeights.lab_work > 0) { %>
-                <th class="text-center"><%= __('grade_grades_table_lab_work') %></th>
-              <% } %>
-
-              <% if (gradeWeights.midterm > 0) { %>
-                <th class="text-center"><%= __('grade_grades_table_midterm') %></th>
-              <% } %>
-
-              <% if (gradeWeights.final > 0) { %>
-                <th class="text-center"><%= __('grade_grades_table_final') %></th>
-              <% } %>
-              
-              <th class="text-center"><%= __('grade_grades_table_average') %></th>
-              <th class="text-center"><%= __('grade_grades_table_letter') %></th>
-              <th class="text-center"><%= __('grade_grades_table_gpa') %></th>
-              <th><%= __('grade_grades_table_notes') %></th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <% if (data && data.length > 0) { %>
-              <% data.forEach((s, index) => { 
-                const fullName = `${s.student?.user?.first_name || ""} ${s.student?.user?.last_name || ""}`.trim();
-              %>
-                <tr>
-                  <td class="text-center"><%= index + 1 %></td>
-                  <td><%= fullName || "-" %></td>
-                  <td class="text-center"><%= s.student?.student_code || "-" %></td>
-                  <td class="text-center"><%= s.student?.user?.date_of_birth || "—" %></td>
-                  <td><%= s.student?.major?.major_name || "—" %></td>
-                  <td class="text-center"><%= (s.attendance_display ?? 0).toFixed(2) %></td>
-
-                  <% if (gradeWeights.mini_test > 0) { %>
-                    <td class="text-center editable"
-                        data-field="mini_test_grade"
-                        data-id="<%= s.enrollment_id %>">
-                      <%= s.mini_test_grade ?? "" %>
-                    </td>
-                  <% } %>
-
-                  <% if (gradeWeights.assignment > 0) { %>
-                    <td class="text-center editable"
-                        data-field="assignment_grade"
-                        data-id="<%= s.enrollment_id %>">
-                      <%= s.assignment_grade ?? "" %>
-                    </td>
-                  <% } %>
-
-                  <% if (gradeWeights.lab_work > 0) { %>
-                    <td class="text-center editable"
-                        data-field="lab_work_grade"
-                        data-id="<%= s.enrollment_id %>">
-                      <%= s.lab_work_grade ?? "" %>
-                    </td>
-                  <% } %>
-
-                  <% if (gradeWeights.midterm > 0) { %>
-                    <td class="text-center editable"
-                        data-field="midterm_grade"
-                        data-id="<%= s.enrollment_id %>">
-                      <%= s.grades_summary?.midterm ?? "" %>
-                    </td>
-                  <% } %>
-
-                  <% if (gradeWeights.final > 0) { %>
-                    <td class="text-center editable"
-                        data-field="final_grade"
-                        data-id="<%= s.enrollment_id %>">
-                      <%= s.grades_summary?.final ?? "" %>
-                    </td>
-                  <% } %>
-
-                  <td class="text-center readonly">
-                    <%= s.grades_summary?.total ?? "" %>
-                  </td>
-                  <td class="text-center readonly">
-                    <%= s.grades_summary?.letter ?? "" %>
-                  </td>
-                  <td class="text-center readonly">
-                    <%= s.grades_summary?.gpa ?? "" %>
-                  </td>
-
-                  <td class="editable" 
-                      data-field="notes" 
-                      data-id="<%= s.enrollment_id %>">
-                      <%= s.notes ?? "" %>
-                  </td>
-                </tr>
-              <% }) %>
-            <% } else { %>
+    <div class="table-responsive">
+      <table class="grade-table" data-class-id="<%= classId %>">
+        <thead>
+  <tr>
+    <th class="text-center" style="width: 50px;"><%= __('grade_grades_table_stt') %></th>
+    <th style="min-width: 180px;"><%= __('grade_grades_table_fullname') %></th>
+    <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
+    <th class="text-center"><%= __('grade_grades_table_dob') %></th>
+    <th class="text-center"><%= __('grade_grades_table_attendance') %></th>
+    
+    <% if (gradeWeights.mini_test > 0) { %> <th class="text-center"><%= __('grade_grades_table_mini_test') %></th> <% } %>
+    <% if (gradeWeights.assignment > 0) { %> <th class="text-center"><%= __('grade_grades_table_assignment') %></th> <% } %>
+    <% if (gradeWeights.lab_work > 0) { %> <th class="text-center"><%= __('grade_grades_table_lab_work') %></th> <% } %>
+    <% if (gradeWeights.midterm > 0) { %> <th class="text-center"><%= __('grade_grades_table_midterm') %></th> <% } %>
+    <% if (gradeWeights.final > 0) { %> <th class="text-center"><%= __('grade_grades_table_final') %></th> <% } %>
+    
+    <th class="text-center col-result"><%= __('grade_grades_table_average') %></th>
+    <th class="text-center col-result"><%= __('grade_grades_table_letter') %></th>
+    <th class="text-center col-result"><%= __('grade_grades_table_gpa') %></th>
+    <th><%= __('grade_grades_table_notes') %></th>
+  </tr>
+</thead>
+        <tbody>
+          <% if (data && data.length > 0) { %>
+            <% data.forEach((s, index) => { 
+               const fullName = `${s.student?.user?.first_name || ""} ${s.student?.user?.last_name || ""}`.trim();
+            %>
               <tr>
-                <td colspan="20" class="text-center py-5 text-muted">
-                  <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                  <%= __('grade_grades_empty_msg') %>
+                <td class="text-center text-muted fw-bold"><%= index + 1 %></td>
+                <td class="fw-bold"><%= fullName %></td>
+                <td class="text-center text-primary"><%= s.student?.student_code || "-" %></td>
+                <td class="text-center text-muted small"><%= s.student?.user?.date_of_birth || "-" %></td>
+                <td class="text-center"><%= (s.attendance_display ?? 0).toFixed(0) %>%</td>
+
+                <% if (gradeWeights.mini_test > 0) { %> 
+                  <td class="editable" data-field="mini_test_grade" data-id="<%= s.enrollment_id %>">
+                    <input value="<%= s.mini_test_grade ?? "" %>" placeholder="-">
+                  </td> 
+                <% } %>
+                <% if (gradeWeights.assignment > 0) { %> 
+                  <td class="editable" data-field="assignment_grade" data-id="<%= s.enrollment_id %>">
+                    <input value="<%= s.assignment_grade ?? "" %>" placeholder="-">
+                  </td> 
+                <% } %>
+                <% if (gradeWeights.lab_work > 0) { %> 
+                  <td class="editable" data-field="lab_work_grade" data-id="<%= s.enrollment_id %>">
+                    <input value="<%= s.lab_work_grade ?? "" %>" placeholder="-">
+                  </td> 
+                <% } %>
+                <% if (gradeWeights.midterm > 0) { %> 
+                  <td class="editable" data-field="midterm_grade" data-id="<%= s.enrollment_id %>">
+                    <input value="<%= s.grades_summary?.midterm ?? "" %>" placeholder="-">
+                  </td> 
+                <% } %>
+                <% if (gradeWeights.final > 0) { %> 
+                  <td class="editable" data-field="final_grade" data-id="<%= s.enrollment_id %>">
+                    <input value="<%= s.grades_summary?.final ?? "" %>" placeholder="-">
+                  </td> 
+                <% } %>
+                
+                <td class="text-center col-result"><%= s.grades_summary?.total ?? "" %></td>
+                <td class="text-center col-result"><%= s.grades_summary?.letter ?? "" %></td>
+                <td class="text-center col-result"><%= s.grades_summary?.gpa ?? "" %></td>
+                
+                <td class="editable" style="width: auto;">
+                    <input value="<%= s.notes ?? "" %>" style="text-align: left; padding-left: 10px;">
                 </td>
               </tr>
-            <% } %>
-          </tbody>
-        </table>
-      </div>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="20" class="text-center py-5 text-muted"><%= __('grade_grades_empty_msg') %></td></tr>
+          <% } %>
+        </tbody>
+      </table>
     </div>
-  </div>
 
-  <div class="bulk-actions mt-4">
-    <button class="btn btn-success btn-lg" onclick="saveAll()">
-      <i class="bi bi-save me-2"></i>
-      <%= __('grade_grades_btn_save_all') %>
-    </button>
-    <button class="btn btn-secondary btn-lg" onclick="location.reload()">
-      <i class="bi bi-arrow-clockwise me-2"></i>
-      <%= __('grade_grades_btn_reload') %>
-    </button>
-  </div>
+    <div class="footer-actions">
+      <button class="btn-secondary-custom" onclick="location.reload()">
+        <%= __('grade_grades_btn_reload') %>
+      </button>
+      <button class="btn-primary-custom" onclick="saveAll()">
+        <%= __('grade_grades_btn_save_all') %>
+      </button>
+    </div>
 
+  </div>
 </div>
 
 <div id="weightModal" class="modal-overlay">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><%= __('grade_grades_modal_weight_title') %></h5>
-        <button type="button" class="btn-close" onclick="closeWeightModal()"></button>
-      </div>
-      
-      <div class="modal-body">
-        <table class="table table-bordered weight-table">
-          <thead class="table-light">
+  <div class="modal-card">
+    
+    <div class="modal-header">
+      <div class="modal-title"><%= __('grade_grades_modal_weight_title') %></div>
+      <button type="button" class="btn-close" onclick="closeWeightModal()"></button>
+    </div>
+    
+    <div class="modal-body">
+      <table class="clean-list-table">
+        <thead>
             <tr>
               <th><%= __('grade_grades_modal_weight_header_component') %></th>
-              <th class="text-center" style="width: 40%;"><%= __('grade_grades_modal_weight_header_value') %></th>
+              <th><%= __('grade_grades_modal_weight_header_value') %></th> 
             </tr>
-          </thead>
-          <tbody>
+        </thead>
+        <tbody>
             <% gradeComponents.forEach(c => { %>
               <tr>
-                <td><%= c.component_name %></td>
-                <td class="text-center">
-                  <input type="number"
-                         step="1"
-                         min="0"
-                         max="100"
+                <td><%= __('grade_grades_table_' + c.component_type) %></td>
+                <td>
+                  <input type="number" step="1" min="0" max="100"
                          value="<%= c.weight * 100 %>"
-                         class="form-control form-control-sm weight-input"
-                         data-id="<%= c.component_id %>"
+                         class="weight-input"
+                         data-id="<%= c.component_id %>" 
                          data-type="<%= c.component_type %>">
                 </td>
               </tr>
             <% }) %>
-          </tbody>
-          <tfoot>
-            <tr class="table-light">
-              <td class="text-end fw-bold"><%= __('grade_grades_modal_weight_total') %></td>
-              <td class="text-center">
-                <span id="totalWeight" class="fw-bold">100</span>%
-              </td>
+            
+            <tr class="row-total">
+              <td><%= __('grade_grades_modal_weight_total') %></td>
+              <td> <span id="totalWeight">100</span>%</td>
             </tr>
-          </tfoot>
-        </table>
-      </div>
-      
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeWeightModal()">
-          <%= __('btn_cancel') %>
-        </button>
-        <button type="button" class="btn btn-primary" onclick="confirmSaveWeights()">
-          <%= __('btn_save') %>
-        </button>
-      </div>
+        </tbody>
+      </table>
     </div>
+    
+    <div class="modal-footer">
+      <button class="btn-secondary-custom" onclick="closeWeightModal()"><%= __('btn_cancel') %></button>
+      <button class="btn-primary-custom" onclick="confirmSaveWeights()"><%= __('btn_save') %></button>
+    </div>
+
   </div>
 </div>
+
 <script type="module" src="/js/modules/assistant/grades.js"></script>

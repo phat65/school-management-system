@@ -10,6 +10,16 @@ export const ResultsUI = {
     renderSemesterGroup: (code, group) => {
         const rows = group.courses.map(item => {
             const { course: c = {}, lecturer: l = {}, grades: g = {}, attendance: a = {} } = item;
+
+            // --- XỬ LÝ THANH TIẾN ĐỘ ĐIỂM DANH ---
+            // Lấy giá trị phần trăm (nếu không có thì = 0)
+            const attendanceVal = a.rate ? parseInt(a.rate) : 0;
+            
+            // Xác định màu sắc dựa trên mức độ chuyên cần
+            let progressClass = 'progress-low'; // Mặc định là thấp (Đỏ)
+            if (attendanceVal >= 80) progressClass = 'progress-high'; // Cao (Xanh lá)
+            else if (attendanceVal >= 50) progressClass = 'progress-medium'; // Trung bình (Vàng)
+
             return `
                 <tr>
                     <td><strong>${c.course_code || '-'}</strong></td>
@@ -17,7 +27,16 @@ export const ResultsUI = {
                     <td>${c.credits ?? '-'}</td>
                     <td>${l.name || '-'}</td>
                     <td>${Utils.getBadge(item.enrollment_type)}</td>
-                    <td>${Utils.renderAttendance(a.rate)}</td>
+                    
+                    <td>
+                        <div class="attendance-cell">
+                            <div class="progress-track" title="Chuyên cần: ${attendanceVal}%">
+                                <div class="progress-fill ${progressClass}" style="width: ${attendanceVal}%"></div>
+                            </div>
+                            <span class="attendance-text">${attendanceVal}%</span>
+                        </div>
+                    </td>
+
                     <td>${Utils.formatNum(g.midterm)}</td>
                     <td>${Utils.formatNum(g.final)}</td>
                     <td>${Utils.formatNum(g.total)}</td>
@@ -43,8 +62,7 @@ export const ResultsUI = {
                                     <th style="width: 5%">TC</th>
                                     <th style="width: 12%">Giảng viên</th>
                                     <th style="width: 9%">Loại</th>
-                                    <th style="width: 10%">Điểm danh</th>
-                                    <th style="width: 5%">Giữa kì</th>
+                                    <th style="width: 12%">Điểm danh</th> <th style="width: 5%">Giữa kì</th>
                                     <th style="width: 5%">Cuối kì</th>
                                     <th style="width: 5%">Tổng kết</th>
                                     <th style="width: 5%">Chữ</th>
@@ -67,7 +85,7 @@ export const ResultsUI = {
         const avgGPA = stats.gpaCount ? (stats.gpaSum / stats.gpaCount) : 0;
         const passRate = stats.resultCount ? (stats.passed / stats.resultCount * 100) : 0;
 
-        // Cập nhật DOM (giả sử các ID này tồn tại trong HTML)
+        // Cập nhật DOM
         const setText = (id, val) => {
             const el = document.getElementById(id);
             if(el) el.textContent = val;
@@ -78,7 +96,6 @@ export const ResultsUI = {
         setText('avgGPA', avgGPA.toFixed(2));
         setText('passRate', passRate.toFixed(0) + '%');
         
-        // Cập nhật badge xếp hạng nếu có
         const elRanking = document.getElementById('rankingLevel');
         if(elRanking) {
             elRanking.textContent = avgGPA >= 3.6 ? 'Xuất sắc' : (avgGPA >= 3.2 ? 'Giỏi' : (avgGPA >= 2.5 ? 'Khá' : 'TB'));

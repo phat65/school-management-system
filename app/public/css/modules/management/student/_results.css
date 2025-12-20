@@ -1,156 +1,211 @@
 :root {
-    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --bg-light: #f8f9fa;
-    --bg-hover: #f8f9ff;
-    --text-muted: #666;
-    --border-color: #dee2e6;
+    /* --- USTH BRAND PALETTE --- */
+    /* Xanh Navy đậm (giống chữ USTH trong logo) - Sang trọng hơn xanh dương sáng */
+    --primary-blue: #1a237e; 
+    --primary-gradient: linear-gradient(135deg, #1a237e 0%, #283593 100%);
     
-    /* Grade Colors */
-    --color-success: #2e7d32;
-    --color-info: #1976d2;
-    --color-warning: #f57c00;
-    --color-danger: #c62828;
+    /* Đỏ Logo - Dùng làm điểm nhấn tinh tế */
+    --accent-red: #e53935;       
+    --accent-red-bg: #ffebee;    /* Nền đỏ rất nhạt cho icon */
+    
+    /* Màu nền & Text */
+    --bg-body: #f5f7fa;
+    --text-primary: #1a237e;
+    --text-secondary: #546e7a;
+    --border-light: #e0e0e0;
 }
 
 /* --- Layout & Card --- */
+.card {
+    border: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    border-radius: 16px; /* Bo góc tròn hơn cho hiện đại */
+    overflow: hidden;
+    background: white;
+}
+
+.card-header-blue {
+    background: var(--primary-blue); /* Dùng màu phẳng hoặc gradient nhẹ */
+    color: white;
+    padding: 20px 25px;
+    border-bottom: none;
+    /* Loại bỏ viền đỏ ở dưới header để giảm sự phân cách cứng nhắc */
+}
+
+.card-header-blue h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.5px;
+}
+
+/* --- Summary Cards (Thẻ thống kê) --- */
 .summary-card {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
     padding: 20px;
     display: flex;
     align-items: center;
     gap: 15px;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
+    /* Thay viền trái dày bằng viền dưới mỏng tinh tế hơn */
+    border-bottom: 3px solid transparent; 
 }
 
 .summary-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(26, 35, 126, 0.1);
+    border-bottom-color: var(--accent-red); /* Hover mới hiện viền đỏ */
 }
 
 .summary-icon {
-    width: 50px;
-    height: 50px;
+    width: 55px;
+    height: 55px;
     border-radius: 12px;
-    background: var(--primary-gradient);
+    /* Nền đỏ nhạt, icon đỏ đậm -> Hài hòa, không bị gắt */
+    background: var(--accent-red-bg); 
+    color: var(--accent-red); 
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
     font-size: 24px;
     flex-shrink: 0;
+    transition: all 0.3s;
+}
+
+.summary-card:hover .summary-icon {
+    background: var(--accent-red);
+    color: white; /* Đảo màu khi hover */
 }
 
 .summary-content h6 {
-    color: var(--text-muted);
-    font-size: 13px;
-    margin: 0 0 5px 0;
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin: 0 0 4px 0;
     text-transform: uppercase;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
 .summary-value {
-    color: #333;
+    color: var(--primary-blue);
     font-size: 28px;
-    font-weight: 700;
-    line-height: 1;
+    font-weight: 800;
+    line-height: 1.2;
 }
 
-/* --- Semester Accordion --- */
-.semester-group {
-    margin-bottom: 20px;
+/* --- Filter Section --- */
+.filter-wrapper {
+    background: #f8f9fa;
     border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    padding: 15px 20px;
+    border: 1px solid var(--border-light);
 }
 
-.semester-header {
-    background: var(--primary-gradient);
-    color: white;
-    padding: 12px 20px;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    user-select: none;
+.filter-label {
+    /* Đổi màu label về xanh đậm hoặc xám đen, ĐỪNG dùng màu đỏ cho text này */
+    color: var(--primary-blue); 
+    font-weight: 700;
+    font-size: 14px;
 }
 
-.semester-header:hover { opacity: 0.95; }
-.semester-toggle { transition: transform 0.3s; }
-.semester-header.collapsed .semester-toggle { transform: rotate(-90deg); }
-
-.semester-body {
-    transition: max-height 0.4s ease;
-    max-height: 2000px;
+.form-select {
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 14px;
+    padding: 10px 15px;
 }
-.semester-body.collapsed { max-height: 0; overflow: hidden; }
 
-/* --- Table Styling (Full Width & Centered) --- */
+.form-select:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 0.2rem rgba(26, 35, 126, 0.15);
+}
+
+/* --- Table Styling --- */
 .grades-table {
     width: 100%;
-    margin: 0;
-    table-layout: fixed; /* Chia cột theo % chính xác */
-    border-collapse: collapse;
+    border-collapse: separate; 
+    border-spacing: 0; /* Để bo góc bảng */
 }
 
-.grades-table th, 
-.grades-table td {
-    padding: 12px 8px;
-    vertical-align: middle !important;
-    text-align: center !important; /* Căn giữa toàn bộ */
-    border-bottom: 1px solid var(--border-color);
-    word-wrap: break-word;
+.grades-table thead {
+    background: #e8eaf6; /* Xanh tím rất nhạt */
 }
 
-.grades-table thead { background: var(--bg-light); }
 .grades-table th {
-    font-size: 13px;
+    font-size: 12px;
     text-transform: uppercase;
-    color: #555;
-    font-weight: 600;
+    color: var(--primary-blue);
+    font-weight: 700;
+    padding: 16px 10px;
+    border-bottom: 2px solid #c5cae9; /* Viền xanh nhạt thay vì đỏ */
 }
-.grades-table tbody tr:hover { background: var(--bg-hover); }
 
-/* --- Utilities & Badges --- */
-.enrollment-badge {
-    padding: 5px 10px;
-    border-radius: 12px;
+.grades-table td {
+    padding: 16px 10px;
+    vertical-align: middle;
+    color: #37474f;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 14px;
+}
+
+.grades-table tbody tr:hover {
+    background-color: #f5f5f5;
+}
+
+/* --- Badges & Grades --- */
+/* Điểm số A, A+ dùng màu đỏ logo để làm nổi bật thành tích */
+.grade-A, .grade-A-plus { color: var(--accent-red); font-weight: 800; }
+.grade-B, .grade-B-plus { color: var(--primary-blue); font-weight: 700; }
+.grade-C, .grade-C-plus { color: #f57c00; font-weight: 700; }
+.grade-D, .grade-F { color: #546e7a; font-weight: 700; }
+
+/* Trạng thái Đậu/Rớt dùng Badge thay vì text trơn */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 30px;
     font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
+    font-weight: 700;
+    text-transform: uppercase;
 }
-.badge-normal { background: #e3f2fd; color: var(--color-info); }
-.badge-retake { background: #fff3e0; color: var(--color-warning); }
-.badge-improve { background: #f3e5f5; color: #7b1fa2; }
+.status-pass { background: #e8f5e9; color: #2e7d32; }
+.status-fail { background: #ffebee; color: #c62828; }
 
-/* Grade Colors */
-.grade-A, .grade-A-plus { color: var(--color-success); font-weight: 700; }
-.grade-B, .grade-B-plus { color: var(--color-info); font-weight: 700; }
-.grade-C, .grade-C-plus { color: var(--color-warning); font-weight: 700; }
-.grade-D, .grade-D-plus, .grade-F { color: var(--color-danger); font-weight: 700; }
-
-/* Progress Bar */
-.attendance-progress {
+/* --- Attendance Progress Bar --- */
+.attendance-cell {
+    /* Flexbox để căn giữa số % và thanh bar */
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    width: 100%;
+    gap: 8px; /* Khoảng cách giữa thanh bar và số */
 }
-.progress-bar-custom {
-    flex: 1;
-    max-width: 60px;
-    height: 6px;
-    background: #e0e0e0;
-    border-radius: 4px;
+
+.progress-track {
+    width: 60px; /* Độ dài thanh bar */
+    height: 6px; /* Độ dày thanh bar */
+    background-color: #e0e0e0; /* Màu nền xám nhạt */
+    border-radius: 10px;
     overflow: hidden;
 }
-.progress-fill { height: 100%; border-radius: 4px; }
-.progress-fill.high { background: var(--color-success); }
-.progress-fill.medium { background: var(--color-warning); }
-.progress-fill.low { background: var(--color-danger); }
-.attendance-text { font-size: 11px; color: var(--text-muted); min-width: 35px; text-align: right; }
 
-/* Empty State */
-.empty-state { padding: 40px; text-align: center; color: #aaa; }
-.empty-state i { font-size: 48px; margin-bottom: 15px; display: block; }
+.progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.6s ease; /* Hiệu ứng chạy mượt */
+}
+
+/* Màu sắc dựa trên mức độ chuyên cần */
+.progress-high { background-color: #2e7d32; } /* > 80%: Xanh lá */
+.progress-medium { background-color: #f9a825; } /* 50-80%: Vàng cam */
+.progress-low { background-color: #c62828; } /* < 50%: Đỏ */
+
+.attendance-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 35px; /* Để số không bị nhảy khi thay đổi */
+    text-align: left;
+}

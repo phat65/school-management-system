@@ -1,69 +1,62 @@
 <div class="container-fluid py-4">
-  <div class="row mb-4">
-    <div class="col-12">
-      <h2 class="page-title"><%= __('grade_list_page_title') %></h2>
-      <p class="text-muted"><%= __('grade_list_page_desc') %></p>
-    </div>
+  <div class="page-header">
+    <h2 class="page-title"><%= __('grade_list_page_title') %></h2>
+    <p class="page-desc"><%= __('grade_list_page_desc') %></p>
   </div>
 
-  <div class="row">
-    <div class="col-12">
-      <div class="card shadow-sm">
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 class-list-table">
-              <thead class="table-light">
-                <tr>
-                  <th class="col-no"><%= __('grade_list_table_stt') %></th>
-                  <th class="col-class-name"><%= __('grade_list_table_class_name') %></th>
-                  <th class="col-code"><%= __('grade_list_table_class_code') %></th>
-                  <th class="col-action"><%= __('grade_list_table_action') %></th>
-                </tr>
-              </thead>
+  <div class="class-index-container">
+    <div class="table-responsive">
+      <table class="class-list-table">
+        <thead>
+          <tr>
+            <th class="text-center" style="width: 60px;"><%= __('grade_list_table_stt') %></th>
+            <th><%= __('grade_list_table_class_name') %></th>
+            <th class="text-center" style="width: 150px;"><%= __('grade_list_table_class_code') %></th>
+            <th class="text-center" style="width: 140px;"><%= __('grade_list_table_action') %></th>
+          </tr>
+        </thead>
 
-              <tbody>
-                <% if (classes && classes.length > 0) { %>
-                  <% classes.forEach((c, idx) => { %>
-                    <tr>
-                      <td class="text-center"><%= idx + 1 %></td>
+        <tbody>
+          <% if (classes && classes.length > 0) { %>
+            <% classes.forEach((c, idx) => { %>
+              <tr>
+                <td class="text-center text-muted fw-bold"><%= idx + 1 %></td>
 
-                      <td class="class-info">
-                        <div class="class-name"><%= c.class_name %></div>
-                        <% if (c.course && c.course.course_name) { %>
-                          <div class="course-name text-muted">
-                            <%= c.course.course_name %>
-                          </div>
-                        <% } %>
-                      </td>
+                <td>
+                  <div class="class-name"><%= c.class_name %></div>
+                  <% if (c.course && c.course.course_name) { %>
+                    <div class="course-name">
+                      <i class="bi bi-book"></i> <%= c.course.course_name %>
+                    </div>
+                  <% } %>
+                </td>
 
-                      <td class="text-center">
-                        <span class="badge bg-secondary class-code-badge">
-                          <%= c.class_code || "-" %>
-                        </span>
-                      </td>
+                <td class="text-center">
+                  <span class="badge-code">
+                    <%= c.class_code || "-" %>
+                  </span>
+                </td>
 
-                      <td class="text-center">
-                        <a href="/assistant/grade/<%= c.class_id %>"
-                           class="btn btn-primary btn-sm btn-grade">
-                          <i class="bi bi-pencil-square me-1"></i>
-                          <%= __('grade_list_btn_enter_grade') %>
-                        </a>
-                      </td>
-                    </tr>
-                  <% }) %>
-                <% } else { %>
-                  <tr>
-                    <td colspan="4" class="text-center py-5 text-muted">
-                      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                      <%= __('grade_list_empty_msg') %>
-                    </td>
-                  </tr>
-                <% } %>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+                <td class="text-center">
+                  <a href="/assistant/grade/<%= c.class_id %>" class="btn-action">
+                    <i class="bi bi-pencil-square"></i>
+                    <%= __('grade_list_btn_enter_grade') %>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="4" class="text-center py-5">
+                <div class="empty-state-icon">
+                  <i class="bi bi-inbox"></i>
+                </div>
+                <p class="text-muted"><%= __('grade_list_empty_msg') %></p>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
