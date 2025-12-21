@@ -1,222 +1,191 @@
-/* ===== Grade Management Page Styles ===== */
+/* ===== Grade Management Styles (Unified Theme - Times New Roman) ===== */
 
-/* Page Title */
-.page-title {
-  font-size: 1.75rem;
-  font-weight: 600;
-  color: #2c3e50;
+:root {
+  --bg: #f6f8fc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #4A90E2;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --success: #10b981;
+  --danger: #ef4444;
+  --radius: 12px;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
-.breadcrumb {
-  font-size: 0.875rem;
+/* 1. CẤU HÌNH FONT CHỮ TOÀN TRANG */
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Times New Roman', Times, serif;
 }
 
-.breadcrumb-item a {
-  color: #6c757d;
-  text-decoration: none;
+/* Ép buộc font cho toàn bộ các thẻ con */
+button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4, h5, h6, strong, b, label {
+  font-family: 'Times New Roman', Times, serif !important;
 }
 
-.breadcrumb-item a:hover {
-  color: #007bff;
-  text-decoration: underline;
+/* --- Header --- */
+.page-header { margin-bottom: 24px; }
+.page-title { font-size: 24px; font-weight: 800; color: #1e293b; margin: 0; }
+.breadcrumb { margin: 4px 0 0; padding: 0; background: transparent; font-size: 14px; }
+.breadcrumb-item a { color: var(--muted); text-decoration: none; }
+.breadcrumb-item.active { color: var(--primary); font-weight: 700; }
+
+/* --- Container --- */
+.grade-container {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 30px;
 }
 
-/* Action Bar */
-.action-bar {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  flex-wrap: wrap;
+/* --- Toolbar --- */
+.action-row { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
+
+.btn-secondary-custom {
+  background: #fff; border: 1px solid var(--border); color: var(--text);
+  padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 120px; gap: 8px; cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary-custom:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+.btn-primary-custom {
+  background: var(--primary); color: #fff; border: 1px solid var(--primary);
+  padding: 8px 20px; border-radius: 8px; font-weight: 700; font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 120px; gap: 8px; cursor: pointer; transition: background 0.2s;
+}
+.btn-primary-custom:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+.upload-wrapper { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.file-input {
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px;
+  font-size: 13px; background: #f8fafc; color: var(--muted); width: 240px;
 }
 
-.upload-form {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.upload-form input[type="file"] {
-  max-width: 250px;
-}
-
-/* Grade Table */
-.grade-table {
-  font-size: 0.9rem;
-  white-space: nowrap;
-}
-
-.grade-table th,
-.grade-table td {
-  padding: 0.75rem 0.5rem;
-  vertical-align: middle;
-}
+/* --- Table Styles (Bảng điểm chính) --- */
+.table-responsive { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; overflow-x: auto; }
+.grade-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
 
 .grade-table thead th {
-  font-weight: 600;
-  color: #495057;
-  background-color: #f8f9fa;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  background: #f1f5f9; color: #0f172a; font-size: 13px; font-weight: 800;
+  text-transform: uppercase; padding: 16px 16px; border-bottom: 2px solid #94a3b8;
+  text-align: center !important; letter-spacing: 0.5px;
 }
 
-/* Editable Cells */
-.editable {
-  cursor: pointer;
-  background-color: #fff;
-  transition: background-color 0.2s ease;
-  position: relative;
-  min-height: 30px;
+.grade-table tbody td {
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  font-size: 14px; vertical-align: middle; color: var(--text);
+  text-align: center !important;
+}
+.grade-table tbody tr:hover { background-color: #f9fbff; }
+
+/* Cột Mã SV -> Font Code, Màu xanh */
+.grade-table tbody td:nth-child(2) { 
+    font-family: 'Consolas', monospace !important;
+    color: var(--primary) !important;
+    font-weight: 700;
 }
 
-.editable:hover {
-  background-color: #e3f2fd;
-  outline: 2px solid #90caf9;
+/* Cột Họ tên -> Căn trái, Đậm */
+.grade-table tbody td:nth-child(3) {
+    text-align: left !important;
+    font-weight: 700;
+    padding-left: 20px !important;
 }
 
-.editable::after {
-  content: "✎";
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  opacity: 0;
-  font-size: 12px;
-  color: #666;
-  transition: opacity 0.2s;
+/* Inputs nhập điểm trong bảng */
+.editable input {
+  font-family: 'Times New Roman', Times, serif !important;
+  font-weight: 700; text-align: center; color: var(--text);
+  border: 1px solid transparent; background: transparent; width: 100%; padding: 8px 0;
+}
+.editable input:hover { background: #fff; border-color: var(--border); }
+.editable input:focus { outline: none; background: #fff; border-color: var(--primary); }
+
+/* --- Footer --- */
+.footer-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+/* =========================================
+   MODAL STYLES (ĐÃ KHÔI PHỤC CSS CHO BẢNG CẤU HÌNH)
+   ========================================= */
+.modal-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); 
+    z-index: 9999; display: none; justify-content: center; align-items: center; 
+}
+.modal-overlay.show { display: flex; }
+
+.modal-card { 
+    background: #fff; width: 450px; max-width: 90%; 
+    border-radius: 16px; padding: 0; 
+    box-shadow: 0 20px 25px rgba(0,0,0,0.15); 
+    animation: slideDown 0.3s ease;
 }
 
-.editable:hover::after {
-  opacity: 0.5;
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.editable.edited {
-  background-color: #fff3cd;
+.modal-header { 
+    padding: 20px 24px; border-bottom: 1px solid var(--border); 
+    font-weight: 800; font-size: 18px; color: #1e293b;
 }
 
-.editable input,
-.editable textarea {
-  width: 100%;
-  border: 2px solid #007bff;
-  border-radius: 4px;
-  padding: 0.375rem;
-  font-size: 0.9rem;
+.modal-body { padding: 20px 24px; }
+
+/* --- Bảng bên trong Modal (Cấu hình trọng số) --- */
+.clean-list-table { width: 100%; border-collapse: collapse; }
+
+.clean-list-table th {
+    font-size: 14px; color: var(--muted); font-weight: 700; text-transform: uppercase;
+    padding: 10px 0; border-bottom: 2px solid var(--border);
+    text-align: left; /* Tiêu đề cột tên bên trái */
+}
+.clean-list-table th:last-child { 
+    text-align: center; /* Tiêu đề cột Input ở giữa */
 }
 
-.editable textarea {
-  min-height: 60px;
-  resize: vertical;
+.clean-list-table td {
+    padding: 12px 0; vertical-align: middle;
+    border-bottom: 1px dashed var(--border);
+    font-size: 15px; font-weight: 600; color: #334155;
+}
+.clean-list-table td:last-child {
+    text-align: center;
 }
 
-/* Readonly Cells */
-.readonly {
-  background-color: #f8f9fa;
-  color: #6c757d;
-  cursor: not-allowed;
-  font-weight: 500;
+/* Dòng Tổng cộng */
+.row-total td {
+    border-top: 2px solid var(--border);
+    border-bottom: none;
+    font-weight: 800;
+    font-size: 16px;
+    padding-top: 15px;
+    color: #0f172a;
 }
 
-/* Bulk Actions */
-.bulk-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
+/* Ô nhập liệu trọng số */
+.weight-input { 
+    font-family: 'Times New Roman', Times, serif !important; 
+    font-weight: 700; text-align: center; 
+    border: 1px solid var(--border); border-radius: 8px; 
+    padding: 8px; width: 70px; margin: 0 auto; display: block;
+    font-size: 15px;
 }
+.weight-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--primary-light); }
 
-/* Modal Overlay */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-  display: none;
-  justify-content: center;
-  align-items: center;
-  z-index: 1050;
-}
-
-.modal-overlay.show {
-  display: flex;
-}
-
-/* Weight Table in Modal */
-.weight-table {
-  margin-bottom: 0;
-}
-
-.weight-input {
-  text-align: center;
-  max-width: 100px;
-  margin: 0 auto;
-}
-
-#totalWeight {
-  font-size: 1.1rem;
-  color: #007bff;
-}
-
-/* Alert Styles */
-.alert {
-  border-left: 4px solid;
-}
-
-.alert-success {
-  border-left-color: #28a745;
-}
-
-.alert-danger {
-  border-left-color: #dc3545;
-}
-
-/* Responsive Design */
-@media (max-width: 1200px) {
-  .grade-table {
-    font-size: 0.85rem;
-  }
-
-  .grade-table th,
-  .grade-table td {
-    padding: 0.5rem 0.25rem;
-  }
-}
-
-@media (max-width: 768px) {
-  .action-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .upload-form {
-    flex-direction: column;
-  }
-
-  .upload-form input[type="file"] {
-    max-width: 100%;
-  }
-
-  .bulk-actions {
-    flex-direction: column;
-  }
-
-  .modal-dialog {
-    margin: 1rem;
-  }
-}
-
-/* Print Styles */
-@media print {
-  .action-bar,
-  .bulk-actions,
-  .btn,
-  .breadcrumb {
-    display: none !important;
-  }
-
-  .grade-table {
-    font-size: 10pt;
-  }
-
-  .editable {
-    cursor: default;
-  }
+/* --- Modal Footer --- */
+.modal-footer { 
+    padding: 16px 24px; background: #f8fafc; 
+    border-top: 1px solid var(--border); 
+    display: flex; justify-content: flex-end; gap: 10px; 
+    border-radius: 0 0 16px 16px;
 }

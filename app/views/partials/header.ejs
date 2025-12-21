@@ -1,39 +1,128 @@
 <header class="main-header">
     <div class="user-profile">
         <img src="<%= (typeof user !== 'undefined' && user.avatar) ? user.avatar : '/images/avatar_default.png' %>" 
-             alt="User Avatar" 
-             class="avatar">
-             
+             alt="User Avatar" class="avatar">
         <div class="user-info">
             <span class="user-name">
-                <%= (typeof user !== 'undefined' && user.name) ? user.name : 'Khách' %>
+                <%= (typeof user !== 'undefined' && user.name) ? user.name : __('header_user_guest') %>
             </span>
-            
-            <span class="user-role" 
-                  data-i18n-key="<%= (typeof user !== 'undefined' && user.roleKey) ? user.roleKey : 'role_guest' %>">
-                <%= (typeof user !== 'undefined' && user.roleText) ? user.roleText : 'Guest' %>
+            <span class="user-role">
+                <%= (typeof user !== 'undefined' && user.roleText) ? user.roleText : __('header_role_guest') %>
             </span>
         </div>
     </div>
 
     <div class="header-controls">
+        
+        
+        
+        <div class="notification-icon">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-dot"></span>
+        </div>
+        
         <div class="language-switcher">
             <div class="language-selector" id="language-trigger">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Vietnam.svg" alt="VN Flag" class="flag" id="current-flag">
-                <span id="current-lang">VN</span>
-                <i class="fa-solid fa-chevron-down"></i>
+                <% if (typeof locale !== 'undefined' && locale === 'en') { %>
+                    <img src="https://flagcdn.com/w40/gb.png" class="flag-img" alt="EN">
+                    <span class="lang-text">EN</span>
+                <% } else { %>
+                    <img src="https://flagcdn.com/w40/vn.png" class="flag-img" alt="VN">
+                    <span class="lang-text">VN</span>
+                <% } %>
+                <i class="fa-solid fa-chevron-down down-arrow" id="lang-arrow"></i>
             </div>
             
-            <div class="language-dropdown" id="language-dropdown-menu">
-                <a href="#" class="dropdown-item" data-lang="vi">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Vietnam.svg" alt="VN Flag" class="flag">
+            <div class="language-dropdown" id="language-dropdown-menu" style="display: none;">
+                <a href="/lang/vi" class="dropdown-item">
+                    <img src="https://flagcdn.com/w40/vn.png" class="flag-img" alt="VN">
                     <span>Tiếng Việt</span>
                 </a>
-                <a href="#" class="dropdown-item" data-lang="en">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Flag_of_the_United_Kingdom_%281-2%29.svg/1200px-Flag_of_the_United_Kingdom_%281-2%29.svg.png" alt="UK Flag" class="flag">
+                <a href="/lang/en" class="dropdown-item">
+                    <img src="https://flagcdn.com/w40/gb.png" class="flag-img" alt="EN">
                     <span>English</span>
                 </a>
             </div>
         </div>
     </div>
 </header>
+
+<style>
+    
+    .flag-img {
+        width: 24px;
+        height: 16px;
+        object-fit: cover;
+        border-radius: 3px;
+        margin-right: 8px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .lang-text { 
+        font-weight: 600; 
+        color: #333; 
+        font-size: 0.9rem; 
+        margin-right: 5px; 
+    }
+    .down-arrow { 
+        font-size: 0.75rem; 
+        color: #777; 
+        transition: transform 0.2s; 
+    }
+    .language-dropdown {
+        position: absolute;
+        top: 120%;
+        right: 0;
+        background-color: #ffffff;
+        min-width: 160px;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        border: 1px solid #eee;
+        z-index: 9999;
+        overflow: hidden;
+    }
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        text-decoration: none;
+        color: #333;
+        transition: background 0.2s;
+        cursor: pointer;
+    }
+    .dropdown-item:hover { 
+        background-color: #f0f8ff; 
+        color: #0056b3; 
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const trigger = document.getElementById('language-trigger');
+        const menu = document.getElementById('language-dropdown-menu');
+        const arrow = document.getElementById('lang-arrow');
+
+        if (trigger && menu) {
+            trigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+
+                // Toggle hiển thị menu
+                if (menu.style.display === 'block') {
+                    menu.style.display = 'none';
+                    if(arrow) arrow.style.transform = 'rotate(0deg)';
+                } else {
+                    menu.style.display = 'block';
+                    if(arrow) arrow.style.transform = 'rotate(180deg)';
+                }
+            });
+
+            // Click ra ngoài thì đóng menu
+            document.addEventListener('click', function(e) {
+                if (menu.style.display === 'block' && !trigger.contains(e.target) && !menu.contains(e.target)) {
+                    menu.style.display = 'none';
+                    if(arrow) arrow.style.transform = 'rotate(0deg)';
+                }
+            });
+        }
+    });
+</script>

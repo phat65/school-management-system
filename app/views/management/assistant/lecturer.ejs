@@ -1,76 +1,78 @@
-<input type="hidden" 
-       id="assistantDepartmentId" 
-       value="<%= (user && user.Assistant && user.Assistant.department_id) ? user.Assistant.department_id : '' %>">
+<div class="container-fluid py-4">
 
-<!-- FILTER SECTION -->
-<div class="main-card filter-card">
-    <div class="filter-row">
-        <div class="filter-item">
-            <label>Tìm kiếm</label>
-            <input type="text" 
-                   id="searchInput" 
-                   class="form-control" 
-                   placeholder="Tên, email, mã giảng viên...">
-        </div>
+  <div class="page-header">
+    
+  </div>
 
-        <div class="filter-item">
-            <label>Trạng thái</label>
-            <select id="filterStatus" class="form-control">
-                <option value="">Tất cả</option>
-                <option value="true">Đang hoạt động</option>
-                <option value="false">Ngừng hoạt động</option>
-            </select>
-        </div>
+  <input type="hidden" 
+         id="assistantDepartmentId" 
+         value="<%= (user && user.Assistant && user.Assistant.department_id) ? user.Assistant.department_id : '' %>">
 
-        <div class="filter-item">
-            <button onclick="performSearch()" class="btn-search">
-                <i class="fa-solid fa-search"></i> Tìm kiếm
-            </button>
-        </div>
-    </div>
-</div>
+  <div class="lecturer-container">
+    
+    <div class="search-filter-row">
+      
+      <div class="search-group">
+        <label><%= __('lecturer_filter_search_label') %></label>
+        <input type="text" 
+               id="searchInput" 
+               class="form-control-custom" 
+               placeholder="<%= __('lecturer_filter_search_placeholder') %>">
+      </div>
 
-<!-- DATA TABLE -->
-<div class="main-card mt-20">
-    <div class="table-header">
-        <div class="table-info">
-            <span id="totalRecords">Tổng: 0 giảng viên</span>
-        </div>
+      <div class="search-group">
+        <label><%= __('lecturer_filter_status_label') %></label>
+        <select id="filterStatus" class="form-control-custom">
+            <option value=""><%= __('lecturer_filter_status_all') %></option>
+            <option value="true"><%= __('lecturer_status_active') %></option>
+            <option value="false"><%= __('lecturer_status_inactive') %></option>
+        </select>
+      </div>
+
+      <button onclick="performSearch()" class="btn-search-custom">
+          <i class="fa-solid fa-search"></i> <%= __('lecturer_btn_search') %>
+      </button>
+
+      <div class="table-info">
+        <span id="totalRecords"><%= __('lecturer_total_prefix') %>: <strong>0</strong> <%= __('lecturer_total_suffix') %></span>
+      </div>
     </div>
 
     <div class="table-responsive">
-        <table class="custom-table">
+        <table class="lecturer-table">
             <thead>
                 <tr>
-                    <th>STT</th>
-                    <th>Họ và tên</th>
-                    <th>Mã GV</th>
-                    <th>Email</th>
-                    <th>Ngày sinh</th>
-                    <th>Giới tính</th>
-                    <th>SĐT</th>
-                    <th>Bằng cấp</th>
-                    <th>Học hàm</th>
-                    <th>Khoa</th>
-                    <th>Trạng thái</th>
-                    <th>Phòng</th>
+                    <th style="width: 50px;" class="text-center">STT</th>
+                    <th><%= __('lecturer_table_fullname') %></th>
+                    <th class="text-center"><%= __('lecturer_table_code') %></th>
+                    <th><%= __('lecturer_table_email') %></th>
+                    <th class="text-center"><%= __('lecturer_table_dob') %></th>
+                    <th class="text-center"><%= __('lecturer_table_gender') %></th>
+                    <th><%= __('lecturer_table_phone') %></th>
+                    <th><%= __('lecturer_table_degree') %></th>
+                    <th><%= __('lecturer_table_rank') %></th>
+                    <th><%= __('lecturer_table_dept') %></th>
+                    <th class="text-center"><%= __('lecturer_table_status') %></th>
+                    <th><%= __('lecturer_table_room') %></th>
                 </tr>
             </thead>
             <tbody id="lecturerTableBody">
                 <tr>
-                    <td colspan="11" class="text-center">
-                        <i class="fa-solid fa-spinner fa-spin"></i> Đang tải...
+                    <td colspan="12" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-spinner fa-spin fs-4 mb-2"></i><br>
+                        <%= __('lecturer_table_loading') %>
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
 
-    <!-- PAGINATION -->
     <div class="pagination-wrapper" id="paginationWrapper" style="display: none;">
         <div class="pagination-info">
             <span id="paginationInfo"></span>
         </div>
         <div class="pagination-controls" id="paginationControls"></div>
     </div>
+
+  </div>
 </div>

@@ -1,156 +1,208 @@
+/* ========================================
+   STUDENT RESULTS - UNIFIED THEME
+   (Times New Roman - Scrollable Table)
+   ======================================== */
+
 :root {
-    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --bg-light: #f8f9fa;
-    --bg-hover: #f8f9ff;
-    --text-muted: #666;
-    --border-color: #dee2e6;
+    --primary-color: #4A90E2;       /* Xanh chủ đạo */
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --secondary-bg: #f8f9fa;
+    --text-color: #0f172a;          /* Chữ đen đậm */
+    --border-color: #e2e8f0;
     
-    /* Grade Colors */
-    --color-success: #2e7d32;
-    --color-info: #1976d2;
-    --color-warning: #f57c00;
-    --color-danger: #c62828;
+    --success-bg: #d1e7dd;
+    --success-text: #166534;
+    --danger-bg: #fee2e2;
+    --danger-text: #991b1b;
+    
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
-/* --- Layout & Card --- */
+/* 1. CẤU HÌNH FONT CHỮ (GIỮ NGUYÊN FIX ICON) */
+body {
+    font-family: 'Times New Roman', Times, serif;
+    background-color: #f6f8fc;
+    color: var(--text-color);
+}
+
+button, input, select, textarea, table, th, td, 
+h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
+    font-family: 'Times New Roman', Times, serif !important;
+}
+
+.fas, .far, .fab, .fa {
+    font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", sans-serif !important;
+}
+
+/* --- PAGE HEADER --- */
+.page-header-block {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px; padding-bottom: 0; border-bottom: none;
+}
+.page-title {
+    font-size: 24px; font-weight: 800; color: #1a1a1a; margin: 0;
+}
+
+/* --- SUMMARY CARDS --- */
+.summary-section { margin-bottom: 24px; }
+
 .summary-card {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-    border-radius: 10px;
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
     padding: 20px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    transition: all 0.2s ease;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
 }
-
-.summary-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
+.summary-card:hover { transform: translateY(-3px); border-color: var(--primary-color); }
 
 .summary-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
-    background: var(--primary-gradient);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 24px;
-    flex-shrink: 0;
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    color: var(--primary-color);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
 }
 
 .summary-content h6 {
-    color: var(--text-muted);
-    font-size: 13px;
-    margin: 0 0 5px 0;
-    text-transform: uppercase;
-    font-weight: 600;
+    color: #64748b; font-size: 12px; margin: 0 0 4px 0;
+    text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;
 }
-
 .summary-value {
-    color: #333;
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1;
+    color: var(--text-color); font-size: 24px; font-weight: 800; line-height: 1.2;
 }
 
-/* --- Semester Accordion --- */
-.semester-group {
-    margin-bottom: 20px;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+/* --- FILTER SECTION --- */
+.filter-card {
+    background: white; padding: 24px;
+    border-radius: 12px; border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm); margin-bottom: 24px;
+}
+.filter-row { display: flex; align-items: center; gap: 16px; }
+.filter-label { font-weight: 700; color: var(--text-color); font-size: 14px; margin: 0; }
+.form-select {
+    padding: 8px 12px; height: 40px;
+    border: 1px solid var(--border-color); border-radius: 8px;
+    font-size: 14px; color: var(--text-color);
+    background-color: white;
+}
+.form-select:focus { border-color: var(--primary-color); outline: none; }
+
+/* --- MAIN TABLE CARD & SCROLLBAR FIX --- */
+.main-card {
+    background: white; border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm); 
+    overflow: hidden; /* Bo góc */
+    min-height: 300px;
 }
 
-.semester-header {
-    background: var(--primary-gradient);
-    color: white;
-    padding: 12px 20px;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    user-select: none;
+/* Container chứa bảng (Div do JS sinh ra hoặc gradesContent) */
+#gradesContent {
+    width: 100%;
+    overflow-x: auto; /* Kích hoạt thanh trượt ngang */
+    -webkit-overflow-scrolling: touch; /* Mượt mà trên di động */
+    padding-bottom: 10px; /* Tránh thanh trượt dính sát bảng */
 }
 
-.semester-header:hover { opacity: 0.95; }
-.semester-toggle { transition: transform 0.3s; }
-.semester-header.collapsed .semester-toggle { transform: rotate(-90deg); }
+/* Tùy chỉnh thanh cuộn cho đẹp hơn */
+#gradesContent::-webkit-scrollbar { height: 8px; }
+#gradesContent::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+#gradesContent::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+#gradesContent::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
 
-.semester-body {
-    transition: max-height 0.4s ease;
-    max-height: 2000px;
-}
-.semester-body.collapsed { max-height: 0; overflow: hidden; }
-
-/* --- Table Styling (Full Width & Centered) --- */
+/* --- TABLE STYLES --- */
+#gradesContent table,
 .grades-table {
-    width: 100%;
-    margin: 0;
-    table-layout: fixed; /* Chia cột theo % chính xác */
-    border-collapse: collapse;
+    width: 100%; 
+    border-collapse: collapse; 
+    white-space: nowrap; /* QUAN TRỌNG: Giữ nội dung trên 1 dòng để kích hoạt scroll */
+    min-width: 900px; /* QUAN TRỌNG: Đặt độ rộng tối thiểu để ép hiện thanh trượt trên màn hình nhỏ */
 }
 
-.grades-table th, 
-.grades-table td {
-    padding: 12px 8px;
-    vertical-align: middle !important;
-    text-align: center !important; /* Căn giữa toàn bộ */
-    border-bottom: 1px solid var(--border-color);
-    word-wrap: break-word;
-}
-
-.grades-table thead { background: var(--bg-light); }
-.grades-table th {
-    font-size: 13px;
+/* Header */
+#gradesContent table thead th,
+.grades-table thead th {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-weight: 800;
+    text-align: center !important;
+    padding: 16px 16px;
+    border-bottom: 2px solid #94a3b8;
     text-transform: uppercase;
-    color: #555;
-    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.5px;
 }
-.grades-table tbody tr:hover { background: var(--bg-hover); }
 
-/* --- Utilities & Badges --- */
-.enrollment-badge {
-    padding: 5px 10px;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
+/* Body Cells */
+#gradesContent table tbody td,
+.grades-table tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+    color: var(--text-color);
+    font-size: 14px;
+    text-align: center !important; /* Căn giữa toàn bộ */
 }
-.badge-normal { background: #e3f2fd; color: var(--color-info); }
-.badge-retake { background: #fff3e0; color: var(--color-warning); }
-.badge-improve { background: #f3e5f5; color: #7b1fa2; }
+#gradesContent table tbody tr:hover,
+.grades-table tbody tr:hover { background-color: #f9fbff; }
 
-/* Grade Colors */
-.grade-A, .grade-A-plus { color: var(--color-success); font-weight: 700; }
-.grade-B, .grade-B-plus { color: var(--color-info); font-weight: 700; }
-.grade-C, .grade-C-plus { color: var(--color-warning); font-weight: 700; }
-.grade-D, .grade-D-plus, .grade-F { color: var(--color-danger); font-weight: 700; }
+/* --- CẤU HÌNH CỘT --- */
 
-/* Progress Bar */
-.attendance-progress {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
+/* Cột 1: MÃ MÔN */
+#gradesContent table tbody td:nth-child(1),
+.grades-table tbody td:nth-child(1) {
+    font-family: 'Consolas', monospace !important;
+    color: var(--primary-color) !important;
+    font-weight: 700;
 }
-.progress-bar-custom {
-    flex: 1;
-    max-width: 60px;
-    height: 6px;
-    background: #e0e0e0;
-    border-radius: 4px;
-    overflow: hidden;
-}
-.progress-fill { height: 100%; border-radius: 4px; }
-.progress-fill.high { background: var(--color-success); }
-.progress-fill.medium { background: var(--color-warning); }
-.progress-fill.low { background: var(--color-danger); }
-.attendance-text { font-size: 11px; color: var(--text-muted); min-width: 35px; text-align: right; }
 
-/* Empty State */
-.empty-state { padding: 40px; text-align: center; color: #aaa; }
-.empty-state i { font-size: 48px; margin-bottom: 15px; display: block; }
+/* Cột 2: TÊN MÔN (Căn giữa) */
+#gradesContent table tbody td:nth-child(2),
+.grades-table tbody td:nth-child(2) {
+    text-align: center !important; 
+    color: var(--primary-color) !important;
+    font-weight: 700;
+    min-width: 250px; /* Đảm bảo tên môn đủ rộng */
+}
+
+/* Cột 3: TC */
+#gradesContent table tbody td:nth-child(3),
+.grades-table tbody td:nth-child(3) {
+    font-weight: 700;
+    color: #0f172a;
+    width: 60px;
+}
+
+/* Cột 10: CHỮ (A, B...) */
+#gradesContent table tbody td:nth-child(10),
+.grades-table tbody td:nth-child(10) {
+    font-weight: 800;
+}
+
+/* --- BADGES & GRADES --- */
+.grade-A, .grade-A-plus { color: #ef4444; font-weight: 800; } 
+.grade-B, .grade-B-plus { color: var(--primary-color); font-weight: 700; }
+.grade-C, .grade-C-plus { color: #f59e0b; font-weight: 700; }
+.grade-D, .grade-F { color: #64748b; font-weight: 700; }
+
+.status-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 12px; border-radius: 6px;
+    font-size: 12px; font-weight: 700;
+    border: 1px solid transparent; text-transform: uppercase;
+}
+.status-pass { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+.status-fail { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+/* --- ATTENDANCE BAR --- */
+.attendance-cell { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.progress-track { width: 60px; height: 6px; background-color: #e2e8f0; border-radius: 10px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 10px; }
+.progress-high { background-color: #10b981; }
+.progress-medium { background-color: #f59e0b; }
+.progress-low { background-color: #ef4444; }
+.attendance-text { font-size: 13px; font-weight: 700; width: 35px; text-align: right; }

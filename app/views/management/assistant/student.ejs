@@ -1,87 +1,127 @@
 <div id="assistant-student-page" class="assistant-student-page">
+  
   <div class="student-index-container">
+    
     <div class="actions-row">
-      <button class="create-new-btn"><div>+</div>Create New</button>
+      <button class="create-new-btn">
+        <div>+</div> <%= __('student_btn_create') %>
+      </button>
     </div>
 
     <div class="search-filter-row">
-          <div class="search-group">
-      <label>Tìm kiếm</label>
-      <input type="text" class="search-keyword-input" placeholder="Tên, email, mã sinh viên...">
-    </div>
-    <div class="search-group">
-      <label >Major</label>
-      <select class="specialization-select">
-        <option value="">All Specialization</option>
-            <option value="SE">SE</option>
-            <option value="AI">AI</option>
-            <option value="IS">IS</option>
-            <option value="CS">CS</option>
-            <option value="MATH">MATH</option>
-            <option value="STAT">STAT</option>
-            <option value="PHY">PHY</option>
-            <option value="CHEM">CHEM</option>
-            <option value="ENG">ENG</option>
-      </select>
-    </div> 
+      <div class="search-group">
+        <label><%= __('student_label_search') %></label>
+        <input type="text" class="search-keyword-input" placeholder="<%= __('student_placeholder_search') %>">
+      </div>
       
-      <button class="search-btn-main"> <i class="fa-solid fa-search"></i> Search</button>
-      <div class="inline-total">Total: <strong data-total="all">0</strong> students</div>
-
+      <div class="search-group">
+        <label><%= __('student_label_major') %></label>
+        <select class="specialization-select">
+          <option value=""><%= __('student_option_all_spec') %></option>
+          <option value="SE">SE</option>
+          <option value="AI">AI</option>
+          <option value="IS">IS</option>
+          <option value="CS">CS</option>
+          <option value="MATH">MATH</option>
+          <option value="STAT">STAT</option>
+          <option value="PHY">PHY</option>
+          <option value="CHEM">CHEM</option>
+          <option value="ENG">ENG</option>
+        </select>
+      </div> 
+      
+      <button class="search-btn-main">
+        <i class="fa-solid fa-search"></i> <%= __('student_btn_search') %>
+      </button>
+      
+      <div class="inline-total">
+        <%= __('student_total_prefix') %>: <strong data-total="all">0</strong> <%= __('student_total_suffix') %>
+      </div>
     </div>
 
-    <table class="student-table">
-      <thead>
-          <tr>
-            <th style="width: 50px;">STT</th>
-            <th style="width: 200px;">Student Name</th>
-            <th style="width: 100px;">Student Id</th>
-            <th>Email</th>
-            <th style="width: 100px;">Date of Birth</th>
-            <th style="width: 50px;">Gender</th>
-            <th style="width: 200px;">Phone</th>
-            <th style="width: 100px;">Degree</th>
-            <th style="width: 50px;">Admission Year</th>
-            <th style="width: 250px;">Major</th>
-            <th style="width: 80px;">Status</th>
-            <th style="width: 150px;">Actions</th>
-            <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>1</td>
-          <td>Tran Thi Thu</td>
-          <td>IT</td>
-          <td>
-            <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn delete-btn">Delete</button>
-          </td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td>Hoang Van Bao</td>
-          <td>IT</td>
-          <td>
-            <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn delete-btn">Delete</button>
-          </td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td>Ngo Thi Ha</td>
-          <td>BIS</td>
-          <td>
-            <button class="action-btn edit-btn">Edit</button>
-            <button class="action-btn delete-btn">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="student-table">
+        <thead>
+            <tr>
+              <th style="width: 60px;">STT</th>
+              <th style="min-width: 200px;"><%= __('student_table_name') %></th>
+              <th style="width: 100px;"><%= __('student_table_code') %></th>
+              <th><%= __('student_table_email') %></th>
+              <th style="width: 100px;"><%= __('student_table_dob') %></th>
+              <th style="width: 80px;"><%= __('student_table_gender') %></th>
+              <th style="width: 150px;"><%= __('student_table_phone') %></th>
+              <th style="width: 100px;"><%= __('student_table_degree') %></th>
+              <th style="width: 80px;"><%= __('student_table_admission') %></th>
+              <th style="width: 200px;"><%= __('student_table_major') %></th>
+              <th style="width: 100px;"><%= __('student_table_status') %></th>
+              <th style="width: 180px;"><%= __('student_table_action') %></th>
+            </tr>
+        </thead>
+        
+        <tbody>
+  <% if (typeof students !== 'undefined' && students.length > 0) { %>
+    <% students.forEach((s, index) => { %>
+      <tr>
+        <td data-label="STT"><%= index + 1 %></td>
+        
+        <td data-label="Họ tên" class="fw-bold">
+            <%= (s.user?.first_name || "") + " " + (s.user?.last_name || "") %>
+        </td>
+        
+        <td data-label="Mã SV"><%= s.student_code || "" %></td>
+        <td data-label="Email"><%= s.user?.email || "" %></td>
+        <td data-label="Ngày sinh"><%= s.user?.date_of_birth || "-" %></td>
+        <td data-label="Giới tính"><%= s.user?.gender || "-" %></td>
+        <td data-label="SĐT"><%= s.user?.phone_number || "-" %></td>
+        <td data-label="Hệ"><%= s.degree_level || "-" %></td>
+        <td data-label="Khóa"><%= s.admission_year || "-" %></td>
+        <td data-label="Ngành"><%= s.major || "-" %></td>
+
+        <td data-label="Trạng thái" class="text-center">
+            <% 
+                let badgeClass = 'status-inactive'; 
+                let statusLabel = 'Ngừng hoạt động';
+
+                // Kiểm tra trạng thái để gán màu và tên hiển thị
+                if (s.status === 'active') {
+                    badgeClass = 'status-active';
+                    statusLabel = 'Đang hoạt động';
+                } else if (s.status === 'graduated') {
+                    badgeClass = 'status-graduated';
+                    statusLabel = 'Đã tốt nghiệp';
+                } else if (s.status === 'suspended') {
+                    badgeClass = 'status-suspended';
+                    statusLabel = 'Đình chỉ';
+                }
+            %>
+            <span class="status-badge <%= badgeClass %>">
+                <%= statusLabel %>
+            </span>
+        </td>
+
+        <td data-label="Hành động">
+            <button class="action-btn edit-btn" onclick="window.location.href='/assistant/student/edit/<%= s.student_id %>' ">
+                <i class="fa-regular fa-pen-to-square"></i>
+            </button>
+            <button class="action-btn delete-btn" onclick="deleteStudent('<%= s.student_id %>')">
+                <i class="fa-regular fa-trash-can"></i>
+            </button>
+        </td>
+      </tr>
+    <% }) %>
+  <% } else { %>
+    <tr>
+        <td colspan="12" class="text-center py-4 text-muted">Không tìm thấy sinh viên nào.</td>
+    </tr>
+  <% } %>
+</tbody>
+      </table>
+    </div>
+
     <div class="pagination">
-      <button id="prevPage">Prev</button>
-      <span id="pageInfo">Page 1 / 1</span>
-      <button id="nextPage">Next</button>
+      <button id="prevPage"><%= __('student_pagination_prev') %></button>
+      <span id="pageInfo"><%= __('student_pagination_page') %> 1 / 1</span>
+      <button id="nextPage"><%= __('student_pagination_next') %></button>
     </div>
 
   </div>

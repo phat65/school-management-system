@@ -2,7 +2,7 @@
     <div class="page-header">
         <div class="page-title">
             <h2>
-                Lịch dạy ngày <span class="highlight-date"><%= new Date(currentDate).toLocaleDateString('vi-VN') %></span>
+                <%= __('lecturer_schedule_title') %> <span class="highlight-date"><%= new Date(currentDate).toLocaleDateString('vi-VN') %></span>
             </h2>
         </div>
         <div class="header-actions">
@@ -22,7 +22,7 @@
                 <span class="material-symbols-outlined">error</span>
             </div>
             <div class="alert-content">
-                <h3>Đã xảy ra lỗi</h3>
+                <h3><%= __('lecturer_schedule_error_title') %></h3>
                 <p><%= error %></p>
             </div>
         </div>
@@ -51,7 +51,7 @@
                         </div>
                         
                         <h3 class="course-name" title="<%= cls.class_name %>">
-                             <%= cls.class_name %>
+                            <%= cls.class_name %>
                         </h3>
                         
                         <div class="card-info">
@@ -67,7 +67,7 @@
                     </div>
                     
                     <div class="card-footer">
-                        <span class="footer-text">Điểm danh ngay</span>
+                        <span class="footer-text"><%= __('lecturer_schedule_btn_check') %></span>
                         <span class="material-symbols-outlined icon-arrow">arrow_forward</span>
                     </div>
                 </a>
@@ -75,8 +75,8 @@
         <% } else { %>
             <div class="empty-state">
                 <span class="material-symbols-outlined empty-icon">calendar_today</span>
-                <h3 class="empty-title">Không có lịch dạy</h3>
-                <p class="empty-desc">Bạn không có lớp nào trong ngày <%= new Date(currentDate).toLocaleDateString('vi-VN') %>.</p>
+                <h3 class="empty-title"><%= __('lecturer_schedule_empty_title') %></h3>
+                <p class="empty-desc"><%= __('lecturer_schedule_empty_desc') %> <%= new Date(currentDate).toLocaleDateString('vi-VN') %>.</p>
             </div>
         <% } %>
     </div>

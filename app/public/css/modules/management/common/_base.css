@@ -1,6 +1,4 @@
-/* ==========================================================================
-   1. RESET & GLOBAL STYLES
-   ========================================================================== */
+
 html, body {
     margin: 0 !important;
     padding: 0 !important;
@@ -15,70 +13,56 @@ html, body {
     box-sizing: border-box;
 }
 
-/* ==========================================================================
-   2. MAIN CONTENT LAYOUT (KHUNG SƯỜN CHÍNH)
-   ========================================================================== */
+
 
 .main-content {
-    /* --- BỐ CỤC FLEXBOX (Bắt buộc để Footer dính đáy) --- */
+    
     display: flex;
     flex-direction: column;
-    min-height: 100vh; /* Chiều cao tối thiểu bằng màn hình */
+    min-height: 100vh; 
     
-    /* --- XỬ LÝ SIDEBAR --- */
+
     margin-left: 250px; 
     width: calc(100% - 250px);
     transition: margin-left 0.3s ease;
     
-    /* Không padding ở đây để Header/Footer full viền */
+
     padding: 0 !important; 
     position: relative;
 }
 
-/* Xử lý khi thu nhỏ Sidebar */
+
 body.sidebar-collapsed .main-content {
     margin-left: 70px !important;
     width: calc(100% - 70px) !important;
 }
 
-/* ==========================================================================
-   3. XỬ LÝ NỘI DUNG & STICKY FOOTER (ĐÃ TỐI ƯU)
-   ========================================================================== */
 
-/* Thay vì dùng logic phức tạp *:not(...), chúng ta dùng class .page-container 
-   (Class này bọc quanh <%- body %> trong file EJS)
-*/
 .page-container {
-    /* ĐẨY FOOTER XUỐNG ĐÁY: Chiếm toàn bộ khoảng trống thừa */
+    
     flex: 1;
     
-    /* TẠO KHOẢNG CÁCH (LỀ) CHO NỘI DUNG */
+    
     padding: 20px;
     width: 100%;
     
-    /* Đảm bảo nội dung con bên trong ngay ngắn */
     display: flex;
     flex-direction: column;
 }
 
-/* Header và Footer luôn full chiều ngang */
 header, .main-header, .main-footer {
     width: 100% !important;
     margin: 0 !important;
-    flex-shrink: 0; /* Không bao giờ bị co lại */
+    flex-shrink: 0; 
 }
 
-/* Nếu bạn muốn chắc chắn hơn nữa, thêm margin-top auto cho footer.
-   Nhưng với flex: 1 ở .page-container thì footer đã tự xuống rồi.
-*/
+
 .main-footer {
-    background-color: #fff; /* Đảm bảo nền trắng */
+    background-color: #fff; 
     z-index: 10;
 }
 
-/* ==========================================================================
-   4. CÁC COMPONENT CHUNG (GIỮ NGUYÊN KHÔNG ĐỔI)
-   ========================================================================== */
+
 
 .btn {
     display: inline-block;
@@ -115,7 +99,7 @@ header, .main-header, .main-footer {
     transform: translateY(-2px);
 }
 
-/* Màu sắc tiện ích */
+
 .icon-blue { background-color: #4A90E2; }
 .icon-red { background-color: #FF5A60; }
 .icon-green { background-color: #34D399; }
@@ -126,7 +110,7 @@ header, .main-header, .main-footer {
 .text-green { color: #34D399; }
 .text-pink { color: #F472B6; }
 
-/* Style cho bảng điểm/học kỳ */
+
 .semester-block {
     background-color: #ffffff;
     border-radius: 12px;
@@ -199,7 +183,7 @@ header, .main-header, .main-footer {
         width: 100% !important;
     }
     
-    /* Điều chỉnh padding cho mobile */
+
     .page-container {
         padding: 10px;
     }

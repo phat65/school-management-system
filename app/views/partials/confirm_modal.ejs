@@ -1,15 +1,15 @@
 <div id="globalConfirmModal" class="modal-overlay" style="display: none; z-index: 10000;">
     <div class="modal-content modal-small">
-        <h3 class="modal-title" id="globalConfirmTitle">Xác nhận</h3>
+        <h3 class="modal-title" id="globalConfirmTitle"><%= __('confirm_modal_title') %></h3>
         
         <p id="globalConfirmMessage"></p>
         
         <div class="modal-actions-footer">
             <button type="button" class="btn-cancel" id="globalConfirmCancelBtn">
-                Hủy
+                <%= __('btn_cancel') %>
             </button>
             <button type="button" class="btn-danger" id="globalConfirmOkBtn">
-                Xóa
+                <%= __('btn_delete') %>
             </button>
         </div>
     </div>

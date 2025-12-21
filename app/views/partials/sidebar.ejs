@@ -16,7 +16,7 @@
             <li class="nav-item <%= index === 0 ? 'active' : '' %> <%= item.spacer ? 'nav-spacer' : '' %>">
                 <a href="<%= item.href || '#' %>" <% if (item.target) { %>data-target="<%= item.target %>"<% } %>>
                     <i class="<%= item.icon || 'fa-solid fa-circle' %>"></i>
-                    <span data-i18n-key="<%= item.i18nKey || '' %>"><%= item.text || 'Menu Item' %></span>
+                    <span><%= item.i18nKey ? __(item.i18nKey) : item.text %></span>
                 </a>
             </li>
             <% }); %>

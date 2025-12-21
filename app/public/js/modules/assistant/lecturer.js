@@ -104,7 +104,7 @@
     function getStatusBadge(isActive) {
         const active = (isActive === true || isActive === 'true' || isActive === 1 || isActive === '1');
         if (active) {
-            return `<span class="status-badge status-active">Đang hoạt động</span>`;
+            return `<span class="status-badge status-active">Hoạt động</span>`;
         } else {
             return `<span class="status-badge status-inactive">Ngừng hoạt động</span>`;
         }

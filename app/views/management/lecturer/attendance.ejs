@@ -3,11 +3,11 @@
     <div class="attendance-header">
         <div class="header-left">
             <div class="title-group">
-                <a href="/lecturer/attendance" class="btn-back" title="Quay lại">
+                <a href="/lecturer/attendance" class="btn-back" title="<%= __('lecturer_attendance_btn_back_title') %>">
                     <span class="material-symbols-outlined">arrow_back</span>
                 </a>
                 <h1 class="page-title">
-                    <%= (typeof classInfo !== 'undefined' && classInfo) ? (classInfo.name || classInfo.class_name) : 'Lớp không xác định' %>
+                    <%= (typeof classInfo !== 'undefined' && classInfo) ? (classInfo.name || classInfo.class_name) : __('lecturer_attendance_unknown_class') %>
                 </h1>
             </div>
             <div class="sub-info">
@@ -17,7 +17,7 @@
                 %>
                 <span class="info-item">
                     <span class="material-symbols-outlined icon-sm">calendar_clock</span>
-                    Hôm nay: <%= dateStr %>
+                    <%= __('lecturer_attendance_label_today') %>: <%= dateStr %>
                 </span>
             </div>
         </div>
@@ -25,13 +25,13 @@
         <div class="header-right">
             <div class="toolbar-card">
                 <div class="session-control">
-                    <label for="sessionSelect" class="label-text">Buổi học:</label>
+                    <label for="sessionSelect" class="label-text"><%= __('lecturer_attendance_label_session') %>:</label>
                     <select id="sessionSelect" class="form-select">
-                        <option value="">-- Buổi mới --</option>
+                        <option value=""><%= __('lecturer_attendance_option_new_session') %></option>
                         <% if (typeof sessionOptions !== 'undefined' && Array.isArray(sessionOptions)) { %>
                             <% sessionOptions.forEach(function(s) { %>
                                 <option value="<%= s %>" <%= (typeof sessionNumber !== 'undefined' && String(sessionNumber) === String(s)) ? 'selected' : '' %>>
-                                    Buổi <%= s %>
+                                    <%= __('lecturer_attendance_session_prefix') %> <%= s %>
                                 </option>
                             <% }) %>
                         <% } %>
@@ -40,7 +40,7 @@
                 
                 <button type="button" id="saveAttendanceBtn" class="btn-primary">
                     <span class="material-symbols-outlined icon-btn">save</span>
-                    Lưu điểm danh
+                    <%= __('lecturer_attendance_btn_save') %>
                 </button>
             </div>
         </div>
@@ -52,11 +52,11 @@
                 <table class="attendance-table">
                     <thead>
                         <tr>
-                            <th class="col-stt">STT</th>
-                            <th class="col-student">Sinh viên</th>
-                            <th class="col-code">MSSV</th>
-                            <th class="col-status">Trạng thái</th>
-                            <th class="col-note">Ghi chú</th>
+                            <th class="col-stt"><%= __('lecturer_attendance_table_stt') %></th>
+                            <th class="col-student"><%= __('lecturer_attendance_table_student') %></th>
+                            <th class="col-code"><%= __('lecturer_attendance_table_code') %></th>
+                            <th class="col-status"><%= __('lecturer_attendance_table_status') %></th>
+                            <th class="col-note"><%= __('lecturer_attendance_table_note') %></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -69,7 +69,7 @@
                                 <td colspan="5" class="empty-row">
                                     <div class="empty-state">
                                         <span class="material-symbols-outlined empty-icon">person_off</span>
-                                        <p>Chưa có sinh viên nào trong danh sách lớp.</p>
+                                        <p><%= __('lecturer_attendance_empty_msg') %></p>
                                     </div>
                                 </td>
                             </tr>
@@ -84,7 +84,6 @@
                                 const recs = enrollment.attendance_all || enrollment.attendance_records || [];
                                 let matched = null;
                                 const requestedSession = (typeof sessionNumber !== 'undefined' && sessionNumber) ? String(sessionNumber) : null;
-                                
                                 if (requestedSession) {
                                     matched = recs.find(a => {
                                         if(!a) return false;
@@ -106,16 +105,16 @@
                                             data-enrollment-id="<%= enrollment.enrollment_id %>"
                                             data-attendance-id="<%= matched ? matched.attendance_id : '' %>"
                                             data-session-number="<%= matched ? matched.session_number : matched ? matched.session_number : '' %>">
-                                        <option value="present" <%= (!matched || matched.status === 'present') ? 'selected' : '' %>>Có mặt</option>
-                                        <option value="absent" <%= (matched && matched.status === 'absent') ? 'selected' : '' %>>Vắng mặt</option>
-                                        <option value="late" <%= (matched && matched.status === 'late') ? 'selected' : '' %>>Đi trễ</option>
-                                        <option value="excused" <%= (matched && matched.status === 'excused') ? 'selected' : '' %>>Có phép</option>
+                                        <option value="present" <%= (!matched || matched.status === 'present') ? 'selected' : '' %>><%= __('lecturer_attendance_status_present') %></option>
+                                        <option value="absent" <%= (matched && matched.status === 'absent') ? 'selected' : '' %>><%= __('lecturer_attendance_status_absent') %></option>
+                                        <option value="late" <%= (matched && matched.status === 'late') ? 'selected' : '' %>><%= __('lecturer_attendance_status_late') %></option>
+                                        <option value="excused" <%= (matched && matched.status === 'excused') ? 'selected' : '' %>><%= __('lecturer_attendance_status_excused') %></option>
                                     </select>
                                 </td>
                                 <td class="col-note">
                                     <input type="text" 
                                            class="note-input form-input"
-                                           placeholder="Ghi chú..."
+                                           placeholder="<%= __('lecturer_attendance_placeholder_note') %>"
                                            value="<%= matched ? (matched.notes || '') : '' %>">
                                 </td>
                             </tr>
@@ -127,9 +126,10 @@
         </div>
         
         <div class="attendance-footer">
-            <span>Tổng số: <strong><%= studentsList.length %></strong> sinh viên</span>
+            <span><%= __('lecturer_attendance_footer_total') %>: <strong><%= studentsList.length %></strong> <%= __('lecturer_attendance_footer_student_unit') %></span>
             <span id="unsaved-changes-indicator" class="unsaved-warning" style="display: none;">
-                <span class="material-symbols-outlined icon-sm">warning</span> Có thay đổi chưa lưu
+                <span class="material-symbols-outlined icon-sm">warning</span> 
+                <%= __('lecturer_attendance_footer_unsaved') %>
             </span>
         </div>
     </div>

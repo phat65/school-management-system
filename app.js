@@ -7,9 +7,27 @@ const useragent = require("express-useragent");
 const {consumeToasts} =require ('./app/utils/sessionToast')
 const sessionMiddleware = require('./app/middlewares/sessionMiddleware');
 
+const langRoute = require('./app/routes/langRoute'); 
+const i18n = require('./app/config/i18n');
+// -----------------------------------------------
+
 const app = express();
 const cookieParser = require('cookie-parser');
 app.use(cookieParser());
+
+app.use(i18n.init); 
+
+app.use((req, res, next) => {
+
+    const lang = req.cookies.lang || req.getLocale() || 'vi';
+    
+    req.setLocale(lang); 
+    res.locals.__ = res.__; 
+    res.locals.locale = lang; 
+    
+    next();
+});
+// --------------------------------------------------------
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -22,49 +40,52 @@ app.use(expressLayouts);
 
 // Static files
 app.use(express.static(path.join(__dirname, "app", "public")));
-// Set messages empty for EJS 
+// Set messages empty for EJS 
 app.use((req, res, next) => {
-  res.locals.messages = [];
-  next();
+  res.locals.messages = [];
+  next();
 });
 
 
 //Notification
 app.use(sessionMiddleware);
 app.use((req, res, next) => {
-  res.locals.toasts = consumeToasts(req); 
-  next();
+  res.locals.toasts = consumeToasts(req); 
+  next();
 });
 
 // Change layouts
 app.use((req, res, next) => {
-  if (req.path.startsWith("/api/auth")) {
-    app.set("layout", "layouts/auth");
-  } else {
-    app.set("layout", "layouts/management"); 
-  }
-  next();
+  if (req.path.startsWith("/api/auth")) {
+    app.set("layout", "layouts/auth");
+  } else {
+    app.set("layout", "layouts/management"); 
+  }
+  next();
 });
 
 
 // Database
 (async () => {
-  try {
-    console.log("Checking database...");
-    await initDatabase();
-    console.log("Connecting to MySQL...");
-    await sequelize.authenticate();
-    console.log("Successfully connected to the database.");
-  } catch (err) {
-    console.error(`Error Database: `, err.message);
-  }
+  try {
+    console.log("Checking database...");
+    await initDatabase();
+    console.log("Connecting to MySQL...");
+    await sequelize.authenticate();
+    console.log("Successfully connected to the database.");
+  } catch (err) {
+    console.error(`Error Database: `, err.message);
+  }
 })();
 
-// Routes
+
+app.use('/lang', langRoute);
+// -----------------------------------------------
+
 registerRoutes(app);
 
 // Server
 const PORT = process.env.PORT;
 app.listen(PORT, () =>
-  console.log(`>>>>>Server is running at http://localhost:${PORT}<<<<<`)
+  console.log(`>>>>>Server is running at http://localhost:${PORT}<<<<<`)
 );
