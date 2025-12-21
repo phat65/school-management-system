@@ -1,63 +1,66 @@
-<input type="hidden" 
-       id="assistantDepartmentId" 
-       value="<%= (user && user.Assistant && user.Assistant.department_id) ? user.Assistant.department_id : '' %>">
+<div class="container-fluid py-4">
 
-<div class="main-card filter-card">
-    <div class="filter-row">
-        <div class="filter-item">
-            <label><%= __('lecturer_filter_search_label') %></label>
-            <input type="text" 
-                   id="searchInput" 
-                   class="form-control" 
-                   placeholder="<%= __('lecturer_filter_search_placeholder') %>">
-        </div>
+  <div class="page-header">
+    
+  </div>
 
-        <div class="filter-item">
-            <label><%= __('lecturer_filter_status_label') %></label>
-            <select id="filterStatus" class="form-control">
-                <option value=""><%= __('lecturer_filter_status_all') %></option>
-                <option value="true"><%= __('lecturer_status_active') %></option>
-                <option value="false"><%= __('lecturer_status_inactive') %></option>
-            </select>
-        </div>
+  <input type="hidden" 
+         id="assistantDepartmentId" 
+         value="<%= (user && user.Assistant && user.Assistant.department_id) ? user.Assistant.department_id : '' %>">
 
-        <div class="filter-item">
-            <button onclick="performSearch()" class="btn-search">
-                <i class="fa-solid fa-search"></i> <%= __('lecturer_btn_search') %>
-            </button>
-        </div>
-    </div>
-</div>
+  <div class="lecturer-container">
+    
+    <div class="search-filter-row">
+      
+      <div class="search-group">
+        <label><%= __('lecturer_filter_search_label') %></label>
+        <input type="text" 
+               id="searchInput" 
+               class="form-control-custom" 
+               placeholder="<%= __('lecturer_filter_search_placeholder') %>">
+      </div>
 
-<div class="main-card mt-20">
-    <div class="table-header">
-        <div class="table-info">
-            <span id="totalRecords"><%= __('lecturer_total_prefix') %>: 0 <%= __('lecturer_total_suffix') %></span>
-        </div>
+      <div class="search-group">
+        <label><%= __('lecturer_filter_status_label') %></label>
+        <select id="filterStatus" class="form-control-custom">
+            <option value=""><%= __('lecturer_filter_status_all') %></option>
+            <option value="true"><%= __('lecturer_status_active') %></option>
+            <option value="false"><%= __('lecturer_status_inactive') %></option>
+        </select>
+      </div>
+
+      <button onclick="performSearch()" class="btn-search-custom">
+          <i class="fa-solid fa-search"></i> <%= __('lecturer_btn_search') %>
+      </button>
+
+      <div class="table-info">
+        <span id="totalRecords"><%= __('lecturer_total_prefix') %>: <strong>0</strong> <%= __('lecturer_total_suffix') %></span>
+      </div>
     </div>
 
     <div class="table-responsive">
-        <table class="custom-table">
+        <table class="lecturer-table">
             <thead>
                 <tr>
-                    <th style="width: 50px;">STT</th>
+                    <th style="width: 50px;" class="text-center">STT</th>
                     <th><%= __('lecturer_table_fullname') %></th>
-                    <th><%= __('lecturer_table_code') %></th>
+                    <th class="text-center"><%= __('lecturer_table_code') %></th>
                     <th><%= __('lecturer_table_email') %></th>
-                    <th><%= __('lecturer_table_dob') %></th>
-                    <th><%= __('lecturer_table_gender') %></th>
+                    <th class="text-center"><%= __('lecturer_table_dob') %></th>
+                    <th class="text-center"><%= __('lecturer_table_gender') %></th>
                     <th><%= __('lecturer_table_phone') %></th>
                     <th><%= __('lecturer_table_degree') %></th>
                     <th><%= __('lecturer_table_rank') %></th>
                     <th><%= __('lecturer_table_dept') %></th>
-                    <th><%= __('lecturer_table_status') %></th>
+                    <th class="text-center"><%= __('lecturer_table_status') %></th>
                     <th><%= __('lecturer_table_room') %></th>
                 </tr>
             </thead>
             <tbody id="lecturerTableBody">
                 <tr>
-                    <td colspan="12" class="text-center">
-                        <i class="fa-solid fa-spinner fa-spin"></i> <%= __('lecturer_table_loading') %>
+                    <td colspan="12" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-spinner fa-spin fs-4 mb-2"></i><br>
+                        <%= __('lecturer_table_loading') %>
                     </td>
                 </tr>
             </tbody>
@@ -70,4 +73,6 @@
         </div>
         <div class="pagination-controls" id="paginationControls"></div>
     </div>
+
+  </div>
 </div>

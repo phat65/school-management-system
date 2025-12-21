@@ -1,148 +1,278 @@
-/* Header */
+/* ===== Lecturer Management Styles (Times New Roman Theme) ===== */
+
+:root {
+  --bg: #f6f8fc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e6e9f2;
+  --shadow: 0 4px 12px rgba(2, 6, 23, .04);
+  --primary: #4A90E2;
+  --primary-weak: #e9f0ff;
+  --primary-strong: #1d4ed8;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --row-hover: #f9fbff;
+  --radius: 12px;
+}
+
+/* 1. CẤU HÌNH FONT CHỮ (Chỉ sửa phần này) */
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Times New Roman', Times, serif;
+}
+
+/* Ép buộc font Times New Roman cho tất cả các thẻ chi tiết */
+button, input, select, textarea, table, th, td, 
+h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a, li, label {
+  font-family: 'Times New Roman', Times, serif !important;
+}
+
+/* --- 1. Page Header --- */
+.page-header {
+  margin-bottom: 24px;
+}
 .page-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #1a1a1a;
-    margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-/* Cards & filters */
-.main-card {
-    background: #fff;
-    border-radius: 8px;
-    padding: 16px;
-    border: 1px solid #eee;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-}
-.filter-card .filter-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: flex-end;
-}
-.filter-row { display:flex; gap:12px; flex-wrap:wrap; }
-.filter-item { min-width:160px; }
-
-.form-group { margin-bottom: 12px; }
-.form-control {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    font-size: 14px;
-    transition: border-color .15s;
-}
-.form-control:focus { outline: none; border-color: #2F54EB; }
-
-/* Buttons */
-.btn-search {
-    background: #2F54EB;
-    color: #fff;
-    border: none;
-    padding: 8px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-.btn-search:hover { background: #1d39c4; }
-
-/* Table */
-.table-responsive { width: 100%; overflow-x: auto; }
-.custom-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 1000px;
-}
-.custom-table th {
-    background: #f8f9fa;
-    color: #6c757d;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 10px;
-    text-align: left;
-    border-bottom: 1px solid #dee2e6;
-    white-space: nowrap;
-}
-.custom-table td {
-    padding: 12px 10px;
-    font-size: 13px;
-    color: #333;
-    border-bottom: 1px solid #f0f0f0;
-    vertical-align: middle;
+/* --- 2. Main Container --- */
+.lecturer-container {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
 }
 
-/* Small utilities */
-.fw-bold { font-weight: 600; }
-.code-badge {
-    background-color: #f0f2f5;
-    color: #555;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 600;
-}
-.truncate-cell {
-    max-width: 180px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+/* --- 3. Filter Row --- */
+.search-filter-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
 }
 
-/* Status badge (assistant view) */
+.search-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.search-group label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.form-control-custom {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  font-size: 14px;
+  min-width: 240px;
+  transition: all 0.2s;
+  color: var(--text);
+}
+.form-control-custom:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-weak);
+}
+
+.btn-search-custom {
+  height: 42px;
+  padding: 0 20px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s;
+}
+.btn-search-custom:hover {
+  background: var(--primary-strong);
+}
+
+/* Tổng số bản ghi */
+.table-info {
+  margin-left: auto;
+  align-self: center;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.table-info strong { color: var(--text); font-weight: 700; }
+
+/* --- 4. Table Styles --- */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.lecturer-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  min-width: 1000px;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+/* Header Bảng */
+.lecturer-table thead th {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 16px 16px;
+  border-bottom: 2px solid #94a3b8;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  letter-spacing: 0.5px;
+}
+
+.lecturer-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.lecturer-table tbody tr:hover {
+  background: var(--row-hover);
+}
+.lecturer-table tbody tr:last-child td { border-bottom: none; }
+
+/* --- CĂN CHỈNH CÁC CỘT --- */
+
+/* Cột 1: STT */
+.lecturer-table th:nth-child(1), 
+.lecturer-table td:nth-child(1) { 
+  width: 50px; 
+  text-align: center !important; 
+}
+
+/* Cột 2: HỌ VÀ TÊN */
+.lecturer-table th:nth-child(2) {
+  text-align: center !important;
+  font-weight: 900 !important;
+}
+.lecturer-table td:nth-child(2) {
+  text-align: center !important;
+  font-weight: 600;
+}
+
+/* Cột 3: MÃ GIẢNG VIÊN */
+.lecturer-table th:nth-child(3) {
+  text-align: center !important;
+  color: #0f172a !important;
+}
+.lecturer-table td:nth-child(3) {
+  text-align: center !important;
+  color: var(--primary) !important;
+  font-weight: 700;
+  font-family: 'Consolas', monospace !important;
+}
+
+/* Các cột còn lại */
+.lecturer-table th:nth-child(n+4),
+.lecturer-table td:nth-child(n+4) {
+  text-align: center !important;
+  vertical-align: middle;
+}
+
+/* Badge Status */
 .status-badge {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
-    vertical-align: middle;
-    border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
 }
-
 .status-active {
-    background: #d4edda; /* light green */
-    color: #155724;      /* dark green text */
-    border-color: rgba(21, 87, 36, 0.08);
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
 }
-
 .status-inactive {
-    background: #f8d7da; /* light red */
-    color: #721c24;      /* dark red text */
-    border-color: rgba(114, 28, 36, 0.06);
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
 }
 
-/* Optional: ensure status column not too wide */
-.status-column {
-    width: 140px;
-    text-align: center;
-}
-
-/* Pagination */
+/* --- 5. Pagination --- */
 .pagination-wrapper {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-    gap: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
 }
-.pagination-controls { display:flex; gap:6px; align-items:center; }
-.page-btn {
-    padding: 6px 10px;
-    border: 1px solid #ddd;
-    background: #fff;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-}
-.page-btn.active { background: #2F54EB; color: #fff; border-color: #2F54EB; }
-.page-dots { padding: 0 6px; color: #999; }
 
-/* Responsive tweaks */
-@media (max-width: 900px) {
-    .filter-item { min-width: 120px; }
-    .custom-table { min-width: 900px; }
+.pagination-info {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pagination-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.page-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.page-btn:hover:not(:disabled) { background: #f1f5f9; }
+.page-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .search-filter-row { gap: 12px; flex-direction: column; align-items: stretch; }
+  .form-control-custom { width: 100%; min-width: unset; }
+  .btn-search-custom { justify-content: center; }
+  .table-info { margin-left: 0; margin-top: 10px; }
 }

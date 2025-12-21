@@ -78,11 +78,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function renderTable(list) {
+function renderTable(list) {
     if (!tbody) return;
 
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4">Không tìm thấy dữ liệu</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4 text-muted">Không tìm thấy dữ liệu</td></tr>`;
       return;
     }
 
@@ -91,21 +91,31 @@ document.addEventListener('DOMContentLoaded', () => {
       const isDeleted = !!s.is_deleted;
       const id = s.student?.id || s.user_id || s.id;
       
-      // Badge Status
+      // Xử lý trạng thái
       const status = (s.student?.student_status || '').toLowerCase();
-      let badgeClass = 'badge-soft--gray';
-      if (status === 'active') badgeClass = 'badge-soft--green';
-      else if (status === 'suspended') badgeClass = 'badge-soft--amber';
+      let badgeClass = 'status-inactive'; 
+      let statusText = 'Ngừng hoạt động'; 
+
+      if (status === 'active') {
+          badgeClass = 'status-active';
+          statusText = 'Hoạt động';
+      } else if (status === 'suspended') {
+          badgeClass = 'status-suspended';
+          statusText = 'Đình chỉ';
+      } else if (status === 'graduated') {
+          badgeClass = 'status-graduated';
+          statusText = 'Đã tốt nghiệp';
+      }
       
-      // Actions
       const actions = isDeleted
         ? `<button class="action-btn restore-btn" title="Khôi phục"><i class="fa-solid fa-rotate-left"></i></button>`
         : `<button class="action-btn edit-btn" title="Sửa"><i class="fa-regular fa-pen-to-square"></i></button>
            <button class="action-btn delete-btn" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>`;
 
+      // HTML trả về rất gọn, CSS sẽ lo phần hiển thị
       return `
         <tr data-id="${id}">
-          <td class="text-center fw-bold">${stt}</td>
+          <td>${stt}</td>
           <td>${s.full_name || '—'}</td>
           <td>${s.student?.student_code || '—'}</td>
           <td>${s.email || '—'}</td>
@@ -115,7 +125,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <td>${s.student?.degree_type || '—'}</td>
           <td>${s.student?.admission_year || '—'}</td>
           <td>${s.student?.major_name || '—'}</td>
-          <td><span class="badge-soft ${badgeClass}">${status || '—'}</span></td>
+          
+          <td><span class="status-badge ${badgeClass}">${statusText}</span></td>
+          
           <td>${actions}</td>
         </tr>
       `;

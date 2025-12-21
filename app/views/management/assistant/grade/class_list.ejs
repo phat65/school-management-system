@@ -1,18 +1,18 @@
 <div class="container-fluid py-4">
+  
   <div class="page-header">
-    <h2 class="page-title"><%= __('grade_list_page_title') %></h2>
-    <p class="page-desc"><%= __('grade_list_page_desc') %></p>
+    
   </div>
 
-  <div class="class-index-container">
+  <div class="class-list-container">
     <div class="table-responsive">
-      <table class="class-list-table">
+      <table class="class-table">
         <thead>
           <tr>
             <th class="text-center" style="width: 60px;"><%= __('grade_list_table_stt') %></th>
             <th><%= __('grade_list_table_class_name') %></th>
-            <th class="text-center" style="width: 150px;"><%= __('grade_list_table_class_code') %></th>
-            <th class="text-center" style="width: 140px;"><%= __('grade_list_table_action') %></th>
+            <th class="text-center" style="width: 180px;"><%= __('grade_list_table_class_code') %></th>
+            <th class="text-center" style="width: 180px;"><%= __('grade_list_table_action') %></th>
           </tr>
         </thead>
 
@@ -26,7 +26,8 @@
                   <div class="class-name"><%= c.class_name %></div>
                   <% if (c.course && c.course.course_name) { %>
                     <div class="course-name">
-                      <i class="bi bi-book"></i> <%= c.course.course_name %>
+                      <i class="bi bi-book"></i>
+                      <%= c.course.course_name %>
                     </div>
                   <% } %>
                 </td>
@@ -47,11 +48,11 @@
             <% }) %>
           <% } else { %>
             <tr>
-              <td colspan="4" class="text-center py-5">
-                <div class="empty-state-icon">
-                  <i class="bi bi-inbox"></i>
+              <td colspan="4">
+                <div class="empty-state">
+                  <i class="bi bi-inbox empty-icon"></i>
+                  <p class="empty-text mb-0"><%= __('grade_list_empty_msg') %></p>
                 </div>
-                <p class="text-muted"><%= __('grade_list_empty_msg') %></p>
               </td>
             </tr>
           <% } %>
@@ -59,4 +60,5 @@
       </table>
     </div>
   </div>
+  
 </div>

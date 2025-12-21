@@ -50,21 +50,21 @@
             <table class="custom-table">
                 <thead>
                     <tr>
-                        <th>STT</th>
-                        <th><%= __('dept_table_code') %></th>
+                        <th style="width: 50px;">STT</th>
+                        <th style="width: 150px;"><%= __('dept_table_code') %></th>
                         <th><%= __('dept_table_name') %></th>
                         <th><%= __('dept_table_head') %></th>
                         <th><%= __('dept_table_contact') %></th>
                         <th><%= __('dept_table_location') %></th>
-                        <th><%= __('dept_table_lecturers') %></th>
-                        <th><%= __('dept_table_assistants') %></th>
-                        <th><%= __('dept_table_majors') %></th>
-                        <th><%= __('dept_table_status') %></th>
-                        <th class="text-center"><%= __('dept_table_action') %></th>
+                        <th style="width: 100px;"><%= __('dept_table_lecturers') %></th>
+                        <th style="width: 100px;"><%= __('dept_table_assistants') %></th>
+                        <th style="width: 100px;"><%= __('dept_table_majors') %></th>
+                        <th style="width: 120px;"><%= __('dept_table_status') %></th>
+                        <th class="text-center" style="width: 120px;"><%= __('dept_table_action') %></th>
                     </tr>
                 </thead>
                 <tbody id="departmentTableBody">
-                    <tr><td colspan="10" class="text-center"><%= __('dept_table_loading') %></td></tr>
+                    <tr><td colspan="11" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('dept_table_loading') %></td></tr>
                 </tbody>
             </table>
         </div>
@@ -100,19 +100,19 @@
             <table class="custom-table">
                 <thead>
                     <tr>
-                        <th>STT</th>
-                        <th><%= __('major_table_code') %></th>
+                        <th style="width: 50px;">STT</th>
+                        <th style="width: 150px;"><%= __('major_table_code') %></th>
                         <th><%= __('major_table_name') %></th>
                         <th><%= __('major_table_degree') %></th>
                         <th><%= __('major_table_credits') %></th>
                         <th><%= __('major_table_duration') %></th>
                         <th><%= __('major_table_desc') %></th>
-                        <th><%= __('major_table_status') %></th>
-                        <th class="text-center"><%= __('dept_table_action') %></th>
+                        <th style="width: 120px;"><%= __('major_table_status') %></th>
+                        <th class="text-center" style="width: 120px;"><%= __('dept_table_action') %></th>
                     </tr>
                 </thead>
                 <tbody id="majorTableBody">
-                    <tr><td colspan="8" class="text-center"><%= __('major_table_placeholder_select_dept') %></td></tr>
+                    <tr><td colspan="9" class="text-center"><%= __('major_table_placeholder_select_dept') %></td></tr>
                 </tbody>
             </table>
         </div>
@@ -127,7 +127,7 @@
         <form id="departmentForm">
             <div class="form-grid-layout">
                 <div class="form-col">
-                    <h4 style="margin-bottom: 15px; color: #0d6efd;"><%= __('dept_modal_section_basic') %></h4>
+                    <h4><%= __('dept_modal_section_basic') %></h4>
                     
                     <div class="form-group">
                         <label><%= __('dept_modal_label_code') %> <span class="text-red">*</span></label>
@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="form-col">
-                    <h4 style="margin-bottom: 15px; color: #0d6efd;"><%= __('dept_modal_section_contact') %></h4>
+                    <h4><%= __('dept_modal_section_contact') %></h4>
                     
                     <div class="form-group">
                         <label><%= __('dept_modal_label_phone') %></label>
@@ -199,7 +199,7 @@
         <form id="majorForm">
             <div class="form-grid-layout">
                 <div class="form-col">
-                    <h4 style="margin-bottom: 15px; color: #0d6efd;"><%= __('dept_modal_section_basic') %></h4>
+                    <h4><%= __('dept_modal_section_basic') %></h4>
                     
                     <div class="form-group">
                         <label><%= __('major_modal_label_code') %> <span class="text-red">*</span></label>
@@ -213,7 +213,6 @@
 
                     <div class="form-group">
                         <label><%= __('dept_major_degree_label') %> <span class="text-red">*</span></label>
-                        
                         <select name="degree_type" id="degree_type" class="form-control" required>
                             <option value=""><%= __('major_modal_select_degree_default') %></option>
                             <option value="Bachelor"><%= __('dept_degree_bachelor') %></option>
@@ -229,7 +228,7 @@
                 </div>
 
                 <div class="form-col">
-                    <h4 style="margin-bottom: 15px; color: #0d6efd;"><%= __('major_modal_section_academic') %></h4>
+                    <h4><%= __('major_modal_section_academic') %></h4>
                     
                     <div class="form-group">
                         <label><%= __('major_modal_label_credits') %> <span class="text-red">*</span></label>

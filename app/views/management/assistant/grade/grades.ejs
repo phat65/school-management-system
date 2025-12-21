@@ -49,7 +49,7 @@
             class="upload-wrapper">
         <input type="file" name="file" accept=".xlsx" required class="file-input" id="fileInput">
         <button type="submit" class="btn-primary-custom">
-          <i class="bi bi-cloud-upload"></i> <%= __('grade_grades_table_upload') %>
+          <i class="bi bi-cloud-upload"></i> Upload
         </button>
       </form>
     </div>
@@ -57,25 +57,25 @@
     <div class="table-responsive">
       <table class="grade-table" data-class-id="<%= classId %>">
         <thead>
-  <tr>
-    <th class="text-center" style="width: 50px;"><%= __('grade_grades_table_stt') %></th>
-    <th style="min-width: 180px;"><%= __('grade_grades_table_fullname') %></th>
-    <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
-    <th class="text-center"><%= __('grade_grades_table_dob') %></th>
-    <th class="text-center"><%= __('grade_grades_table_attendance') %></th>
-    
-    <% if (gradeWeights.mini_test > 0) { %> <th class="text-center"><%= __('grade_grades_table_mini_test') %></th> <% } %>
-    <% if (gradeWeights.assignment > 0) { %> <th class="text-center"><%= __('grade_grades_table_assignment') %></th> <% } %>
-    <% if (gradeWeights.lab_work > 0) { %> <th class="text-center"><%= __('grade_grades_table_lab_work') %></th> <% } %>
-    <% if (gradeWeights.midterm > 0) { %> <th class="text-center"><%= __('grade_grades_table_midterm') %></th> <% } %>
-    <% if (gradeWeights.final > 0) { %> <th class="text-center"><%= __('grade_grades_table_final') %></th> <% } %>
-    
-    <th class="text-center col-result"><%= __('grade_grades_table_average') %></th>
-    <th class="text-center col-result"><%= __('grade_grades_table_letter') %></th>
-    <th class="text-center col-result"><%= __('grade_grades_table_gpa') %></th>
-    <th><%= __('grade_grades_table_notes') %></th>
-  </tr>
-</thead>
+          <tr>
+            <th class="text-center" style="width: 50px;">STT</th>
+            <th style="min-width: 180px;"><%= __('grade_grades_table_fullname') %></th>
+            <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
+            <th class="text-center"><%= __('grade_grades_table_dob') %></th>
+            <th class="text-center"><%= __('grade_grades_table_attendance') %></th>
+            
+            <% if (gradeWeights.mini_test > 0) { %> <th class="text-center">Mini Test</th> <% } %>
+            <% if (gradeWeights.assignment > 0) { %> <th class="text-center">Assignment</th> <% } %>
+            <% if (gradeWeights.lab_work > 0) { %> <th class="text-center">Lab Work</th> <% } %>
+            <% if (gradeWeights.midterm > 0) { %> <th class="text-center"><%= __('grade_grades_table_midterm') %></th> <% } %>
+            <% if (gradeWeights.final > 0) { %> <th class="text-center"><%= __('grade_grades_table_final') %></th> <% } %>
+            
+            <th class="text-center col-result"><%= __('grade_grades_table_average') %></th>
+            <th class="text-center col-result"><%= __('grade_grades_table_letter') %></th>
+            <th class="text-center col-result"><%= __('grade_grades_table_gpa') %></th>
+            <th><%= __('grade_grades_table_notes') %></th>
+          </tr>
+        </thead>
         <tbody>
           <% if (data && data.length > 0) { %>
             <% data.forEach((s, index) => { 
@@ -146,7 +146,7 @@
   <div class="modal-card">
     
     <div class="modal-header">
-      <div class="modal-title"><%= __('grade_grades_modal_weight_title') %></div>
+      <div class="modal-title">Cấu hình trọng số</div>
       <button type="button" class="btn-close" onclick="closeWeightModal()"></button>
     </div>
     
@@ -154,14 +154,14 @@
       <table class="clean-list-table">
         <thead>
             <tr>
-              <th><%= __('grade_grades_modal_weight_header_component') %></th>
-              <th><%= __('grade_grades_modal_weight_header_value') %></th> 
+              <th>Thành phần điểm</th>
+              <th>Trọng số (%)</th>
             </tr>
         </thead>
         <tbody>
             <% gradeComponents.forEach(c => { %>
               <tr>
-                <td><%= __('grade_grades_table_' + c.component_type) %></td>
+                <td><%= c.component_name %></td>
                 <td>
                   <input type="number" step="1" min="0" max="100"
                          value="<%= c.weight * 100 %>"
@@ -173,8 +173,10 @@
             <% }) %>
             
             <tr class="row-total">
-              <td><%= __('grade_grades_modal_weight_total') %></td>
-              <td> <span id="totalWeight">100</span>%</td>
+              <td>Tổng cộng:</td>
+              <td>
+                <span id="totalWeight">100</span>%
+              </td>
             </tr>
         </tbody>
       </table>
