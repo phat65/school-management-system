@@ -1,304 +1,217 @@
-/* ===== ACADEMIC MANAGEMENT (Unified Clean Theme) ===== */
+/* ===== ACADEMIC MANAGEMENT (Unified with Student Style) ===== */
 
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
   --text: #0f172a;
   --muted: #64748b;
-  --border: #e2e8f0;
-  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  
+  --border: #cbd5e1; /* Khớp với studentmanage.css */
   --primary: #4A90E2;
-  --primary-hover: #1d4ed8;
-  --primary-weak: #eff6ff;
-  
+  --primary-weak: #e9f0ff;
+  --primary-strong: #1d4ed8;
   --danger: #ef4444;
-  --success: #10b981;
-  --warning: #f59e0b;
-  
+  --danger-weak: #fef2f2;
+  --row-hover: #f9fbff;
   --radius: 12px;
 }
 
-/* 1. CẤU HÌNH FONT CHỮ (Chỉ sửa phần này) */
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif; /* Khôi phục font chuẩn */
+  font-weight: 400;
 }
 
-/* Ép buộc font Times New Roman cho tất cả các thẻ chi tiết */
-button, input, select, textarea, table, th, td, 
-h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a, li, label {
-  font-family: 'Times New Roman', Times, serif !important;
+button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, h5, h6 {
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
-/* --- 1. LAYOUT FIX --- */
-.academic-page {
-  width: 100%;
-  padding: 0 0 40px 0;
-}
+/* --- 1. LAYOUT & HEADER --- */
+.academic-page { width: 100%; padding: 0 0 40px 0; }
+.page-header-block { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.page-title { font-size: 24px; font-weight: 600; color: #1a1a1a; margin: 0; }
 
-/* --- 2. HEADER & BREADCRUMB --- */
-.page-header-block {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: 800; /* In đậm tiêu đề */
-  color: #1e293b;
-  margin: 0;
-}
-
-.breadcrumb-wrapper {
-  margin-bottom: 16px;
-}
-.breadcrumb-nav {
-  font-size: 14px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.breadcrumb-wrapper { margin-bottom: 16px; }
+.breadcrumb-nav { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 .breadcrumb-item { color: var(--muted); text-decoration: none; }
 .breadcrumb-item.active { color: var(--primary); font-weight: 600; }
 .breadcrumb-nav i { font-size: 10px; color: #cbd5e1; margin: 0 4px; }
 
-/* --- 3. FILTER CARD --- */
+/* --- 2. FILTER CARD --- */
 .filter-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 24px;
-  margin-bottom: 24px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
+  padding: 24px; margin-bottom: 24px;
 }
 
-.filter-row {
-  display: flex;
-  gap: 16px;
-  align-items: flex-end;
-  flex-wrap: wrap;
-}
-
-.filter-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.filter-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+.filter-item { display: flex; flex-direction: column; gap: 6px; }
 .filter-item.flex-grow-1 { flex-grow: 1; }
-
-.filter-item label {
-  font-size: 13px;
-  font-weight: 700; /* Label in đậm */
-  color: var(--text);
-}
+.filter-item label { font-size: 13px; font-weight: 600; color: var(--text); }
 
 .form-control {
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
-  font-size: 14px;
-  min-width: 200px;
+  height: 40px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: 14px; min-width: 200px; outline: none;
 }
-.form-control:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-weak);
-  outline: none;
-}
+.form-control:focus { border-color: var(--primary); }
 
-/* Buttons */
+/* Buttons Style chuẩn */
 .btn-primary-add {
-  background: var(--primary);
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background 0.2s;
+  background: var(--primary); color: #fff; border: 0;
+  border-radius: 8px; padding: 8px 16px; height: 40px;
+  font-weight: 500; cursor: pointer; text-decoration: none; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 8px;
 }
-.btn-primary-add:hover { background: var(--primary-hover); color: white; }
+.btn-primary-add:hover { background: var(--primary-strong); }
 
 .btn-search {
-  height: 42px;
-  padding: 0 20px;
-  background: var(--primary-weak);
-  color: var(--primary);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  height: 40px; padding: 0 20px;
+  background: var(--primary-weak); color: var(--primary-strong);
+  border-radius: 8px; border: 1px solid transparent;
+  font-weight: 600; cursor: pointer; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 8px;
 }
 .btn-search:hover { background: var(--primary); color: white; }
 
-/* --- 4. TABLE STYLES --- */
+/* --- 3. TABLE STYLES (Đồng bộ với Student) --- */
 .main-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  padding: 0;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
+  padding: 0; overflow: hidden;
 }
+.table-responsive { width: 100%; overflow-x: auto; }
+.custom-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
 
-.table-responsive {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.custom-table {
-  width: 100%;
-  border-collapse: collapse;
-  white-space: nowrap;
-}
-
-/* Header Bảng: Style đậm, nền xám, viền rõ (Đồng bộ) */
-.custom-table th {
-  background: #f1f5f9;
-  color: #0f172a;       /* Chữ đen đậm */
-  font-size: 13px;
-  font-weight: 800;     /* Extra Bold */
+/* Header: Xanh nhạt, Chữ đậm */
+.custom-table thead th {
+  background: #e0f2fe; /* Màu chuẩn */
+  color: #0f172a;
+  font-size: 13px; font-weight: 600;
   text-transform: uppercase;
-  padding: 16px 16px;
-  border-bottom: 2px solid #94a3b8;
-  text-align: center !important; /* Mặc định căn giữa tiêu đề */
-}
-
-/* Nội dung Bảng */
-.custom-table td {
   padding: 14px 16px;
+  border-bottom: 1px solid var(--border); /* Border mảnh hơn cho giống Student */
+  border-right: 1px solid var(--border);
+  text-align: center !important;
+}
+
+/* Body: Căn giữa, Border bao quanh */
+.custom-table tbody td {
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
-  font-size: 14px;
-  color: var(--text);
+  border-right: 1px solid var(--border);
+  font-size: 14px; color: var(--text);
   vertical-align: middle;
-  text-align: center !important; /* Mặc định căn giữa nội dung */
+  text-align: center !important;
 }
+.custom-table tbody tr:hover { background: var(--row-hover); }
 
-.custom-table tbody tr:hover { background: #f1f5f9; }
-.custom-table tbody tr:last-child td { border-bottom: none; }
+/* Cột STT */
+.custom-table th:nth-child(1), .custom-table td:nth-child(1) { width: 50px; }
+/* Cột Tên/Mã nổi bật */
+.custom-table td:nth-child(2) { font-weight: 500; color: var(--primary-strong); }
 
-/* Căn chỉnh cột cụ thể */
-
-/* Cột 1: STT */
-.custom-table th:nth-child(1), 
-.custom-table td:nth-child(1) { 
-  width: 50px; 
-}
-
-/* Cột 2: Thường là Tên hoặc Mã -> In đậm nhẹ */
-.custom-table th:nth-child(2) { font-weight: 900 !important; }
-.custom-table td:nth-child(2) { font-weight: 600; }
-
-/* Actions */
-.action-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-
-.btn-icon {
+/* --- 4. ACTION BUTTONS (Đồng bộ & Hỗ trợ ngược) --- */
+.action-btn, .btn-icon { /* Thêm .btn-icon vào đây */
   width: 32px; height: 32px;
-  border-radius: 6px;
   border: 1px solid var(--border);
-  background: white;
+  background: #fff;
+  border-radius: 6px;
+  margin: 0 4px;
+  cursor: pointer;
   color: var(--muted);
   display: inline-flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: all 0.2s;
+  transition: all 0.2s ease-in-out;
 }
-.btn-icon:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-weak); }
-.btn-icon.btn-delete:hover { border-color: var(--danger); color: var(--danger); background: #fef2f2; }
 
-/* Pagination */
+/* Hover Sửa (Xanh) */
+.action-btn.edit-btn:hover, .btn-icon:first-child:hover { /* Hỗ trợ nút đầu tiên là nút sửa */
+  background-color: #3b82f6; 
+  color: #ffffff !important; 
+  border-color: #3b82f6;
+  box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3); 
+  transform: translateY(-2px);
+}
+.action-btn.edit-btn:hover i, .btn-icon:first-child:hover i {
+    color: #ffffff !important;
+}
+
+/* Hover Xóa (Đỏ) */
+.action-btn.delete-btn:hover, .btn-icon:last-child:hover { /* Hỗ trợ nút cuối là nút xóa */
+  background-color: #ef4444; 
+  color: #ffffff !important; 
+  border-color: #ef4444;
+  box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3); 
+  transform: translateY(-2px);
+}
+.action-btn.delete-btn:hover i, .btn-icon:last-child:hover i {
+    color: #ffffff !important;
+}
+
+/* --- 5. BADGES (Chuẩn hóa màu) --- */
+.status-badge, .type-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 4px 10px; border-radius: 6px;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+
+/* Active / Open / Enrolled -> Xanh lá */
+.status-active, .class-status-open, .enrollment-status-enrolled, .course-status-true {
+  background: #dcfce7; color: #166534; border: 1px solid #bbf7d0;
+}
+/* Inactive / Cancelled / Dropped -> Đỏ nhạt */
+.status-inactive, .class-status-cancelled, .enrollment-status-dropped, .course-status-false {
+  background: #fee2e2; color: #991b1b; border: 1px solid #fecaca;
+}
+/* Completed / Graduated -> Xanh dương */
+.class-status-completed, .enrollment-status-completed {
+  background: #e0f2fe; color: #075985; border: 1px solid #bae6fd;
+}
+/* Planning / In Progress -> Vàng/Cam */
+.class-status-planning { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+.class-status-in_progress { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+
+/* Type Badges */
+.type-mandatory { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.type-elective, .class-type-regular { background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; }
+.type-general { background: #fff7ed; color: #9a3412; border: 1px solid #ffedd5; }
+
+/* --- 6. PAGINATION (Căn giữa) --- */
 .pagination-wrapper {
-  padding: 16px 24px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: flex-end;
+  display: flex; justify-content: center; /* Căn giữa */
+  align-items: center; gap: 20px;
+  padding: 20px; border-top: 1px solid var(--border);
+}
+/* Kế thừa style pagination từ studentmanage.css thông qua JS hoặc global CSS nếu có,
+   nhưng ở đây định nghĩa cơ bản cho khớp */
+.pagination-wrapper button {
+  border: 1px solid var(--border); background: #fff; padding: 6px 12px;
+  border-radius: 6px; font-weight: 600; cursor: pointer; color: var(--text);
+}
+.pagination-wrapper button:hover:not(:disabled) {
+  background: var(--primary-weak); color: var(--primary); border-color: var(--primary);
 }
 
-/* --- 5. MODAL STYLES --- */
+/* --- 7. MODALS --- */
 .modal-overlay {
-  position: fixed; inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(2px);
-  z-index: 9999;
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px); z-index: 9999;
   display: none; justify-content: center; align-items: center;
 }
-
 .modal-content {
-  background: white;
-  width: 500px; max-width: 95%; max-height: 90vh;
-  border-radius: 16px; padding: 24px;
-  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-  position: relative; overflow-y: auto;
-  animation: slideDown 0.3s ease;
+  background: white; width: 500px; max-width: 95%; max-height: 90vh;
+  border-radius: 12px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+  overflow-y: auto;
 }
 .modal-content.modal-lg { width: 800px; }
-.modal-content.modal-small { width: 400px; }
-
-@keyframes slideDown { 
-  from { transform: translateY(-20px); opacity: 0; } 
-  to { transform: translateY(0); opacity: 1; } 
-}
-
-.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #1e293b; }
+.modal-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #1e293b; }
 .close-modal-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
-
-.form-group { margin-bottom: 16px; }
-.form-group label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--text); }
-.text-red { color: var(--danger); }
-
-/* Form Grid */
-.form-grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.form-col h4 { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-
 .modal-actions-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
-.btn-cancel { background: white; border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-.btn-save { background: var(--primary); color: white; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.btn-cancel { background: white; border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-save { background: var(--primary); color: white; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
 
-/* --- 6. BADGES --- */
-.code-badge { font-family: 'Consolas', monospace; background: #f1f5f9; padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 13px; border: 1px solid var(--border); }
-
-.status-badge, .class-status-badge, .enrollment-status-badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; display: inline-block; white-space: nowrap; }
-.status-active, .class-status-open, .enrollment-status-enrolled { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-.status-inactive, .class-status-planning { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
-.class-status-in_progress { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
-.class-status-completed, .enrollment-status-completed { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
-.class-status-cancelled, .enrollment-status-dropped { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-
-.type-badge, .class-type-badge, .enrollment-type-badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; display: inline-block; white-space: nowrap; }
-.type-mandatory { background: #fee2e2; color: #991b1b; }
-.type-elective, .class-type-regular, .enrollment-type-regular { background: #eff6ff; color: #1e40af; }
-.type-general, .class-type-hybrid, .enrollment-type-retake { background: #fff7ed; color: #9a3412; }
-.class-type-online, .enrollment-type-improve { background: #f3e8ff; color: #6b21a8; }
-
-/* --- 7. SPECIAL CARDS --- */
-.info-card-gradient { background: linear-gradient(135deg, #4A90E2 0%, #2563EB 100%); color: white; padding: 24px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
-.info-card-gradient h3 { margin: 0 0 8px 0; font-size: 20px; font-weight: 700; color: white; }
-.info-card-gradient .info-meta { display: flex; gap: 20px; font-size: 14px; opacity: 0.95; }
-
-.available-students-list { max-height: 350px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 0; margin-bottom: 16px; background: #fff; }
-.student-item { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
-.student-item:hover { background: #f8fafc; }
-.select-all-box { background: #f1f5f9; padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; border: 1px solid var(--border); }
-
-/* RESPONSIVE */
-@media (max-width: 768px) {
-  .page-header-block, .filter-row { flex-direction: column; align-items: stretch; }
-  .form-grid-layout { grid-template-columns: 1fr; }
-  .modal-content.modal-lg { width: 95%; }
+/* Special Elements for ClassStudent */
+.info-card-gradient {
+  background: linear-gradient(135deg, #4A90E2 0%, #2563EB 100%);
+  color: white; padding: 24px; border-radius: 12px; margin-bottom: 24px;
 }

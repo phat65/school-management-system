@@ -1,278 +1,147 @@
-/* ===== Lecturer Management Styles (Times New Roman Theme) ===== */
+/* ===== Lecturer Management Styles (Grid Theme - SVN Poppins) ===== */
 
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
   --text: #0f172a;
   --muted: #64748b;
-  --border: #e6e9f2;
+  --border: #cbd5e1;
   --shadow: 0 4px 12px rgba(2, 6, 23, .04);
   --primary: #4A90E2;
   --primary-weak: #e9f0ff;
   --primary-strong: #1d4ed8;
   --danger: #ef4444;
+  --danger-weak: #fef2f2;
   --success: #10b981;
   --warning: #f59e0b;
+  --warning-weak: #fffbeb;
   --row-hover: #f9fbff;
   --radius: 12px;
 }
 
-/* 1. CẤU HÌNH FONT CHỮ (Chỉ sửa phần này) */
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif;
+  font-weight: 400; /* Normal */
 }
 
-/* Ép buộc font Times New Roman cho tất cả các thẻ chi tiết */
-button, input, select, textarea, table, th, td, 
-h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a, li, label {
-  font-family: 'Times New Roman', Times, serif !important;
+/* Ép buộc font SVN-Poppins */
+button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, h5, h6 {
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
-/* --- 1. Page Header --- */
-.page-header {
-  margin-bottom: 24px;
-}
+/* --- Page Header --- */
+.page-header { margin-bottom: 24px; }
 .page-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: #1a1a1a;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  font-size: 24px; font-weight: 600; color: #1a1a1a; margin: 0;
+  display: flex; align-items: center; gap: 10px;
 }
 
-/* --- 2. Main Container --- */
+/* --- Container --- */
 .lecturer-container {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 24px;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 24px;
 }
 
-/* --- 3. Filter Row --- */
-.search-filter-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 20px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-
-.search-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.search-group label {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
+/* --- Filter --- */
+.search-filter-row { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
+.search-group { display: flex; flex-direction: column; gap: 6px; }
+.search-group label { font-size: 13px; font-weight: 600; color: var(--text); }
 
 .form-control-custom {
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  outline: none;
-  background: #fff;
-  font-size: 14px;
-  min-width: 240px;
-  transition: all 0.2s;
-  color: var(--text);
+  height: 40px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  outline: none; background: #fff; font-size: 14px; min-width: 240px;
 }
-.form-control-custom:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-weak);
-}
+.form-control-custom:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-weak); }
 
 .btn-search-custom {
-  height: 42px;
-  padding: 0 20px;
-  background: var(--primary);
-  color: #fff;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: background 0.2s;
+  height: 40px; padding: 0 20px;
+  background: var(--primary-weak); color: var(--primary-strong);
+  border: 1px solid transparent; border-radius: 8px;
+  cursor: pointer; font-weight: 600; font-size: 14px;
+  display: flex; align-items: center; gap: 8px;
 }
-.btn-search-custom:hover {
-  background: var(--primary-strong);
-}
+.btn-search-custom:hover { background: var(--primary); color: white; }
 
-/* Tổng số bản ghi */
-.table-info {
-  margin-left: auto;
-  align-self: center;
-  font-size: 14px;
-  color: var(--muted);
-  font-weight: 500;
-}
-.table-info strong { color: var(--text); font-weight: 700; }
+.table-info { margin-left: auto; align-self: center; font-size: 14px; color: var(--muted); }
+.table-info strong { color: var(--primary-strong); font-weight: 600; }
 
-/* --- 4. Table Styles --- */
+/* --- Table Styles (GRID LAYOUT) --- */
 .table-responsive {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  margin-top: 10px;
+  width: 100%; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: 10px; margin-top: 10px;
 }
 
-.lecturer-table {
-  width: 100%;
-  border-collapse: collapse;
-  white-space: nowrap;
-  min-width: 1000px;
-  font-family: 'Times New Roman', Times, serif;
-}
+.lecturer-table { width: 100%; border-collapse: collapse; white-space: nowrap; min-width: 1000px; }
 
-/* Header Bảng */
+/* HEADER: Xanh nhạt (#e0f2fe) */
 .lecturer-table thead th {
-  background: #f1f5f9;
+  background: #e0f2fe; 
   color: #0f172a;
-  font-size: 13px;
-  font-weight: 800;
-  text-transform: uppercase;
-  padding: 16px 16px;
-  border-bottom: 2px solid #94a3b8;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  letter-spacing: 0.5px;
+  font-size: 13px; font-weight: 600; text-transform: uppercase;
+  padding: 14px 16px;
+  border: 1px solid var(--border); 
+  text-align: center !important;
 }
 
+/* BODY: Kẻ khung */
 .lecturer-table tbody td {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  font-size: 14px;
-  color: var(--text);
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  font-size: 14px; color: var(--text);
   vertical-align: middle;
 }
+.lecturer-table tbody tr:hover { background: var(--row-hover); }
 
-.lecturer-table tbody tr:hover {
-  background: var(--row-hover);
-}
-.lecturer-table tbody tr:last-child td { border-bottom: none; }
+/* Cấu hình cột */
+.lecturer-table th:nth-child(1), .lecturer-table td:nth-child(1) { width: 50px; text-align: center !important; }
 
-/* --- CĂN CHỈNH CÁC CỘT --- */
-
-/* Cột 1: STT */
-.lecturer-table th:nth-child(1), 
-.lecturer-table td:nth-child(1) { 
-  width: 50px; 
-  text-align: center !important; 
+/* Họ tên */
+.lecturer-table th:nth-child(2) { text-align: center !important; }
+.lecturer-table td:nth-child(2) { 
+    text-align: center !important; font-weight: 500; color: var(--primary-strong);
 }
 
-/* Cột 2: HỌ VÀ TÊN */
-.lecturer-table th:nth-child(2) {
-  text-align: center !important;
-  font-weight: 900 !important;
-}
-.lecturer-table td:nth-child(2) {
-  text-align: center !important;
-  font-weight: 600;
-}
-
-/* Cột 3: MÃ GIẢNG VIÊN */
-.lecturer-table th:nth-child(3) {
-  text-align: center !important;
-  color: #0f172a !important;
-}
+/* Mã GV */
+.lecturer-table th:nth-child(3) { text-align: center !important; }
 .lecturer-table td:nth-child(3) {
   text-align: center !important;
-  color: var(--primary) !important;
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 600;
   font-family: 'Consolas', monospace !important;
 }
 
-/* Các cột còn lại */
-.lecturer-table th:nth-child(n+4),
-.lecturer-table td:nth-child(n+4) {
-  text-align: center !important;
-  vertical-align: middle;
-}
+.lecturer-table th:nth-child(n+4), .lecturer-table td:nth-child(n+4) { text-align: center !important; }
 
-/* Badge Status */
+/* Badge */
 .status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
+  padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.status-active {
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-}
-.status-inactive {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
-}
+.status-active { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.status-inactive { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-/* --- 5. Pagination --- */
+/* --- Pagination & Footer --- */
 .pagination-wrapper {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 20px;
-  padding-top: 15px;
+  display: flex; justify-content: center; /* Căn giữa */
+  align-items: center; gap: 20px;
+  margin-top: 10px; padding: 20px 24px;
   border-top: 1px solid var(--border);
 }
 
-.pagination-info {
-  font-size: 14px;
-  color: var(--muted);
-}
+.pagination-info { font-size: 14px; color: var(--muted); font-weight: 500; }
 
-.pagination-controls {
-  display: flex;
-  gap: 6px;
-}
+.pagination-controls { display: flex; gap: 6px; }
 
 .page-btn {
-  border: 1px solid var(--border);
-  background: #fff;
-  color: var(--text);
-  min-width: 32px;
-  height: 32px;
-  padding: 0 6px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  min-width: 32px; height: 32px; padding: 0 6px; border-radius: 6px;
+  cursor: pointer; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
   transition: all 0.2s;
 }
-.page-btn:hover:not(:disabled) { background: #f1f5f9; }
-.page-btn.active {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-}
-.page-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Responsive */
-@media (max-width: 992px) {
-  .search-filter-row { gap: 12px; flex-direction: column; align-items: stretch; }
-  .form-control-custom { width: 100%; min-width: unset; }
-  .btn-search-custom { justify-content: center; }
-  .table-info { margin-left: 0; margin-top: 10px; }
-}
+.page-btn:hover:not(:disabled) { background: var(--primary-weak); color: var(--primary-strong); border-color: var(--primary); }
+.page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.page-btn:disabled { opacity: 0.5; cursor: not-allowed; }

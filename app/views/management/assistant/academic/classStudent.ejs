@@ -1,23 +1,17 @@
 <div class="academic-page">
     <div class="breadcrumb-wrapper">
         <div class="breadcrumb-nav">
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %>
-            </span>
+            <span class="breadcrumb-item"><i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %></span>
             <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-calendar-alt"></i> <%= __('breadcrumb_semester') %>
-            </span>
+            <span class="breadcrumb-item"><i class="fa-solid fa-calendar-alt"></i> <%= __('breadcrumb_semester') %></span>
             <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-chalkboard"></i> <%= __('breadcrumb_class') %>
-            </span>
+            <span class="breadcrumb-item"><i class="fa-solid fa-chalkboard"></i> <%= __('breadcrumb_class') %></span>
             <i class="fa-solid fa-chevron-right"></i>
             <span class="breadcrumb-item active" id="currentClassBreadcrumb"><%= __('breadcrumb_student') %></span>
         </div>
     </div>
 
-    <div class="filter-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 20px;">
+    <div class="info-card-gradient">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
                 <h3 style="margin: 0 0 10px 0; font-size: 1.3rem;">
@@ -41,9 +35,7 @@
     </div>
 
     <div class="page-header-block">
-        <div style="display: flex; align-items: center; gap: 15px;">
-            <h2 class="page-title" style="margin: 0;"><%= __('class_std_page_title') %></h2>
-        </div>
+        <h2 class="page-title"><%= __('class_std_page_title') %></h2>
         <button type="button" class="btn-primary-add" id="addStudentsBtn">
             <i class="fa-solid fa-user-plus"></i> <%= __('class_std_btn_add') %>
         </button>
@@ -53,8 +45,7 @@
         <div class="filter-row">
             <div class="filter-item flex-grow-1">
                 <label for="studentSearch"><%= __('class_std_filter_search_label') %></label>
-                <input type="text" id="studentSearch" class="form-control" 
-                       placeholder="<%= __('class_std_filter_search_placeholder') %>">
+                <input type="text" id="studentSearch" class="form-control" placeholder="<%= __('class_std_filter_search_placeholder') %>">
             </div>
             <div class="filter-item">
                 <label for="enrollmentTypeFilter"><%= __('class_std_filter_type_label') %></label>
@@ -91,17 +82,17 @@
                         <th style="width: 70px;">STT</th>
                         <th style="width: 120px;"><%= __('class_std_table_code') %></th>
                         <th><%= __('class_std_table_fullname') %></th>
-                        <th style="width: 350px;"><%= __('class_std_table_email') %></th>
-                        <th style="width: 200px;"><%= __('class_std_table_major') %></th>
-                        <th style="width: 150px;" class="text-center"><%= __('class_std_table_admission_year') %></th>
+                        <th style="width: 250px;"><%= __('class_std_table_email') %></th>
+                        <th style="width: 150px;"><%= __('class_std_table_major') %></th>
+                        <th style="width: 150px;"><%= __('class_std_table_admission_year') %></th>
                         <th style="width: 120px;"><%= __('class_std_table_enroll_type') %></th>
                         <th style="width: 120px;"><%= __('class_std_table_status') %></th>
                         <th style="width: 150px;"><%= __('class_std_table_enroll_date') %></th>
-                        <th style="width: 120px;" class="text-center"><%= __('class_std_table_action') %></th>
+                        <th style="width: 120px;"><%= __('class_std_table_action') %></th>
                     </tr>
                 </thead>
                 <tbody id="studentsTableBody">
-                    <tr><td colspan="9" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('class_std_table_loading') %></td></tr>
+                    <tr><td colspan="10" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('class_std_table_loading') %></td></tr>
                 </tbody>
             </table>
         </div>
@@ -116,13 +107,12 @@
                 <div class="filter-row" style="margin-bottom: 15px;">
                     <div class="filter-item flex-grow-1">
                         <label for="availableStudentSearch"><%= __('class_std_filter_search_label') %></label>
-                        <input type="text" id="availableStudentSearch" class="form-control" 
-                               placeholder="<%= __('class_std_filter_search_placeholder') %>">
+                        <input type="text" id="availableStudentSearch" class="form-control" placeholder="<%= __('class_std_filter_search_placeholder') %>">
                     </div>
                     <div class="filter-item">
                         <label for="majorFilter"><%= __('class_std_filter_major_label') %></label>
                         <select id="majorFilter" class="form-control">
-                            <option value=""><%= __('class_std_filter_all') %></option>
+                             <option value=""><%= __('class_std_filter_all') %></option>
                         </select>
                     </div>
                     <div class="filter-item">
@@ -134,7 +124,7 @@
                     <div class="filter-item">
                         <label>&nbsp;</label>
                         <button type="button" class="btn-search" id="searchAvailableStudentsBtn">
-                            <i class="fa-solid fa-search"></i>
+                             <i class="fa-solid fa-search"></i>
                         </button>
                     </div>
                 </div>

@@ -1,208 +1,191 @@
 /* ========================================
-   STUDENT RESULTS - UNIFIED THEME
-   (Times New Roman - Scrollable Table)
+   STUDENT RESULTS - UNIFIED THEME (SVN Poppins)
    ======================================== */
 
 :root {
-    --primary-color: #4A90E2;       /* Xanh chủ đạo */
-    --primary-hover: #1d4ed8;
-    --primary-light: #eff6ff;
-    --secondary-bg: #f8f9fa;
-    --text-color: #0f172a;          /* Chữ đen đậm */
-    --border-color: #e2e8f0;
-    
-    --success-bg: #d1e7dd;
-    --success-text: #166534;
+    --bg: #f6f8fc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --primary: #4A90E2;
+    --primary-weak: #e9f0ff;
+    --primary-strong: #1d4ed8;
+    --success: #166534;
+    --success-bg: #dcfce7;
+    --danger: #991b1b;
     --danger-bg: #fee2e2;
-    --danger-text: #991b1b;
-    
-    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    --radius: 12px;
+    --shadow-sm: 0 4px 12px rgba(2, 6, 23, .04);
 }
 
-/* 1. CẤU HÌNH FONT CHỮ (GIỮ NGUYÊN FIX ICON) */
 body {
-    font-family: 'Times New Roman', Times, serif;
-    background-color: #f6f8fc;
-    color: var(--text-color);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif;
+    font-weight: 400;
 }
 
 button, input, select, textarea, table, th, td, 
 h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
-    font-family: 'Times New Roman', Times, serif !important;
-}
-
-.fas, .far, .fab, .fa {
-    font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", sans-serif !important;
+    font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
 /* --- PAGE HEADER --- */
 .page-header-block {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 24px; padding-bottom: 0; border-bottom: none;
+    margin-bottom: 24px; padding: 0 0 10px 0;
 }
 .page-title {
-    font-size: 24px; font-weight: 800; color: #1a1a1a; margin: 0;
+    font-size: 24px; font-weight: 600; color: #1a1a1a; margin: 0;
+    display: flex; align-items: center; gap: 10px;
 }
+.page-title i { color: var(--primary); }
 
 /* --- SUMMARY CARDS --- */
 .summary-section { margin-bottom: 24px; }
 
 .summary-card {
-    background: white;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 20px;
     display: flex; align-items: center; gap: 16px;
     box-shadow: var(--shadow-sm);
     transition: all 0.3s ease;
+    height: 100%;
 }
-.summary-card:hover { transform: translateY(-3px); border-color: var(--primary-color); }
+.summary-card:hover { transform: translateY(-3px); border-color: var(--primary); }
 
 .summary-icon {
     width: 48px; height: 48px;
     border-radius: 10px;
-    background: var(--primary-light);
-    color: var(--primary-color);
+    background: var(--primary-weak);
+    color: var(--primary);
     display: flex; align-items: center; justify-content: center;
     font-size: 20px; flex-shrink: 0;
 }
 
 .summary-content h6 {
-    color: #64748b; font-size: 12px; margin: 0 0 4px 0;
-    text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;
+    color: var(--muted); font-size: 13px; margin: 0 0 4px 0;
+    text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;
 }
 .summary-value {
-    color: var(--text-color); font-size: 24px; font-weight: 800; line-height: 1.2;
+    color: var(--text); font-size: 24px; font-weight: 700; line-height: 1.2;
 }
 
 /* --- FILTER SECTION --- */
-.filter-card {
-    background: white; padding: 24px;
-    border-radius: 12px; border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-sm); margin-bottom: 24px;
+.main-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    padding: 24px; min-height: 400px;
 }
-.filter-row { display: flex; align-items: center; gap: 16px; }
-.filter-label { font-weight: 700; color: var(--text-color); font-size: 14px; margin: 0; }
+
+.filter-row { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.filter-label { font-weight: 600; color: var(--text); font-size: 14px; margin: 0; }
+
 .form-select {
     padding: 8px 12px; height: 40px;
-    border: 1px solid var(--border-color); border-radius: 8px;
-    font-size: 14px; color: var(--text-color);
-    background-color: white;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; color: var(--text);
+    background-color: white; outline: none;
+    min-width: 200px;
 }
-.form-select:focus { border-color: var(--primary-color); outline: none; }
+.form-select:focus { border-color: var(--primary); }
 
-/* --- MAIN TABLE CARD & SCROLLBAR FIX --- */
-.main-card {
-    background: white; border-radius: 12px;
-    border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-sm); 
-    overflow: hidden; /* Bo góc */
-    min-height: 300px;
-}
-
-/* Container chứa bảng (Div do JS sinh ra hoặc gradesContent) */
+/* --- TABLE STYLES (Đồng bộ Student) --- */
 #gradesContent {
-    width: 100%;
-    overflow-x: auto; /* Kích hoạt thanh trượt ngang */
-    -webkit-overflow-scrolling: touch; /* Mượt mà trên di động */
-    padding-bottom: 10px; /* Tránh thanh trượt dính sát bảng */
+    width: 100%; overflow-x: auto;
+    border: 1px solid var(--border); border-radius: 10px;
 }
 
-/* Tùy chỉnh thanh cuộn cho đẹp hơn */
-#gradesContent::-webkit-scrollbar { height: 8px; }
-#gradesContent::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
-#gradesContent::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
-#gradesContent::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
-
-/* --- TABLE STYLES --- */
-#gradesContent table,
-.grades-table {
-    width: 100%; 
-    border-collapse: collapse; 
-    white-space: nowrap; /* QUAN TRỌNG: Giữ nội dung trên 1 dòng để kích hoạt scroll */
-    min-width: 900px; /* QUAN TRỌNG: Đặt độ rộng tối thiểu để ép hiện thanh trượt trên màn hình nhỏ */
+#gradesContent table {
+    width: 100%; border-collapse: collapse; white-space: nowrap;
 }
 
-/* Header */
-#gradesContent table thead th,
-.grades-table thead th {
-    background-color: #f1f5f9;
+/* Header: Xanh nhạt, Chữ đậm */
+#gradesContent table thead th {
+    background: #e0f2fe; /* Màu chuẩn Student */
     color: #0f172a;
-    font-weight: 800;
-    text-align: center !important;
-    padding: 16px 16px;
-    border-bottom: 2px solid #94a3b8;
+    font-size: 13px; font-weight: 600;
     text-transform: uppercase;
-    font-size: 13px;
-    letter-spacing: 0.5px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    text-align: center !important;
 }
 
-/* Body Cells */
-#gradesContent table tbody td,
-.grades-table tbody td {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border-color);
+/* Body: Căn giữa, Border bao quanh */
+#gradesContent table tbody td {
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    font-size: 14px; color: var(--text);
     vertical-align: middle;
-    color: var(--text-color);
-    font-size: 14px;
-    text-align: center !important; /* Căn giữa toàn bộ */
+    text-align: center !important;
 }
-#gradesContent table tbody tr:hover,
-.grades-table tbody tr:hover { background-color: #f9fbff; }
+#gradesContent table tbody tr:hover { background: var(--primary-weak); }
 
 /* --- CẤU HÌNH CỘT --- */
-
-/* Cột 1: MÃ MÔN */
-#gradesContent table tbody td:nth-child(1),
-.grades-table tbody td:nth-child(1) {
-    font-family: 'Consolas', monospace !important;
-    color: var(--primary-color) !important;
-    font-weight: 700;
+/* Cột Mã Môn & Tên Môn */
+#gradesContent table tbody td:nth-child(1) { font-weight: 600; color: var(--muted); }
+#gradesContent table tbody td:nth-child(2) { 
+    font-weight: 500; color: var(--primary-strong); text-align: left !important; padding-left: 20px;
 }
 
-/* Cột 2: TÊN MÔN (Căn giữa) */
-#gradesContent table tbody td:nth-child(2),
-.grades-table tbody td:nth-child(2) {
-    text-align: center !important; 
-    color: var(--primary-color) !important;
-    font-weight: 700;
-    min-width: 250px; /* Đảm bảo tên môn đủ rộng */
-}
-
-/* Cột 3: TC */
-#gradesContent table tbody td:nth-child(3),
-.grades-table tbody td:nth-child(3) {
-    font-weight: 700;
-    color: #0f172a;
-    width: 60px;
-}
-
-/* Cột 10: CHỮ (A, B...) */
-#gradesContent table tbody td:nth-child(10),
-.grades-table tbody td:nth-child(10) {
-    font-weight: 800;
-}
-
-/* --- BADGES & GRADES --- */
-.grade-A, .grade-A-plus { color: #ef4444; font-weight: 800; } 
-.grade-B, .grade-B-plus { color: var(--primary-color); font-weight: 700; }
-.grade-C, .grade-C-plus { color: #f59e0b; font-weight: 700; }
-.grade-D, .grade-F { color: #64748b; font-weight: 700; }
+/* Điểm số & Badges */
+.grade-A, .grade-A-plus { color: #ef4444; font-weight: 700; } 
+.grade-B, .grade-B-plus { color: var(--primary); font-weight: 600; }
+.grade-C, .grade-C-plus { color: #d97706; font-weight: 600; }
+.grade-D, .grade-F { color: var(--muted); font-weight: 600; }
 
 .status-badge {
     display: inline-flex; align-items: center; justify-content: center;
-    padding: 4px 12px; border-radius: 6px;
-    font-size: 12px; font-weight: 700;
-    border: 1px solid transparent; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
 }
-.status-pass { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
-.status-fail { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+.status-pass { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+.status-fail { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
 
-/* --- ATTENDANCE BAR --- */
-.attendance-cell { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.progress-track { width: 60px; height: 6px; background-color: #e2e8f0; border-radius: 10px; overflow: hidden; }
-.progress-fill { height: 100%; border-radius: 10px; }
-.progress-high { background-color: #10b981; }
-.progress-medium { background-color: #f59e0b; }
-.progress-low { background-color: #ef4444; }
-.attendance-text { font-size: 13px; font-weight: 700; width: 35px; text-align: right; }
+.table-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 24px;
+    margin-top: 10px;
+}
+
+.pagination { 
+    display: flex; 
+    gap: 10px; 
+    align-items: center; 
+}
+
+.pagination button {
+  /* Xóa width: 36px cũ */
+  height: 36px;
+  padding: 0 16px; /* Thêm khoảng cách 2 bên để chứa chữ */
+  min-width: 80px; /* Độ rộng tối thiểu cho đẹp */
+  
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); 
+  background: #fff; 
+  border-radius: 6px; 
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text);
+  font-weight: 600; /* Chữ đậm */
+  font-family: 'svn-poppins', sans-serif !important;
+}
+
+.pagination button:hover:not(:disabled) { 
+    background: var(--primary-weak); 
+    color: var(--primary);
+    border-color: var(--primary);
+}
+.pagination button:disabled {
+    opacity: 0.5; cursor: not-allowed; background: #f1f5f9;
+}
+
+.pagination span {
+    font-size: 14px; font-weight: 500; color: var(--muted);
+    margin: 0 10px;
+}

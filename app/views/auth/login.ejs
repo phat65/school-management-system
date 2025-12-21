@@ -1,3 +1,68 @@
+<div class="login-language-wrapper">
+    <div class="language-switcher">
+        <div class="language-selector" id="language-trigger">
+            <% if (typeof locale !== 'undefined' && locale === 'en') { %>
+                <img src="https://flagcdn.com/w40/gb.png" class="flag-img" alt="EN">
+                <span class="lang-text">EN</span>
+            <% } else { %>
+                <img src="https://flagcdn.com/w40/vn.png" class="flag-img" alt="VN">
+                <span class="lang-text">VN</span>
+            <% } %>
+            <i class="fa-solid fa-chevron-down down-arrow" id="lang-arrow"></i>
+        </div>
+        
+        <div class="language-dropdown" id="language-dropdown-menu" style="display: none;">
+            <a href="/lang/vi" class="dropdown-item">
+                <img src="https://flagcdn.com/w40/vn.png" class="flag-img" alt="VN">
+                <span>Tiếng Việt</span>
+            </a>
+            <a href="/lang/en" class="dropdown-item">
+                <img src="https://flagcdn.com/w40/gb.png" class="flag-img" alt="EN">
+                <span>English</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Định vị góc phải màn hình */
+    .login-language-wrapper {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 5px 15px;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    /* Style gốc từ header.ejs */
+    .language-switcher { position: relative; cursor: pointer; }
+    .language-selector { display: flex; align-items: center; gap: 5px; }
+    
+    .flag-img {
+        width: 24px; height: 16px; object-fit: cover;
+        border-radius: 3px; margin-right: 5px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .lang-text { font-weight: 600; color: #333; font-size: 0.9rem; margin-right: 5px; }
+    .down-arrow { font-size: 0.75rem; color: #777; transition: transform 0.2s; }
+    
+    .language-dropdown {
+        position: absolute; top: 120%; right: 0;
+        background-color: #ffffff; min-width: 160px;
+        border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        border: 1px solid #eee; overflow: hidden;
+    }
+    .dropdown-item {
+        display: flex; align-items: center; padding: 12px 15px;
+        text-decoration: none; color: #333; transition: background 0.2s;
+        font-size: 14px;
+    }
+    .dropdown-item:hover { background-color: #f0f8ff; color: #0056b3; }
+</style>
+
 <div class="container">
   <div class="form-container">
     <img src="/images/Logo1.png" alt="" width="180px" id="logo">
@@ -20,3 +85,35 @@
     </form>
   </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const trigger = document.getElementById('language-trigger');
+        const menu = document.getElementById('language-dropdown-menu');
+        const arrow = document.getElementById('lang-arrow');
+
+        if (trigger && menu) {
+            trigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+
+                // Toggle hiển thị menu
+                if (menu.style.display === 'block') {
+                    menu.style.display = 'none';
+                    if(arrow) arrow.style.transform = 'rotate(0deg)';
+                } else {
+                    menu.style.display = 'block';
+                    if(arrow) arrow.style.transform = 'rotate(180deg)';
+                }
+            });
+
+            // Click ra ngoài thì đóng menu
+            document.addEventListener('click', function(e) {
+                if (menu.style.display === 'block' && !trigger.contains(e.target) && !menu.contains(e.target)) {
+                    menu.style.display = 'none';
+                    if(arrow) arrow.style.transform = 'rotate(0deg)';
+                }
+            });
+        }
+    });
+</script>

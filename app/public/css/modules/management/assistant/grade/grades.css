@@ -1,14 +1,14 @@
-/* ===== Grade Management Styles (Unified Theme - Times New Roman) ===== */
+/* ===== Grade Management Styles (Grid Theme - SVN Poppins) ===== */
 
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
   --text: #0f172a;
   --muted: #64748b;
-  --border: #e2e8f0;
+  --border: #cbd5e1; /* Viền lưới rõ nét */
   --primary: #4A90E2;
   --primary-hover: #1d4ed8;
-  --primary-light: #eff6ff;
+  --primary-light: #e9f0ff; /* Nền xanh nhạt */
   --success: #10b981;
   --danger: #ef4444;
   --radius: 12px;
@@ -19,20 +19,21 @@
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif;
+  font-weight: 400; /* Normal */
 }
 
 /* Ép buộc font cho toàn bộ các thẻ con */
 button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4, h5, h6, strong, b, label {
-  font-family: 'Times New Roman', Times, serif !important;
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
 /* --- Header --- */
 .page-header { margin-bottom: 24px; }
-.page-title { font-size: 24px; font-weight: 800; color: #1e293b; margin: 0; }
+.page-title { font-size: 24px; font-weight: 600; color: #1e293b; margin: 0; }
 .breadcrumb { margin: 4px 0 0; padding: 0; background: transparent; font-size: 14px; }
 .breadcrumb-item a { color: var(--muted); text-decoration: none; }
-.breadcrumb-item.active { color: var(--primary); font-weight: 700; }
+.breadcrumb-item.active { color: var(--primary); font-weight: 600; }
 
 /* --- Container --- */
 .grade-container {
@@ -49,15 +50,17 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 
 .btn-secondary-custom {
   background: #fff; border: 1px solid var(--border); color: var(--text);
-  padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px;
+  padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px;
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 120px; gap: 8px; cursor: pointer; transition: all 0.2s;
 }
-.btn-secondary-custom:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.btn-secondary-custom:hover { 
+    border-color: var(--primary); color: var(--primary); background: var(--primary-light); 
+}
 
 .btn-primary-custom {
   background: var(--primary); color: #fff; border: 1px solid var(--primary);
-  padding: 8px 20px; border-radius: 8px; font-weight: 700; font-size: 14px;
+  padding: 8px 20px; border-radius: 8px; font-weight: 600; font-size: 14px;
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 120px; gap: 8px; cursor: pointer; transition: background 0.2s;
 }
@@ -69,56 +72,82 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
   font-size: 13px; background: #f8fafc; color: var(--muted); width: 240px;
 }
 
-/* --- Table Styles (Bảng điểm chính) --- */
-.table-responsive { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; overflow-x: auto; }
-.grade-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-
-.grade-table thead th {
-  background: #f1f5f9; color: #0f172a; font-size: 13px; font-weight: 800;
-  text-transform: uppercase; padding: 16px 16px; border-bottom: 2px solid #94a3b8;
-  text-align: center !important; letter-spacing: 0.5px;
+/* --- Table Styles (DẠNG LƯỚI - GRID) --- */
+.table-responsive { 
+    border: 1px solid var(--border); 
+    border-radius: 10px; 
+    overflow: hidden; 
+    overflow-x: auto; 
 }
 
+.grade-table { 
+    width: 100%; 
+    border-collapse: collapse; /* Kẻ lưới liền mạch */
+    white-space: nowrap; 
+}
+
+/* HEADER: Xanh nhạt, Viền rõ */
+.grade-table thead th {
+  background: #e0f2fe; /* Màu xanh nhạt */
+  color: #0f172a;
+  font-size: 13px; 
+  font-weight: 600;
+  text-transform: uppercase; 
+  padding: 14px 16px; 
+  border: 1px solid var(--border); /* Kẻ khung */
+  text-align: center !important; 
+}
+
+/* BODY: Kẻ lưới từng ô */
 .grade-table tbody td {
-  padding: 10px 16px; border-bottom: 1px solid var(--border);
-  font-size: 14px; vertical-align: middle; color: var(--text);
+  padding: 10px 16px; 
+  border: 1px solid var(--border); /* Kẻ khung */
+  font-size: 14px; 
+  vertical-align: middle; 
+  color: var(--text);
   text-align: center !important;
 }
 .grade-table tbody tr:hover { background-color: #f9fbff; }
 
-/* Cột Mã SV -> Font Code, Màu xanh */
+/* Cột Mã SV */
 .grade-table tbody td:nth-child(2) { 
     font-family: 'Consolas', monospace !important;
     color: var(--primary) !important;
-    font-weight: 700;
+    font-weight: 600;
 }
 
-/* Cột Họ tên -> Căn trái, Đậm */
+/* Cột Họ tên */
 .grade-table tbody td:nth-child(3) {
     text-align: left !important;
-    font-weight: 700;
-    padding-left: 20px !important;
+    font-weight: 500;
+    padding-left: 15px !important;
 }
 
 /* Inputs nhập điểm trong bảng */
 .editable input {
-  font-family: 'Times New Roman', Times, serif !important;
-  font-weight: 700; text-align: center; color: var(--text);
+  font-family: 'svn-poppins', 'Poppins', sans-serif !important;
+  font-weight: 600; text-align: center; color: var(--text);
   border: 1px solid transparent; background: transparent; width: 100%; padding: 8px 0;
 }
 .editable input:hover { background: #fff; border-color: var(--border); }
 .editable input:focus { outline: none; background: #fff; border-color: var(--primary); }
 
 /* --- Footer --- */
-.footer-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.footer-actions { 
+    display: flex; justify-content: flex-end; gap: 12px; 
+    margin-top: 24px; padding-top: 20px; 
+    border-top: 1px solid var(--border); 
+}
 
 /* =========================================
-   MODAL STYLES (ĐÃ KHÔI PHỤC CSS CHO BẢNG CẤU HÌNH)
+   MODAL STYLES (ĐÃ KHÔI PHỤC ĐẦY ĐỦ)
    ========================================= */
 .modal-overlay { 
     position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
     background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); 
-    z-index: 9999; display: none; justify-content: center; align-items: center; 
+    z-index: 9999; 
+    display: none; /* JS sẽ toggle class 'show' để hiện */
+    justify-content: center; align-items: center; 
 }
 .modal-overlay.show { display: flex; }
 
@@ -127,6 +156,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     border-radius: 16px; padding: 0; 
     box-shadow: 0 20px 25px rgba(0,0,0,0.15); 
     animation: slideDown 0.3s ease;
+    overflow: hidden;
 }
 
 @keyframes slideDown {
@@ -136,56 +166,48 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 
 .modal-header { 
     padding: 20px 24px; border-bottom: 1px solid var(--border); 
-    font-weight: 800; font-size: 18px; color: #1e293b;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.modal-title {
+    font-weight: 600; font-size: 18px; color: #1e293b; margin: 0;
 }
 
 .modal-body { padding: 20px 24px; }
 
-/* --- Bảng bên trong Modal (Cấu hình trọng số) --- */
+/* Bảng trong Modal */
 .clean-list-table { width: 100%; border-collapse: collapse; }
 
 .clean-list-table th {
-    font-size: 14px; color: var(--muted); font-weight: 700; text-transform: uppercase;
+    font-size: 14px; color: var(--muted); font-weight: 600; text-transform: uppercase;
     padding: 10px 0; border-bottom: 2px solid var(--border);
-    text-align: left; /* Tiêu đề cột tên bên trái */
+    text-align: left;
 }
-.clean-list-table th:last-child { 
-    text-align: center; /* Tiêu đề cột Input ở giữa */
-}
+.clean-list-table th:last-child { text-align: center; }
 
 .clean-list-table td {
     padding: 12px 0; vertical-align: middle;
     border-bottom: 1px dashed var(--border);
-    font-size: 15px; font-weight: 600; color: #334155;
+    font-size: 15px; font-weight: 400; color: #334155;
 }
-.clean-list-table td:last-child {
-    text-align: center;
-}
+.clean-list-table td:last-child { text-align: center; }
 
 /* Dòng Tổng cộng */
 .row-total td {
-    border-top: 2px solid var(--border);
-    border-bottom: none;
-    font-weight: 800;
-    font-size: 16px;
-    padding-top: 15px;
-    color: #0f172a;
+    border-top: 2px solid var(--border); border-bottom: none;
+    font-weight: 600; font-size: 16px; padding-top: 15px; color: #0f172a;
 }
+#totalWeight { color: var(--success); font-weight: 700; }
 
-/* Ô nhập liệu trọng số */
+/* Input trọng số */
 .weight-input { 
-    font-family: 'Times New Roman', Times, serif !important; 
-    font-weight: 700; text-align: center; 
+    font-family: 'svn-poppins', 'Poppins', sans-serif !important; 
+    font-weight: 600; text-align: center; 
     border: 1px solid var(--border); border-radius: 8px; 
-    padding: 8px; width: 70px; margin: 0 auto; display: block;
-    font-size: 15px;
+    padding: 8px; width: 70px; margin: 0 auto; display: block; font-size: 15px;
 }
 .weight-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--primary-light); }
 
-/* --- Modal Footer --- */
 .modal-footer { 
-    padding: 16px 24px; background: #f8fafc; 
-    border-top: 1px solid var(--border); 
+    padding: 16px 24px; background: #f8fafc; border-top: 1px solid var(--border); 
     display: flex; justify-content: flex-end; gap: 10px; 
-    border-radius: 0 0 16px 16px;
 }

@@ -194,3 +194,58 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
     color: var(--muted);
     margin: 0 8px;
 }
+/* --- ACTION BUTTONS (Hỗ trợ cả .action-btn và .btn-icon) --- */
+.action-btn, 
+.btn-icon {
+  width: 32px; height: 32px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 6px;
+  margin: 0 4px;
+  cursor: pointer;
+  color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.2s ease-in-out;
+}
+
+/* --- 1. Hover Sửa (Edit) & Xem (View) -> Màu Xanh --- */
+.action-btn.edit-btn:hover, .btn-icon.btn-edit:hover,
+.action-btn.view-btn:hover, .btn-icon.btn-view:hover {
+  background-color: #3b82f6; /* Xanh dương đậm */
+  color: #ffffff !important;
+  border-color: #3b82f6;
+  box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Đảm bảo icon bên trong chuyển sang màu trắng */
+.action-btn.edit-btn:hover i, .btn-icon.btn-edit:hover i,
+.action-btn.view-btn:hover i, .btn-icon.btn-view:hover i {
+    color: #ffffff !important;
+}
+
+/* --- 2. Hover Xóa (Delete) -> Màu Đỏ --- */
+.action-btn.delete-btn:hover, .btn-icon.btn-delete:hover {
+  background-color: #ef4444; /* Đỏ đậm */
+  color: #ffffff !important;
+  border-color: #ef4444;
+  box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Đảm bảo icon bên trong chuyển sang màu trắng */
+.action-btn.delete-btn:hover i, .btn-icon.btn-delete:hover i {
+    color: #ffffff !important;
+}
+
+/* --- 3. Hover Restore (Khôi phục) -> Màu Xanh lá (nếu có) --- */
+.action-btn.restore-btn:hover, .btn-icon.btn-restore:hover {
+    background-color: #22c55e;
+    color: #ffffff !important;
+    border-color: #22c55e;
+    box-shadow: 0 4px 6px rgba(34, 197, 94, 0.3);
+    transform: translateY(-2px);
+}
+.action-btn.restore-btn:hover i, .btn-icon.btn-restore:hover i {
+    color: #ffffff !important;
+}

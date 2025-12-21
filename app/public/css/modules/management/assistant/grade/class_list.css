@@ -1,144 +1,85 @@
-/* ===== Class List Styles (Unified Theme - Times New Roman) ===== */
+/* ===== Class List Styles (Grid Theme - SVN Poppins) ===== */
 
 :root {
-  --bg: #f6f8fc;            /* Nền trang */
-  --card: #ffffff;          /* Nền thẻ */
-  --text: #0f172a;          /* Chữ chính */
-  --muted: #64748b;         /* Chữ phụ */
-  --border: #e2e8f0;        /* Viền */
-  --primary: #4A90E2;       /* Màu chủ đạo */
+  --bg: #f6f8fc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --primary: #4A90E2;
   --primary-hover: #1d4ed8;
-  --primary-light: #eff6ff;
+  --primary-light: #e9f0ff;
   --radius: 12px;
-  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
-/* 1. CẤU HÌNH FONT CHỮ (QUAN TRỌNG) */
+/* 1. CẤU HÌNH FONT CHỮ */
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif;
+  font-weight: 400;
 }
 
-/* Ép buộc font cho toàn bộ các thẻ con */
 button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4, h5, h6 {
-  font-family: 'Times New Roman', Times, serif !important;
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
-/* --- 1. Page Header --- */
-.page-header {
-  margin-bottom: 24px;
-}
-.page-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: #1e293b;
-  margin: 0 0 8px 0;
-  display: flex; align-items: center; gap: 10px;
-}
-.page-desc {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0;
-}
-
-/* --- 2. Main Container (Card) --- */
+/* --- Table Styles (GRID) --- */
 .class-list-container {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 0;
-  overflow: hidden;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 0; overflow: hidden; margin-top: 20px;
 }
 
-/* --- 3. Table Styles --- */
-.table-responsive {
-  width: 100%;
-  overflow-x: auto;
-}
+.table-responsive { width: 100%; overflow-x: auto; }
+.class-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
 
-.class-table {
-  width: 100%;
-  border-collapse: collapse;
-  white-space: nowrap;
-}
-
-/* Header Bảng: In đậm, màu tối, viền dày */
+/* HEADER */
 .class-table thead th {
-  background: #f1f5f9;
-  color: #0f172a;       
-  font-size: 13px;
-  font-weight: 800;     
+  background: #e0f2fe; /* Xanh nhạt */
+  color: #0f172a;
+  font-size: 13px; font-weight: 600;
   text-transform: uppercase;
   padding: 16px 24px;
-  border-bottom: 2px solid #94a3b8; 
+  border: 1px solid var(--border);
   text-align: center !important;
 }
 
-/* Nội dung Bảng */
+/* BODY */
 .class-table tbody td {
   padding: 16px 24px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: middle;
-  color: var(--text);
-  font-size: 14px;
-  text-align: center !important; /* Căn giữa mặc định */
+  border: 1px solid var(--border);
+  vertical-align: middle; color: var(--text);
+  font-size: 14px; text-align: center !important;
 }
-
 .class-table tbody tr:hover { background-color: #f9fbff; }
-.class-table tbody tr:last-child td { border-bottom: none; }
 
-/* --- 4. Cấu hình cột --- */
-/* Cột 2: Tên lớp -> Màu xanh, Đậm */
-.class-table tbody td:nth-child(2) {
-    color: var(--primary);
-    font-weight: 700;
-}
-.class-table tbody td:nth-child(2) .course-name {
-    justify-content: center; /* Căn giữa nội dung flex */
-    color: var(--muted);
-    font-weight: 400;
-}
+/* Cột */
+.class-table tbody td:nth-child(2) { color: var(--primary); font-weight: 600; }
+.class-table tbody td:nth-child(2) .course-name { color: var(--muted); font-weight: 400; }
 
-/* Cột 3: Mã lớp -> Font Code, Màu xanh */
 .class-table tbody td:nth-child(3) .badge-code {
     font-family: 'Consolas', monospace !important;
-    background: transparent;
-    color: var(--primary);
-    border: none;
-    font-weight: 700;
-    font-size: 14px;
-    padding: 0;
+    color: var(--primary); font-weight: 600; font-size: 14px;
 }
 
-/* --- 5. Buttons & Actions --- */
+/* --- Buttons & Hover --- */
 .btn-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #fff;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.2s;
-  min-width: 130px;
-  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: #fff; border: 1px solid var(--border); color: var(--muted);
+  padding: 8px 16px; border-radius: 8px;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: all 0.2s ease-in-out; min-width: 130px; cursor: pointer;
 }
 
 .btn-action:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--primary-light);
-  transform: translateY(-1px);
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
 }
 
-/* Empty State */
 .empty-state { padding: 60px 20px; text-align: center; }
 .empty-icon { font-size: 48px; color: #cbd5e1; margin-bottom: 16px; display: block; }
 .empty-text { color: var(--muted); font-size: 15px; }
