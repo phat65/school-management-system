@@ -13,7 +13,6 @@ router.use(roleGuard(['student'], { allowAdmin: false }));
 // --- VIEW ROUTES ---
 router.get('/', StudentController.index);
 router.get('/home', StudentController.index);
-router.get('/timetable', StudentController.getTimetable);
 router.get('/results', StudentController.getResults);
 router.get('/change_password', StudentController.getChangePassword);
 

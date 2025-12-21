@@ -14,7 +14,6 @@ router.use(roleGuard(['assistant'], { allowAdmin: false }));
 // View - ASSISTANT PAGES
 router.get('/', AssistantController.index);
 router.get('/home', AssistantController.index);
-router.get('/schedule', AssistantController.getSchedule);
 router.get('/lecturer', AssistantController.getLecturerPage);
 router.get('/change_password', AssistantController.getChangePassword);
 

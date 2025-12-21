@@ -5,8 +5,8 @@
             <div class="controls-left">
                 <button id="todayBtn" class="control-btn">Today</button>
                 <div class="view-switcher">
-                    <button id="viewMonthBtn" class="view-btn active">Month</button>
                     <button id="viewWeekBtn" class="view-btn">Week</button>
+                    <button id="viewMonthBtn" class="view-btn active">Month</button>
                 </div>
             </div>
     
@@ -45,6 +45,16 @@
                     </select>
                     <i class="fa-solid fa-chevron-down custom-arrow"></i>
                 </div>
+
+                <% if (role==='assistant' || (typeof isHeadLecturer !=='undefined' && isHeadLecturer)) { %>
+                    <div class="filter-group">
+                        <i class="fa-solid fa-chalkboard-user filter-icon"></i>
+                        <select id="lecturerFilterSelect" class="filter-select">
+                            <option value="">All Lecturers</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down custom-arrow"></i>
+                    </div>
+                    <% } %>
             </div>
         
             <div id="monthViewContainer">
@@ -122,20 +132,15 @@
     </div>
 </div>
 
-<!-- Timetable CSS -->
-
-
 <!-- Timetable JavaScript -->
 <script>
-    // Set role for JavaScript
-    window.USER_ROLE = 'lecturer';
-    
-    var rawIsHead = "<%= (typeof isHeadLecturer !== 'undefined') ? isHeadLecturer : false %>";
-    window.IS_HEAD_LECTURER = (rawIsHead === 'true');
-
-    var rawUserId = "<%= (typeof currentUserId !== 'undefined' && currentUserId) ? currentUserId : '' %>";
+    window.USER_ROLE = '<%= (typeof role !== "undefined") ? role : "lecturer" %>';
+    window.IS_HEAD_LECTURER = "<%= (typeof isHeadLecturer !== 'undefined' && isHeadLecturer) ? 'true' : 'false' %>" === "true";
+    var rawUserId = "<%= (typeof currentUserId !== 'undefined') ? currentUserId : ((typeof user !== 'undefined') ? user.user_id : '') %>";
     window.CURRENT_USER_ID = rawUserId ? Number(rawUserId) : null;
-    
-    console.log('=== Lecturer Timetable Loaded ===');
-    console.log('USER_ROLE:', window.USER_ROLE);
+
+    // console.log('=== Debug Permissions ===');
+    // console.log('Role:', window.USER_ROLE);
+    // console.log('Is Head:', window.IS_HEAD_LECTURER);
+    // console.log('User ID:', window.CURRENT_USER_ID);
 </script>

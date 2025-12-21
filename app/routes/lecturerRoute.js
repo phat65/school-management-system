@@ -23,8 +23,7 @@ router.get('/classes/:classId/attendance', (req, res) => {
   return res.redirect(`/lecturer/attendance/classes/${req.params.classId}`);
 });
 
-router.get('/timetable', LecturerController.getSchedule);
-router.get('/schedule', ScheduleController.getLecturerTimetable);
+router.get('/timetable', ScheduleController.getLecturerTimetable);
 router.get('/change_password', LecturerController.getChangePassword);
 
 // Class
