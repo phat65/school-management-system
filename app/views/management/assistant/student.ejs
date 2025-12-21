@@ -34,10 +34,7 @@
         <i class="fa-solid fa-search"></i> <%= __('student_btn_search') %>
       </button>
       
-      <div class="inline-total">
-        <%= __('student_total_prefix') %>: <strong data-total="all">0</strong> <%= __('student_total_suffix') %>
       </div>
-    </div>
 
     <div class="table-responsive">
       <table class="student-table">
@@ -54,7 +51,7 @@
               <th style="width: 80px;"><%= __('student_table_admission') %></th>
               <th style="width: 200px;"><%= __('student_table_major') %></th>
               <th style="width: 100px;"><%= __('student_table_status') %></th>
-              <th style="width: 180px;"><%= __('student_table_action') %></th>
+              <th style="width: 120px;"><%= __('student_table_action') %></th>
             </tr>
         </thead>
         
@@ -79,10 +76,9 @@
 
         <td data-label="Trạng thái" class="text-center">
             <% 
-                let badgeClass = 'status-inactive'; 
+                let badgeClass = 'status-inactive';
                 let statusLabel = 'Ngừng hoạt động';
 
-                // Kiểm tra trạng thái để gán màu và tên hiển thị
                 if (s.status === 'active') {
                     badgeClass = 'status-active';
                     statusLabel = 'Đang hoạt động';
@@ -118,10 +114,16 @@
       </table>
     </div>
 
-    <div class="pagination">
-      <button id="prevPage"><%= __('student_pagination_prev') %></button>
-      <span id="pageInfo"><%= __('student_pagination_page') %> 1 / 1</span>
-      <button id="nextPage"><%= __('student_pagination_next') %></button>
+    <div class="table-footer">
+        <div class="total-info">
+            <%= __('student_total_prefix') %>: <strong data-total="all">0</strong> <%= __('student_total_suffix') %>
+        </div>
+
+        <div class="pagination">
+            <button id="prevPage"><%= __('student_pagination_prev') %></button>
+            <span id="pageInfo"><%= __('student_pagination_page') %> 1 / 1</span>
+            <button id="nextPage"><%= __('student_pagination_next') %></button>
+        </div>
     </div>
 
   </div>
