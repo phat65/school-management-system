@@ -1,16 +1,20 @@
-/* ===== Class List Styles (Grid Theme - SVN Poppins) ===== */
+/* ========================================
+   CLASS LIST STYLES (Grid Theme - SVN Poppins)
+   ======================================== */
 
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
-  --text: #0f172a;
+  --text: #0f172a; /* Màu đen chuẩn */
   --muted: #64748b;
   --border: #cbd5e1;
   --primary: #4A90E2;
   --primary-hover: #1d4ed8;
   --primary-light: #e9f0ff;
+  --primary-strong: #1d4ed8; /* Màu xanh đậm */
   --radius: 12px;
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  --row-hover: #f9fbff;
 }
 
 /* 1. CẤU HÌNH FONT CHỮ */
@@ -25,61 +29,156 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
   font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
-/* --- Table Styles (GRID) --- */
+/* --- Table Container --- */
 .class-list-container {
-  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 0; overflow: hidden; margin-top: 20px;
+  background: var(--card); 
+  border: 1px solid var(--border); 
+  border-radius: var(--radius);
+  padding: 0; 
+  overflow: hidden; 
+  margin-top: 20px;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
 }
 
-.table-responsive { width: 100%; overflow-x: auto; }
-.class-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.table-responsive { 
+    width: 100%; 
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch;
+}
+
+/* --- TABLE STYLES (FIXED LAYOUT) --- */
+.class-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    /* [QUAN TRỌNG] Khóa độ rộng cột */
+    table-layout: fixed; 
+    /* Đảm bảo bảng đủ rộng */
+    min-width: 1200px; 
+}
+
+/* Cấu hình chung cho ô */
+.class-table th, .class-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    font-size: 14px;
+    vertical-align: middle;
+    
+    /* Ẩn nội dung tràn */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
 /* HEADER */
 .class-table thead th {
-  background: #e0f2fe; /* Xanh nhạt */
+  background: #e0f2fe; 
   color: #0f172a;
   font-size: 13px; font-weight: 600;
   text-transform: uppercase;
-  padding: 16px 24px;
-  border: 1px solid var(--border);
   text-align: center !important;
+  height: 45px;
 }
 
 /* BODY */
 .class-table tbody td {
-  padding: 16px 24px;
-  border: 1px solid var(--border);
-  vertical-align: middle; color: var(--text);
-  font-size: 14px; text-align: center !important;
+  color: var(--text);
+  text-align: center !important;
+  height: 50px;
 }
-.class-table tbody tr:hover { background-color: #f9fbff; }
+.class-table tbody tr:hover { background-color: var(--row-hover); }
 
-/* Cột */
-.class-table tbody td:nth-child(2) { color: var(--primary); font-weight: 600; }
-.class-table tbody td:nth-child(2) .course-name { color: var(--muted); font-weight: 400; }
+/* --- CẤU HÌNH ĐỘ RỘNG & MÀU SẮC CỘT (PX) --- */
 
-.class-table tbody td:nth-child(3) .badge-code {
+/* 1. STT */
+.class-table th:nth-child(1), .class-table td:nth-child(1) { width: 60px; }
+
+/* 2. TÊN LỚP / MÔN HỌC */
+.class-table th:nth-child(2) { 
+    width: 300px; 
+    text-align: left !important;
+    font-weight: 600; 
+    color: #0f172a; /* Tiêu đề Đen */
+    padding-left: 20px;
+}
+
+.class-table td:nth-child(2) { 
+    width: 300px; 
+    text-align: left !important;
+    font-weight: 600; 
+    /* [ĐÃ SỬA] Dòng trên (Lớp IT...) màu Đen */
+    color: var(--text) !important; 
+    padding-left: 20px;
+}
+
+/* [ĐÃ SỬA] Dòng dưới (Tên môn học: Lập trình...) màu Xanh */
+.class-table td:nth-child(2) .course-name {
+    display: block; /* Xuống dòng */
+    color: var(--primary-strong) !important; /* Màu xanh đậm */
+    font-weight: 500;
+    margin-top: 4px; /* Khoảng cách nhỏ giữa 2 dòng */
+}
+
+/* 3. MÃ LỚP (Code) */
+.class-table th:nth-child(3), .class-table td:nth-child(3) { 
+    width: 150px; 
+    font-weight: 600; 
+    color: #0f172a !important; /* Màu Đen */
     font-family: 'Consolas', monospace !important;
-    color: var(--primary); font-weight: 600; font-size: 14px;
+}
+/* Xử lý thẻ con bên trong cột mã (nếu có) */
+.class-table td:nth-child(3) .badge-code {
+    color: #0f172a !important;
+    background: transparent;
 }
 
-/* --- Buttons & Hover --- */
+/* 4. KHÓA HỌC */
+.class-table th:nth-child(4), .class-table td:nth-child(4) { width: 100px; }
+
+/* 5. HỌC KỲ */
+.class-table th:nth-child(5), .class-table td:nth-child(5) { width: 100px; }
+
+/* 6. GIẢNG VIÊN (Căn trái) */
+.class-table th:nth-child(6) { 
+    width: 180px; text-align: left !important; padding-left: 20px;
+}
+.class-table td:nth-child(6) { 
+    width: 180px; text-align: left !important; padding-left: 20px;
+    font-weight: 500;
+}
+
+/* 7. SĨ SỐ */
+.class-table th:nth-child(7), .class-table td:nth-child(7) { width: 80px; }
+
+/* 8. LOẠI */
+.class-table th:nth-child(8), .class-table td:nth-child(8) { width: 120px; }
+
+/* 9. TRẠNG THÁI */
+.class-table th:nth-child(9), .class-table td:nth-child(9) { width: 140px; }
+
+/* 10. HÀNH ĐỘNG */
+.class-table th:last-child, .class-table td:last-child { width: 120px; text-align: center !important; }
+
+
+/* --- BUTTONS & HOVER --- */
 .btn-action {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   background: #fff; border: 1px solid var(--border); color: var(--muted);
-  padding: 8px 16px; border-radius: 8px;
+  padding: 6px 12px; border-radius: 8px;
   font-size: 13px; font-weight: 600; text-decoration: none;
-  transition: all 0.2s ease-in-out; min-width: 130px; cursor: pointer;
+  transition: all 0.2s ease-in-out; cursor: pointer;
+  min-width: unset;
 }
 
 .btn-action:hover {
-  background-color: #3b82f6;
-  border-color: #3b82f6;
+  background-color: var(--primary);
+  border-color: var(--primary);
   color: #ffffff !important;
   transform: translateY(-2px);
   box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
 }
 
+/* Empty State */
 .empty-state { padding: 60px 20px; text-align: center; }
 .empty-icon { font-size: 48px; color: #cbd5e1; margin-bottom: 16px; display: block; }
 .empty-text { color: var(--muted); font-size: 15px; }

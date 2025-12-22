@@ -1,59 +1,56 @@
-<div class="attendance-page-container">
+<div class="assistant-student-page">
     
-    <div class="attendance-header">
+    <div class="page-header-block">
         <div class="header-left">
-            <div class="title-group">
+            <div class="page-title">
                 <a href="/lecturer/attendance" class="btn-back" title="<%= __('lecturer_attendance_btn_back_title') %>">
-                    <span class="material-symbols-outlined">arrow_back</span>
+                    <i class="fa-solid fa-arrow-left"></i>
                 </a>
-                <h1 class="page-title">
+                <span>
                     <%= (typeof classInfo !== 'undefined' && classInfo) ? (classInfo.name || classInfo.class_name) : __('lecturer_attendance_unknown_class') %>
-                </h1>
+                </span>
             </div>
             <div class="sub-info">
                 <% 
                     const now = new Date();
                     const dateStr = now.toLocaleDateString('vi-VN');
                 %>
-                <span class="info-item">
-                    <span class="material-symbols-outlined icon-sm">calendar_clock</span>
-                    <%= __('lecturer_attendance_label_today') %>: <%= dateStr %>
+                <span>
+                    <i class="fa-regular fa-calendar-check"></i> 
+                    <%= __('lecturer_attendance_label_today') %>: <strong><%= dateStr %></strong>
                 </span>
-            </div>
-        </div>
-
-        <div class="header-right">
-            <div class="toolbar-card">
-                <div class="session-control">
-                    <label for="sessionSelect" class="label-text"><%= __('lecturer_attendance_label_session') %>:</label>
-                    <select id="sessionSelect" class="form-select">
-                        <option value=""><%= __('lecturer_attendance_option_new_session') %></option>
-                        <% if (typeof sessionOptions !== 'undefined' && Array.isArray(sessionOptions)) { %>
-                            <% sessionOptions.forEach(function(s) { %>
-                                <option value="<%= s %>" <%= (typeof sessionNumber !== 'undefined' && String(sessionNumber) === String(s)) ? 'selected' : '' %>>
-                                    <%= __('lecturer_attendance_session_prefix') %> <%= s %>
-                                </option>
-                            <% }) %>
-                        <% } %>
-                    </select>
-                </div>
-                
-                <button type="button" id="saveAttendanceBtn" class="btn-primary">
-                    <span class="material-symbols-outlined icon-btn">save</span>
-                    <%= __('lecturer_attendance_btn_save') %>
-                </button>
             </div>
         </div>
     </div>
 
-    <div class="attendance-content-card">
-        <div class="table-responsive table-container">
+    <div class="toolbar-card">
+        <div class="session-control">
+            <label for="sessionSelect" style="font-weight: 600;"><%= __('lecturer_attendance_label_session') %>:</label>
+            <select id="sessionSelect" class="form-select">
+                <option value=""><%= __('lecturer_attendance_option_new_session') %></option>
+                <% if (typeof sessionOptions !== 'undefined' && Array.isArray(sessionOptions)) { %>
+                    <% sessionOptions.forEach(function(s) { %>
+                        <option value="<%= s %>" <%= (typeof sessionNumber !== 'undefined' && String(sessionNumber) === String(s)) ? 'selected' : '' %>>
+                            <%= __('lecturer_attendance_session_prefix') %> <%= s %>
+                        </option>
+                    <% }) %>
+                <% } %>
+            </select>
+        </div>
+
+        <button type="button" id="saveAttendanceBtn" class="btn-save">
+            <i class="fa-solid fa-floppy-disk"></i> <%= __('lecturer_attendance_btn_save') %>
+        </button>
+    </div>
+
+    <div class="main-card">
+        <div class="table-responsive">
             <form id="attendance-form">
-                <table class="attendance-table">
+                <table class="student-table">
                     <thead>
                         <tr>
                             <th class="col-stt"><%= __('lecturer_attendance_table_stt') %></th>
-                            <th class="col-student"><%= __('lecturer_attendance_table_student') %></th>
+                            <th class="col-name"><%= __('lecturer_attendance_table_student') %></th>
                             <th class="col-code"><%= __('lecturer_attendance_table_code') %></th>
                             <th class="col-status"><%= __('lecturer_attendance_table_status') %></th>
                             <th class="col-note"><%= __('lecturer_attendance_table_note') %></th>
@@ -66,11 +63,9 @@
 
                         <% if (studentsList.length === 0) { %>
                             <tr>
-                                <td colspan="5" class="empty-row">
-                                    <div class="empty-state">
-                                        <span class="material-symbols-outlined empty-icon">person_off</span>
-                                        <p><%= __('lecturer_attendance_empty_msg') %></p>
-                                    </div>
+                                <td colspan="5" class="text-center" style="padding: 40px; color: #64748b;">
+                                    <i class="fa-solid fa-users-slash" style="font-size: 32px; margin-bottom: 10px; display: block;"></i>
+                                    <%= __('lecturer_attendance_empty_msg') %>
                                 </td>
                             </tr>
                         <% } else { %>
@@ -92,28 +87,63 @@
                                     });
                                 }
                             %>
-                            <tr class="student-row">
-                                <td class="col-stt text-center"><%= idx + 1 %></td>
-                                <td class="col-student">
-                                    <div class="student-name"><%= fullName %></div>
-                                    <div class="student-code-mobile"><%= studentCode %></div>
-                                </td>
+                            <tr class="student-row" data-id="<%= enrollment.student_id %>">
+                                <td class="col-stt"><%= idx + 1 %></td>
+                                
+                                <td class="col-name"><%= fullName %></td>
+                                
                                 <td class="col-code"><%= studentCode %></td>
+                                
                                 <td class="col-status">
-                                    <select class="status-select form-select" 
-                                            data-student-id="<%= enrollment.student_id %>"
-                                            data-enrollment-id="<%= enrollment.enrollment_id %>"
-                                            data-attendance-id="<%= matched ? matched.attendance_id : '' %>"
-                                            data-session-number="<%= matched ? matched.session_number : matched ? matched.session_number : '' %>">
-                                        <option value="present" <%= (!matched || matched.status === 'present') ? 'selected' : '' %>><%= __('lecturer_attendance_status_present') %></option>
-                                        <option value="absent" <%= (matched && matched.status === 'absent') ? 'selected' : '' %>><%= __('lecturer_attendance_status_absent') %></option>
-                                        <option value="late" <%= (matched && matched.status === 'late') ? 'selected' : '' %>><%= __('lecturer_attendance_status_late') %></option>
-                                        <option value="excused" <%= (matched && matched.status === 'excused') ? 'selected' : '' %>><%= __('lecturer_attendance_status_excused') %></option>
-                                    </select>
+                                    <div class="radio-group">
+                                        <label class="radio-label">
+                                            <input type="radio" 
+                                                   name="status_<%= enrollment.student_id %>" 
+                                                   class="status-radio"
+                                                   value="present"
+                                                   data-enrollment-id="<%= enrollment.enrollment_id %>"
+                                                   data-attendance-id="<%= matched ? matched.attendance_id : '' %>"
+                                                   <%= (!matched || matched.status === 'present') ? 'checked' : '' %>>
+                                            <%= __('lecturer_attendance_status_present') %>
+                                        </label>
+
+                                        <label class="radio-label">
+                                            <input type="radio" 
+                                                   name="status_<%= enrollment.student_id %>" 
+                                                   class="status-radio"
+                                                   value="absent"
+                                                   data-enrollment-id="<%= enrollment.enrollment_id %>"
+                                                   data-attendance-id="<%= matched ? matched.attendance_id : '' %>"
+                                                   <%= (matched && matched.status === 'absent') ? 'checked' : '' %>>
+                                            <%= __('lecturer_attendance_status_absent') %>
+                                        </label>
+
+                                        <label class="radio-label">
+                                            <input type="radio" 
+                                                   name="status_<%= enrollment.student_id %>" 
+                                                   class="status-radio"
+                                                   value="late"
+                                                   data-enrollment-id="<%= enrollment.enrollment_id %>"
+                                                   data-attendance-id="<%= matched ? matched.attendance_id : '' %>"
+                                                   <%= (matched && matched.status === 'late') ? 'checked' : '' %>>
+                                            <%= __('lecturer_attendance_status_late') %>
+                                        </label>
+                                        
+                                        <select class="status-select" style="display:none;" 
+                                                data-student-id="<%= enrollment.student_id %>"
+                                                data-enrollment-id="<%= enrollment.enrollment_id %>"
+                                                data-attendance-id="<%= matched ? matched.attendance_id : '' %>">
+                                            <option value="present" <%= (!matched || matched.status === 'present') ? 'selected' : '' %>>Present</option>
+                                            <option value="absent" <%= (matched && matched.status === 'absent') ? 'selected' : '' %>>Absent</option>
+                                            <option value="late" <%= (matched && matched.status === 'late') ? 'selected' : '' %>>Late</option>
+                                            <option value="excused" <%= (matched && matched.status === 'excused') ? 'selected' : '' %>>Excused</option>
+                                        </select>
+                                    </div>
                                 </td>
+                                
                                 <td class="col-note">
                                     <input type="text" 
-                                           class="note-input form-input"
+                                           class="note-input"
                                            placeholder="<%= __('lecturer_attendance_placeholder_note') %>"
                                            value="<%= matched ? (matched.notes || '') : '' %>">
                                 </td>
@@ -126,9 +156,12 @@
         </div>
         
         <div class="attendance-footer">
-            <span><%= __('lecturer_attendance_footer_total') %>: <strong><%= studentsList.length %></strong> <%= __('lecturer_attendance_footer_student_unit') %></span>
+            <span style="font-size: 14px; font-weight: 500; color: #64748b;">
+                <%= __('lecturer_attendance_footer_total') %>: <strong style="color: #4A90E2;"><%= studentsList.length %></strong> <%= __('lecturer_attendance_footer_student_unit') %>
+            </span>
+            
             <span id="unsaved-changes-indicator" class="unsaved-warning" style="display: none;">
-                <span class="material-symbols-outlined icon-sm">warning</span> 
+                <i class="fa-solid fa-triangle-exclamation"></i>
                 <%= __('lecturer_attendance_footer_unsaved') %>
             </span>
         </div>
@@ -143,6 +176,25 @@
     currentUserId: (typeof currentUserId !== 'undefined' && currentUserId !== null ? String(currentUserId) : ''),
     apiBaseUrl: '/classes'
 }) %>
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const radios = document.querySelectorAll('.status-radio');
+        radios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                // Tìm select ẩn tương ứng trong cùng dòng
+                const row = this.closest('tr');
+                const hiddenSelect = row.querySelector('.status-select');
+                if (hiddenSelect) {
+                    hiddenSelect.value = this.value;
+                    // Trigger change event cho select để JS chính bắt được
+                    const event = new Event('change', { bubbles: true });
+                    hiddenSelect.dispatchEvent(event);
+                }
+            });
+        });
+    });
 </script>
 
 <script src="/js/modules/lecturer/attendanceDev.js"></script>

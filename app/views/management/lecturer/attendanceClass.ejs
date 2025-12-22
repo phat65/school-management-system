@@ -1,15 +1,20 @@
-<div class="attendance-page">
-    <div class="page-header">
-        <div class="page-title">
-            <h2>
-                <%= __('lecturer_schedule_title') %> <span class="highlight-date"><%= new Date(currentDate).toLocaleDateString('vi-VN') %></span>
+<div class="assistant-student-page">
+    
+    <div class="page-header-block">
+        <div class="header-left">
+            <h2 class="page-title">
+                <i class="fa-solid fa-calendar-day" style="color: var(--primary);"></i>
+                <span><%= __('lecturer_schedule_title') %></span>
+                <span class="highlight-date" style="margin-left: 10px;">
+                    <%= new Date(currentDate).toLocaleDateString('vi-VN') %>
+                </span>
             </h2>
         </div>
-        <div class="header-actions">
+        <div class="header-right">
             <div class="date-picker-wrapper">
                 <input type="date" 
                        id="attendanceDate" 
-                       class="form-control date-input"
+                       class="form-control"
                        value="<%= currentDate %>" 
                        onchange="changeDate(this.value)">
             </div>
@@ -18,9 +23,7 @@
 
     <% if (error) { %>
         <div class="alert alert-error">
-            <div class="alert-icon">
-                <span class="material-symbols-outlined">error</span>
-            </div>
+            <i class="fa-solid fa-circle-exclamation" style="font-size: 24px;"></i>
             <div class="alert-content">
                 <h3><%= __('lecturer_schedule_error_title') %></h3>
                 <p><%= error %></p>
@@ -33,6 +36,7 @@
             <% classes.forEach(cls => { %>
                 <% 
                     let linkUrl = `/lecturer/attendance/classes/${cls.class_id}`;
+                    // Logic ghép link nếu có scheduleId
                     if (cls.schedules && cls.schedules.length > 0) {
                         linkUrl += `?scheduleId=${cls.schedules[0].schedule_id}`;
                     }
@@ -45,7 +49,7 @@
                                 <%= cls.class_code %>
                             </span>
                             <span class="student-count">
-                                <span class="material-symbols-outlined icon-sm">group</span>
+                                <i class="fa-solid fa-users"></i>
                                 <%= cls.current_enrollment %> / <%= cls.max_capacity %>
                             </span>
                         </div>
@@ -56,27 +60,32 @@
                         
                         <div class="card-info">
                             <div class="info-row">
-                                <span class="material-symbols-outlined icon-sm">schedule</span>
-                                <span class="info-text"><%= cls.start_time.slice(0,5) %> - <%= cls.end_time.slice(0,5) %></span>
+                                <i class="fa-regular fa-clock"></i>
+                                <span class="info-text">
+                                    <%= cls.start_time.slice(0,5) %> - <%= cls.end_time.slice(0,5) %>
+                                </span>
                             </div>
                             <div class="info-row">
-                                <span class="material-symbols-outlined icon-sm">location_on</span>
+                                <i class="fa-solid fa-location-dot"></i>
                                 <span class="info-text"><%= cls.room %></span>
                             </div>
                         </div>
                     </div>
                     
                     <div class="card-footer">
-                        <span class="footer-text"><%= __('lecturer_schedule_btn_check') %></span>
-                        <span class="material-symbols-outlined icon-arrow">arrow_forward</span>
+                        <span><%= __('lecturer_schedule_btn_check') %></span>
+                        <i class="fa-solid fa-arrow-right icon-arrow"></i>
                     </div>
                 </a>
             <% }); %>
         <% } else { %>
             <div class="empty-state">
-                <span class="material-symbols-outlined empty-icon">calendar_today</span>
+                <i class="fa-regular fa-calendar-xmark empty-icon"></i>
                 <h3 class="empty-title"><%= __('lecturer_schedule_empty_title') %></h3>
-                <p class="empty-desc"><%= __('lecturer_schedule_empty_desc') %> <%= new Date(currentDate).toLocaleDateString('vi-VN') %>.</p>
+                <p class="empty-desc">
+                    <%= __('lecturer_schedule_empty_desc') %> 
+                    <strong><%= new Date(currentDate).toLocaleDateString('vi-VN') %></strong>.
+                </p>
             </div>
         <% } %>
     </div>

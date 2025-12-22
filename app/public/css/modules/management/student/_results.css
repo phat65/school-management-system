@@ -189,3 +189,56 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
     font-size: 14px; font-weight: 500; color: var(--muted);
     margin: 0 10px;
 }
+/* --- SEMESTER TOGGLE STYLES --- */
+
+/* 1. Style cho header để người dùng biết có thể bấm vào */
+.semester-header {
+    background-color: #f1f5f9; /* Màu nền nhẹ phân cách */
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer; /* Quan trọng: Hiển thị con trỏ tay */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border);
+    transition: background-color 0.2s;
+}
+
+.semester-header:hover {
+    background-color: #e2e8f0;
+}
+
+.semester-header h5 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary-strong);
+}
+
+.semester-toggle {
+    transition: transform 0.3s ease; /* Hiệu ứng xoay icon mượt mà */
+}
+
+/* 2. LOGIC ẨN HIỆN (QUAN TRỌNG NHẤT) */
+
+/* Khi body có class .collapsed -> Ẩn đi */
+.semester-body.collapsed {
+    display: none;
+}
+
+/* Khi header có class .collapsed -> Xoay mũi tên ngang */
+.semester-header.collapsed .semester-toggle {
+    transform: rotate(-90deg);
+}
+
+/* Giữ khoảng cách khi body hiện */
+.semester-body {
+    margin-bottom: 24px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
