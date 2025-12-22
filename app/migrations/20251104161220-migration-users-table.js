@@ -17,10 +17,12 @@ module.exports = {
       },
       username: {
         type: Sequelize.STRING(100),
+        unique: true,
         allowNull: false
       },
       email: {
-        type: Sequelize.STRING(100)
+        type: Sequelize.STRING(100),
+        unique: true
       },
       password_hash: {
         type: Sequelize.STRING(255),

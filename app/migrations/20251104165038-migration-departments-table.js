@@ -28,7 +28,7 @@ module.exports = {
       },
       head_lecturer_id: {
         type: Sequelize.INTEGER,
-        allowNull: true
+        allowNull: true,
       },
       phone: {
         type: Sequelize.STRING(20)

@@ -68,6 +68,14 @@ module.exports = {
       unique: true,
       name: 'uq_assistants_code'
     });
+
+    await queryInterface.addIndex('Assistants', ['department_id'], {
+      name: 'idx_assistants_dept'
+    });
+
+    await queryInterface.addIndex('Assistants', ['is_active'], {
+      name: 'idx_assistants_active'
+    });
   },
 
   async down (queryInterface, Sequelize) {

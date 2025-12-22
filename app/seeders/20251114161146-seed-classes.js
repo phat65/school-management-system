@@ -90,7 +90,6 @@ module.exports = {
                 classes.push({
                     course_id: courseId,
                     semester_id: semesterId,
-                    lecturer_id: lecturerId,
                     
                     class_code: uniqueClassCode, 
                     class_name: `Lớp ${courseCode} - ${sectionNumber}`, 
@@ -102,6 +101,8 @@ module.exports = {
                     class_status: status,
                     start_date: new Date(startDate),
                     end_date: new Date(endDate),
+                    
+                    created_by: 1,
                     
                     created_at: new Date(),
                     updated_at: new Date()

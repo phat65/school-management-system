@@ -14,10 +14,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.INTEGER,
             allowNull: false
         },
-        lecturer_id: { 
-            type: DataTypes.INTEGER,
-            allowNull: false
-        },
         class_code: { 
             type: DataTypes.STRING(20),
             allowNull: false,
@@ -55,6 +51,7 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING(255)
         },
         notes: DataTypes.TEXT,
+        created_by: DataTypes.INTEGER
     }, {
         tableName: 'Classes',
         timestamps: true,
@@ -70,22 +67,16 @@ module.exports = (sequelize, DataTypes) => {
                 name: 'idx_classes_course_sem'
             },
             {
-                fields: ['lecturer_id', 'semester_id'],
-                name: 'idx_classes_lecturer_sem'
-            },
-            {
                 fields: ['semester_id', 'class_status'],
                 name: 'idx_classes_sem_status'
+            },
+            {
+                fields: ['created_by'],
+                name: 'idx_classes_creator'
             }
         ]
     });
     Classes.associate = (models) => {
-        Classes.belongsTo(models.Lecturers, {
-            foreignKey: 'lecturer_id',
-            as: 'lecturer',
-            onDelete: 'RESTRICT',
-            onUpdate: 'CASCADE'
-        });
         Classes.belongsTo(models.Semesters, {
             foreignKey: 'semester_id',
             as: 'semester',
@@ -112,16 +103,28 @@ module.exports = (sequelize, DataTypes) => {
         });
         Classes.hasMany(models.GradeComponents, {
             foreignKey: 'class_id',
-            as: 'components',
+            as: 'component',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
         Classes.hasMany(models.Schedules, {
             foreignKey: 'class_id',
-            as: 'schedules',
+            as: 'schedule',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
-        });     
+        });
+        Classes.hasMany(models.ClassLecturers, {
+            foreignKey: 'class_id',
+            as: 'class_lecturer',
+            onDelete: 'CASCADE',
+            onUpdate: 'CASCADE'
+        });
+        Classes.belongsTo(models.Users, {
+            foreignKey: 'created_by',
+            as: 'user',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
     };
     return Classes;
 };

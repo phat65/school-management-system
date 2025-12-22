@@ -33,8 +33,8 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         indexes: [
             {
-                fields: ['admin_code'],
-                name: ['uq_admins_code'],
+                fields: ['assistant_code'],
+                name: ['uq_assistants_code'],
                 unique: true,
             }
         ]

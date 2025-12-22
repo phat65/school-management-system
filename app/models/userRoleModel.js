@@ -51,7 +51,7 @@ module.exports = (sequelize, DataTypes) => {
         });
         UserRoles.belongsTo(models.Users, {
             foreignKey: 'assigned_by',
-            as: 'assigner',
+            as: 'assign',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });

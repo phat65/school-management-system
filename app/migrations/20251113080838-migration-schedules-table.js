@@ -83,14 +83,8 @@ module.exports = {
       },
       cancelled_dates: {
         type: Sequelize.JSON,
-
-        defaultValue: false,
+        defaultValue: null,
         allowNull: true
-      },
-      deleted_dates: {
-        type: Sequelize.JSON,
-        allowNull: true,
-        defaultValue: null
       },
       deleted_dates: {
         type: Sequelize.JSON,
@@ -112,13 +106,13 @@ module.exports = {
     await queryInterface.addIndex('Schedules', ['class_id', 'day_of_week', 'is_active'], {
       name: 'idx_schedules_class_day',
     });
-
-    await queryInterface.addIndex('Schedules', ['class_id', 'schedule_id'], {
-      name: 'idx_schedules_class_schedule'
-    });
     
     await queryInterface.addIndex('Schedules', ['class_id', 'effective_from', 'effective_to'], {
       name: 'idx_schedules_class_dates',
+    });
+
+    await queryInterface.addIndex('Schedules', ['lecturer_id', 'day_of_week', 'start_time'], {
+      name: 'idx_schedules_lecturer_time',
     });
 
     await queryInterface.addIndex('Schedules', ['room', 'day_of_week', 'start_time'], {
@@ -127,9 +121,6 @@ module.exports = {
 
     await queryInterface.addIndex('Schedules', ['building', 'room'], {
       name: 'idx_schedules_location',
-    });
-    await queryInterface.addIndex('Schedules', ['lecturer_id'], {
-      name: 'idx_schedules_lecturer'
     });
   },
 

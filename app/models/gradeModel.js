@@ -29,11 +29,6 @@ module.exports = (sequelize, DataTypes) => {
         },
         attachment_url: {
             type: DataTypes.STRING(255),
-        },
-
-        is_excused: {
-            type: DataTypes.BOOLEAN,
-            defaultValue: false
         }
     }, {
         tableName: 'Grades',
@@ -42,7 +37,7 @@ module.exports = (sequelize, DataTypes) => {
         indexes: [
             {
                 fields: ['enrollment_id', 'component_id'],
-                name: ['uq_grades_enrollment_component'],
+                name: 'uq_grades_enrollment_component',
                 unique: true,
             },
             {

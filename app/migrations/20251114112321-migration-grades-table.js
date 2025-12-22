@@ -57,10 +57,6 @@ module.exports = {
       attachment_url: {
         type: Sequelize.STRING(255),
       },
-      is_excused: {
-        type: Sequelize.BOOLEAN,
-        defaultValue: false
-      },
       created_at: {
         allowNull: false,
         type: Sequelize.DATE

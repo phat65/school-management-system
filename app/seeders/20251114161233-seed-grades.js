@@ -13,9 +13,9 @@ module.exports = {
      * }], {});
     */
    const enrollments = await queryInterface.sequelize.query(
-      `SELECT e.enrollment_id, e.class_id, c.lecturer_id 
+      `SELECT e.enrollment_id, e.class_id, cl.lecturer_id 
        FROM Enrollment e
-       JOIN Classes c ON e.class_id = c.class_id;`,
+       JOIN ClassLecturers cl ON e.class_id = cl.class_id AND cl.is_primary = true;`,
       { type: queryInterface.sequelize.QueryTypes.SELECT }
     );
 
@@ -37,12 +37,14 @@ module.exports = {
       let targetComponents = classComponents;
       
       if (targetComponents.length === 0) {
-        const baseComponentId = (enrollment.class_id - 1) * 4 + 1;
+        const baseComponentId = (enrollment.class_id - 1) * 6 + 1;
         targetComponents = [
             { component_id: baseComponentId },
             { component_id: baseComponentId + 1 },
             { component_id: baseComponentId + 2 },
-            { component_id: baseComponentId + 3 }
+            { component_id: baseComponentId + 3 },
+            { component_id: baseComponentId + 4 },
+            { component_id: baseComponentId + 5 }
         ];
       }
 

@@ -41,7 +41,7 @@ module.exports = (sequelize, DataTypes) => {
                 name: 'idx_lecturers_dept'
             },{
                 fields: ['is_active'],
-                name: 'idx_lecturers_activate'
+                name: 'idx_lecturers_active'
             }
         ]
     });
@@ -54,7 +54,7 @@ module.exports = (sequelize, DataTypes) => {
         });
         Lecturers.hasMany(models.Students, {
             foreignKey: 'academic_advisor_id',
-            as: 'students',
+            as: 'student',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
@@ -67,21 +67,21 @@ module.exports = (sequelize, DataTypes) => {
         Lecturers.hasMany(models.Departments, {
             foreignKey: 'head_lecturer_id',
             as: 'head_lecturer',
-            onDelete: 'SET NULL',
-            onUpdate: 'CASCADE'
-        });
-        Lecturers.hasMany(models.Classes, {
-            foreignKey: 'lecturer_id',
-            as: 'classes',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
         Lecturers.hasMany(models.Schedules, {
             foreignKey: 'lecturer_id',
-            as: 'schedules',
+            as: 'schedule',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
-        })
+        });
+        Lecturers.hasMany(models.ClassLecturers, {
+            foreignKey: 'lecturer_id',
+            as: 'class_lecturer',
+            onDelete: 'RESTRICT',
+            onUpdate: 'CASCADE'
+        });
     };
     return Lecturers;
 }

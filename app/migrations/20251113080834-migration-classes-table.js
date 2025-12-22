@@ -36,16 +36,6 @@ module.exports = {
         onDelete: 'RESTRICT',
         onUpdate: 'CASCADE'
       },
-      lecturer_id: {
-        type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'Lecturers',
-          key: 'user_id'
-        },
-        onDelete: 'RESTRICT',
-        onUpdate: 'CASCADE'
-      },
       class_code: {
         type: Sequelize.STRING(20),
         allowNull: false,
@@ -84,6 +74,16 @@ module.exports = {
       notes: {
         type: Sequelize.TEXT
       },
+      created_by: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'Users',
+          key: 'user_id'
+        },
+        onDelete: 'SET NULL',
+        onUpdate: 'CASCADE'
+      },
       created_at: {
         allowNull: false,
         type: Sequelize.DATE
@@ -103,12 +103,12 @@ module.exports = {
       name: 'idx_classes_course_sem'
     });
 
-    await queryInterface.addIndex('Classes', ['lecturer_id', 'semester_id'], {
-      name: 'idx_classes_lecturer_sem'
-    });
-
     await queryInterface.addIndex('Classes', ['semester_id', 'class_status'], {
       name: 'idx_classes_sem_status'
+    });
+
+    await queryInterface.addIndex('Classes', ['created_by'], {
+      name: 'idx_classes_creator'
     });
   },
 

@@ -18,7 +18,7 @@ module.exports = (sequelize, DataTypes) => {
         indexes: [
             {
                 fields: ['admin_code'],
-                name: ['uq_admins_code'],
+                name: 'uq_admins_code',
                 unique: true,
             }
         ]

@@ -104,8 +104,7 @@ module.exports = {
             notes: status === 'absent' ? 'Vắng không phép' : null,
             recorded_by: 1, // Giả sử Admin ID 1 ghi nhận
             recorded_at: new Date(),
-            updated_at: new Date(),
-            created_at: new Date()
+            updated_at: new Date()
           });
         });
       }

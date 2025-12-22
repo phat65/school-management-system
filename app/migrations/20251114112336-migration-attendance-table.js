@@ -77,10 +77,6 @@ module.exports = {
         type: Sequelize.DATE,
         defaultValue: Sequelize.NOW
       },
-      created_at: {
-        allowNull: false,
-        type: Sequelize.DATE
-      },
       updated_at: {
         allowNull: false,
         type: Sequelize.DATE
@@ -102,18 +98,6 @@ module.exports = {
 
     await queryInterface.addIndex('Attendance', ['schedule_id'], {
       name: 'idx_attendance_schedule',
-    });
-
-    await queryInterface.addConstraint('Attendance', {
-      fields: ['class_id', 'schedule_id'],
-      type: 'foreign key',
-      name: 'fk_attendance_class_schedule',
-      references: {
-        table: 'Schedules',
-        fields: ['class_id', 'schedule_id']
-      },
-      onUpdate: 'CASCADE',
-      onDelete: 'RESTRICT'
     });
   },
 

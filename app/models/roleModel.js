@@ -31,7 +31,7 @@ module.exports = (sequelize, DataTypes) => {
     Roles.associate = (models) => {
         Roles.hasMany(models.UserRoles, {
             foreignKey: 'role_id',
-            as: 'user_roles',
+            as: 'user',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });

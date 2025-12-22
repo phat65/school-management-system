@@ -46,19 +46,19 @@ module.exports = (sequelize, DataTypes) => {
     Departments.associate = (models) => {
         Departments.hasMany(models.Majors, {
             foreignKey: 'department_id',
-            as: 'majors',
+            as: 'major',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
         Departments.hasMany(models.Assistants, {
             foreignKey: 'department_id',
-            as: 'assistants',
+            as: 'assistant',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
         Departments.hasMany(models.Lecturers, {
             foreignKey: 'department_id',
-            as: 'lecturers',
+            as: 'lecturer',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
@@ -70,7 +70,7 @@ module.exports = (sequelize, DataTypes) => {
         });
         Departments.hasMany(models.Courses, {
             foreignKey: 'department_id',
-            as: 'courses',
+            as: 'course',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });

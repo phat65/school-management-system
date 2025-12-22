@@ -24,8 +24,11 @@ module.exports = {
     ];
     
     // Lấy thông tin lecturer_id từ Classes
-    const classes = await queryInterface.sequelize.query(
-      `SELECT class_id, lecturer_id FROM Classes LIMIT 30;`,
+      const classes = await queryInterface.sequelize.query(
+      `SELECT c.class_id, cl.lecturer_id 
+       FROM Classes c
+       JOIN ClassLecturers cl ON c.class_id = cl.class_id AND cl.is_primary = true
+       LIMIT 30;`,
       { type: queryInterface.sequelize.QueryTypes.SELECT }
     );
     
@@ -63,6 +66,8 @@ module.exports = {
           is_active: true,
           is_online: i % 5 === 0,
           online_meeting_url: i % 5 === 0 ? `https://meet.university.edu/class-${classId}` : null,
+          cancelled_dates: null,
+          deleted_dates: null,
           created_at: new Date(),
           updated_at: new Date()
         });

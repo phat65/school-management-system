@@ -63,13 +63,13 @@ module.exports = (sequelize, DataTypes) => {
     GradeComponents.associate = (models) => {
         GradeComponents.belongsTo(models.Classes, {
             foreignKey: 'class_id',
-            as: 'classe',
+            as: 'class',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
         GradeComponents.hasMany(models.Grades, {
             foreignKey: 'component_id',
-            as: 'grades',
+            as: 'grade',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });

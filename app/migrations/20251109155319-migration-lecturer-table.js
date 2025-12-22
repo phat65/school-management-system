@@ -76,6 +76,18 @@ module.exports = {
     await queryInterface.addIndex('Lecturers', ['is_active'], {
       name: 'idx_lecturers_active'
     });
+
+     await queryInterface.addConstraint('Departments', {
+      fields: ['head_lecturer_id'],
+      type: 'foreign key',
+      name: 'fk_departments_head_lecturer',
+      references: {
+        table: 'Lecturers',
+        field: 'user_id'
+      },
+      onDelete: 'SET NULL',
+      onUpdate: 'CASCADE'
+    });
   },
 
   async down (queryInterface, Sequelize) {

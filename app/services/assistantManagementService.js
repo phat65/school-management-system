@@ -169,10 +169,10 @@ class AssistantManagementService {
                 is_active: typeof rawAssistant?.is_active === 'boolean' ? rawAssistant.is_active : (userData.is_active ?? false)
             },
             is_active: userData.is_active,
-is_deleted: !!userData.is_deleted,
-deleted_at: userData.deleted_at ? userData.deleted_at : null,
-created_at: userData.created_at,
-updated_at: userData.updated_at
+            is_deleted: !!userData.is_deleted,
+            deleted_at: userData.deleted_at ? userData.deleted_at : null,
+            created_at: userData.created_at,
+            updated_at: userData.updated_at
         };
     }
     // GET ALL CLASSES FOR GRADE PAGE

@@ -83,37 +83,37 @@ module.exports = (sequelize, DataTypes) => {
         });
         Users.hasMany(models.UserRoles, {
             foreignKey: 'assigned_by',
-            as: 'assigned_roles',
+            as: 'assigned_role',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
         Users.hasOne(models.Admins, {
             foreignKey: 'user_id',
-            as: 'Admin',
+            as: 'admin',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
         Users.hasOne(models.Assistants, {
             foreignKey: 'user_id',
-            as: 'Assistant',
+            as: 'assistant',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
         Users.hasOne(models.Lecturers, {
             foreignKey: 'user_id',
-            as: 'Lecturer',
+            as: 'lecturer',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
         Users.hasOne(models.Students, {
             foreignKey: 'user_id',
-            as: 'Student',
+            as: 'student',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
         Users.hasMany(models.UserTokens, {
             foreignKey: 'user_id',
-            as: 'tokens',
+            as: 'token',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
@@ -125,7 +125,19 @@ module.exports = (sequelize, DataTypes) => {
         });
         Users.hasMany(models.Grades, {
             foreignKey: 'graded_by',
-            as: 'grades',
+            as: 'grade',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasMany(models.Classes, {
+            foreignKey: 'created_by',
+            as: 'class',
+            onDelete: 'SET NULL',
+            onUpdate: 'CASCADE'
+        });
+        Users.hasMany(models.ClassLecturers, {
+            foreignKey: 'assigned_by',
+            as: 'classLecturer',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });

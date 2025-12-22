@@ -82,12 +82,12 @@ module.exports = (sequelize, DataTypes) => {
                 name: 'idx_schedules_class_day',
             },
             {
-                fields: ['class_id', 'schedule_id'],
-                name: 'idx_schedules_class_schedule'
-            },
-            {
                 fields: ['class_id', 'effective_from', 'effective_to'],
                 name: 'idx_schedules_class_dates',
+            },
+            {
+                fields: ['lecturer_id', 'day_of_week', 'start_time'],
+                name: 'idx_schedules_lecturer_time',
             },
             {
                 fields: ['room', 'day_of_week', 'start_time'],

@@ -43,6 +43,7 @@ module.exports = (sequelize, DataTypes) => {
     }, {
         tableName: 'Attendance',
         timestamps: true,
+        created_at: false,
         underscored: true,
         indexes: [
             {

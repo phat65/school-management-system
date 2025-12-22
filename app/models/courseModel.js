@@ -67,7 +67,7 @@ module.exports = (sequelize, DataTypes) => {
     Courses.associate = (models) => {
         Courses.hasMany(models.Classes, {
             foreignKey: 'course_id',
-            as: 'classes',
+            as: 'class',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
