@@ -128,7 +128,7 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
 /* Cột Mã Môn & Tên Môn */
 #gradesContent table tbody td:nth-child(1) { font-weight: 600; color: var(--muted); }
 #gradesContent table tbody td:nth-child(2) { 
-    font-weight: 500; color: var(--primary-strong); text-align: left !important; padding-left: 20px;
+    font-weight: 500; color: var(--primary-strong); text-align: center !important; padding-left: 12px; padding-right: 12px;
 }
 
 /* Điểm số & Badges */

@@ -1,9 +1,9 @@
 <div id="assistant-student-page" class="assistant-student-page">
+  <input type="hidden" id="current-department-id" value="<%= typeof departmentId !== 'undefined' ? departmentId : '' %>">
   
   <div class="student-index-container">
-    
     <div class="actions-row">
-      <button class="create-new-btn">
+      <button class="create-new-btn" id="openCreateModalBtn">
         <div>+</div> <%= __('student_btn_create') %>
       </button>
     </div>
@@ -33,8 +33,7 @@
       <button class="search-btn-main">
         <i class="fa-solid fa-search"></i> <%= __('student_btn_search') %>
       </button>
-      
-      </div>
+    </div>
 
     <div class="table-responsive">
       <table class="student-table">
@@ -54,63 +53,9 @@
               <th style="width: 120px;"><%= __('student_table_action') %></th>
             </tr>
         </thead>
-        
-        <tbody>
-  <% if (typeof students !== 'undefined' && students.length > 0) { %>
-    <% students.forEach((s, index) => { %>
-      <tr>
-        <td data-label="STT"><%= index + 1 %></td>
-        
-        <td data-label="Họ tên" class="fw-bold">
-            <%= (s.user?.first_name || "") + " " + (s.user?.last_name || "") %>
-        </td>
-        
-        <td data-label="Mã SV"><%= s.student_code || "" %></td>
-        <td data-label="Email"><%= s.user?.email || "" %></td>
-        <td data-label="Ngày sinh"><%= s.user?.date_of_birth || "-" %></td>
-        <td data-label="Giới tính"><%= s.user?.gender || "-" %></td>
-        <td data-label="SĐT"><%= s.user?.phone_number || "-" %></td>
-        <td data-label="Hệ"><%= s.degree_level || "-" %></td>
-        <td data-label="Khóa"><%= s.admission_year || "-" %></td>
-        <td data-label="Ngành"><%= s.major || "-" %></td>
-
-        <td data-label="Trạng thái" class="text-center">
-            <% 
-                let badgeClass = 'status-inactive';
-                let statusLabel = 'Ngừng hoạt động';
-
-                if (s.status === 'active') {
-                    badgeClass = 'status-active';
-                    statusLabel = 'Đang hoạt động';
-                } else if (s.status === 'graduated') {
-                    badgeClass = 'status-graduated';
-                    statusLabel = 'Đã tốt nghiệp';
-                } else if (s.status === 'suspended') {
-                    badgeClass = 'status-suspended';
-                    statusLabel = 'Đình chỉ';
-                }
-            %>
-            <span class="status-badge <%= badgeClass %>">
-                <%= statusLabel %>
-            </span>
-        </td>
-
-        <td data-label="Hành động">
-            <button class="action-btn edit-btn" onclick="window.location.href='/assistant/student/edit/<%= s.student_id %>' ">
-                <i class="fa-regular fa-pen-to-square"></i>
-            </button>
-            <button class="action-btn delete-btn" onclick="deleteStudent('<%= s.student_id %>')">
-                <i class="fa-regular fa-trash-can"></i>
-            </button>
-        </td>
-      </tr>
-    <% }) %>
-  <% } else { %>
-    <tr>
-        <td colspan="12" class="text-center py-4 text-muted">Không tìm thấy sinh viên nào.</td>
-    </tr>
-  <% } %>
-</tbody>
+        <tbody id="studentTableBody">
+            <tr><td colspan="12" class="text-center py-4 text-muted">Đang tải dữ liệu...</td></tr>
+        </tbody>
       </table>
     </div>
 
@@ -120,11 +65,174 @@
         </div>
 
         <div class="pagination">
-            <button id="prevPage"><%= __('student_pagination_prev') %></button>
-            <span id="pageInfo"><%= __('student_pagination_page') %> 1 / 1</span>
-            <button id="nextPage"><%= __('student_pagination_next') %></button>
+            <button id="prevPage">Trước</button>
+            <span id="pageInfo">Trang 1 / 1</span>
+            <button id="nextPage">Sau</button>
         </div>
     </div>
+  </div>
 
+  <div id="createStudentModal" class="modal-overlay">
+    <div class="modal-content">
+      <button type="button" class="close-modal-btn" data-modal="createStudent">&times;</button>
+      <h3 class="modal-title"><%= __('student_create_page_title') %></h3>
+      <form id="create-student-form">
+        <div class="form-grid-layout">
+          <div class="form-col">
+            <h4><%= __('student_create_section_account') %></h4>
+            <div class="form-group">
+              <label><%= __('student_create_label_username') %> <span class="text-red">*</span></label>
+              <input name="username" class="form-control" required minlength="3" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_password') %> <span class="text-red">*</span></label>
+              <input name="password" type="password" class="form-control" required minlength="8" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_firstname') %> <span class="text-red">*</span></label>
+              <input name="first_name" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_lastname') %> <span class="text-red">*</span></label>
+              <input name="last_name" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_email') %> <span class="text-red">*</span></label>
+              <input name="email" type="email" class="form-control" required placeholder="example@usth.edu.vn" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_phone') %></label>
+              <input name="phone" type="tel" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_dob') %></label>
+              <input name="date_of_birth" type="date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_gender') %></label>
+              <select name="gender" class="form-control">
+                <option value="male"><%= __('student_create_gender_male') %></option>
+                <option value="female"><%= __('student_create_gender_female') %></option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-col">
+            <h4><%= __('student_create_section_student_info') %></h4>
+            <div class="form-group">
+              <label><%= __('student_create_label_student_code') %> <span class="text-red">*</span></label>
+              <input name="student_code" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_major') %> <span class="text-red">*</span></label>
+              <select name="major_name" class="form-control" required>
+                <option value=""><%= __('student_create_select_major_default') %></option>
+              </select>
+              <input type="hidden" name="major_id" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_degree') %></label>
+              <input name="degree_type" class="form-control" disabled />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_duration') %></label>
+              <input name="Duration_year" class="form-control" value="4" readonly />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_admission_year') %> <span class="text-red">*</span></label>
+              <input name="admission_year" type="number" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_create_label_graduation_year') %></label>
+              <input name="expected_graduation_year" type="number" class="form-control" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions-footer">
+          <button type="button" class="btn-cancel" data-modal="createStudent"><%= __('btn_cancel') %></button>
+          <button type="submit" class="btn-save"><%= __('btn_save') %></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="editStudentModal" class="modal-overlay">
+    <div class="modal-content">
+      <button type="button" class="close-modal-btn" data-modal="editStudent">&times;</button>
+      <h3 class="modal-title"><%= __('student_edit_page_title') %></h3>
+      <form id="edit-student-form">
+        <div class="form-grid-layout">
+          <div class="form-col">
+            <h4><%= __('student_edit_section_account') %></h4>
+            <div class="form-group">
+              <label><%= __('student_edit_label_firstname') %> <span class="text-red">*</span></label>
+              <input name="first_name" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_lastname') %> <span class="text-red">*</span></label>
+              <input name="last_name" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_email') %> <span class="text-red">*</span></label>
+              <input name="email" type="email" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_phone') %></label>
+              <input name="phone" type="tel" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_dob') %></label>
+              <input name="date_of_birth" type="date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_gender') %></label>
+              <select name="gender" class="form-control">
+                <option value="male"><%= __('student_edit_gender_male') %></option>
+                <option value="female"><%= __('student_edit_gender_female') %></option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-col">
+            <h4><%= __('student_edit_section_student_info') %></h4>
+            <div class="form-group">
+              <label><%= __('student_edit_label_student_code') %> <span class="text-red">*</span></label>
+              <input name="student_code" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_major') %></label>
+              <select name="major_name" class="form-control" required>
+                <option value=""><%= __('student_edit_select_major_default') %></option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_degree') %></label>
+              <input name="degree_type" class="form-control" disabled />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_duration') %></label>
+              <input name="Duration_year" class="form-control" readonly />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_admission_year') %> <span class="text-red">*</span></label>
+              <input name="admission_year" type="number" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_graduation_year') %></label>
+              <input name="expected_graduation_year" type="number" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_status') %></label>
+              <select name="student_status" class="form-control" required>
+                </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions-footer">
+          <button type="button" class="btn-cancel" data-modal="editStudent"><%= __('btn_cancel') %></button>
+          <button type="submit" class="btn-save"><%= __('btn_save') %></button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
