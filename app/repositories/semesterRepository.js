@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Semesters, Classes, sequelize } = require('../models');
+const { Semesters, Classes, ClassLecturers, sequelize } = require('../models');
 
 class SemesterRepository {
     async getAllSemesters(options = {}, lecturerId = null) {
@@ -31,24 +31,53 @@ class SemesterRepository {
                 whereConditions.academic_year = academic_year;
             }
 
-            // If lecturerId or course_id provided, filter semesters by classes matching those conditions
             const course_id = options.course_id || null;
 
             if (lecturerId || course_id) {
-                const classWhere = {};
-                if (lecturerId) classWhere.lecturer_id = lecturerId;
-                if (course_id) classWhere.course_id = course_id;
+                let semesterIds = [];
 
-                const classSemesterRows = await Classes.findAll({
-                    where: classWhere,
-                    attributes: [[sequelize.fn('DISTINCT', sequelize.col('semester_id')), 'semester_id']],
-                    raw: true
-                });
+                if (lecturerId) {                 
+                    const classLecturerRows = await ClassLecturers.findAll({
+                        where: { 
+                            lecturer_id: lecturerId,
+                            is_active: true
+                        },
+                        attributes: ['class_id'],
+                        raw: true
+                    });
 
-                const semesterIds = classSemesterRows.map(c => c.semester_id).filter(Boolean);
+                    const classIds = classLecturerRows.map(cl => cl.class_id).filter(Boolean);
+
+                    if (classIds.length === 0) {
+                        return {
+                            total: 0,
+                            total_pages: 0,
+                            current_page: page,
+                            data: []
+                        };
+                    }
+
+                    const classWhere = { class_id: { [Op.in]: classIds } };
+                    if (course_id) classWhere.course_id = course_id;
+
+                    const classSemesterRows = await Classes.findAll({
+                        where: classWhere,
+                        attributes: [[sequelize.fn('DISTINCT', sequelize.col('semester_id')), 'semester_id']],
+                        raw: true
+                    });
+
+                    semesterIds = classSemesterRows.map(c => c.semester_id).filter(Boolean);
+                } else if (course_id) {
+                    const classSemesterRows = await Classes.findAll({
+                        where: { course_id: course_id },
+                        attributes: [[sequelize.fn('DISTINCT', sequelize.col('semester_id')), 'semester_id']],
+                        raw: true
+                    });
+
+                    semesterIds = classSemesterRows.map(c => c.semester_id).filter(Boolean);
+                }
 
                 if (semesterIds.length === 0) {
-                    // No matching semesters
                     return {
                         total: 0,
                         total_pages: 0,
@@ -84,11 +113,7 @@ class SemesterRepository {
 
     async getSemesterById(semesterId) {
         try {
-            const semester = await Semesters.findOne({
-                where: { semester_id: semesterId }
-            });
-
-            return semester ? semester.toJSON() : null;
+            return await Semesters.findByPk(semesterId);
         } catch (error) {
             throw new Error(`Repository Error - getSemesterById: ${error.message}`);
         }
@@ -194,7 +219,6 @@ class SemesterRepository {
             }
 
             // Check if semester has classes
-            const { Classes } = require('../models');
             const classCount = await Classes.count({
                 where: { semester_id: semesterId },
                 transaction

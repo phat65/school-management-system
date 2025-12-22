@@ -8,7 +8,9 @@ const {
   Grades,
   GradeComponents,
   Majors,
-  Schedules
+  Schedules,
+  ClassLecturers,
+  Lecturers  
 } = db;
 const { Op } = require('sequelize');
 
@@ -104,8 +106,21 @@ class StudentClassRepository {
         userWhereClause[Op.or] = [
           { first_name: { [Op.like]: `%${search}%` } },
           { last_name: { [Op.like]: `%${search}%` } },
+          { full_name: { [Op.like]: `%${search}%` } },
           { email: { [Op.like]: `%${search}%` } }
         ];
+      }
+
+      let orderClause = [];
+      const userFields = ['first_name', 'last_name', 'email', 'phone', 'username'];
+      const studentFields = ['student_code', 'gpa', 'admission_year'];
+
+      if (userFields.includes(sortBy)) {
+        orderClause = [[{ model: Students, as: 'student' }, { model: Users, as: 'user' }, sortBy, sortOrder.toUpperCase()]];
+      } else if (studentFields.includes(sortBy)) {
+        orderClause = [[{ model: Students, as: 'student' }, sortBy, sortOrder.toUpperCase()]];
+      } else {
+        orderClause = [[sortBy, sortOrder.toUpperCase()]];
       }
 
       const { count, rows } = await Enrollment.findAndCountAll({
@@ -141,7 +156,7 @@ class StudentClassRepository {
         ],
         limit,
         offset,
-        order: [[{ model: Students, as: 'student' }, { model: Users, as: 'user' }, sortBy, sortOrder.toUpperCase()]],
+        order: orderClause,
         subQuery: false,
         distinct: true
       });
@@ -361,53 +376,73 @@ class StudentClassRepository {
 
   // Find class details by class id and include schedules
   async findClassByIdWithSchedules(classId, options = {}) {
-    try {
-      const { includeInactive = false } = options;
+  try {
+    const { includeInactive = false } = options;
 
-      const whereSchedules = includeInactive ? {} : { is_active: true };
+    const whereSchedules = includeInactive ? {} : { is_active: true };
 
-      const cls = await Classes.findOne({
-        where: { class_id: classId },
-        include: [
-          {
-            model: Schedules,
-            as: 'schedules',
-            where: whereSchedules,
-            required: false,
-            attributes: [
-              'schedule_id',
-              'day_of_week',
-              'start_time',
-              'end_time',
-              'room',
-              'building',
-              'schedule_type',
-              'is_active',
-              'effective_from',
-              'effective_to'
-            ]
-          }
-        ],
-        attributes: [
-          'class_id',
-          'class_code',
-          'class_name',
-          'course_id',
-          'semester_id',
-          'lecturer_id',
-          'start_date',
-          'end_date',
-          'class_type',
-          'class_status'
-        ],
-        subQuery: false
-      });
+    const cls = await Classes.findOne({
+      where: { class_id: classId },
+      include: [
+        {
+          model: Schedules,
+          as: 'schedule',
+          where: whereSchedules,
+          required: false,
+          attributes: [
+            'schedule_id',
+            'day_of_week',
+            'start_time',
+            'end_time',
+            'room',
+            'building',
+            'schedule_type',
+            'is_active',
+            'effective_from',
+            'effective_to',
+            'lecturer_id'
+          ]
+        },
+        {
+          model: ClassLecturers,
+          as: 'class_lecturer',
+          where: { is_active: true },
+          required: false,
+          include: [
+            {
+              model: Lecturers,
+              as: 'lecturer',
+              attributes: ['user_id', 'lecturer_code'],
+              include: [
+                {
+                  model: db.Users,
+                  as: 'user',
+                  attributes: ['user_id', 'full_name', 'email']
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      attributes: [
+        'class_id',
+        'class_code',
+        'class_name',
+        'course_id',
+        'semester_id',
+        'start_date',
+        'end_date',
+        'class_type',
+        'class_status'
+      ],
+      subQuery: false
+    });
 
-      return cls;
-    } catch (error) {
-      throw new Error(`Repository Error - findClassByIdWithSchedules: ${error.message}`);
-    }
+    return cls;
+  } catch (error) {
+    throw new Error(`Repository Error - findClassByIdWithSchedules: ${error.message}`);
   }
+}
 
   // Find all students in class
   async findAllStudentsInClass(classId) {

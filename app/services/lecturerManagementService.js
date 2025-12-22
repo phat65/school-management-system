@@ -121,17 +121,17 @@ class LecturerManagementService {
   // Restore lecturer
   async restoreLecturer(userId) {
     try {
-        const restored = await this.repository.restoreLecturer(userId);
-        
-        return {
-            success: true,
-            message: 'Lecturer restored successfully',
-            data: this.formatLecturerData(restored)
-        };
+      const restored = await this.repository.restoreLecturer(userId);
+
+      return {
+        success: true,
+        message: 'Lecturer restored successfully',
+        data: this.formatLecturerData(restored)
+      };
     } catch (error) {
-        throw new Error(`Service Error - restoreLecturer: ${error.message}`);
+      throw new Error(`Service Error - restoreLecturer: ${error.message}`);
     }
-}
+  }
 
   // Get lecturer's classes
   async getLecturerClasses(lecturerId, options = {}) {
@@ -177,39 +177,44 @@ class LecturerManagementService {
         throw new Error('Class ID is required');
       }
 
-      const result = await this.repository.getStudentsInClass(classId);
+      const students = await this.repository.getStudentsInClass(classId);
 
-      if (!result.success) {
-        return result;
+      if (!students || students.length === 0) {
+        return {
+          success: false,
+          message: 'No students found in this class',
+          data: []
+        };
       }
 
-      // Calculate attendance score for each student
-      const students = result.data.map(student => {
+      const classInfo = await this.repository.getClassById(classId);
+
+      const processedStudents = students.map(student => {
         const attendance = student.attendance_rate || 0;
         const attendanceScore = (attendance * (weights.attendance || 0)).toFixed(2);
 
         return {
-          enrollment_id: student.enrollment_id || null,
-          student_code: student.student_code || '',
-          full_name: student.full_name || '',
-          date_of_birth: student.date_of_birth || '',
-          major: student.major_name || '',
+          enrollment_id: student.enrollment_id,
+          student_code: student.student_code,
+          full_name: student.full_name,
+          date_of_birth: student.date_of_birth,
+          major: student.major_name,
           attendance: attendance,
           attendance_score: parseFloat(attendanceScore),
-          mini: weights.mini !== 0 ? (student.midterm || '') : undefined,
-          assignment: weights.assignment !== 0 ? (student.assignment || '') : undefined,
-          labwork: weights.lab !== 0 ? (student.lab || '') : undefined,
-          midterm: weights.midterm !== 0 ? (student.midterm || '') : undefined,
-          final: weights.final !== 0 ? (student.final || '') : undefined,
-          total: student.total || '',
-          letter: student.letter || '',
-          gpa: student.gpa || '',
+          mini: weights.mini !== 0 ? (student.mini_test_grade || '') : undefined,
+          assignment: weights.assignment !== 0 ? (student.assignment_grade || '') : undefined,
+          labwork: weights.lab !== 0 ? (student.lab_work_grade || '') : undefined,
+          midterm: weights.midterm !== 0 ? (student.midterm_grade || '') : undefined,
+          final: weights.final !== 0 ? (student.final_grade || '') : undefined,
+          total: student.total_grade || '',
+          letter: student.letter_grade || '',
+          gpa: student.gpa_value || '',
           notes: student.notes || ''
         };
       });
 
       // Remove undefined keys
-      const cleanedStudents = students.map(student => {
+      const cleanedStudents = processedStudents.map(student => {
         const cleaned = {};
         Object.keys(student).forEach(key => {
           if (student[key] !== undefined) {
@@ -222,10 +227,10 @@ class LecturerManagementService {
       return {
         success: true,
         class: {
-          class_id: result.data[0]?.class_id || classId,
-          class_name: result.className || 'Unknown Class',
-          course_code: result.data[0]?.course_code || '',
-          semester_name: result.data[0]?.semester_name || ''
+          class_id: classInfo?.class_id || classId,
+          class_name: classInfo?.class_name || 'Unknown Class',
+          course_code: classInfo?.course?.course_code || '',
+          semester_name: classInfo?.semester?.semester_name || ''
         },
         students: cleanedStudents
       };
@@ -244,7 +249,7 @@ class LecturerManagementService {
       const components = await db.GradeComponents.findAll({
         where: {
           class_id: classId,
-          is_active: 1
+          is_active: true
         },
         attributes: ['component_type', 'weight']
       });
@@ -333,16 +338,16 @@ class LecturerManagementService {
       address: userData.address,
       avatar_url: userData.avatar_url,
       lecturer: {
-        lecturer_code: userData.Lecturer?.lecturer_code || null,
-        academic_rank: userData.Lecturer?.academic_rank || null,
-        degree: userData.Lecturer?.degree || null,
-        office_room: userData.Lecturer?.office_room || null,
-        office_hours: userData.Lecturer?.office_hours || null,
-        bio: userData.Lecturer?.bio || null,
-        department_id: userData.Lecturer?.department_id || null,
-        department_code: userData.Lecturer?.department?.department_code || null,
-        department_name: userData.Lecturer?.department?.department_name || null,
-        is_active: userData.Lecturer?.is_active || false
+        lecturer_code: userData.lecturer?.lecturer_code || null,
+        academic_rank: userData.lecturer?.academic_rank || null,
+        degree: userData.lecturer?.degree || null,
+        office_room: userData.lecturer?.office_room || null,
+        office_hours: userData.lecturer?.office_hours || null,
+        bio: userData.lecturer?.bio || null,
+        department_id: userData.lecturer?.department_id || null,
+        department_code: userData.lecturer?.department?.department_code || null,
+        department_name: userData.lecturer?.department?.department_name || null,
+        is_active: userData.lecturer?.is_active || false
       },
       role: userData.user_role?.role?.role_name || 'lecturer',
       is_active: userData.is_active,

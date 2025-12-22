@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Classes, Courses, Semesters, Lecturers, Users, Departments, Enrollment, Students, Majors, sequelize } = require('../models');
+const { Classes, Courses, Semesters, Lecturers, Users, Departments, Enrollment, Students, Majors, ClassLecturers, sequelize } = require('../models');
 
 class ClassRepository {
     async getAllClasses(options = {}) {
@@ -28,7 +28,6 @@ class ClassRepository {
 
             if (course_id) whereConditions.course_id = course_id;
             if (semester_id) whereConditions.semester_id = semester_id;
-            if (lecturer_id) whereConditions.lecturer_id = lecturer_id;
             if (class_status) whereConditions.class_status = class_status;
             if (class_type) whereConditions.class_type = class_type;
 
@@ -49,13 +48,22 @@ class ClassRepository {
                     attributes: ['semester_id', 'semester_code', 'semester_name', 'academic_year']
                 },
                 {
-                    model: Lecturers,
-                    as: 'lecturer',
-                    attributes: ['user_id', 'lecturer_code', 'department_id'],
+                    model: ClassLecturers,
+                    as: 'class_lecturer',
+                    required: !!lecturer_id,
+                     where: {
+                        is_active: true,
+                        ...(lecturer_id && { lecturer_id })
+                    },
                     include: [{
-                        model: Users,
-                        as: 'user',
-                        attributes: ['first_name', 'last_name', 'full_name', 'email']
+                        model: Lecturers,
+                        as: 'lecturer',
+                        attributes: ['user_id', 'lecturer_code', 'department_id'],
+                        include: [{
+                            model: Users,
+                            as: 'user',
+                            attributes: ['first_name', 'last_name', 'full_name', 'email']
+                        }]
                     }]
                 }
             ];
@@ -103,13 +111,26 @@ class ClassRepository {
                         as: 'semester'
                     },
                     {
-                        model: Lecturers,
-                        as: 'lecturer',
-                        include: [{
-                            model: Users,
-                            as: 'user',
-                            attributes: ['user_id', 'first_name', 'last_name', 'full_name', 'email', 'phone']
-                        }]
+                        model: ClassLecturers,
+                        as: 'class_lecturer',
+                        where: { is_active: true },
+                        required: false,
+                        include: [
+                            {
+                                model: Lecturers,
+                                as: 'lecturer',
+                                include: [{
+                                    model: Users,
+                                    as: 'user',
+                                    attributes: ['user_id', 'first_name', 'last_name', 'full_name', 'email', 'phone']
+                                }]
+                            },
+                            {
+                                model: Users,
+                                as: 'user', // assigned_by
+                                attributes: ['user_id', 'first_name', 'last_name', 'full_name']
+                            }
+                        ]
                     }
                 ]
             });
@@ -150,20 +171,9 @@ class ClassRepository {
                 throw new Error('Semester not found');
             }
 
-            const lecturer = await Lecturers.findOne({
-                where: { 
-                    user_id: classData.lecturer_id,
-                    is_active: true
-                }
-            });
-            if (!lecturer) {
-                throw new Error('Lecturer not found or inactive');
-            }
-
             const newClass = await Classes.create({
                 course_id: classData.course_id,
                 semester_id: classData.semester_id,
-                lecturer_id: classData.lecturer_id,
                 class_code: classData.class_code,
                 class_name: classData.class_name || null,
                 max_capacity: classData.max_capacity || 50,
@@ -177,6 +187,41 @@ class ClassRepository {
                 created_by: creatorId
             }, { transaction });
 
+           const lecturersInput = Array.isArray(classData.lecturers) 
+                ? classData.lecturers
+                : [];
+
+            if (lecturersInput.length > 0) {
+                // Validate lecturers exist and active
+                const lecturerIds = lecturersInput.map(l => l.lecturer_id);
+                const validLecturers = await Lecturers.count({
+                    where: { user_id: { [Op.in]: lecturerIds }, is_active: true }
+                });
+                if (validLecturers !== lecturerIds.length) {
+                    throw new Error('One or more lecturers not found or inactive');
+                }
+
+                // Enforce single primary
+                const primaryCount = lecturersInput.filter(l => l.is_primary).length;
+                if (primaryCount > 1) {
+                    throw new Error('Only one primary lecturer allowed per class');
+                }
+                // If no primary specified, set first as primary
+                if (primaryCount === 0 && lecturersInput.length > 0) {
+                    lecturersInput[0].is_primary = true;
+                }
+
+                const records = lecturersInput.map(l => ({
+                    class_id: newClass.class_id,
+                    lecturer_id: l.lecturer_id,
+                    is_primary: !!l.is_primary,
+                    assigned_by: creatorId,
+                    notes: l.notes || null,
+                    is_active: true
+                }));
+                await ClassLecturers.bulkCreate(records, { transaction });
+            }
+
             await transaction.commit();
             return await this.getClassById(newClass.class_id);
         } catch (error) {
@@ -185,7 +230,7 @@ class ClassRepository {
         }
     }
 
-    async updateClass(classId, classData, updaterDepartmentId = null) {
+    async updateClass(classId, classData, updaterDepartmentId = null, updaterId = null) {
         const transaction = await sequelize.transaction();
         try {
             const classRecord = await Classes.findOne({
@@ -218,21 +263,12 @@ class ClassRepository {
                 }
             }
 
-            if (classData.lecturer_id && classData.lecturer_id !== classRecord.lecturer_id) {
-                const lecturer = await Lecturers.findOne({
-                    where: { 
-                        user_id: classData.lecturer_id,
-                        is_active: true
-                    }
-                });
-                if (!lecturer) {
-                    throw new Error('Lecturer not found or inactive');
-                }
-            }
+            const oldStatus = classRecord.class_status;
+            const newStatus = classData.class_status;
 
             const updateFields = {};
             const allowedFields = [
-                'lecturer_id', 'class_code', 'class_name', 'max_capacity',
+                'class_code', 'class_name', 'max_capacity',
                 'class_type', 'class_status', 'start_date', 'end_date',
                 'syllabus_url', 'notes'
             ];
@@ -247,11 +283,98 @@ class ClassRepository {
                 await classRecord.update(updateFields, { transaction });
             }
 
+            if (newStatus && newStatus !== oldStatus) {
+                await this._updateEnrollmentStatusByClassStatus(classId, oldStatus, newStatus, transaction);
+            }
+
+            if (Array.isArray(classData.lecturers)) {
+                const lecturersInput = classData.lecturers;
+                
+                if (lecturersInput.length > 0) {
+                    const lecturerIds = lecturersInput.map(l => l.lecturer_id);
+                    const validLecturers = await Lecturers.count({
+                        where: { user_id: { [Op.in]: lecturerIds }, is_active: true },
+                        transaction
+                    });
+                    if (validLecturers !== lecturerIds.length) {
+                        throw new Error('One or more lecturers not found or inactive');
+                    }
+
+                    // Enforce single primary
+                    const primaryCount = lecturersInput.filter(l => l.is_primary).length;
+                    if (primaryCount > 1) {
+                        throw new Error('Only one primary lecturer allowed per class');
+                    }
+                    if (primaryCount === 0) {
+                        lecturersInput[0].is_primary = true;
+                    }
+                }
+
+                // Remove existing and recreate
+                await ClassLecturers.destroy({ where: { class_id: classId }, transaction });
+
+                if (lecturersInput.length > 0) {
+                    const records = lecturersInput.map(l => ({
+                        class_id: classId,
+                        lecturer_id: l.lecturer_id,
+                        is_primary: !!l.is_primary,
+                        assigned_by: updaterId || classData.updated_by || classRecord.created_by,
+                        notes: l.notes || null,
+                        is_active: typeof l.is_active === 'boolean' ? l.is_active : true
+                    }));
+                    await ClassLecturers.bulkCreate(records, { transaction });
+                }
+            }
+
             await transaction.commit();
             return await this.getClassById(classId);
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - updateClass: ${error.message}`);
+        }
+    }
+
+    async _updateEnrollmentStatusByClassStatus(classId, oldStatus, newStatus, transaction) {
+        try {
+            switch (newStatus) {
+                case 'planning':
+                case 'open':
+                case 'in_progress':
+                    await Enrollment.update(
+                        { enrollment_status: 'enrolled' },
+                        {
+                            where: { class_id: classId },
+                            transaction
+                        }
+                    );
+                    return;
+                
+                case 'completed':
+                    await Enrollment.update(
+                        { enrollment_status: 'completed' },
+                        {
+                            where: { class_id: classId },
+                            transaction
+                        }
+                    );
+                    return;
+                
+                case 'cancelled':
+                    await Enrollment.update(
+                        { enrollment_status: 'dropped' },
+                        {
+                            where: { class_id: classId },
+                            transaction
+                        }
+                    );
+                    return;
+                
+                default:
+                    return;
+            }
+        } catch (error) {
+            console.error('Error updating enrollment status:', error);
+            throw new Error(`Failed to update enrollment status: ${error.message}`);
         }
     }
 
@@ -297,26 +420,34 @@ class ClassRepository {
     async getClassesByLecturer(lecturerId, options = {}) {
         try {
             const { semester_id = null, class_status = null } = options;
-            const whereConditions = { lecturer_id: lecturerId };
 
-            if (semester_id) whereConditions.semester_id = semester_id;
-            if (class_status) whereConditions.class_status = class_status;
+            const classWhere = {};
+            if (semester_id) classWhere.semester_id = semester_id;
+            if (class_status) classWhere.class_status = class_status;
 
-            return await Classes.findAll({
-                where: whereConditions,
-                include: [
-                    {
-                        model: Courses,
-                        as: 'course',
-                        attributes: ['course_id', 'course_code', 'course_name', 'credits']
-                    },
-                    {
-                        model: Semesters,
-                        as: 'semester',
-                        attributes: ['semester_id', 'semester_code', 'semester_name']
-                    }
-                ],
-                order: [['start_date', 'DESC']]
+            return await ClassLecturers.findAll({
+                where: { 
+                    lecturer_id: lecturerId,
+                    is_active: true
+                },
+                include: [{
+                    model: Classes,
+                    as: 'class',
+                    where: Object.keys(classWhere).length > 0 ? classWhere : undefined,
+                    include: [
+                        { 
+                            model: Courses, 
+                            as: 'course', 
+                            attributes: ['course_id', 'course_code', 'course_name', 'credits'] 
+                        },
+                        { 
+                            model: Semesters, 
+                            as: 'semester', 
+                            attributes: ['semester_id', 'semester_code', 'semester_name'] 
+                        }
+                    ]
+                }],
+                order: [[{ model: Classes, as: 'class' }, 'start_date', 'DESC']]
             });
         } catch (error) {
             throw new Error(`Repository Error - getClassesByLecturer: ${error.message}`);
@@ -346,13 +477,19 @@ class ClassRepository {
                         attributes: ['semester_id', 'semester_code', 'semester_name']
                     },
                     {
-                        model: Lecturers,
-                        as: 'lecturer',
-                        attributes: ['user_id', 'lecturer_code'],
+                        model: ClassLecturers,
+                        as: 'class_lecturer',
+                        where: { is_active: true },
+                        required: false,
                         include: [{
-                            model: Users,
-                            as: 'user',
-                            attributes: ['first_name', 'last_name', 'full_name']
+                            model: Lecturers,
+                            as: 'lecturer',
+                            attributes: ['user_id', 'lecturer_code'],
+                            include: [{
+                                model: Users,
+                                as: 'user',
+                                attributes: ['first_name', 'last_name', 'full_name']
+                            }]
                         }]
                     }
                 ],
@@ -360,6 +497,73 @@ class ClassRepository {
             });
         } catch (error) {
             throw new Error(`Repository Error - getClassesByDepartment: ${error.message}`);
+        }
+    }
+
+    async getClassesByStudent(studentId, options = {}) {
+        try {
+            const { semester_id = null, enrollment_status = 'enrolled' } = options;
+
+            const enrollmentWhere = { 
+                student_id: studentId,
+                enrollment_status: enrollment_status 
+            };
+
+            if (semester_id) {
+                // Will filter by semester through class include
+            }
+
+            const enrollments = await Enrollment.findAll({
+                where: enrollmentWhere,
+                include: [{
+                    model: Classes,
+                    as: 'class',
+                    where: semester_id ? { semester_id } : undefined,
+                    required: true,
+                    include: [
+                        {
+                            model: Courses,
+                            as: 'course',
+                            attributes: ['course_id', 'course_code', 'course_name', 'credits']
+                        },
+                        {
+                            model: Semesters,
+                            as: 'semester',
+                            attributes: ['semester_id', 'semester_code', 'semester_name', 'academic_year']
+                        },
+                        {
+                            model: ClassLecturers,
+                            as: 'class_lecturer',
+                            where: { is_active: true },
+                            required: false,
+                            include: [{
+                                model: Lecturers,
+                                as: 'lecturer',
+                                attributes: ['user_id', 'lecturer_code'],
+                                include: [{
+                                    model: Users,
+                                    as: 'user',
+                                    attributes: ['first_name', 'last_name', 'full_name', 'email']
+                                }]
+                            }]
+                        }
+                    ]
+                }],
+                attributes: [
+                    'enrollment_id',
+                    'class_id',
+                    'enrollment_status',
+                    'enrollment_type',
+                    'total_grade',
+                    'letter_grade',
+                    'attendance_rate'
+                ],
+                order: [[{ model: Classes, as: 'class' }, 'start_date', 'DESC']]
+            });
+
+            return enrollments;
+        } catch (error) {
+            throw new Error(`Repository Error - getClassesByStudent: ${error.message}`);
         }
     }
 
@@ -551,9 +755,11 @@ class ClassRepository {
         }
     }
 
-   async getClassStudents(classId, departmentId = null) {
+    async getClassStudents(classId, departmentId = null, options = {}) {
     try {
-        // BƯỚC 1: Nếu có departmentId, kiểm tra class có thuộc department không
+        const { page = 1, limit = 100 } = options;
+        const offset = (page - 1) * limit;
+
         if (departmentId) {
             const classRecord = await Classes.findOne({
                 where: { class_id: classId },
@@ -571,60 +777,68 @@ class ClassRepository {
         }
 
         const whereConditions = { class_id: classId };
-            const includeOptions = [
-                {
-                    model: Students,
-                    as: 'student',
-                    required: true,
-                    include: [
-                        {
-                            model: Users,
-                            as: 'user',
-                            attributes: ['user_id', 'username', 'first_name', 'last_name', 'full_name', 'email', 'phone'],
-                            where: { is_deleted: false }
-                        },
-                        {
-                            model: Majors,
-                            as: 'major',
-                            attributes: ['major_id', 'major_code', 'major_name', 'department_id'],
-                            include: [{
-                                model: Departments,
-                                as: 'department',
-                                attributes: ['department_id', 'department_code', 'department_name']
-                            }]
-                        }
-                    ]
-                }
-            ];
-            
-            const enrollments = await Enrollment.findAll({
-                where: whereConditions,
-                include: includeOptions,
-                attributes: [
-                    'enrollment_id',
-                    'student_id',
-                    'class_id',
-                    'enrollment_status',
-                    'enrollment_type',
-                    'enrollment_date',
-                    'drop_date',
-                    'attendance_rate',
-                    'mini_test_grade',
-                    'assignment_grade',
-                    'lab_work_grade',
-                    'midterm_grade',
-                    'final_grade',
-                    'total_grade',
-                    'letter_grade',
-                    'gpa_value',
-                    'notes'
-                ],
-                order: [
-                    [{ model: Students, as: 'student' }, { model: Users, as: 'user' }, 'last_name', 'ASC']
+        const includeOptions = [
+            {
+                model: Students,
+                as: 'student',
+                required: true,
+                include: [
+                    {
+                        model: Users,
+                        as: 'user',
+                        attributes: ['user_id', 'username', 'first_name', 'last_name', 'full_name', 'email', 'phone'],
+                        where: { is_deleted: false }
+                    },
+                    {
+                        model: Majors,
+                        as: 'major',
+                        attributes: ['major_id', 'major_code', 'major_name', 'department_id'],
+                        include: [{
+                            model: Departments,
+                            as: 'department',
+                            attributes: ['department_id', 'department_code', 'department_name']
+                        }]
+                    }
                 ]
-            });
+            }
+        ];
+        
+        const { count, rows } = await Enrollment.findAndCountAll({
+            where: whereConditions,
+            include: includeOptions,
+            attributes: [
+                'enrollment_id',
+                'student_id',
+                'class_id',
+                'enrollment_status',
+                'enrollment_type',
+                'enrollment_date',
+                'drop_date',
+                'attendance_rate',
+                'mini_test_grade',
+                'assignment_grade',
+                'lab_work_grade',
+                'midterm_grade',
+                'final_grade',
+                'total_grade',
+                'letter_grade',
+                'gpa_value',
+                'notes'
+            ],
+            limit,
+            offset,
+            order: [
+                [{ model: Students, as: 'student' }, { model: Users, as: 'user' }, 'last_name', 'ASC']
+            ],
+            distinct: true
+        });
 
-            return enrollments.map(e => {
+        return {
+            total: count,
+            page,
+            limit,
+            total_pages: Math.ceil(count / limit),
+            data: rows.map(e => {
                 const enrollment = e.toJSON();
                 return {
                     ...enrollment,
@@ -639,11 +853,12 @@ class ClassRepository {
                         gpa: enrollment.gpa_value
                     }
                 };
-            });
-        } catch (error) {
-            throw new Error(`Repository Error - getClassStudents: ${error.message}`);
-        }
+            })
+        };
+    } catch (error) {
+        throw new Error(`Repository Error - getClassStudents: ${error.message}`);
     }
+}
 
     async getAvailableStudents(departmentId = null, options = {}) {
         try {
@@ -700,7 +915,6 @@ class ClassRepository {
                 order: [['last_name', 'ASC']],
             });
 
-            // Filter out students already enrolled in the class
             if (exclude_class_id) {
                 const enrolledStudents = await Enrollment.findAll({
                     where: {
@@ -726,7 +940,6 @@ class ClassRepository {
         const transaction = await sequelize.transaction();
         
         try {
-            // Verify student profile exists
             const studentRecord = await Students.findOne({
                 where: { user_id: studentId },
                 attributes: ['user_id', 'student_code'],
@@ -737,7 +950,6 @@ class ClassRepository {
                 throw new Error('Student profile not found');
             }
 
-            // Find enrollment record
             const enrollment = await Enrollment.findOne({
                 where: {
                     student_id: studentId,
@@ -751,7 +963,6 @@ class ClassRepository {
                 throw new Error('Enrollment not found for this student in the class');
             }
 
-            // Lock class row to safely update counts
             const classRecord = await Classes.findOne({
                 where: { class_id: classId },
                 transaction,
@@ -765,55 +976,42 @@ class ClassRepository {
             const prevStatus = enrollment.enrollment_status;
             const prevType = enrollment.enrollment_type;
 
-            // Build update object
             const updateFields = {};
             
             if (typeof enrollment_type !== 'undefined' && enrollment_type !== prevType) {
                 updateFields.enrollment_type = enrollment_type;
-                console.log('[updateEnrollmentType] Updating type:', prevType, '->', enrollment_type);
             }
             
             if (typeof enrollment_status !== 'undefined' && enrollment_status !== prevStatus) {
                 updateFields.enrollment_status = enrollment_status;
-                console.log('[updateEnrollmentType] Updating status:', prevStatus, '->', enrollment_status);
                 
-                // Handle status transitions affecting class enrollment count
                 const currentEnrollment = classRecord.current_enrollment || 0;
                 const maxCapacity = classRecord.max_capacity || 0;
                 
-                // from enrolled -> dropped: decrement count
                 if (prevStatus === 'enrolled' && enrollment_status === 'dropped') {
                     const newCount = Math.max(0, currentEnrollment - 1);
                     await classRecord.update({ current_enrollment: newCount }, { transaction });
                 }
-                
-                // from dropped -> enrolled: increment if capacity allows
                 else if (prevStatus === 'dropped' && enrollment_status === 'enrolled') {
                     if (currentEnrollment >= maxCapacity) {
                         throw new Error('Class is full. Cannot re-enroll student.');
                     }
                     await classRecord.update({ current_enrollment: currentEnrollment + 1 }, { transaction });
                 }
-                
                 else if (prevStatus === 'dropped' && enrollment_status === 'completed') {
                     if (currentEnrollment >= maxCapacity) {
                         throw new Error('Class is full. Cannot change status to completed.');
                     }
                     await classRecord.update({ current_enrollment: currentEnrollment + 1 }, { transaction });
                 }
-                
-                // completed -> dropped: decrement count
                 else if (prevStatus === 'completed' && enrollment_status === 'dropped') {
                     const newCount = Math.max(0, currentEnrollment - 1);
                     await classRecord.update({ current_enrollment: newCount }, { transaction });
                 }
             }
 
-            // Apply update to enrollment
             if (Object.keys(updateFields).length > 0) {
                 await enrollment.update(updateFields, { transaction });
-            } else {
-                console.log('[updateEnrollmentType] No changes to apply');
             }
 
             await transaction.commit();
@@ -821,7 +1019,6 @@ class ClassRepository {
             
         } catch (error) {
             await transaction.rollback();
-            console.error('[updateEnrollmentType] Error:', error.message);
             throw new Error(`Repository Error - updateEnrollmentType: ${error.message}`);
         }
     }

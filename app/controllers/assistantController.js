@@ -1,6 +1,7 @@
 const navigation = require('../config/navigation');
 const LecturerManagementService = require('../services/lecturerManagementService');
 const StudentDepartmentManagementService = require('../services/studentDepartmentManagementService');
+const EnrollmentService = require('../services/enrollmentService'); 
 const db = require("../models"); 
 const ExcelJS = require('exceljs');
 const assistantManagementService = require("../services/assistantManagementService");
@@ -10,6 +11,7 @@ class AssistantController {
     constructor() {
         this.lecturerService = LecturerManagementService;
         this.studentService = StudentDepartmentManagementService;
+        this.enrollmentService = EnrollmentService;
     }
 
     index = (req, res) => {
@@ -442,17 +444,51 @@ class AssistantController {
         }
     }
 
-     restoreStudent = async (req, res) => {
+    restoreStudent = async (req, res) => {
         try {
             const userId = parseInt(req.params.userId);
+            const departmentId = req.user?.Assistant?.department_id;
+
+            if (!userId || isNaN(userId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid user ID'
+                });
+            }
+
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Department information not found'
+                });
+            }
+
+            const studentCheck = await this.studentService.getStudentById(userId, departmentId);
+            if (!studentCheck.success) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Student not found or does not belong to your department'
+                });
+            }
+
             const result = await this.studentService.restoreStudent(userId);
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - restoreStudent:', error);
+            const errorMessage = parseErrorMessage(error);
+            
+            if (error.message.includes('not found') || 
+                error.message.includes('does not belong')) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: parseErrorMessage(error)
+                error: errorMessage
             });
         }
     }
@@ -462,7 +498,20 @@ class AssistantController {
     async getAllClassesForGrade(req, res) {
         try {
             const assistantId = req.user.user_id;
-            const classes = await assistantManagementService.getClassesByAssistant(assistantId);
+            const departmentId = req.user?.Assistant?.department_id;
+
+            if (!departmentId) {
+                return res.status(403).render("errors/403", {
+                    layout: "layouts/management",
+                    title: "Forbidden",
+                    role: "assistant",
+                    navItems: navigation.assistant,
+                    user: req.user,
+                    message: "Department information not found"
+                });
+            }
+
+            const classes = await this.enrollmentService.getClassesByAssistant(assistantId);
 
             return res.render("management/assistant/grade/class_list", {
                 layout: "layouts/management",
@@ -496,10 +545,26 @@ class AssistantController {
         try {
             const classId = req.params.classId;
             const upload = req.query.upload || null;
+            const departmentId = req.user?.Assistant?.department_id;
+
+            if (!departmentId) {
+                return res.status(403).render("errors/403", {
+                    layout: "layouts/management",
+                    title: "Forbidden",
+                    role: "assistant",
+                    navItems: navigation.assistant,
+                    user: req.user
+                });
+            }
 
             const classData = await db.Classes.findOne({
                 where: { class_id: classId },
-                attributes: ["class_id", "class_name"]
+                attributes: ["class_id", "class_name", "course_id"],
+                include: [{
+                    model: db.Courses,
+                    as: 'course',
+                    attributes: ['course_id', 'department_id']
+                }]
             });
 
             if (!classData) {
@@ -512,7 +577,18 @@ class AssistantController {
                 });
             }
 
-            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+            if (classData.course?.department_id !== departmentId) {
+                return res.status(403).render("errors/403", {
+                    layout: "layouts/management",
+                    title: "Forbidden",
+                    role: "assistant",
+                    navItems: navigation.assistant,
+                    user: req.user,
+                    message: "You don't have permission to access this class"
+                });
+            }
+
+            const result = await this.enrollmentService.getStudentsByClassWithGrades(classId);
 
             const gradeComponents = await db.GradeComponents.findAll({
                 where: {
@@ -580,6 +656,14 @@ class AssistantController {
     async updateGradeWeights(req, res) {
         try {
             const { classId, components } = req.body;
+            const departmentId = req.user?.Assistant?.department_id;
+
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Department information not found"
+                });
+            }
 
             if (!classId) {
                 return res.status(400).json({
@@ -595,7 +679,30 @@ class AssistantController {
                 });
             }
 
-            await assistantManagementService.updateGradeWeightsAndRecalculate(classId, components);
+            const classData = await db.Classes.findOne({
+                where: { class_id: classId },
+                include: [{
+                    model: db.Courses,
+                    as: 'course',
+                    attributes: ['department_id']
+                }]
+            });
+
+            if (!classData) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Class not found"
+                });
+            }
+
+            if (classData.course?.department_id !== departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You don't have permission to modify this class"
+                });
+            }
+
+            await this.enrollmentService.updateGradeWeightsAndRecalculate(classId, components);
 
             return res.json({
                 success: true,
@@ -615,15 +722,37 @@ class AssistantController {
     async exportGradesTemplate(req, res) {
         try {
             const classId = req.params.classId;
+            const departmentId = req.user?.Assistant?.department_id;
 
-            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+            if (!departmentId) {
+                return res.status(403).send("Department information not found");
+            }
+
+            const classData = await db.Classes.findOne({
+                where: { class_id: classId },
+                include: [{
+                    model: db.Courses,
+                    as: 'course',
+                    attributes: ['course_code', 'course_name', 'department_id']
+                }]
+            });
+
+            if (!classData) {
+                return res.status(404).send("Không tìm thấy lớp học");
+            }
+
+            if (classData.course?.department_id !== departmentId) {
+                return res.status(403).send("You don't have permission to access this class");
+            }
+
+            const result = await this.enrollmentService.getStudentsByClassWithGrades(classId);
             const data = result.data;
             
             if (!data || data.length === 0) {
                 return res.status(404).send("Không có dữ liệu sinh viên");
             }
 
-            let className = data[0]?.class?.class_name || `class_${classId}`;
+            let className = classData.class_name || `class_${classId}`;
             className = className
                 .replace(/[\/\\?%*:|"<>]/g, "_")
                 .normalize("NFD")
@@ -676,29 +805,32 @@ class AssistantController {
             ws.addRow(headers);
 
             let index = 1;
-            data.forEach(s => {
+            data.forEach(enrollment => {
+                const s = enrollment.student;
                 const row = [
                     index++,
-                    `${s.student.user.first_name} ${s.student.user.last_name}`,
-                    s.student.student_code,
-                    s.student.user.date_of_birth
-                        ? new Date(s.student.user.date_of_birth).toLocaleDateString("vi-VN")
+                    s.user.full_name || `${s.user.first_name} ${s.user.last_name}`,
+                    s.student_code,
+                    s.user.date_of_birth
+                        ? new Date(s.user.date_of_birth).toLocaleDateString("vi-VN")
                         : "",
-                    s.student.major?.major_name ?? "",
-                    s.attendance_rate != null ? Number(s.attendance_rate) * 0.2 : 0
+                    s.major?.major_name ?? "",
+                    enrollment.attendance_rate != null 
+                        ? (Number(enrollment.attendance_rate) * 0.2).toFixed(2)
+                        : 0
                 ];
 
-                if (weightMap.mini_test > 0) row.push(s.mini_test_grade ?? "");
-                if (weightMap.assignment > 0) row.push(s.assignment_grade ?? "");
-                if (weightMap.lab_work > 0) row.push(s.lab_work_grade ?? "");
-                if (weightMap.midterm > 0) row.push(s.grades_summary.midterm ?? "");
-                if (weightMap.final > 0) row.push(s.grades_summary.final ?? "");
+                if (weightMap.mini_test > 0) row.push(enrollment.mini_test_grade ?? "");
+                if (weightMap.assignment > 0) row.push(enrollment.assignment_grade ?? "");
+                if (weightMap.lab_work > 0) row.push(enrollment.lab_work_grade ?? "");
+                if (weightMap.midterm > 0) row.push(enrollment.grades_summary.midterm ?? "");
+                if (weightMap.final > 0) row.push(enrollment.grades_summary.final ?? "");
 
                 row.push(
-                    s.grades_summary.total ?? "",
-                    s.grades_summary.letter ?? "",
-                    s.grades_summary.gpa ?? "",
-                    s.notes ?? ""
+                    enrollment.grades_summary.total ?? "",
+                    enrollment.grades_summary.letter ?? "",
+                    enrollment.grades_summary.gpa ?? "",
+                    enrollment.notes ?? ""
                 );
 
                 ws.addRow(row);
@@ -726,9 +858,31 @@ class AssistantController {
     async importGradesFromExcel(req, res) {
         try {
             const classId = req.params.classId;
+            const departmentId = req.user?.Assistant?.department_id;
+
+            if (!departmentId) {
+                return res.redirect(`/assistant/grade/${classId}?upload=forbidden`);
+            }
 
             if (!req.file) {
                 return res.redirect(`/assistant/grade/${classId}?upload=invalid_file`);
+            }
+
+            const classData = await db.Classes.findOne({
+                where: { class_id: classId },
+                include: [{
+                    model: db.Courses,
+                    as: 'course',
+                    attributes: ['department_id']
+                }]
+            });
+
+            if (!classData) {
+                return res.redirect(`/assistant/grade/${classId}?upload=class_not_found`);
+            }
+
+            if (classData.course?.department_id !== departmentId) {
+                return res.redirect(`/assistant/grade/${classId}?upload=forbidden`);
             }
 
             const workbook = new ExcelJS.Workbook();
@@ -754,10 +908,10 @@ class AssistantController {
                 }
             });
 
-            const result = await assistantManagementService.getStudentsByClassWithGrades(classId);
+            const result = await this.enrollmentService.getStudentsByClassWithGrades(classId);
             const mapCodeToId = {};
-            result.data.forEach(s => {
-                mapCodeToId[String(s.student.student_code)] = s.student_id;
+            result.data.forEach(enrollment => {
+                mapCodeToId[String(enrollment.student.student_code)] = enrollment.student_id;
             });
 
             const cleanNumber = v => {
@@ -803,13 +957,13 @@ class AssistantController {
                 updates.push(update);
             });
 
-            await assistantManagementService.updateStudentGrades(classId, updates);
+            await this.enrollmentService.updateStudentGradesFromExcel(classId, updates);
 
             return res.redirect(`/assistant/grade/${classId}?upload=success`);
 
         } catch (err) {
             console.error("Import grades error:", err);
-            return res.redirect(`/assistant/grade/${req.params.classId}?upload=invalid_file`);
+            return res.redirect(`/assistant/grade/${req.params.classId}?upload=error`);
         }
     }
 
@@ -817,6 +971,14 @@ class AssistantController {
     async bulkUpdateGrades(req, res) {
         try {
             const { classId, updates } = req.body;
+            const departmentId = req.user?.Assistant?.department_id;
+
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Department information not found"
+                });
+            }
 
             if (!classId || !updates) {
                 return res.status(400).json({
@@ -825,8 +987,30 @@ class AssistantController {
                 });
             }
 
-            await assistantManagementService.bulkUpdateGrades(updates);
-            await assistantManagementService.recalculateGradesByClass(classId);
+            const classData = await db.Classes.findOne({
+                where: { class_id: classId },
+                include: [{
+                    model: db.Courses,
+                    as: 'course',
+                    attributes: ['department_id']
+                }]
+            });
+
+            if (!classData) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Class not found"
+                });
+            }
+
+            if (classData.course?.department_id !== departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You don't have permission to modify this class"
+                });
+            }
+
+            await this.enrollmentService.bulkUpdateGrades(updates);
 
             res.json({
                 success: true,

@@ -417,7 +417,7 @@ class AdminController {
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: error.message
+                    message: errorMessage
                 });
             }
 

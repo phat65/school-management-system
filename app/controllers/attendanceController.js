@@ -6,6 +6,32 @@ class AttendanceController {
         this.attendanceService = AttendanceService;
     }
 
+    // Helper: Get user role and info
+    _getUserInfo(req) {
+        const user = req.user;
+        if (!user) return null;
+
+        let role = 'student'; // default
+        let departmentId = null;
+
+        if (user.role === 'admin' || user.roleKey === 'admin') {
+            role = 'admin';
+        } else if (user.role === 'lecturer' || user.roleKey === 'lecturer' || user.Lecturer) {
+            role = 'lecturer';
+        } else if (user.role === 'assistant' || user.roleKey === 'assistant' || user.Assistant) {
+            role = 'assistant';
+            departmentId = user.Assistant?.department_id || null;
+        } else if (user.role === 'student' || user.roleKey === 'student' || user.Student) {
+            role = 'student';
+        }
+
+        return {
+            userId: user.user_id,
+            role,
+            departmentId
+        };
+    }
+
     // GET /classes/:classId/attendance
     getAttendance = async (req, res) => {
         try {
@@ -18,6 +44,36 @@ class AttendanceController {
                     success: false,
                     message: 'Invalid class ID'
                 });
+            }
+
+            const userInfo = this._getUserInfo(req);
+            if (!userInfo) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Authentication required'
+                });
+            }
+
+            const permissionCheck = await this.attendanceService.checkClassPermission(
+                resolvedClassId,
+                userInfo.userId,
+                userInfo.role
+            );
+
+            if (userInfo.role === 'assistant' && permissionCheck.needsDepartmentCheck) {
+                if (!userInfo.departmentId) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'Department information not found'
+                    });
+                }
+
+                if (permissionCheck.classInfo?.course?.department_id !== userInfo.departmentId) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'You can only access classes in your department'
+                    });
+                }
             }
 
             const options = {
@@ -35,6 +91,13 @@ class AttendanceController {
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            if (error.message.includes('permission') || error.message.includes('not enrolled')) {
+                return res.status(403).json({
                     success: false,
                     message: errorMessage
                 });
@@ -62,6 +125,37 @@ class AttendanceController {
                 });
             }
 
+            const userInfo = this._getUserInfo(req);
+            if (!userInfo) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Authentication required'
+                });
+            }
+
+            const permissionCheck = await this.attendanceService.checkModifyPermission(
+                resolvedClassId,
+                userInfo.userId,
+                userInfo.role
+            );
+
+            if (userInfo.role === 'assistant' && permissionCheck.needsDepartmentCheck) {
+                if (!userInfo.departmentId) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'Department information not found'
+                    });
+                }
+
+                const classInfo = await this.attendanceService.repository.getClassInfo(resolvedClassId);
+                if (classInfo?.course?.department_id !== userInfo.departmentId) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'You can only modify attendance for classes in your department'
+                    });
+                }
+            }
+
             // Normalize input: body can be array or object with array
             let attendanceArray = [];
             if (Array.isArray(body)) attendanceArray = body;
@@ -70,7 +164,7 @@ class AttendanceController {
 
             // Extract Context from body (Global settings for this batch)
             const options = {
-                recorded_by: body.recorded_by || (req.user && req.user.user_id) || null,
+                recorded_by: body.recorded_by || userInfo.userId,
                 schedule_id: body.schedule_id,
                 session_number: body.session_number,
                 attendance_date: body.attendance_date,
@@ -89,6 +183,13 @@ class AttendanceController {
                 error.message.includes('Invalid') ||
                 error.message.includes('closed')) {
                 return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            if (error.message.includes('permission') || error.message.includes('not the lecturer')) {
+                return res.status(403).json({
                     success: false,
                     message: errorMessage
                 });
@@ -116,6 +217,37 @@ class AttendanceController {
                 });
             }
 
+            const userInfo = this._getUserInfo(req);
+            if (!userInfo) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Authentication required'
+                });
+            }
+
+            const permissionCheck = await this.attendanceService.checkModifyPermission(
+                resolvedClassId,
+                userInfo.userId,
+                userInfo.role
+            );
+
+            if (userInfo.role === 'assistant' && permissionCheck.needsDepartmentCheck) {
+                if (!userInfo.departmentId) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'Department information not found'
+                    });
+                }
+
+                const classInfo = await this.attendanceService.repository.getClassInfo(resolvedClassId);
+                if (classInfo?.course?.department_id !== userInfo.departmentId) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'You can only modify attendance for classes in your department'
+                    });
+                }
+            }
+
             let identifier = null;
 
             if (body.attendance_id) {
@@ -137,10 +269,9 @@ class AttendanceController {
             delete updateData.attendance_id;
             delete updateData.class_id;
             delete updateData.student_id; 
-            
-            // Ensure recorded_by is present
-            if (!updateData.recorded_by && req.user && req.user.user_id) {
-                updateData.recorded_by = req.user.user_id;
+
+            if (!updateData.recorded_by) {
+                updateData.recorded_by = userInfo.userId;
             }
 
             const result = await this.attendanceService.updateAttendanceRecord(identifier, updateData);
@@ -159,6 +290,13 @@ class AttendanceController {
 
             if (error.message.includes('required') || error.message.includes('Invalid')) {
                 return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            if (error.message.includes('permission') || error.message.includes('not the lecturer')) {
+                return res.status(403).json({
                     success: false,
                     message: errorMessage
                 });

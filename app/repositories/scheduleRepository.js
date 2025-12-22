@@ -22,47 +22,55 @@ class ScheduleRepository {
     try {
       const { departmentId, lecturerId, studentId } = filters;
       const includeOptions = [];
-      includeOptions.push({
-          model: db.Courses,
-          as: 'course', 
-          attributes: ['course_name', 'course_code'],
-          required: true,
-          ...(departmentId && { where: { department_id: departmentId } })
-      });
-      if (departmentId) {
-          includeOptions.push({
-              model: db.Courses,
-              as: 'course', 
-              attributes: [], 
-              where: { department_id: departmentId },
-              required: true 
-          });
-      }
-      includeOptions.push({
-          model: db.Lecturers,
-          as: 'lecturer', 
-          attributes: ['user_id', 'lecturer_code'],
-          include: [{ model: db.Users, as: 'user', attributes: ['full_name'] }]
-      });
-      if (studentId) {
-          includeOptions.push({
-              model: db.Enrollment,
-              as: 'enrollment',
-              attributes: [],
-              where: { 
-                  student_id: studentId,
-              },
-              required: true
-          });
-      }
-      const whereClause = {};
+
+      const classLecturerWhere = { is_active: true };
+      let classLecturerRequired = false;
       
       if (lecturerId) {
-          whereClause.lecturer_id = lecturerId;
+        classLecturerWhere.lecturer_id = lecturerId;
+        classLecturerRequired = true;
       }
+
+      includeOptions.push({
+        model: db.Courses,
+        as: 'course', 
+        attributes: ['course_name', 'course_code'],
+        required: true,
+        ...(departmentId && { where: { department_id: departmentId } })
+      });
+      
+      includeOptions.push({
+        model: db.ClassLecturers,
+        as: 'class_lecturer',
+        where: classLecturerWhere,
+        required: classLecturerRequired,
+        include: [{
+          model: db.Lecturers,
+          as: 'lecturer',
+          attributes: ['user_id', 'lecturer_code'],
+          include: [{ 
+            model: db.Users, 
+            as: 'user', 
+            attributes: ['full_name'] 
+          }]
+        }]
+      });
+      
+      if (studentId) {
+        includeOptions.push({
+          model: db.Enrollment,
+          as: 'enrollment',
+          attributes: [],
+          where: { 
+            student_id: studentId,
+          },
+          required: true
+        });
+      }
+      
       return await db.Classes.findAll({
-        where: whereClause,
-        attributes: ['class_id', 'class_code', 'class_name', 'lecturer_id', 'course_id'],
+        where: {},
+        attributes: ['class_id', 'class_code', 'class_name', 'course_id'],
         include: includeOptions,
         order: [['class_code', 'ASC']]
       });
@@ -109,13 +117,26 @@ class ScheduleRepository {
         room: room,
         building: building,
         day_of_week: day_of_week,
+        // Time overlap check
         [Op.and]: [
           { start_time: { [Op.lt]: end_time } },
           { end_time: { [Op.gt]: start_time } }
-        ],
-        effective_from: { [Op.lte]: effective_to },
-        effective_to: { [Op.gte]: effective_from }
+        ]
       };
+
+      whereClause[Op.and].push(
+        {
+          [Op.or]: [
+            { effective_to: null },
+            { effective_to: { [Op.gte]: effective_from } }
+          ]
+        },
+        {
+          effective_from: {
+            [Op.lte]: effective_to || new Date('9999-12-31')
+          }
+        }
+      );
 
       if (excludeScheduleId) {
         whereClause.schedule_id = { [Op.ne]: excludeScheduleId };
@@ -125,10 +146,12 @@ class ScheduleRepository {
         where: whereClause,
         attributes: ['schedule_id', 'class_id', 'start_time', 'end_time', 'cancelled_dates'],
         include: [
-            { model: db.Classes, 
-              as: 'class', 
-              attributes: ['class_code', 'class_name'] 
-            }]
+          { 
+            model: db.Classes, 
+            as: 'class', 
+            attributes: ['class_code', 'class_name'] 
+          }
+        ]
       });
     } catch (error) {
       throw new Error(`Repository Error - findConflict: ${error.message}`);
@@ -138,7 +161,6 @@ class ScheduleRepository {
   // Find all schedules with filters
   async findAll(filters = {}) {
     try {
-      // Destructure and provide defaults
       let { 
         scheduleWhere = {}, 
         classWhere = {}, 
@@ -149,20 +171,16 @@ class ScheduleRepository {
         order = [['day_of_week', 'ASC'], ['start_time', 'ASC']]
       } = filters;
 
-      if (lecturerId) {
-        scheduleWhere = {
-            ...scheduleWhere,
-            [Op.or]: [{ lecturer_id: lecturerId }, {[Op.and]: [{ lecturer_id: null }, { '$class.lecturer_id$': lecturerId }]}]
-        };
-      }
-
-      // Pass remaining filters to include builder
       const includeOptions = this._buildScheduleInclude({ 
-          classWhere, 
-          courseWhere, 
-          studentId,
-          departmentId
+        classWhere, 
+        courseWhere, 
+        studentId,
+        departmentId,
+        lecturerId
       });
+
+      if (lecturerId) {
+      }
 
       return await db.Schedules.findAll({
         where: scheduleWhere,
@@ -174,7 +192,6 @@ class ScheduleRepository {
     }
   }
 
-  // Create new schedule
   async create(scheduleData) {
     try {
       return await db.Schedules.create(scheduleData);
@@ -182,7 +199,7 @@ class ScheduleRepository {
       throw new Error(`Repository Error - create: ${error.message}`);
     }
   }
-
+  
   // Update schedule
   async update(scheduleId, scheduleData) {
     try {
@@ -298,26 +315,36 @@ class ScheduleRepository {
     }
   }
 
-  _buildScheduleInclude({ classWhere, courseWhere, studentId, departmentId } = {}) {
+  _buildScheduleInclude({ classWhere, courseWhere, studentId, departmentId, lecturerId } = {}) {
     const resolvedClassWhere = classWhere && Object.keys(classWhere).length ? classWhere : undefined;
     const resolvedCourseWhere = courseWhere && Object.keys(courseWhere).length ? courseWhere : undefined;
     
-    const lecturerInclude = {
-        model: db.Lecturers,
-        as: "lecturer",
-        attributes: ["user_id", "lecturer_code", "academic_rank", "degree"],
-        include: [{ 
-          model: db.Users, 
-          as: "user", 
-          attributes: ["full_name", "email"] }],
-        required: false,
+    const classLecturersInclude = {
+        model: db.ClassLecturers,
+        as: 'class_lecturer',
+        where: { is_active: true },
+        required: lecturerId ? true : false,
+        include: [{
+            model: db.Lecturers,
+            as: 'lecturer',
+            attributes: ['user_id', 'lecturer_code', 'academic_rank', 'degree'],
+            include: [{
+                model: db.Users,
+                as: 'user',
+                attributes: ['full_name', 'email']
+            }]
+        }]
     };
 
     const scheduleLecturerInclude = {
         model: db.Lecturers,
         as: "schedule_lecturer",
         attributes: ["user_id", "lecturer_code", "academic_rank", "degree"],
-        include: [{ model: db.Users, as: "user", attributes: ["full_name", "email"] }],
+        include: [{ 
+            model: db.Users, 
+            as: "user", 
+            attributes: ["full_name", "email"] 
+        }],
         required: false
     };
     
@@ -340,12 +367,12 @@ class ScheduleRepository {
     const classInclude = {
         model: db.Classes,
         as: "class",
-        attributes: ["class_id", "class_code", "class_name", "class_type", "semester_id", "lecturer_id"],
+        attributes: ["class_id", "class_code", "class_name", "class_type", "semester_id"],
         where: resolvedClassWhere,
         required: true, 
         include: [
           courseInclude,
-          lecturerInclude, 
+          classLecturersInclude,
         ],
     };
 
@@ -361,6 +388,7 @@ class ScheduleRepository {
             required: true 
         });
     }
+    
     return [classInclude, scheduleLecturerInclude];
   }
 }

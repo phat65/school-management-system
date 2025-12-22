@@ -111,21 +111,27 @@ class AuthController {
   getLogout = async (req, res) => {
     try {
       const refreshToken = req.cookies?.refresh_token;
+      
       if (refreshToken) {
         try {
           await this.authService.logout(refreshToken);
         } catch (err) {
           console.error('Failed to revoke refresh token:', err);
+          // Continue logout process even if revoke fails
         }
       }
 
+      // Clear all cookies
       res.clearCookie('access_token', { path: '/' });
       res.clearCookie('refresh_token', { path: '/auth' });
       res.clearCookie('connect.sid');
 
+      // Destroy session
       if (req.session) {
         return req.session.destroy((err) => {
-          if (err) console.error('Session destroy error:', err);
+          if (err) {
+            console.error('Session destroy error:', err);
+          }
           return res.redirect('/auth/login?logout=1');
         });
       }
@@ -133,10 +139,57 @@ class AuthController {
       return res.redirect('/auth/login?logout=1');
     } catch (error) {
       console.error('Logout error:', error);
+      
       res.clearCookie('access_token', { path: '/' });
       res.clearCookie('refresh_token', { path: '/auth' });
       res.clearCookie('connect.sid');
-      return res.redirect('/auth/login');
+      
+      return res.redirect('/auth/login?logout=1');
+    }
+  };
+
+  // POST /auth/logout
+  postLogout = async (req, res) => {
+    try {
+      const refreshToken = req.cookies?.refresh_token;
+
+      // 1. Thu hồi token trong database (nếu cần)
+      if (refreshToken) {
+        try {
+          await this.authService.logout(refreshToken);
+        } catch (err) {
+          console.error('Revoke token error:', err);
+        }
+      }
+
+      // 2. Xóa sạch Cookie (Quan trọng: Phải đúng path)
+      res.clearCookie('access_token', { path: '/' });
+      res.clearCookie('refresh_token', { path: '/auth' });
+      res.clearCookie('connect.sid', { path: '/' });
+
+      // 3. Hủy session nếu có
+      if (req.session) {
+        req.session.destroy((err) => {
+          if (err) console.error('Session destroy error:', err);
+        });
+      }
+
+      // 4. Trả về JSON 200 OK để JS biết là đã xóa xong
+      return res.status(200).json({ 
+        success: true, 
+        message: 'Logged out successfully' 
+      });
+
+    } catch (error) {
+      console.error('Logout API error:', error);
+      // Dù lỗi vẫn cố gắng xóa cookie để user thoát được
+      res.clearCookie('access_token', { path: '/' });
+      res.clearCookie('refresh_token', { path: '/auth' });
+      
+      return res.status(500).json({ 
+        success: false, 
+        message: 'Logout failed but cookies cleared' 
+      });
     }
   };
 
@@ -145,11 +198,14 @@ class AuthController {
     try {
       const refreshToken = req.cookies?.refresh_token;
       if (!refreshToken) {
-        return res.status(401).json({ success: false, message: 'Refresh token not found' });
+        return res.status(401).json({ 
+          success: false, 
+          message: 'Refresh token not found' 
+        });
       }
 
-      const uaString = req.headers['user-agent'] || null;
-      const ip = req.ip || req.connection?.remoteAddress || null;
+      const uaString = req.headers['user-agent'] || 'Unknown';
+      const ip = req.ip || req.connection?.remoteAddress || 'Unknown';
 
       const { accessToken, refreshToken: newRefreshToken } = await this.authService.refresh({
         refreshToken,
@@ -157,25 +213,28 @@ class AuthController {
         ip,
       });
 
-      res.cookie('refresh_token', newRefreshToken, {
+      const cookieOptions = {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
+      };
+
+      res.cookie('refresh_token', newRefreshToken, {
+        ...cookieOptions,
         path: '/auth',
-        maxAge: 14 * 24 * 60 * 60 * 1000,
+        maxAge: 14 * 24 * 60 * 60 * 1000, // 14 days
       });
 
       res.cookie('access_token', accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        ...cookieOptions,
         path: '/',
-        maxAge: 60 * 60 * 1000,
+        maxAge: 60 * 60 * 1000, // 1 hour
       });
 
       return res.json({ success: true, message: 'Token refreshed successfully' });
     } catch (error) {
       console.error('Refresh token error:', error);
+      
       res.clearCookie('refresh_token', { path: '/auth' });
       res.clearCookie('access_token', { path: '/' });
       
@@ -189,29 +248,46 @@ class AuthController {
   // PUT /auth/change-password (user self-change)
   putChangePassword = async (req, res) => {
     try {
+      if (!req.user || (!req.user.user_id && !req.user.sub)) {
+        return res.status(401).json({ 
+          success: false, 
+          message: 'Authentication required' 
+        });
+      }
+
+      const userId = req.user.user_id || req.user.sub;
       const { oldPassword, newPassword, confirmPassword, confirm, nowEmail } = req.body || {};
       const confirmPwd = confirmPassword || confirm;
 
+      // Validation
       if (!nowEmail) {
-        throw new Error('Please enter your email to validate.');
+        return res.status(400).json({ 
+          success: false, 
+          message: 'Please enter your email to validate.' 
+        });
       }
 
       if (!oldPassword || !newPassword) {
-        return res.status(400).json({ success: false, message: 'All fields are required' });
+        return res.status(400).json({ 
+          success: false, 
+          message: 'All fields are required' 
+        });
       }
 
       if (confirmPwd && newPassword !== confirmPwd) {
-        return res.status(400).json({ success: false, message: 'New passwords do not match' });
+        return res.status(400).json({ 
+          success: false, 
+          message: 'New passwords do not match' 
+        });
       }
 
       const result = await this.authService.changePassword({
-        userId: (req.user && (req.user.user_id || req.user.sub)),
+        userId,
         email: nowEmail,
         oldPassword,
         newPassword,
       });
 
-      // Clear cookies to force re-login with new credentials (optional but recommended)
       res.clearCookie('refresh_token', { path: '/auth' });
       res.clearCookie('access_token', { path: '/' });
 

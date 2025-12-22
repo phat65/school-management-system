@@ -124,6 +124,11 @@ class SemesterService {
         if (!semesterData.enrollment_date) {
             throw new Error('enrollment_date is required');
         }
+        
+        const date = new Date(semesterData.enrollment_date);
+        if (isNaN(date.getTime())) {
+             throw new Error('enrollment_date must be a valid date');
+        }
     }
 }
 

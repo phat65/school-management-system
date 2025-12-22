@@ -1,43 +1,42 @@
 const { Op } = require('sequelize');
-const {
-  Classes,
-  Courses,
-  Users,
-  Schedules,
-  Enrollment,
-  Students,
-  Attendance,
-  sequelize
-} = require('../models');
+const { Classes, Courses, Users, Schedules, Enrollment, Students, Attendance, ClassLecturers, Lecturers, sequelize } = require('../models');
 
 class AttendanceClassRepository {
 
-  // Get today's classes by lecturer (Filter cancelled/deleted strictly)
   async getTodayClassesByLecturer(lecturerId, targetDateStr) {
     try {
       let dateObj;
       if (targetDateStr) {
-        dateObj = new Date(targetDateStr);
+        const [year, month, day] = targetDateStr.split('-').map(Number);
+        dateObj = new Date(year, month - 1, day);
       } else {
         const now = new Date();
-        targetDateStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
-        dateObj = new Date(targetDateStr);
+        const vnTimeStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+        const [year, month, day] = vnTimeStr.split('-').map(Number);
+        dateObj = new Date(year, month - 1, day);
       }
-      const targetISO = dateObj.toISOString().split('T')[0];
-
+      
+      const targetISO = targetDateStr || dateObj.toLocaleDateString('en-CA');
       const dayMap = [7, 1, 2, 3, 4, 5, 6];
       const currentDayOfWeek = dayMap[dateObj.getDay()];
 
-      const startOfDay = `${targetISO} 00:00:00`;
-      const endOfDay = `${targetISO} 23:59:59`;
-
-      // Query Database
       const classes = await Classes.findAll({
         where: {
-          lecturer_id: lecturerId,
-          class_status: { [Op.not]: 'cancelled' },
+          class_status: { 
+            [Op.in]: ['open', 'in_progress', 'completed'] 
+          }
         },
         include: [
+          {
+            model: ClassLecturers,
+            as: 'class_lecturer',
+            where: {
+              lecturer_id: lecturerId,
+              is_active: true
+            },
+            required: true,
+            attributes: ['class_lecturer_id', 'is_primary']
+          },
           {
             model: Courses,
             as: 'course',
@@ -45,49 +44,74 @@ class AttendanceClassRepository {
           },
           {
             model: Schedules,
-            as: 'schedules',
+            as: 'schedule',
             where: {
-              is_active: { [Op.or]: [true, 1] },
+              is_active: true,
               day_of_week: currentDayOfWeek,
-              effective_from: { [Op.lte]: endOfDay },
-              [Op.or]: [
-                { effective_to: { [Op.eq]: null } },
-                { effective_to: { [Op.gte]: startOfDay } }
+              [Op.and]: [
+                sequelize.where(
+                  sequelize.fn('DATE', sequelize.col('schedule.effective_from')),
+                  { [Op.lte]: targetISO }
+                ),
+                {
+                  [Op.or]: [
+                    { effective_to: { [Op.is]: null } },
+                    sequelize.where(
+                      sequelize.fn('DATE', sequelize.col('schedule.effective_to')),
+                      { [Op.gte]: targetISO }
+                    )
+                  ]
+                }
               ]
             },
-            required: true
+            required: true,
+            attributes: [
+              'schedule_id', 'day_of_week', 'start_time', 'end_time',
+              'room', 'building', 'is_active', 'effective_from', 'effective_to',
+              'cancelled_dates', 'deleted_dates', 'lecturer_id'
+            ]
           }
         ],
         order: [
-          [{ model: Schedules, as: 'schedules' }, 'schedule_id', 'DESC']
+          [{ model: Schedules, as: 'schedule' }, 'start_time', 'ASC']
         ]
       });
 
-      // Filter out cancelled/deleted schedules
       const validClasses = classes.filter(cls => {
-        if (!cls.schedules || cls.schedules.length === 0) return false;
-        const schedule = cls.schedules[0];
+        const scheduleList = cls.schedule || [];
+        
+        if (!scheduleList || scheduleList.length === 0) {
+          return false;
+        }
+        
+        const schedule = scheduleList[0];
+        const cancelledArr = this._parseJsonArray(schedule.cancelled_dates);
+        const deletedArr = this._parseJsonArray(schedule.deleted_dates);
 
-        if (!schedule.is_active) return false;
-
-        // Parse cancelled dates
-        let cancelledArr = this._parseJsonArray(schedule.cancelled_dates);
-        let deletedArr = this._parseJsonArray(schedule.deleted_dates);
-
-        // Check if target date is in excluded list
-        const isMatchingDate = (dateList) => {
+        const isDateExcluded = (dateList) => {
           return dateList.some(d => {
             if (!d) return false;
             try {
-              const dStr = (d instanceof Date) ? d.toISOString() : new Date(d).toISOString();
-              return dStr.split('T')[0] === targetISO;
+              let dateStr;
+              if (d instanceof Date) {
+                dateStr = d.toISOString().split('T')[0];
+              } else if (typeof d === 'string') {
+                dateStr = d.split('T')[0];
+              } else {
+                return false;
+              }
+              return dateStr === targetISO;
             } catch (e) {
               return false;
             }
           });
         };
 
-        if (isMatchingDate(cancelledArr) || isMatchingDate(deletedArr)) {
+        if (isDateExcluded(cancelledArr)) {
+          return false;
+        }
+        
+        if (isDateExcluded(deletedArr)) {
           return false;
         }
 
@@ -97,12 +121,11 @@ class AttendanceClassRepository {
       return validClasses;
 
     } catch (error) {
-      console.error('[Repository Error - getTodayClassesByLecturer]:', error);
-      throw error;
+      console.error('Repository Error - getTodayClassesByLecturer:', error);
+      throw new Error(`Repository Error - getTodayClassesByLecturer: ${error.message}`);
     }
   }
 
-  // Get class by ID with schedules
   async getClassByIdWithSchedules(classId) {
     try {
       const cls = await Classes.findOne({
@@ -110,51 +133,49 @@ class AttendanceClassRepository {
         include: [
           {
             model: Schedules,
-            as: 'schedules',
+            as: 'schedule',
             where: { is_active: true },
             required: false,
             attributes: [
-              'schedule_id',
-              'day_of_week',
-              'start_time',
-              'end_time',
-              'room',
-              'building',
-              'schedule_type',
-              'is_active',
-              'effective_from',
-              'effective_to',
-              'cancelled_dates',
-              'deleted_dates'
+              'schedule_id', 'day_of_week', 'start_time', 'end_time', 
+              'room', 'building', 'schedule_type', 'is_active', 
+              'effective_from', 'effective_to', 'cancelled_dates', 
+              'deleted_dates', 'lecturer_id'
+            ]
+          },
+          {
+            model: ClassLecturers,
+            as: 'class_lecturer',
+            where: { is_active: true },
+            required: false,
+            include: [
+              {
+                model: Lecturers,
+                as: 'lecturer',
+                include: [
+                  {
+                    model: Users,
+                    as: 'user',
+                    attributes: ['user_id', 'full_name', 'email']
+                  }
+                ]
+              }
             ]
           }
         ],
         attributes: [
-          'class_id',
-          'class_code',
-          'class_name',
-          'course_id',
-          'semester_id',
-          'lecturer_id',
-          'start_date',
-          'end_date',
-          'class_type',
-          'class_status'
+          'class_id', 'class_code', 'class_name', 'course_id', 
+          'semester_id', 'start_date', 'end_date',
+          'class_type', 'class_status'
         ]
       });
 
-      if (!cls) {
-        return { success: false, message: 'Class not found', data: null };
-      }
-
-      return { success: true, data: cls };
+      return cls; 
     } catch (error) {
-      console.error('[Repository Error - getClassByIdWithSchedules]:', error);
-      throw error;
+      throw new Error(`Repository Error - getClassByIdWithSchedules: ${error.message}`);
     }
   }
 
-  // Get students by class with attendance
   async getStudentsByClassWithAttendance(classId) {
     try {
       const enrollments = await Enrollment.findAll({
@@ -171,21 +192,19 @@ class AttendanceClassRepository {
               {
                 model: Users,
                 as: 'user',
-                attributes: ['user_id', 'first_name', 'last_name', 'email', 'is_deleted'],
+                attributes: ['user_id', 'first_name', 'last_name', 'full_name', 'email', 'avatar_url'],
                 required: false
               }
             ]
           }
         ],
-        attributes: [
-          'enrollment_id',
-          'student_id',
-          'class_id',
-          'total_sessions',
-          'attended_sessions',
-          'attendance_rate'
+        attributes: ['enrollment_id', 'student_id', 'class_id', 'total_sessions', 'attended_sessions', 'attendance_rate'],
+        order: [
+          [{ model: Students, as: 'student' }, 'student_code', 'ASC']
         ]
       });
+
+      if (!enrollments.length) return [];
 
       const studentIds = enrollments.map(e => e.student_id);
 
@@ -195,65 +214,61 @@ class AttendanceClassRepository {
           student_id: { [Op.in]: studentIds }
         },
         attributes: [
-          'attendance_id',
-          'student_id',
-          'attendance_date',
-          'session_number',
-          'schedule_id',
-          'status',
-          'check_in_time',
-          'notes'
+          'attendance_id', 'student_id', 'attendance_date', 
+          'session_number', 'schedule_id', 'status', 
+          'check_in_time', 'notes'
         ],
         order: [['attendance_date', 'DESC']]
       });
 
-      // Map attendance to enrollments
       const result = enrollments.map(enrollment => {
         const enrollmentData = enrollment.toJSON();
+        
+        if(enrollmentData.student?.user) {
+          enrollmentData.student_name = enrollmentData.student.user.full_name || 
+            `${enrollmentData.student.user.last_name} ${enrollmentData.student.user.first_name}`;
+          enrollmentData.avatar = enrollmentData.student.user.avatar_url;
+        }
+
         const studentAttendance = attendanceRecords.filter(
           att => att.student_id === enrollment.student_id
         );
 
         return {
           ...enrollmentData,
-          attendance: studentAttendance,
-          attendance_all: studentAttendance
+          attendance_all: studentAttendance,
+          attendance_records: studentAttendance,
+          attendance_history: studentAttendance
         };
       });
 
-      return { success: true, data: result };
+      return result;
     } catch (error) {
-      console.error('[Repository Error - getStudentsByClassWithAttendance]:', error);
-      throw error;
+      throw new Error(`Repository Error - getStudentsByClassWithAttendance: ${error.message}`);
     }
   }
 
-  // Get attendance records by student
   async getAttendanceByStudent(classId, studentId) {
     try {
-      const records = await Attendance.findAll({
+      return await Attendance.findAll({
         where: {
           class_id: classId,
           student_id: studentId
         },
-        attributes: ['attendance_id', 'status', 'session_number', 'attendance_date'],
+        attributes: ['attendance_id', 'status', 'session_number', 'attendance_date', 'notes'],
         order: [['session_number', 'ASC']]
       });
-
-      return records;
     } catch (error) {
-      console.error('[Repository Error - getAttendanceByStudent]:', error);
-      throw error;
+      throw new Error(`Repository Error - getAttendanceByStudent: ${error.message}`);
     }
   }
 
-  // Bulk Upsert Attendance
   async bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, sessionNumber, recordedBy) {
     const transaction = await sequelize.transaction();
     try {
       const today = new Date();
       
-      for (const update of attendanceUpdates) {
+      await Promise.all(attendanceUpdates.map(async (update) => {
         const whereClause = {
           class_id: classId,
           student_id: update.student_id,
@@ -268,32 +283,38 @@ class AttendanceClassRepository {
         const dataToSave = {
           status: update.status,
           notes: update.notes || null,
-          check_in_time: update.status === 'present' ? new Date() : null,
+          check_in_time: (update.status === 'present') ? (existingRecord?.check_in_time || new Date()) : null,
           recorded_by: recordedBy
         };
 
         if (existingRecord) {
           await existingRecord.update(dataToSave, { transaction });
         } else {
-          await Attendance.create({
-            ...whereClause,
-            ...dataToSave,
+          const createData = {
+            class_id: classId,
+            student_id: update.student_id,
+            session_number: Number(sessionNumber),
             schedule_id: Number(scheduleId),
             attendance_date: today,
+            status: update.status,
+            notes: update.notes || null,
+            check_in_time: (update.status === 'present') ? new Date() : null,
             recorded_by: recordedBy
-          }, { transaction });
+          };
+          
+          await Attendance.create(createData, { transaction });
         }
-      }
+      }));
 
       await transaction.commit();
       return true;
     } catch (error) {
+      console.error('bulkUpdateAttendance error:', error);
       await transaction.rollback();
       throw new Error(`Repository Error - bulkUpdateAttendance: ${error.message}`);
     }
   }
 
-  // Get max session number for a class
   async getMaxSessionNumber(classId) {
     try {
       const maxSession = await Attendance.max('session_number', {
@@ -301,17 +322,16 @@ class AttendanceClassRepository {
       });
       return (maxSession && !isNaN(maxSession)) ? Number(maxSession) : 0;
     } catch (error) {
-      console.error('[Repository Error - getMaxSessionNumber]:', error);
-      return 0;
+      return 0; 
     }
   }
 
-  // Helper: Parse JSON array safely
   _parseJsonArray(value) {
     if (Array.isArray(value)) return value;
-    if (typeof value === 'string') {
+    if (typeof value === 'string' && value.trim()) {
       try {
-        return JSON.parse(value);
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         return [];
       }

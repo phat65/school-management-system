@@ -1,0 +1,107 @@
+(function() {
+    // --- Configuration ---
+
+    //Test 20s
+    // const IDLE_TIMEOUT = 20 * 1000;          // 20s not interact with web -> Logout
+    // const REFRESH_THRESHOLD_BASE = 5 * 1000; // 5s -> Refresh
+    // const CHECK_INTERVAL = 2 * 1000;       // 2ms: check frequency
+    
+    const IDLE_TIMEOUT = 60 * 60 * 1000;        // 60m: Logout if inactive
+    const REFRESH_THRESHOLD_BASE = 50 * 60 * 1000; // 50m: Refresh window starts
+    const CHECK_INTERVAL = 1 * 60 * 1000;   // 1m: check frequency
+
+    // API Endpoints
+    const API_REFRESH = '/auth/refresh';
+    const API_LOGOUT = '/auth/logout';
+
+    // --- State Management ---
+    let lastActivityTime = Date.now();
+    let lastRefreshTime = Date.now();
+    let logoutTimer = null;
+    let isRefreshing = false;
+
+    // Jitter: Randomize refresh time (0-30s) to prevent server spikes
+    const refreshJitter = Math.floor(Math.random() * 30 * 1000);
+    const effectiveRefreshThreshold = REFRESH_THRESHOLD_BASE + refreshJitter;
+
+    // --- Core Logic ---
+
+    // Handle user interaction (Reset idle timer & check for wake-from-sleep)
+    function updateActivity() {
+        const now = Date.now();
+        lastActivityTime = now;
+
+        // Reset logout timer
+        clearTimeout(logoutTimer);
+        logoutTimer = setTimeout(autoLogout, IDLE_TIMEOUT);
+
+        // Immediate refresh if waking from system sleep
+        if (now - lastRefreshTime > effectiveRefreshThreshold) {
+            refreshToken();
+        }
+    }
+
+    // Periodic background check (Keep session alive for active users)
+    async function periodicCheck() {
+        const now = Date.now();
+        const tokenAge = now - lastRefreshTime;
+        const idleTime = now - lastActivityTime;
+
+        // Refresh if token is old AND user is NOT idle
+        if (tokenAge > effectiveRefreshThreshold && idleTime < IDLE_TIMEOUT) {
+            await refreshToken();
+        }
+    }
+
+    async function refreshToken() {
+        if (isRefreshing) return;
+        isRefreshing = true;
+
+        try {
+            const response = await fetch(API_REFRESH, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            if (response.ok) {
+                lastRefreshTime = Date.now();
+            } else if (response.status === 401 || response.status === 403) {
+                autoLogout();
+            }
+        } catch (error) {
+            console.error('Token refresh failed', error);
+        } finally {
+            isRefreshing = false;
+        }
+    }
+
+    function autoLogout() {
+        console.warn('🚪 Session timed out. Logging out...');
+        
+        fetch(API_LOGOUT, { method: 'POST' })
+            .then(() => {
+                window.location.href = '/?timeout=2'; 
+            })
+            .catch(() => {
+                window.location.href = '/?timeout=2';
+            });
+    }
+    // --- Initialization ---
+    function init() {
+        const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+        
+        // Passive listeners for better performance
+        events.forEach(evt => {
+            document.addEventListener(evt, updateActivity, { passive: true });
+        });
+
+        updateActivity();
+        setInterval(periodicCheck, CHECK_INTERVAL);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();

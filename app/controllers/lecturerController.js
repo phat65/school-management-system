@@ -14,10 +14,12 @@ class LecturerController {
     this.lecturerService = LecturerService;
   }
   
-  // --- VIEW METHODS ---
+  // ===== VIEW METHODS =====
+  
   index = (req, res) => {
     try {
-      const lecturerId = req.user?.user_id || null; 
+      const lecturerId = req.user?.user_id || null;
+      
       res.render('management/lecturer/index', {
         layout: 'layouts/management',
         title: 'Lecturer Dashboard',
@@ -29,7 +31,7 @@ class LecturerController {
           avatar: '/images/avatar_default.png',
           roleKey: 'lecturer',
           roleText: 'Lecturer',
-          id: lecturerId,
+          id: lecturerId
         }
       });
     } catch (error) {
@@ -41,10 +43,10 @@ class LecturerController {
   getClass = (req, res) => {
     res.render('management/lecturer/classes', {
       layout: 'layouts/management',
-      title: 'Class Manage',
+      title: 'Class Management',
       role: 'lecturer',
       navItems: navigation.lecturer,
-      user: req.user,
+      user: req.user
     });
   }
 
@@ -60,31 +62,36 @@ class LecturerController {
       }
 
       const dateParam = req.query.date;
-      const targetDateStr = dateParam || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+      const targetDateStr = dateParam || new Date().toLocaleDateString('en-CA', { 
+        timeZone: 'Asia/Ho_Chi_Minh' 
+      });
       
       const result = await this.attendanceClassService.getTodayClasses(lecturerId, targetDateStr);
+      
       res.render('management/lecturer/attendanceClass', {
         layout: 'layouts/management',
-        title: 'Attendance Manage',
+        title: 'Attendance Management',
         role: 'lecturer',
         navItems: navigation.lecturer,
         user: req.user,
         classes: result.data || [],
         error: null,
         currentDate: targetDateStr,
-        pageCSS: '/css/modules/management/lecturer/attendance_class.css',
+        pageCSS: '/css/modules/management/lecturer/attendance_class.css'
       });
     } catch (error) {
       console.error('Controller Error - getAttendance:', error);
+      
       res.render('management/lecturer/attendanceClass', {
         layout: 'layouts/management',
-        title: 'Error',
+        title: 'Attendance Management - Error',
         role: 'lecturer',
         navItems: navigation.lecturer,
         user: req.user,
         classes: [],
         error: parseErrorMessage(error),
-        currentDate: new Date().toISOString().split('T')[0]
+        currentDate: new Date().toISOString().split('T')[0],
+        pageCSS: '/css/modules/management/lecturer/attendance_class.css'
       });
     }
   }
@@ -94,6 +101,7 @@ class LecturerController {
       const classId = req.params.classId;
       const scheduleIdParam = req.query.scheduleId || '';
       const sessionNumberParam = req.query.sessionNumber || '';
+      
       if (!classId) {
         return res.status(400).send('Class ID is required');
       }
@@ -122,10 +130,23 @@ class LecturerController {
       });
     } catch (error) {
       console.error('Controller Error - getCheckAttendance:', error);
-      return res.status(500).render('errors/500', { 
+      
+      return res.status(500).render('management/lecturer/attendance', { 
         layout: 'layouts/management',
+        title: 'Class Attendance - Error',
+        pageCSS: '/css/modules/management/lecturer/attendance.css',
+        role: 'lecturer',
+        navItems: navigation.lecturer,
         user: req.user,
-        error: parseErrorMessage(error) 
+        currentUserId: req.user?.user_id || req.user?.sub || null,
+        classInfo: null,
+        classId: req.params.classId,
+        students: [],
+        sessionOptions: [],
+        sessionNumber: null,
+        scheduleId: null,
+        availableDates: [],
+        errorMessage: parseErrorMessage(error)
       });
     }
   }
@@ -135,7 +156,7 @@ class LecturerController {
       layout: 'layouts/management',
       pageJS: '/js/modules/common/timetable.js',
       pageCSS: '/css/modules/management/common/_timetable.css',
-      title: 'Schedule Manage',
+      title: 'Schedule Management',
       role: 'lecturer',
       navItems: navigation.lecturer,
       user: req.user
@@ -157,26 +178,33 @@ class LecturerController {
   getClassStudents = async (req, res) => {
     try {
       const classId = req.params.classId;
+      
       if (!classId) {
-        return res.status(403).json({
+        return res.status(400).json({
           success: false,
-          message: 'Class information not found'
+          message: 'Class ID is required'
         });
       }
-      const result = await this.lecturerService.getClassStudentsWithGrades(classId);
+
+      const weights = await this.lecturerService.getGradeWeightsByClass(classId);
+      const result = await this.lecturerService.getStudentsByClassWithGrades(classId, weights);
+      
       if (!result.success) {
         return res.render('management/lecturer/class_students', {
           layout: 'layouts/management',
-          title: 'Class Students',
+          title: 'Class Students - Error',
           role: 'lecturer',
           navItems: navigation.lecturer,
           user: req.user,
-          className: 'Found class error',
+          className: 'Error loading class',
+          courseCode: '',
+          semesterName: '',
           students: [],
-          weights: result.weights || {},
-          errorMessage: result.message || 'Found class error.'
+          weights: weights || {},
+          errorMessage: result.message || 'Failed to load class information'
         });
       }
+
       return res.render('management/lecturer/class_students', {
         layout: 'layouts/management',
         title: `Students - ${result.class.class_name}`,
@@ -187,18 +215,20 @@ class LecturerController {
         courseCode: result.class.course_code,
         semesterName: result.class.semester_name,
         students: result.students,
-        weights: result.weights,
+        weights: weights,
         errorMessage: null
       });
     } catch (error) {
       console.error('Controller Error - getClassStudents:', error);
       return res.render('management/lecturer/class_students', {
         layout: 'layouts/management',
-        title: 'Class Students',
+        title: 'Class Students - Error',
         role: 'lecturer',
         navItems: navigation.lecturer,
         user: req.user,
         className: 'Error',
+        courseCode: '',
+        semesterName: '',
         students: [],
         weights: {},
         errorMessage: parseErrorMessage(error)
@@ -206,18 +236,29 @@ class LecturerController {
     }
   }
 
-  // --- API METHODS ---
+  // ===== API METHODS =====
+  
   bulkUpdateAttendanceApi = async (req, res) => {
     try {
       const recordedBy = req.user?.user_id || req.user?.sub || null;
       const { classId, scheduleId, attendanceUpdates, sessionNumber } = req.body;
+      
       if (!classId || !scheduleId || !attendanceUpdates) {
         return res.status(400).json({
           success: false,
-          message: 'Must to fill full attributes (classId, scheduleId, attendanceUpdates)'
+          message: 'Missing required fields: classId, scheduleId, and attendanceUpdates are required'
         });
       }
+
+      if (!Array.isArray(attendanceUpdates) || attendanceUpdates.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'attendanceUpdates must be a non-empty array'
+        });
+      }
+
       const currentSession = sessionNumber ? Number(sessionNumber) : null;
+      
       const result = await this.attendanceClassService.bulkUpdateAttendance(
         classId,
         scheduleId,
@@ -225,12 +266,14 @@ class LecturerController {
         currentSession,
         recordedBy
       );
+      
       return res.status(200).json(result);
     } catch (error) {
       console.error('Controller Error - bulkUpdateAttendanceApi:', error);
       return res.status(500).json({
         success: false,
-        message: parseErrorMessage(error)
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
       });
     }
   }
@@ -239,18 +282,22 @@ class LecturerController {
     try {
       const lecturerId = req.user?.user_id;
       const userRole = req.user?.role;
+      
       if (!lecturerId || userRole !== 'lecturer') {
         return res.status(403).json({
           success: false,
-          message: 'Only lecturer can access.'
+          message: 'Access denied. Only lecturers can access this resource'
         });
       }
+
       const { semester_id, class_status } = req.query;
       const options = {
         semester_id: semester_id ? parseInt(semester_id) : null,
         class_status: class_status || null
       };
+
       const result = await this.classService.getClassesByLecturer(lecturerId, options);
+      
       return res.status(200).json(result);
     } catch (error) {
       console.error('Controller Error - getLecturerClasses:', error);
@@ -265,13 +312,16 @@ class LecturerController {
   getGradeWeights = async (req, res) => {
     try {
       const classId = parseInt(req.params.classId);
+      
       if (!classId || isNaN(classId)) {
         return res.status(400).json({
           success: false,
           message: 'Invalid class ID'
         });
       }
+
       const weights = await this.lecturerService.getGradeWeightsByClass(classId);
+      
       return res.status(200).json({
         success: true,
         data: weights

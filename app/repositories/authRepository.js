@@ -2,15 +2,16 @@ const { UserTokens } = require('../models');
 const { Op } = require('sequelize');
 
 class AuthRepository {
-  async CreateRefreshTokens(payload, transaction) {
+
+  async createRefreshToken(payload, transaction) {
     try {
       return await UserTokens.create(payload, { transaction });
     } catch (error) {
-      throw new Error('Failed to create refresh token');
+      throw new Error(`Repository Error - createRefreshToken: ${error.message}`);
     }
   }
 
-  async FindValidByHash(hash) {
+  async findValidTokenByHash(hash) {
     try {
       return await UserTokens.findOne({
         where: {
@@ -30,18 +31,20 @@ class AuthRepository {
         ]
       });
     } catch (error) {
-      throw new Error('Failed to find token');
+      throw new Error(`Repository Error - findValidTokenByHash: ${error.message}`);
     }
   }
-  //Logout
-  async RevokeById(id, transaction = null) {
+
+  // Logout / Revoke specific token
+  async revokeTokenById(userTokenId, transaction = null) {
     try {
       const options = {
-        where: { user_token_id: id }
+        where: { user_token_id: userTokenId }
       };
       if (transaction) {
         options.transaction = transaction;
       }
+      
       return await UserTokens.update(
         {
           is_revoked: true,
@@ -50,11 +53,12 @@ class AuthRepository {
         options
       );
     } catch (error) {
-        throw new Error('Failed to revoke token');
+        throw new Error(`Repository Error - revokeTokenById: ${error.message}`);
     }
   }
-  //For change password
-  async RevokeAllOfUser(userId, transaction = null) {
+
+  // For change password / Security breach
+  async revokeAllTokensByUser(userId, transaction = null) {
     try {
       const options = {
         where: { 
@@ -65,6 +69,7 @@ class AuthRepository {
       if (transaction) {
         options.transaction = transaction;
       }
+
       return await UserTokens.update(
         {
           is_revoked: true,
@@ -73,7 +78,7 @@ class AuthRepository {
         options
       );
     } catch (error) {
-      throw new Error('Failed to revoke user tokens');
+      throw new Error(`Repository Error - revokeAllTokensByUser: ${error.message}`);
     }
   }
   
@@ -84,11 +89,11 @@ class AuthRepository {
         { where: { user_token_id: userTokenId } }
       );
     } catch (error) {
-      throw new Error('Failed to update token usage');
+      throw new Error(`Repository Error - touchLastUsed: ${error.message}`);
     }
   }
 
-  async deleteExpired() {
+  async deleteExpiredTokens() {
     try {
       return await UserTokens.destroy({
         where: {
@@ -99,7 +104,7 @@ class AuthRepository {
         }
       });
     } catch (error) {
-      throw new Error('Failed to delete expired tokens');
+      throw new Error(`Repository Error - deleteExpiredTokens: ${error.message}`);
     }
   }
 
@@ -107,6 +112,7 @@ class AuthRepository {
     try {
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      
       return await UserTokens.destroy({
         where: {
           is_revoked: true,
@@ -114,7 +120,7 @@ class AuthRepository {
         }
       });
     } catch (error) {
-      throw new Error('Failed to cleanup old tokens');
+      throw new Error(`Repository Error - cleanupOldTokens: ${error.message}`);
     }
   }
 }

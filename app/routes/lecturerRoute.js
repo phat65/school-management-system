@@ -63,6 +63,13 @@ router.get('/api/semesters/simple', CourseClassController.getSemestersSimple);
 router.get('/api/semesters/active', CourseClassController.getActiveSemester);
 router.get('/api/semesters/:semesterId', CourseClassController.getSemesterById);
 
+// Lecturer management for classes
+router.get('/api/lecturers/available', CourseClassController.getAvailableLecturers);
+router.get('/api/classes/:classId/lecturers', CourseClassController.getClassLecturers);
+router.post('/api/classes/:classId/lecturers', CourseClassController.addLecturerToClass);
+router.delete('/api/classes/:classId/lecturers/:lecturerId', CourseClassController.removeLecturerFromClass);
+router.put('/api/classes/:classId/lecturers/:lecturerId', CourseClassController.updateClassLecturer);
+
 // Mount class 
 router.use('/classes', studentClassRoute);
 

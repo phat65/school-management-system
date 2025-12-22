@@ -6,7 +6,6 @@ const lecturerRouter = require('./lecturerRoute');
 const studentRouter = require('./studentRoute');
 const studentClassRoute = require('./studentClassRoute');
 const scheduleRouter = require('./scheduleRoute');
-const attendanceRouter = require('./attendanceRoute');
 
 module.exports = function registerRoutes(app){
     app.use("/auth", authRouter);
@@ -16,7 +15,7 @@ module.exports = function registerRoutes(app){
     app.use("/student", studentRouter);
     
     app.use('/api/schedules', scheduleRouter);
-    app.use('/classes', attendanceRouter);
+    
     app.use('/classes', studentClassRoute);
     app.use("/", userRouter);
 };

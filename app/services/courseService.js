@@ -126,11 +126,20 @@ class CourseService {
         if (!courseData.department_id) {
             throw new Error('department_id is required');
         }
-        if (!courseData.credits || courseData.credits <= 0) {
-            throw new Error('credits must be greater than 0');
+        if (courseData.credits) {
+            if (courseData.credits < 0 || courseData.credits > 10) {
+                throw new Error('credits must be between 0 and 10');
+            }
         }
         if (!courseData.course_type) {
             throw new Error('course_type is required');
+        }
+        if (courseData.theory_hours !== undefined && courseData.theory_hours < 0) {
+            throw new Error('theory_hours cannot be negative');
+        }
+
+        if (courseData.practice_hours !== undefined && courseData.practice_hours < 0) {
+            throw new Error('practice_hours cannot be negative');
         }
 
         const validCourseTypes = ['mandatory', 'elective', 'general'];

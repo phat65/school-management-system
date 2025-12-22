@@ -9,35 +9,53 @@ class ScheduleController {
     this.service = ScheduleService;
   }
 
+  // ===== VIEW METHODS =====
+
   getAssistantTimetable = (req, res) => {
-    const assistantDeptId = (req.user && req.user.Assistant) ? req.user.Assistant.department_id : null;
-    res.render('management/assistant/timetable', {
-      layout: 'layouts/management',
-      pageJS: '/js/modules/common/timetable.js',
-      pageCSS: '/css/modules/management/common/_timetable.css',
-      title: 'Timetable Management - Assistant',
-      role: 'assistant',
-      navItems: navigation.assistant,
-      userDeptId: assistantDeptId
-    });
+    try {
+      const assistantDeptId = req.user?.Assistant?.department_id || null;
+      
+      res.render('management/assistant/timetable', {
+        layout: 'layouts/management',
+        pageJS: '/js/modules/common/timetable.js',
+        pageCSS: '/css/modules/management/common/_timetable.css',
+        title: 'Timetable Management - Assistant',
+        role: 'assistant',
+        navItems: navigation.assistant,
+        user: req.user,
+        userDeptId: assistantDeptId
+      });
+    } catch (error) {
+      console.error('Controller Error - getAssistantTimetable:', error);
+      res.status(500).render('error', { 
+        message: 'Server Error', 
+        error: parseErrorMessage(error) 
+      });
+    }
   };
 
   getLecturerTimetable = async (req, res) => {
     try {
-      const userId = req.user.user_id || req.user.id;
+      const userId = req.user?.user_id || req.user?.id;
       
+      if (!userId) {
+        return res.status(403).json({
+          success: false,
+          message: 'User information not found'
+        });
+      }
+
       let isHead = false;
       let headDeptId = null;
 
-      // check if the user is a Head Lecturer in the Departments table
-      if (userId) {
-        const department = await db.Departments.findOne({
-          where: { head_lecturer_id: userId }
-        });      
-        if (department) {
-          isHead = true;
-          headDeptId = department.department_id;
-        }
+      // Check if the user is a Head Lecturer
+      const department = await db.Departments.findOne({
+        where: { head_lecturer_id: userId }
+      });
+      
+      if (department) {
+        isHead = true;
+        headDeptId = department.department_id;
       }
 
       res.render('management/lecturer/timetable', {
@@ -47,11 +65,12 @@ class ScheduleController {
         title: 'My Timetable - Lecturer',
         role: 'lecturer',
         navItems: navigation.lecturer,
+        user: req.user,
         isHeadLecturer: isHead,
         headDeptId: headDeptId
       });
     } catch (error) {
-      console.error("Error in getLecturerTimetable:", error);
+      console.error('Controller Error - getLecturerTimetable:', error);
       res.status(500).render('error', { 
         message: 'Server Error', 
         error: parseErrorMessage(error) 
@@ -60,15 +79,26 @@ class ScheduleController {
   };
 
   getStudentTimetable = (req, res) => {
-    res.render('management/student/timetable', {
-      layout: 'layouts/management',
-      pageJS: '/js/modules/common/timetable.js',
-      pageCSS: '/css/modules/management/common/_timetable.css',
-      title: 'My Timetable - Student',
-      role: 'student',
-      navItems: navigation.student
-    });
+    try {
+      res.render('management/student/timetable', {
+        layout: 'layouts/management',
+        pageJS: '/js/modules/common/timetable.js',
+        pageCSS: '/css/modules/management/common/_timetable.css',
+        title: 'My Timetable - Student',
+        role: 'student',
+        navItems: navigation.student,
+        user: req.user
+      });
+    } catch (error) {
+      console.error('Controller Error - getStudentTimetable:', error);
+      res.status(500).render('error', { 
+        message: 'Server Error', 
+        error: parseErrorMessage(error) 
+      });
+    }
   };
+
+  // ===== API METHODS =====
 
   listPublicSchedules = async (req, res) => {
     try {
@@ -78,50 +108,50 @@ class ScheduleController {
       if (req.user) {
         const userId = req.user.user_id || req.user.id;
 
-        // Student
+        // Student role
         if (req.user.Student || req.user.role === 'student') {
-          filters.studentId = (req.user.Student && req.user.Student.user_id) ? req.user.Student.user_id : userId;
+          filters.studentId = req.user.Student?.user_id || userId;
         } 
-        // Assistant
+        // Assistant role
         else if (req.user.Assistant || req.user.role === 'assistant') {
           if (req.query.departmentId === 'all') {
-            delete filters.departmentId; 
+            delete filters.departmentId;
           } else {
-            const assistantDeptId = req.user.Assistant ? req.user.Assistant.department_id : null;
+            const assistantDeptId = req.user.Assistant?.department_id || null;
             filters.departmentId = req.query.departmentId || assistantDeptId;
           }
         }
-        // Lecturer (Standard & Head)
-        else {
+        // Lecturer role (Standard & Head)
+        else if (req.user.role === 'lecturer' || req.user.Lecturer) {
           currentUserInfo = { id: userId, role: 'lecturer' };
 
-          // Check Head Lecturer
+          // Check if Head Lecturer
           const headDept = await db.Departments.findOne({ 
-              where: { head_lecturer_id: userId } 
+            where: { head_lecturer_id: userId } 
           });
 
           if (headDept) {
             currentUserInfo.isHead = true;
             
-            // If 'all' is requested, remove department filter to view cross-department
+            // Head Lecturer can view all departments or specific one
             if (req.query.departmentId === 'all') {
-              delete filters.departmentId; 
+              delete filters.departmentId;
             } else {
-              // Default: View own department
               filters.departmentId = req.query.departmentId || headDept.department_id;
             }
             
-            // Head Lecturer can filter by other lecturers (remove default lecturerId filter)
-            if (!req.query.lecturerId) delete filters.lecturerId;
-            else filters.lecturerId = req.query.lecturerId;
+            // Head Lecturer can filter by other lecturers
+            if (req.query.lecturerId) {
+              filters.lecturerId = req.query.lecturerId;
+            }
           } else {
-            // Standard Lecturer
+            // Standard Lecturer - only see own schedules
             currentUserInfo.isHead = false;
-            // Standard lecturers cannot filter by other lecturers
-            delete filters.lecturerId; 
+            filters.lecturerId = userId;
           }
         }
       } else {
+        // Public access (if allowed)
         if (req.query.studentId) filters.studentId = req.query.studentId;
         if (req.query.lecturerId) filters.lecturerId = req.query.lecturerId;
       }
@@ -129,28 +159,16 @@ class ScheduleController {
       const result = await this.service.getSchedules(filters);
 
       if (!result.success) {
-        return res.status(404).json({ status: 'error', message: result.message });
-      }
-
-      let finalData = result.data;
-
-      if (currentUserInfo && currentUserInfo.role === 'lecturer' && !currentUserInfo.isHead) {
-        const myId = Number(currentUserInfo.id);
-
-        finalData = finalData.filter(sch => {
-          const assignedId = sch.lecturer_id ? Number(sch.lecturer_id) : null;
-          const ownerId = sch.Class ? Number(sch.Class.lecturer_id) : null;
-
-          if (assignedId !== null) return assignedId === myId;
-          if (ownerId !== null) return ownerId === myId;
-          return false;
+        return res.status(404).json({ 
+          status: 'error', 
+          message: result.message 
         });
       }
 
       return res.json({
         status: 'success',
         meta: result.meta,
-        data: finalData
+        data: result.data
       });
 
     } catch (error) {
@@ -165,52 +183,325 @@ class ScheduleController {
 
   createSchedule = async (req, res) => {
     try {
+      if (!req.body || Object.keys(req.body).length === 0) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'Schedule data is required' 
+        });
+      }
+
       const result = await this.service.createSchedule(req.body);
-      if (!result.success) return res.status(400).json({ status: 'error', message: result.message });
-      return res.status(201).json({ status: 'success', data: result.data });
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: result.message 
+        });
+      }
+
+      return res.status(201).json({ 
+        status: 'success', 
+        data: result.data 
+      });
     } catch (error) {
       console.error('Controller Error - createSchedule:', error);
       const errorMessage = parseErrorMessage(error);
-      if (error.name === 'ValidationError') return res.status(400).json({ status: 'error', message: errorMessage });
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: errorMessage });
+      
+      if (error.name === 'ValidationError') {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: errorMessage 
+        });
+      }
+
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: errorMessage 
+      });
+    }
+  };
+
+  updateSchedule = async (req, res) => {
+    try {
+      const scheduleId = parseInt(req.params.scheduleId);
+
+      if (!scheduleId || isNaN(scheduleId)) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'Invalid schedule ID' 
+        });
+      }
+
+      if (!req.body || Object.keys(req.body).length === 0) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'No update data provided' 
+        });
+      }
+
+      const result = await this.service.updateSchedule(scheduleId, req.body);
+      
+      if (!result.success) {
+        return res.status(404).json({ 
+          status: 'error', 
+          message: result.message 
+        });
+      }
+
+      return res.json({ 
+        status: 'success', 
+        data: result.data 
+      });
+    } catch (error) {
+      console.error('Controller Error - updateSchedule:', error);
+      const errorMessage = parseErrorMessage(error);
+      
+      if (error.name === 'ValidationError') {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: errorMessage 
+        });
+      }
+
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: errorMessage 
+      });
+    }
+  };
+
+  deleteSchedule = async (req, res) => {
+    try {
+      const scheduleId = parseInt(req.params.scheduleId);
+
+      if (!scheduleId || isNaN(scheduleId)) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'Invalid schedule ID' 
+        });
+      }
+
+      const result = await this.service.deleteSchedule(scheduleId);
+      
+      if (!result.success) {
+        return res.status(404).json({ 
+          status: 'error', 
+          message: result.message 
+        });
+      }
+
+      return res.json({ 
+        status: 'success', 
+        message: result.message 
+      });
+    } catch (error) {
+      console.error('Controller Error - deleteSchedule:', error);
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: parseErrorMessage(error) 
+      });
+    }
+  };
+
+  toggleScheduleStatus = async (req, res) => {
+    try {
+      const scheduleId = parseInt(req.params.scheduleId);
+
+      if (!scheduleId || isNaN(scheduleId)) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'Invalid schedule ID' 
+        });
+      }
+
+      const result = await this.service.toggleScheduleStatus(scheduleId, req.body);
+      
+      if (!result.success) {
+        return res.status(404).json({ 
+          status: 'error', 
+          message: result.message 
+        });
+      }
+
+      return res.json({ 
+        status: 'success', 
+        data: result.data 
+      });
+    } catch (error) {
+      console.error('Controller Error - toggleScheduleStatus:', error);
+      const errorMessage = parseErrorMessage(error);
+      
+      if (error.name === 'ValidationError') {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: errorMessage 
+        });
+      }
+
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: errorMessage 
+      });
+    }
+  };
+
+  editSingleOccurrence = async (req, res) => {
+    try {
+      const scheduleId = parseInt(req.params.scheduleId);
+      const date = req.params.date;
+
+      if (!scheduleId || isNaN(scheduleId)) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'Invalid schedule ID' 
+        });
+      }
+
+      if (!date) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'Date is required' 
+        });
+      }
+
+      const result = await this.service.editSingleOccurrence(scheduleId, date, req.body);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: result.message 
+        });
+      }
+
+      return res.json({ 
+        status: 'success', 
+        data: result.data 
+      });
+    } catch (error) {
+      console.error('Controller Error - editSingleOccurrence:', error);
+      const errorMessage = parseErrorMessage(error);
+      
+      if (error.name === 'ValidationError') {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: errorMessage 
+        });
+      }
+
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: errorMessage 
+      });
+    }
+  };
+
+  deleteSingleOccurrence = async (req, res) => {
+    try {
+      const scheduleId = parseInt(req.params.scheduleId);
+      const date = req.params.date;
+
+      if (!scheduleId || isNaN(scheduleId)) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'Invalid schedule ID' 
+        });
+      }
+
+      if (!date) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: 'Date is required' 
+        });
+      }
+
+      const result = await this.service.deleteSingleOccurrence(scheduleId, date);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: result.message 
+        });
+      }
+
+      return res.json({ 
+        status: 'success', 
+        message: 'Single occurrence deleted successfully', 
+        data: result.data 
+      });
+    } catch (error) {
+      console.error('Controller Error - deleteSingleOccurrence:', error);
+      const errorMessage = parseErrorMessage(error);
+      
+      if (error.name === 'ValidationError') {
+        return res.status(400).json({ 
+          status: 'error', 
+          message: errorMessage 
+        });
+      }
+
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: errorMessage 
+      });
     }
   };
 
   getLecturerOptions = async (req, res) => {
     try {
-    let deptId = null;
-    if (req.user && req.user.Assistant) {
-      deptId = req.user.Assistant.department_id;
-    } 
-    else {
-       const userId = req.user.user_id || req.user.id;
-       const headDept = await db.Departments.findOne({ 
-           where: { head_lecturer_id: userId } 
-       });
-       if (headDept) {
-           deptId = headDept.department_id;
-       }
-    }
-    const result = await this.service.getLecturerOptions(deptId);
-    return res.json({ status: 'success', data: result.data });
+      let deptId = null;
+
+      if (req.user?.Assistant) {
+        deptId = req.user.Assistant.department_id;
+      } else if (req.user) {
+        const userId = req.user.user_id || req.user.id;
+        const headDept = await db.Departments.findOne({ 
+          where: { head_lecturer_id: userId } 
+        });
+        
+        if (headDept) {
+          deptId = headDept.department_id;
+        }
+      }
+
+      const result = await this.service.getLecturerOptions(deptId);
+      
+      return res.json({ 
+        status: 'success', 
+        data: result.data 
+      });
     } catch (error) {
       console.error('Controller Error - getLecturerOptions:', error);
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: parseErrorMessage(error) });
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: parseErrorMessage(error) 
+      });
     }
-  }
+  };
 
   getClassOptions = async (req, res) => {
     try {
       const filters = {};
-      if (req.user && req.user.Assistant) {
+
+      // Assistant role
+      if (req.user?.Assistant) {
         const deptId = req.user.Assistant.department_id;
         if (deptId) filters.departmentId = deptId;
       }
+      // Lecturer role
+      else if (req.user && !req.user.Assistant && !req.user.Student) {
+        const lecturerId = req.user.user_id || req.user.id;
 
-      if (req.user && !req.user.Assistant && !req.user.Student) { 
-        const lecturerId = req.user.user_id || req.user.id; 
-
-        const headDept = await db.Departments.findOne({ where: { head_lecturer_id: lecturerId } });
+        // Check if Head Lecturer
+        const headDept = await db.Departments.findOne({ 
+          where: { head_lecturer_id: lecturerId } 
+        });
 
         if (headDept) {
           // Head Lecturer: Get all classes in department
@@ -219,14 +510,18 @@ class ScheduleController {
           return res.json({ status: 'success', data: result.data });
         }
 
-        // Standard Lecturer: Get department classes but filter visible ones
-        const lecturer = await db.Lecturers.findOne({ where: { user_id: lecturerId } });
+        // Standard Lecturer: Get own classes
+        const lecturer = await db.Lecturers.findOne({ 
+          where: { user_id: lecturerId } 
+        });
 
-        if (lecturer && lecturer.department_id) {
-          const deptClassesRes = await this.service.getClassOptions({ departmentId: lecturer.department_id });
+        if (lecturer?.department_id) {
+          const deptClassesRes = await this.service.getClassOptions({ 
+            departmentId: lecturer.department_id 
+          });
           const allDeptClasses = deptClassesRes.data || [];
           
-          // Get classes explicitly assigned to this lecturer
+          // Get classes assigned to this lecturer via schedules
           const assignedSchedules = await db.Schedules.findAll({
             where: { lecturer_id: lecturerId },
             attributes: ['class_id'],
@@ -234,98 +529,63 @@ class ScheduleController {
           });
           const assignedClassIds = new Set(assignedSchedules.map(s => Number(s.class_id)));
 
-          // Filter: Homeroom classes OR Assigned classes
-          const finalClasses = allDeptClasses.filter(c => {
-            const isOwner = Number(c.lecturer_id) === Number(lecturerId);
-            const isAssigned = assignedClassIds.has(Number(c.class_id));
-            return isOwner || isAssigned;
+          // Get classes assigned via ClassLecturers
+          const classLecturers = await db.ClassLecturers.findAll({
+            where: { 
+              lecturer_id: lecturerId,
+              is_active: true 
+            },
+            attributes: ['class_id']
           });
+          classLecturers.forEach(cl => assignedClassIds.add(Number(cl.class_id)));
+
+          // Filter: Classes where lecturer is assigned
+          const finalClasses = allDeptClasses.filter(c => 
+            assignedClassIds.has(Number(c.class_id))
+          );
+
           return res.json({ status: 'success', data: finalClasses });
         } else {
           filters.lecturerId = lecturerId;
         }
       }
-      if (req.user && req.user.Student) {
+      // Student role
+      else if (req.user?.Student) {
         filters.studentId = req.user.Student.user_id || req.user.user_id;
       }
+
       const result = await this.service.getClassOptions(filters);
       return res.json({ status: 'success', data: result.data });
     } catch (error) {
       console.error('Controller Error - getClassOptions:', error);
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: parseErrorMessage(error) });
-    }
-  };
-
-  updateSchedule = async (req, res) => {
-    try {
-      const result = await this.service.updateSchedule(req.params.scheduleId, req.body);
-      if (!result.success) return res.status(404).json({ status: 'error', message: result.message });
-      return res.json({ status: 'success', data: result.data });
-    } catch (error) {
-      console.error('Controller Error - updateSchedule:', error);
-      const errorMessage = parseErrorMessage(error);
-      if (error.name === 'ValidationError') return res.status(400).json({ status: 'error', message: errorMessage });
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: errorMessage });
-    }
-  };
-
-  deleteSchedule = async (req, res) => {
-    try {
-      const result = await this.service.deleteSchedule(req.params.scheduleId);
-      if (!result.success) return res.status(404).json({ status: 'error', message: result.message });
-      return res.json({ status: 'success', message: result.message });
-    } catch (error) {
-      console.error('Controller Error - deleteSchedule:', error);
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: parseErrorMessage(error) });
-    }
-  };
-
-  toggleScheduleStatus = async (req, res) => {
-    try {
-      const result = await this.service.toggleScheduleStatus(req.params.scheduleId, req.body);
-      if (!result.success) return res.status(404).json({ status: 'error', message: result.message });
-      return res.json({ status: 'success', data: result.data });
-    } catch (error) {
-      console.error('Controller Error - toggleScheduleStatus:', error);
-      const errorMessage = parseErrorMessage(error);
-      if (error.name === 'ValidationError') return res.status(400).json({ status: 'error', message: errorMessage });
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: errorMessage });
-    }
-  };
-
-  editSingleOccurrence = async (req, res) => {
-    try {
-      const result = await this.service.editSingleOccurrence(req.params.scheduleId, req.params.date, req.body);
-      if (!result.success) return res.status(400).json({ status: 'error', message: result.message });
-      return res.json({ status: 'success', data: result.data });
-    } catch (error) {
-      console.error('Controller Error - editSingleOccurrence:', error);
-      const errorMessage = parseErrorMessage(error);
-      if (error.name === 'ValidationError') return res.status(400).json({ status: 'error', message: errorMessage });
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: errorMessage });
-    }
-  };
-
-  deleteSingleOccurrence = async (req, res) => {
-    try {
-      const result = await this.service.deleteSingleOccurrence(req.params.scheduleId, req.params.date);
-      if (!result.success) return res.status(400).json({ status: 'error', message: result.message });
-      return res.json({ status: 'success', message: 'Single occurrence deleted successfully', data: result.data });
-    } catch (error) {
-      console.error('Controller Error - deleteSingleOccurrence:', error);
-      const errorMessage = parseErrorMessage(error);
-      if (error.name === 'ValidationError') return res.status(400).json({ status: 'error', message: errorMessage });
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: errorMessage });
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: parseErrorMessage(error) 
+      });
     }
   };
 
   syncAllAttendance = async (req, res) => {
     try {
       const result = await this.service.syncAllClassesPublic();
-      return res.json({ status: 'success', message: `Synced successfully for ${result.count} classes.` });
+      
+      return res.json({ 
+        status: 'success', 
+        message: `Synced successfully: ${result.succeeded || result.total} classes updated`,
+        details: {
+          total: result.total,
+          succeeded: result.succeeded,
+          failed: result.failed
+        }
+      });
     } catch (error) {
       console.error('Controller Error - syncAllAttendance:', error);
-      return res.status(500).json({ status: 'error', message: 'Internal server error', error: parseErrorMessage(error) });
+      return res.status(500).json({ 
+        status: 'error', 
+        message: 'Internal server error', 
+        error: parseErrorMessage(error) 
+      });
     }
   };
 }

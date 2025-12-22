@@ -37,12 +37,6 @@ class DepartmentRepository {
                             as: 'user',
                             attributes: ['first_name', 'last_name', 'full_name']
                         }]
-                    },
-                    {
-                        model: Majors,
-                        as: 'majors',
-                        required: false,
-                        attributes: ['major_id', 'major_code', 'major_name', 'is_active']
                     }
                 ],
                 attributes: {
@@ -110,7 +104,7 @@ class DepartmentRepository {
                     },
                     {
                         model: Majors,
-                        as: 'majors',
+                        as: 'major',
                         required: false,
                         where: { is_active: true },
                         attributes: [
@@ -231,7 +225,7 @@ class DepartmentRepository {
                         department_id: { [Op.ne]: departmentId }
                     }
                 });
-                if (codeExists > 0) {
+                if (nameExists > 0) {
                     throw new Error('Department name already exists');
                 }
             }
@@ -242,11 +236,12 @@ class DepartmentRepository {
                 const lecturer = await Lecturers.findOne({
                     where: { 
                         user_id: departmentData.head_lecturer_id,
-                        is_active: true
+                        is_active: true,
+                        department_id: departmentId
                     }
                 });
                 if (!lecturer) {
-                    throw new Error('Head lecturer not found or inactive');
+                    throw new Error('Head lecturer not found, inactive, or does not belong to this department');
                 }
             }
 

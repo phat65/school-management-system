@@ -31,10 +31,10 @@ module.exports = (sequelize, DataTypes) => {
     Roles.associate = (models) => {
         Roles.hasMany(models.UserRoles, {
             foreignKey: 'role_id',
-            as: 'user',
+            as: 'role',
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
     }
     return Roles;
-}
+} 

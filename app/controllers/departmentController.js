@@ -34,7 +34,7 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - getDepartments:', error);
-            const errorMessage = parseErrorMessage(error)
+            const errorMessage = parseErrorMessage(error);
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
@@ -125,7 +125,7 @@ class DepartmentController {
             if (!departmentData || Object.keys(departmentData).length === 0) {
                 return res.status(400).json({
                     success: false,
-                    message: 'No update data provided'
+                    message: 'Department data is required'
                 });
             }
 
@@ -136,12 +136,12 @@ class DepartmentController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateDepartment:', error);
-            const clearMessage = parseErrorMessage(error);
+            const errorMessage = parseErrorMessage(error);
 
             if (error.message.includes('not found')) {
                 return res.status(404).json({
                     success: false,
-                    message: clearMessage
+                    message: errorMessage
                 });
             }
 
@@ -150,14 +150,14 @@ class DepartmentController {
                 error.message.includes('already exists')) {
                 return res.status(400).json({
                     success: false,
-                    message: clearMessage
+                    message: errorMessage
                 });
             }
 
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
-                error: clearMessage
+                error: errorMessage
             });
         }
     }
@@ -354,7 +354,7 @@ class DepartmentController {
             if (!majorData || Object.keys(majorData).length === 0) {
                 return res.status(400).json({
                     success: false,
-                    message: 'No update data provided'
+                    message: 'Major data is required'
                 });
             }
 

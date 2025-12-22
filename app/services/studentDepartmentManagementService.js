@@ -146,7 +146,7 @@ class StudentDepartmentManagementService {
 
     // Format data
     formatStudentData(userData) {
-        return {
+    return {
             user_id: userData.user_id,
             username: userData.username,
             name: userData.full_name || `${userData.last_name} ${userData.first_name}`,
@@ -160,21 +160,19 @@ class StudentDepartmentManagementService {
             address: userData.address,
             avatar_url: userData.avatar_url,
             student: {
-                student_code: userData.Student?.student_code || null,
-                admission_year: userData.Student?.admission_year || null,
-                expected_graduation_year: userData.Student?.expected_graduation_year || null,
-                student_status: userData.Student?.student_status || null,
-                major_id: userData.Student?.major_id || null,
-                major_code: userData.Student?.major?.major_code || null,
-                major_name: userData.Student?.major?.major_name || null,
-                degree_type: userData.Student?.major?.degree_type || null,
-                department_id: userData.Student?.major?.department?.department_id || null,
-                department_code: userData.Student?.major?.department?.department_code || null,
-                department_name: userData.Student?.major?.department?.department_name || null,
-                academic_advisor_id: userData.Student?.academic_advisor_id || null,
-                // academic_advisor_name: userData.Student?.academicAdvisor?.user?.full_name || null
-                academic_advisor_name: userData.Student?.lecturer?.user?.full_name || null
-
+                student_code: userData.student?.student_code || null,
+                admission_year: userData.student?.admission_year || null,
+                expected_graduation_year: userData.student?.expected_graduation_year || null,
+                student_status: userData.student?.student_status || null,
+                major_id: userData.student?.major_id || null,
+                major_code: userData.student?.major?.major_code || null,
+                major_name: userData.student?.major?.major_name || null,
+                degree_type: userData.student?.major?.degree_type || null,
+                department_id: userData.student?.major?.department?.department_id || null,
+                department_code: userData.student?.major?.department?.department_code || null,
+                department_name: userData.student?.major?.department?.department_name || null,
+                academic_advisor_id: userData.student?.academic_advisor_id || null,
+                academic_advisor_name: userData.student?.lecturer?.user?.full_name || null
             },
             role: userData.user_role?.role?.role_name || 'student',
             is_active: userData.is_active,

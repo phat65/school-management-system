@@ -161,11 +161,11 @@ class DepartmentService {
             },
             
             // Majors list (if included)
-            majors: rawData.majors ? rawData.majors.map(major => ({
-                major_id: major.major_id,
-                major_code: major.major_code,
-                major_name: major.major_name,
-                is_active: major.is_active
+            major: rawData.major ? rawData.major.map(m => ({
+                major_id: m.major_id,
+                major_code: m.major_code,
+                major_name: m.major_name,
+                is_active: m.is_active
             })) : [],
             
             // Status

@@ -1,7 +1,6 @@
 const express = require('express');
 const StudentClassController = require('../controllers/studentClassController');
 const AttendanceController = require('../controllers/attendanceController');
-// const authMiddleware = require('../middlewares/authMiddleware'); // Commented out for now
 
 const router = express.Router();
 const studentClassController = StudentClassController;
@@ -40,6 +39,23 @@ router.get('/:classId/students/all', (req, res) => {
 // GET /classes/:classId/schedules
 router.get('/:classId/schedules', (req, res) => {
   studentClassController.getClassByIdWithSchedules(req, res);
+});
+
+// ===== ATTENDANCE ROUTES (Moved from attendanceRoute.js) =====
+
+// POST /classes/:classId/attendance/bulk
+router.post('/:classId/attendance/bulk', (req, res) => {
+  AttendanceController.postBulkAttendance(req, res);
+});
+
+// PATCH /classes/:classId/attendance
+router.patch('/:classId/attendance', (req, res) => {
+  AttendanceController.patchAttendance(req, res);
+});
+
+// PATCH /classes/attendance (accepts attendance_id in body)
+router.patch('/attendance', (req, res) => {
+  AttendanceController.patchAttendance(req, res);
 });
 
 module.exports = router;

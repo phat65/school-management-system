@@ -28,9 +28,9 @@ class StudentDepartmentManagementRepository {
                 { last_name:  { [Op.like]: q } },
                 { full_name:  { [Op.like]: q } },
                 { email:      { [Op.like]: q } },
-                where(col('Student.student_code'),   { [Op.like]: q }),
-                where(col('Student->major.major_code'), { [Op.like]: q }),
-                where(col('Student->major.major_name'), { [Op.like]: q }),
+                where(col('student.student_code'), 'LIKE', q),
+                where(col('student->major.major_code'), 'LIKE', q),
+                where(col('student->major.major_name'), 'LIKE', q),
                 ];
             }
 
@@ -49,7 +49,7 @@ class StudentDepartmentManagementRepository {
 
             const studentInclude = {
                 model: Students,
-                as: 'Student',
+                as: 'student',
                 required: true,
                 attributes: [
                     'student_code',
@@ -153,10 +153,11 @@ class StudentDepartmentManagementRepository {
                 offset,
                 order: [
                     ['is_deleted', 'ASC'],
-                    [{ model: Students, as: 'Student' }, 'admission_year', 'DESC'],
+                    [{ model: Students, as: 'student' }, 'admission_year', 'DESC'],
                     ['last_name', 'ASC']
                 ],
-                distinct: true
+                distinct: true,
+                subQuery: false
             });
 
             return {
@@ -175,7 +176,7 @@ class StudentDepartmentManagementRepository {
             const includeOptions = [
                 {
                     model: Students,
-                    as: 'Student',
+                    as: 'student',
                     required: true,
                     attributes: [
                         'student_code',
@@ -393,7 +394,7 @@ class StudentDepartmentManagementRepository {
                 },
                 include: [{
                     model: Students,
-                    as: 'Student',
+                    as: 'student',
                     required: true,
                     include: [{
                         model: Majors,
@@ -425,7 +426,7 @@ class StudentDepartmentManagementRepository {
 
             // Validate student_code if changed
             if (studentData.student_code && 
-                studentData.student_code !== user.Student.student_code) {
+                studentData.student_code !== user.student.student_code) {
                 const codeExists = await Students.count({
                     where: { 
                         student_code: studentData.student_code,
@@ -439,7 +440,7 @@ class StudentDepartmentManagementRepository {
 
             // Validate major if changed (must belong to same department)
             if (studentData.major_id && 
-                studentData.major_id !== user.Student.major_id) {
+                studentData.major_id !== user.student.major_id) {
                 const major = await Majors.findOne({
                     where: { 
                         major_id: studentData.major_id,
@@ -455,7 +456,7 @@ class StudentDepartmentManagementRepository {
 
             // Validate academic advisor if changed
             if (studentData.academic_advisor_id && 
-                studentData.academic_advisor_id !== user.Student.academic_advisor_id) {
+                studentData.academic_advisor_id !== user.student.academic_advisor_id) {
                 const advisor = await Lecturers.findOne({
                     where: { 
                         user_id: studentData.academic_advisor_id,
@@ -513,7 +514,7 @@ class StudentDepartmentManagementRepository {
             });
 
             if (Object.keys(studentUpdateFields).length > 0) {
-                await user.Student.update(studentUpdateFields, { transaction });
+                await user.student.update(studentUpdateFields, { transaction });
             }
 
             await transaction.commit();
@@ -535,7 +536,7 @@ class StudentDepartmentManagementRepository {
                 },
                 include: [{
                     model: Students,
-                    as: 'Student',
+                    as: 'student',
                     required: true,
                     include: [{
                         model: Majors,
@@ -589,7 +590,7 @@ class StudentDepartmentManagementRepository {
                 },
                 include: [{
                     model: Students,
-                    as: 'Student',
+                    as: 'student',
                     required: true
                 }],
                 transaction
@@ -607,8 +608,8 @@ class StudentDepartmentManagementRepository {
             }, { transaction });
 
             // Restore assistant record
-            await user.Student.update({
-                is_active: true
+            await user.student.update({
+                student_status: 'active'
             }, { transaction });
 
             await transaction.commit();

@@ -106,37 +106,42 @@ class MajorRepository {
     }
 
     async getMajorsByDepartment(departmentId, options = {}) {
-        try {
-            const { is_active = null } = options;
-            
-            const whereConditions = { department_id: departmentId };
-            
-            if (is_active !== null) {
-                whereConditions.is_active = is_active;
-            }
-
-            const majors = await Majors.findAll({
-                where: whereConditions,
-                attributes: {
-                    include: [
-                        [
-                            sequelize.literal(`(
-                                SELECT COUNT(*)
-                                FROM Students
-                                WHERE Students.major_id = Majors.major_id
-                                AND Students.student_status = 'active'
-                            )`),
-                            'student_count'
-                        ]
-                    ]
-                },
-                order: [['major_name', 'ASC']]
-            });
-
-            return majors;
-        } catch (error) {
-            throw new Error(`Repository Error - getMajorsByDepartment: ${error.message}`);
+    try {
+        const { is_active = null } = options;
+        
+        const whereConditions = { department_id: departmentId };
+        
+        if (is_active !== null) {
+        whereConditions.is_active = is_active;
         }
+
+        const majors = await Majors.findAll({
+        where: whereConditions,
+        include: [{
+            model: Departments,
+            as: 'department',
+            attributes: ['department_id', 'department_code', 'department_name', 'is_active']
+        }],
+        attributes: {
+            include: [
+            [
+                sequelize.literal(`(
+                SELECT COUNT(*)
+                FROM Students
+                WHERE Students.major_id = Majors.major_id
+                AND Students.student_status = 'active'
+                )`),
+                'student_count'
+            ]
+            ]
+        },
+        order: [['major_name', 'ASC']]
+        });
+
+        return majors;
+    } catch (error) {
+        throw new Error(`Repository Error - getMajorsByDepartment: ${error.message}`);
+    }
     }
 
     async createMajor(majorData) {
@@ -234,7 +239,8 @@ class MajorRepository {
                         major_id: majorId,
                         student_status: 'active'
                     },
-                    transaction
+                    transaction,
+                    lock: transaction.LOCK.UPDATE 
                 });
                 
                 if (activeStudents > 0) {

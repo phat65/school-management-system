@@ -239,13 +239,14 @@ class StudentClassService {
       }
 
       const classIdNum = Number(classId);
+      const scheduleIdsNum = scheduleIds.map(id => Number(id));
       
       // Get schedules from repository
       const schedules = await this.repository.findSchedulesByIds(scheduleIds);
 
       // Check if all schedules were found
       const foundIds = schedules.map(s => s.schedule_id);
-      const missing = scheduleIds.filter(id => !foundIds.includes(id));
+      const missing = scheduleIdsNum.filter(id => !foundIds.includes(id));
       
       if (missing.length > 0) {
         throw new Error(`The following schedule_id(s) were not found: ${missing.join(', ')}`);

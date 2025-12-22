@@ -40,9 +40,16 @@ class MajorService {
         }
     }
 
-    async getMajorsByDepartment(departmentId, options = {}) {
+   async getMajorsByDepartment(departmentId, options = {}) {
         try {
             const majors = await this.repository.getMajorsByDepartment(departmentId, options);
+
+            if (!majors || majors.length === 0) {
+                return {
+                    success: true,
+                    data: []
+                };
+            }
 
             return {
                 success: true,
@@ -151,36 +158,38 @@ class MajorService {
     }
 
     formatMajorData(majorData) {
-        const rawData = majorData.toJSON ? majorData.toJSON() : majorData;
+    const rawData = majorData.toJSON ? majorData.toJSON() : majorData;
+    
+    return {
+        major_id: rawData.major_id,
+        major_code: rawData.major_code,
+        major_name: rawData.major_name,
         
-        return {
-            major_id: rawData.major_id,
-            major_code: rawData.major_code,
-            major_name: rawData.major_name,
-            
-            // Department info
-            department_id: rawData.department_id,
-            department: rawData.department ? {
-                department_id: rawData.department.department_id,
-                department_code: rawData.department.department_code,
-                department_name: rawData.department.department_name,
-                is_active: rawData.department.is_active
-            } : null,
-            
-            // Program details
-            degree_type: rawData.degree_type || 'Bachelor',
-            required_credits: rawData.required_credits || 120,
-            duration_years: rawData.duration_years || 4,
-            description: rawData.description || null,
-            
-            // Statistics
-            student_count: parseInt(rawData.student_count) || 0,
-            
-            // Status
-            is_active: rawData.is_active,
-            created_at: rawData.created_at,
-            updated_at: rawData.updated_at
-        };
+        // Department info
+        department_id: rawData.department_id,
+        department: rawData.department ? {
+        department_id: rawData.department.department_id,
+        department_code: rawData.department.department_code,
+        department_name: rawData.department.department_name,
+        is_active: rawData.department.is_active
+        } : null,
+        
+        // Program details
+        degree_type: rawData.degree_type || 'Bachelor',
+        required_credits: rawData.required_credits || 120,
+        duration_years: rawData.duration_years || 4,
+        description: rawData.description || null,
+        
+        // Statistics
+        student_count: rawData.student_count !== undefined && rawData.student_count !== null 
+        ? parseInt(rawData.student_count, 10) 
+        : 0,
+        
+        // Status
+        is_active: rawData.is_active,
+        created_at: rawData.created_at,
+        updated_at: rawData.updated_at
+    };
     }
 }
 module.exports = new MajorService();

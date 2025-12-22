@@ -12,6 +12,7 @@ router.get('/logout', authController.getLogout);
 
 router.post('/login', validateLogin, authController.postLogin);
 router.post('/refresh', authController.postRefresh);
+router.post('/logout', authController.postLogout);
 
 router.put(
     '/password',

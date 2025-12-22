@@ -13,6 +13,7 @@ const {
   Majors,
   Courses,
   Semesters,
+  ClassLecturers,
   sequelize
 } = require('../models');
 const bcrypt = require('bcryptjs');
@@ -40,13 +41,13 @@ class LecturerManagementRepository {
           { last_name: { [Op.like]: `%${search}%` } },
           { full_name: { [Op.like]: `%${search}%` } },
           { email: { [Op.like]: `%${search}%` } },
-          { '$Lecturer.lecturer_code$': { [Op.like]: `%${search}%` } }
+          { '$lecturer.lecturer_code$': { [Op.like]: `%${search}%` } }
         ];
       }
 
       const lecturerInclude = {
         model: Lecturers,
-        as: 'Lecturer',
+        as: 'lecturer',
         required: true,
         attributes: [
           'lecturer_code',
@@ -118,7 +119,7 @@ class LecturerManagementRepository {
         offset,
         order: [
           ['is_deleted', 'ASC'],
-          [{ model: Lecturers, as: 'Lecturer' }, 'academic_rank', 'DESC'],
+          [{ model: Lecturers, as: 'lecturer' }, 'academic_rank', 'DESC'],
           ['last_name', 'ASC']
         ],
         distinct: true
@@ -145,7 +146,7 @@ class LecturerManagementRepository {
         include: [
           {
             model: Lecturers,
-            as: 'Lecturer',
+            as: 'lecturer',
             required: true,
             attributes: [
               'lecturer_code',
@@ -315,7 +316,7 @@ class LecturerManagementRepository {
         },
         include: [{
           model: Lecturers,
-          as: 'Lecturer',
+          as: 'lecturer',
           required: true
         }],
         transaction
@@ -327,14 +328,14 @@ class LecturerManagementRepository {
 
       if (userData.username && userData.username !== user.username) {
         const usernameExists = await Users.count({
-            where: { 
-                username: userData.username,
-                is_deleted: false,
-                user_id: { [Op.ne]: userId }
-            }
+          where: {
+            username: userData.username,
+            is_deleted: false,
+            user_id: { [Op.ne]: userId }
+          }
         });
         if (usernameExists > 0) {
-            throw new Error('Username already exists');
+          throw new Error('Username already exists');
         }
       }
 
@@ -354,7 +355,7 @@ class LecturerManagementRepository {
 
       // Validate lecturer_code if changed
       if (lecturerData.lecturer_code &&
-        lecturerData.lecturer_code !== user.Lecturer.lecturer_code) {
+        lecturerData.lecturer_code !== user.lecturer.lecturer_code) {
         const codeExists = await Lecturers.count({
           where: {
             lecturer_code: lecturerData.lecturer_code,
@@ -368,7 +369,7 @@ class LecturerManagementRepository {
 
       // Validate department if changed
       if (lecturerData.department_id &&
-        lecturerData.department_id !== user.Lecturer.department_id) {
+        lecturerData.department_id !== user.lecturer.department_id) {
         const department = await Departments.findByPk(lecturerData.department_id);
         if (!department || !department.is_active) {
           throw new Error('Department not found or inactive');
@@ -378,7 +379,7 @@ class LecturerManagementRepository {
       // Update user common info
       const userUpdateFields = {};
       const allowedUserFields = [
-        'first_name', 'last_name', 'email', 'date_of_birth',
+        'username', 'first_name', 'last_name', 'email', 'date_of_birth',
         'gender', 'phone', 'address', 'avatar_url', 'is_active'
       ];
 
@@ -419,7 +420,7 @@ class LecturerManagementRepository {
       });
 
       if (Object.keys(lecturerUpdateFields).length > 0) {
-        await user.Lecturer.update(lecturerUpdateFields, { transaction });
+        await user.lecturer.update(lecturerUpdateFields, { transaction });
       }
 
       await transaction.commit();
@@ -441,7 +442,7 @@ class LecturerManagementRepository {
         },
         include: [{
           model: Lecturers,
-          as: 'Lecturer',
+          as: 'lecturer',
           required: true
         }],
         transaction
@@ -451,16 +452,22 @@ class LecturerManagementRepository {
         throw new Error('Lecturer not found');
       }
 
-      // Check if lecturer is teaching any active classes
-      const activeClasses = await Classes.count({
+      const activeClassLecturers = await ClassLecturers.count({
         where: {
           lecturer_id: userId,
-          class_status: { [Op.in]: ['open', 'in_progress'] }
+          is_active: true
         },
-        transaction
+        include: [{
+          model: Classes,
+          as: 'class',
+          attributes: [],
+          where: {
+            class_status: { [Op.in]: ['open', 'in_progress'] }
+          }
+        }]
       });
 
-      if (activeClasses > 0) {
+      if (activeClassLecturers > 0) {
         throw new Error('Cannot delete lecturer who is teaching active classes');
       }
 
@@ -492,7 +499,7 @@ class LecturerManagementRepository {
       }, { transaction });
 
       // Deactivate lecturer record
-      await user.Lecturer.update({
+      await user.lecturer.update({
         is_active: false
       }, { transaction });
 
@@ -508,13 +515,13 @@ class LecturerManagementRepository {
     const transaction = await sequelize.transaction();
     try {
       const user = await Users.findOne({
-        where: { 
+        where: {
           user_id: userId,
           is_deleted: true
         },
         include: [{
           model: Lecturers,
-          as: 'Lecturer',
+          as: 'lecturer',
           required: true
         }],
         transaction
@@ -529,7 +536,7 @@ class LecturerManagementRepository {
         is_active: true
       }, { transaction });
       // Restore lecturer record
-      await user.Lecturer.update({
+      await user.lecturer.update({
         is_active: true
       }, { transaction });
       await transaction.commit();
@@ -552,53 +559,71 @@ class LecturerManagementRepository {
     }
   }
 
-  // Get lecturer's classes
   async getLecturerClasses(lecturerId, options = {}) {
     try {
       const { semester_id, class_status } = options;
 
-      const whereConditions = {
-        lecturer_id: lecturerId
+      // Build where conditions for ClassLecturers
+      const classLecturerWhere = {
+        lecturer_id: lecturerId,
+        is_active: true
       };
 
+      // Build where conditions for Classes
+      const classWhere = {};
       if (semester_id) {
-        whereConditions.semester_id = semester_id;
+        classWhere.semester_id = semester_id;
       }
-
       if (class_status) {
-        whereConditions.class_status = class_status;
+        classWhere.class_status = class_status;
       }
 
-      const classes = await Classes.findAll({
-        where: whereConditions,
+      const classLecturers = await ClassLecturers.findAll({
+        where: classLecturerWhere,
         include: [
           {
-            model: Courses,
-            as: 'course',
-            attributes: ['course_id', 'course_code', 'course_name', 'credits']
-          },
-          {
-            model: Semesters,
-            as: 'semester',
-            attributes: ['semester_id', 'semester_name', 'start_date', 'end_date']
+            model: Classes,
+            as: 'class',
+            required: true,
+            where: Object.keys(classWhere).length > 0 ? classWhere : undefined,
+            include: [
+              {
+                model: Courses,
+                as: 'course',
+                attributes: ['course_id', 'course_code', 'course_name', 'credits']
+              },
+              {
+                model: Semesters,
+                as: 'semester',
+                attributes: ['semester_id', 'semester_code', 'semester_name', 'academic_year']
+              }
+            ],
+            attributes: [
+              'class_id',
+              'class_code',
+              'class_name',
+              'start_date',
+              'end_date',
+              'class_status',
+              'max_capacity',
+              'current_enrollment'
+            ]
           }
         ],
-        attributes: [
-          'class_id',
-          'class_code',
-          'class_name',
-          'start_date',
-          'end_date',
-          'class_status',
-          'max_students',
-          'current_students'
-        ],
+        attributes: ['class_lecturer_id', 'is_primary', 'created_at'],
         order: [
-          ['start_date', 'DESC']
+          [{ model: Classes, as: 'class' }, 'start_date', 'DESC']
         ]
       });
 
-      return classes.map(c => c.toJSON());
+      return classLecturers.map(cl => {
+        const result = cl.toJSON();
+        return {
+          ...result.class,
+          is_primary_lecturer: result.is_primary,
+          assigned_at: result.created_at
+        };
+      });
     } catch (error) {
       throw new Error(`Repository Error - getLecturerClasses: ${error.message}`);
     }
@@ -618,16 +643,17 @@ class LecturerManagementRepository {
           {
             model: Semesters,
             as: 'semester',
-            attributes: ['semester_id', 'semester_name']
+            attributes: ['semester_id', 'semester_code', 'semester_name']
           }
         ],
         attributes: [
           'class_id',
           'class_code',
           'class_name',
-          'lecturer_id',
           'course_id',
-          'semester_id'
+          'semester_id',
+          'max_capacity',
+          'current_enrollment'
         ]
       });
 
@@ -684,11 +710,7 @@ class LecturerManagementRepository {
       });
 
       if (enrollments.length === 0) {
-        return {
-          success: false,
-          message: 'No students found in this class',
-          data: []
-        };
+        return [];
       }
 
       const results = enrollments.map(e => {

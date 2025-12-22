@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Courses, Departments, Classes, sequelize } = require('../models');
+const { Courses, Departments, Classes, ClassLecturers, sequelize } = require('../models');
 
 class CourseRepository {
     async getAllCourses(options = {}, lecturerId = null) {
@@ -40,15 +40,28 @@ class CourseRepository {
                 whereConditions.is_active = is_active;
             }
 
-            // If lecturerId is provided, filter courses they teach
             if (lecturerId) {
-                const lecturerCourseIds = await Classes.findAll({
-                    where: { lecturer_id: lecturerId },
-                    attributes: [[sequelize.fn('DISTINCT', sequelize.col('course_id')), 'course_id']],
+                const lecturerClasses = await ClassLecturers.findAll({
+                    where: { 
+                        lecturer_id: lecturerId,
+                        is_active: true
+                    },
+                    attributes: [],
+                    include: [{
+                        model: Classes,
+                        as: 'class',
+                        attributes: ['course_id'],
+                        required: true
+                    }],
                     raw: true
                 });
 
-                const courseIds = lecturerCourseIds.map(c => c.course_id);
+                // Extract unique course_ids
+                const courseIds = [...new Set(
+                    lecturerClasses
+                        .map(lc => lc['class.course_id'])
+                        .filter(Boolean)
+                )];
                 
                 if (courseIds.length === 0) {
                     // Lecturer teaches no courses
@@ -236,16 +249,21 @@ class CourseRepository {
                 throw new Error('You can only delete courses from your department');
             }
 
-            const classCount = await Classes.count({
-                where: { course_id: courseId },
+           const activeClassCount = await Classes.count({
+                where: { 
+                    course_id: courseId,
+                    class_status: { 
+                        [Op.notIn]: ['completed', 'cancelled'] 
+                    }
+                },
                 transaction
             });
-            
-            if (classCount > 0) {
-                throw new Error('Cannot delete course with existing classes');
+
+            if (activeClassCount > 0) {
+                throw new Error('Cannot delete course with active classes. Please complete or cancel all classes first.');
             }
 
-            await course.destroy({ transaction });
+            await course.update({ is_active: false }, { transaction });
             await transaction.commit();
             return true;
         } catch (error) {
@@ -267,15 +285,29 @@ class CourseRepository {
                 where.is_active = is_active;
             }
 
-            // If lecturerId is provided, filter courses they teach
             if (lecturerId) {
-                const lecturerCourseIds = await Classes.findAll({
-                    where: { lecturer_id: lecturerId },
-                    attributes: [[sequelize.fn('DISTINCT', sequelize.col('course_id')), 'course_id']],
+                // Get distinct course_ids that lecturer teaches
+                const lecturerClasses = await ClassLecturers.findAll({
+                    where: { 
+                        lecturer_id: lecturerId,
+                        is_active: true
+                    },
+                    attributes: [],
+                    include: [{
+                        model: Classes,
+                        as: 'class',
+                        attributes: ['course_id'],
+                        required: true
+                    }],
                     raw: true
                 });
 
-                const courseIds = lecturerCourseIds.map(c => c.course_id);
+                // Extract unique course_ids
+                const courseIds = [...new Set(
+                    lecturerClasses
+                        .map(lc => lc['class.course_id'])
+                        .filter(Boolean)
+                )];
                 
                 if (courseIds.length === 0) {
                     return [];
@@ -294,7 +326,8 @@ class CourseRepository {
                     'course_type',
                     'is_active'
                 ],
-                order: [['course_code', 'ASC']]
+                order: [['course_code', 'ASC']],
+                transaction
             });
         } catch (error) {
             throw new Error(`Repository Error - getCoursesSimple: ${error.message}`);

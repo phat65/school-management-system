@@ -10,14 +10,9 @@ const {
     ValidationError,
 } = require('../errors');
 
+// Helper
 function sha256(data) {
     return crypto.createHash('sha256').update(data).digest('hex');
-}
-
-function identifyLoginType(identifier) {
-    if (identifier.includes('@')) return 'email';
-    if (/^[A-Za-z0-9]{6,12}$/.test(identifier)) return 'student_code';
-    return 'username';
 }
 
 class AuthService {
@@ -27,77 +22,139 @@ class AuthService {
         this.sequelize = sequelize;
     }
 
-    // User login: returns { accessToken, refreshToken, user }
+    /**
+     * User login with multiple identifier support
+     * Priority: Email -> Username -> StudentCode -> LecturerCode -> AdminCode -> AssistantCode
+     */
     async login({ identifier, password, ua, ip }) {
         try {
             if (!identifier || !password) {
                 throw new ValidationError('Identifier and password are required');
             }
             const normalized = String(identifier).trim();
-            let user = null;
 
+            let user = null;
+            
+            // Check if Email format
             if (normalized.includes('@')) {
                 user = await this.userRepository.findByEmail(normalized);
             }
-
+            
+            // Try Username
             if (!user) {
                 user = await this.userRepository.findByUsername(normalized);
             }
-
+            
+            // Try Student Code
             if (!user) {
                 user = await this.userRepository.findByStudentCode(normalized);
             }
+            
+            // Try Lecturer Code
+            if (!user) {
+                user = await this.userRepository.findByLecturerCode(normalized);
+            }
+            
+            // Try Admin Code
+            if (!user) {
+                user = await this.userRepository.findByAdminCode(normalized);
+            }
+            
+            // Try Assistant Code
+            if (!user) {
+                user = await this.userRepository.findByAssistantCode(normalized);
+            }
 
-            if (!user) throw new NotFoundError('User not found');
-            if (!user.is_active) throw new UnauthorizedError('User account is inactive');
-            if (user.is_deleted) throw new UnauthorizedError('User account has been deleted');
+            // Verify User Status
+            if (!user) {
+                throw new UnauthorizedError('Invalid credentials');
+            }
+            if (!user.is_active) {
+                throw new UnauthorizedError('Account is inactive. Please contact administrator.');
+            }
+            if (user.is_deleted) {
+                throw new UnauthorizedError('Account has been deleted. Please contact administrator.');
+            }
 
+            // Verify Password
             const isPasswordCorrect = await bcrypt.compare(password, user.password_hash);
-            if (!isPasswordCorrect) throw new UnauthorizedError('Invalid password');
+            if (!isPasswordCorrect) {
+                throw new UnauthorizedError('Invalid credentials');
+            }
 
+            // Check Roles
             const roles = await this.userRepository.getUserRoles(user.user_id);
-            if (!roles || roles.length === 0) throw new UnauthorizedError('User has no assigned roles');
+            if (!roles || roles.length === 0) {
+                throw new UnauthorizedError('No role assigned. Please contact administrator.');
+            }
 
+            // Generate Tokens
             const accessToken = jwtUtil.generateAccessToken({
                 sub: user.user_id,
                 email: user.email,
+                username: user.username,
                 roles,
             });
 
-            const refreshToken = jwtUtil.generateRefreshToken({ sub: user.user_id });
+            const refreshToken = jwtUtil.generateRefreshToken({ 
+                sub: user.user_id 
+            });
 
             const transaction = await this.sequelize.transaction();
             try {
+                // Create Refresh Token Record
                 const tokenData = {
                     user_id: user.user_id,
                     refresh_token_hash: sha256(refreshToken),
-                    user_agent: ua || null,
-                    ip: ip || null,
-                    refresh_expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+                    user_agent: ua || 'Unknown',
+                    ip: ip || 'Unknown',
+                    refresh_expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days
                     is_revoked: false,
                     last_used_at: new Date(),
-                    created_at: new Date(),
                 };
-                await this.authRepository.CreateRefreshTokens(tokenData, transaction);
+                
+                await this.authRepository.createRefreshToken(tokenData, transaction);
+                
+                // Update last login
+                await this.userRepository.updateLastLogin(user.user_id, transaction);
+                
                 await transaction.commit();
             } catch (err) {
                 await transaction.rollback();
-                console.error('Error saving refresh token:', err);
-                throw new Error('Failed to create session. Please try again.');
+                throw err;
+            }
+
+            // Prepare user response data
+            const userData = {
+                user_id: user.user_id,
+                email: user.email,
+                username: user.username,
+                full_name: user.full_name,
+                avatar_url: user.avatar_url,
+                roles,
+            };
+
+            // Add role-specific data
+            if (user.student) {
+                userData.student_code = user.student.student_code;
+                userData.major_id = user.student.major_id;
+            }
+            if (user.lecturer) {
+                userData.lecturer_code = user.lecturer.lecturer_code;
+                userData.department_id = user.lecturer.department_id;
+            }
+            if (user.admin) {
+                userData.admin_code = user.admin.admin_code;
+            }
+            if (user.assistant) {
+                userData.assistant_code = user.assistant.assistant_code;
+                userData.department_id = user.assistant.department_id;
             }
 
             return {
                 accessToken,
                 refreshToken,
-                user: {
-                    user_id: user.user_id,
-                    email: user.email,
-                    username: user.username,
-                    full_name: user.full_name,
-                    student_code: user.Student?.student_code || null,
-                    avatar_url: user.avatar_url || null,
-                    roles,
-                },
+                user: userData,
             };
         } catch (error) {
             if (error instanceof NotFoundError ||
@@ -105,64 +162,89 @@ class AuthService {
                 error instanceof ValidationError) {
                 throw error;
             }
-            console.error('Login error:', error);
-            throw new Error('Login failed. Please try again later.');
+            throw new Error(`Service Error - login: ${error.message}`);
         }
     }
 
-    // Refresh access token: returns { accessToken, refreshToken }
+    // Refresh access token using refresh token
     async refresh({ refreshToken, ua, ip }) {
         try {
-            if (!refreshToken) throw new ValidationError('Refresh token is required');
+            if (!refreshToken) {
+                throw new ValidationError('Refresh token is required');
+            }
 
+            // Verify JWT signature and expiration
             let payload;
             try {
                 payload = jwtUtil.verifyRefreshToken(refreshToken);
             } catch (err) {
-                throw new UnauthorizedError('Invalid refresh token');
+                throw new UnauthorizedError('Invalid or expired refresh token');
             }
 
+            // Validate against Database
             const tokenHash = sha256(refreshToken);
-            const storedToken = await this.authRepository.FindValidByHash(tokenHash);
-            if (!storedToken) throw new UnauthorizedError('Refresh token not found');
-
+            const storedToken = await this.authRepository.findValidTokenByHash(tokenHash);
+            
+            if (!storedToken) {
+                throw new UnauthorizedError('Refresh token not found or has been revoked');
+            }
+            
             if (new Date(storedToken.refresh_expires_at).getTime() <= Date.now()) {
                 throw new UnauthorizedError('Refresh token has expired');
             }
-            if (storedToken.is_revoked) throw new UnauthorizedError('Refresh token has been revoked');
-            if (storedToken.user_id !== payload.sub) throw new UnauthorizedError('Token user mismatch');
+            
+            if (storedToken.is_revoked) {
+                throw new UnauthorizedError('Refresh token has been revoked');
+            }
+            
+            if (storedToken.user_id !== payload.sub) {
+                throw new UnauthorizedError('Token user mismatch');
+            }
 
+            // Check User Status
             const user = await this.userRepository.findById(payload.sub);
-            if (!user || !user.is_active || user.is_deleted) {
+            if (!user) {
+                throw new UnauthorizedError('User not found');
+            }
+            if (!user.is_active || user.is_deleted) {
                 throw new UnauthorizedError('User account is inactive or deleted');
             }
 
             const transaction = await this.sequelize.transaction();
             try {
-                await this.authRepository.RevokeById(storedToken.user_token_id, transaction);
+                // Revoke old token
+                await this.authRepository.revokeTokenById(storedToken.user_token_id, transaction);
 
+                // Get latest roles
                 const roles = await this.userRepository.getUserRoles(payload.sub);
+                if (!roles || roles.length === 0) {
+                    throw new UnauthorizedError('No role assigned');
+                }
 
+                // Generate new tokens
                 const newAccessToken = jwtUtil.generateAccessToken({
                     sub: payload.sub,
                     email: user.email,
+                    username: user.username,
                     roles,
                 });
 
-                const newRefreshToken = jwtUtil.generateRefreshToken({ sub: payload.sub });
+                const newRefreshToken = jwtUtil.generateRefreshToken({ 
+                    sub: payload.sub 
+                });
 
+                // Save new refresh token
                 const newTokenData = {
                     user_id: payload.sub,
                     refresh_token_hash: sha256(newRefreshToken),
-                    user_agent: ua || null,
-                    ip: ip || null,
+                    user_agent: ua || storedToken.user_agent,
+                    ip: ip || storedToken.ip,
                     refresh_expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
                     is_revoked: false,
                     last_used_at: new Date(),
-                    created_at: new Date(),
                 };
 
-                await this.authRepository.CreateRefreshTokens(newTokenData, transaction);
+                await this.authRepository.createRefreshToken(newTokenData, transaction);
                 await transaction.commit();
 
                 return {
@@ -171,20 +253,24 @@ class AuthService {
                 };
             } catch (err) {
                 await transaction.rollback();
-                console.error('Error refreshing token:', err);
-                throw new Error('Failed to refresh token. Please try again.');
+                throw err;
             }
         } catch (error) {
-            if (error instanceof UnauthorizedError || error instanceof ValidationError) throw error;
-            console.error('Refresh token error:', error);
-            throw new Error('Token refresh failed. Please login again.');
+            if (error instanceof UnauthorizedError || 
+                error instanceof ValidationError) {
+                throw error;
+            }
+            throw new Error(`Service Error - refresh: ${error.message}`);
         }
     }
 
-
-    // Change password (revokes all refresh tokens)
+    /**
+     * Change password (requires old password verification)
+     * Revokes all refresh tokens after successful change
+     */
     async changePassword({ userId, email, oldPassword, newPassword }) {
         try {
+            // Validate input
             if (!userId || !oldPassword || !newPassword) {
                 throw new ValidationError('All fields are required');
             }
@@ -192,73 +278,103 @@ class AuthService {
                 throw new ValidationError('New password must be at least 8 characters');
             }
 
-            // Load user first
+            // Get user
             const user = await this.userRepository.findById(userId);
-            if (!user) throw new NotFoundError('User not found');
+            if (!user) {
+                throw new NotFoundError('User not found');
+            }
 
+            // Verify email
             const submittedEmail = email ? String(email).toLowerCase().trim() : null;
             const userEmail = user.email ? String(user.email).toLowerCase().trim() : null;
 
             if (!submittedEmail || userEmail !== submittedEmail) {
-                throw new UnauthorizedError("Email is not correct.");
+                throw new UnauthorizedError("Email does not match user record");
             }
 
+            // Verify old password
             const isOldPasswordCorrect = await bcrypt.compare(oldPassword, user.password_hash);
-            if (!isOldPasswordCorrect) throw new UnauthorizedError('Current password is incorrect');
-
-            const isSamePassword = await bcrypt.compare(newPassword, user.password_hash);
-            if (isSamePassword) throw new ValidationError('New password must be different from current password');
-
-            const newPasswordHash = await bcrypt.hash(newPassword, 10);
-            await this.userRepository.updatePasswordHash(userId, newPasswordHash);
-
-            try {
-                await this.authRepository.RevokeAllOfUser(userId);
-            } catch (err) {
-                console.error('Error revoking tokens after password change:', err);
+            if (!isOldPasswordCorrect) {
+                throw new UnauthorizedError('Current password is incorrect');
             }
 
-            return { message: 'Password changed successfully. Please login again.' };
+            // Verify new password is different
+            const isSamePassword = await bcrypt.compare(newPassword, user.password_hash);
+            if (isSamePassword) {
+                throw new ValidationError('New password must be different from current password');
+            }
+
+            // Hash new password
+            const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+            const transaction = await this.sequelize.transaction();
+            try {
+                // Update password
+                await this.userRepository.updatePasswordHash(userId, newPasswordHash, transaction);
+
+                // Revoke all refresh tokens (force re-login on all devices)
+                await this.authRepository.revokeAllTokensByUser(userId, transaction);
+
+                await transaction.commit();
+
+                return { 
+                    success: true, 
+                    message: 'Password changed successfully. Please login again on all devices.' 
+                };
+            } catch (err) {
+                await transaction.rollback();
+                throw err;
+            }
         } catch (error) {
             if (error instanceof NotFoundError ||
                 error instanceof UnauthorizedError ||
                 error instanceof ValidationError) {
                 throw error;
             }
-            console.error('Change password error:', error);
-            throw new Error('Failed to change password. Please try again.');
+            throw new Error(`Service Error - changePassword: ${error.message}`);
         }
     }
 
-    // Logout single refresh token (graceful)
+    // Logout from current device (revoke single refresh token)
     async logout(refreshToken) {
         try {
-            if (!refreshToken) return { success: true, message: 'No active session found' };
+            if (!refreshToken) {
+                return { success: true, message: 'No active session found' };
+            }
 
             const tokenHash = sha256(refreshToken);
-            const storedToken = await this.authRepository.FindValidByHash(tokenHash);
+            const storedToken = await this.authRepository.findValidTokenByHash(tokenHash);
 
             if (storedToken && !storedToken.is_revoked) {
-                // Revoke without transaction; repository handles update
-                await this.authRepository.RevokeById(storedToken.user_token_id);
+                await this.authRepository.revokeTokenById(storedToken.user_token_id);
             }
 
             return { success: true, message: 'Logged out successfully' };
         } catch (error) {
+            // Always return success for logout
             console.error('Logout error:', error);
             return { success: true, message: 'Logged out successfully' };
         }
     }
 
-    // Logout from all devices
+    // Logout from all devices (revoke all refresh tokens)\
     async logoutAll(userId) {
         try {
-            if (!userId) throw new ValidationError('User ID is required');
-            await this.authRepository.RevokeAllOfUser(userId);
-            return { success: true, message: 'Logged out from all devices successfully' };
+            if (!userId) {
+                throw new ValidationError('User ID is required');
+            }
+
+            await this.authRepository.revokeAllTokensByUser(userId);
+
+            return { 
+                success: true, 
+                message: 'Logged out from all devices successfully' 
+            };
         } catch (error) {
-            console.error('Logout all error:', error);
-            throw new Error('Failed to logout from all devices');
+            if (error instanceof ValidationError) {
+                throw error;
+            }
+            throw new Error(`Service Error - logoutAll: ${error.message}`);
         }
     }
 }

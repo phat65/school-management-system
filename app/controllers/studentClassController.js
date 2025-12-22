@@ -7,9 +7,18 @@ class StudentClassController {
     this.studentClassService = StudentClassService;
   }
 
+  // ===== API METHODS =====
+
   getStudentsByClass = async (req, res) => {
     try {
-      const { classId } = req.params;
+      const classId = parseInt(req.params.classId);
+
+      if (!classId || isNaN(classId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid class ID'
+        });
+      }
 
       const result = await this.studentClassService.getStudentsByClass(classId);
 
@@ -22,18 +31,50 @@ class StudentClassController {
         error: parseErrorMessage(error)
       });
     }
-  }
+  };
 
   getStudentsByClassPaginated = async (req, res) => {
     try {
-      const { classId } = req.params;
-      const { limit = 10, offset = 0, sortBy = 'last_name', sortOrder = 'ASC', search } = req.query;
+      const classId = parseInt(req.params.classId);
+
+      if (!classId || isNaN(classId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid class ID'
+        });
+      }
+
+      const { 
+        limit = 10, 
+        offset = 0, 
+        sortBy = 'last_name', 
+        sortOrder = 'ASC', 
+        search 
+      } = req.query;
+
+      // Validate pagination parameters
+      const parsedLimit = parseInt(limit);
+      const parsedOffset = parseInt(offset);
+
+      if (isNaN(parsedLimit) || parsedLimit < 1 || parsedLimit > 100) {
+        return res.status(400).json({
+          success: false,
+          message: 'Limit must be between 1 and 100'
+        });
+      }
+
+      if (isNaN(parsedOffset) || parsedOffset < 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Offset must be 0 or greater'
+        });
+      }
 
       const result = await this.studentClassService.getStudentsByClassPaginated(classId, {
-        limit: parseInt(limit),
-        offset: parseInt(offset),
+        limit: parsedLimit,
+        offset: parsedOffset,
         sortBy,
-        sortOrder,
+        sortOrder: sortOrder.toUpperCase(),
         search
       });
 
@@ -46,42 +87,60 @@ class StudentClassController {
         error: parseErrorMessage(error)
       });
     }
-  }
+  };
 
   getStudentsByClassWithAttendance = async (req, res) => {
     try {
-      const { classId } = req.params;
+      const classId = parseInt(req.params.classId);
+
+      if (!classId || isNaN(classId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid class ID'
+        });
+      }
+
       const { sessionNumber, scheduleId } = req.query;
 
       const result = await this.studentClassService.getStudentsByClassWithAttendance(classId);
 
-      // If caller requested a specific sessionNumber or scheduleId, filter attendance_records
-      if (result && result.data && (sessionNumber !== undefined || scheduleId !== undefined)) {
-        const sNum = (sessionNumber !== undefined && sessionNumber !== null && sessionNumber !== '') 
-          ? Number(sessionNumber) 
-          : null;
-        
-        const sId = (scheduleId !== undefined && scheduleId !== null && scheduleId !== '') 
-          ? Number(scheduleId) 
-          : null;
+      // Filter by session number or schedule ID if provided
+      if (result.success && result.data && (sessionNumber || scheduleId)) {
+        const sNum = sessionNumber && sessionNumber !== '' ? parseInt(sessionNumber) : null;
+        const sId = scheduleId && scheduleId !== '' ? parseInt(scheduleId) : null;
+
+        if ((sNum !== null && isNaN(sNum)) || (sId !== null && isNaN(sId))) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid sessionNumber or scheduleId'
+          });
+        }
 
         result.data = result.data.map(enrollment => {
-          const recs = enrollment.attendance_records || enrollment.attendance || [];
-          const all = Array.isArray(recs) ? recs : [];
+          const records = enrollment.attendance_records || enrollment.attendance || [];
+          const allRecords = Array.isArray(records) ? records : [];
           
-          const filtered = all.filter(a => {
-            if (!a) return false;
+          const filteredRecords = allRecords.filter(record => {
+            if (!record) return false;
             
             // Filter by session number
             if (sNum !== null) {
-              if (a.session_number === undefined || a.session_number === null) return false;
-              if (Number(a.session_number) !== sNum) return false;
+              if (record.session_number === undefined || record.session_number === null) {
+                return false;
+              }
+              if (parseInt(record.session_number) !== sNum) {
+                return false;
+              }
             }
 
             // Filter by schedule ID
             if (sId !== null) {
-              if (a.schedule_id === undefined || a.schedule_id === null) return false;
-              if (Number(a.schedule_id) !== sId) return false;
+              if (record.schedule_id === undefined || record.schedule_id === null) {
+                return false;
+              }
+              if (parseInt(record.schedule_id) !== sId) {
+                return false;
+              }
             }
 
             return true;
@@ -89,8 +148,8 @@ class StudentClassController {
           
           return {
             ...enrollment,
-            attendance_records: filtered,
-            attendance_all: all 
+            attendance_records: filteredRecords,
+            attendance_all: allRecords
           };
         });
       }
@@ -104,11 +163,18 @@ class StudentClassController {
         error: parseErrorMessage(error)
       });
     }
-  }
+  };
 
   getStudentsByClassWithGrades = async (req, res) => {
     try {
-      const { classId } = req.params;
+      const classId = parseInt(req.params.classId);
+
+      if (!classId || isNaN(classId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid class ID'
+        });
+      }
 
       const result = await this.studentClassService.getStudentsByClassWithGrades(classId);
 
@@ -121,11 +187,18 @@ class StudentClassController {
         error: parseErrorMessage(error)
       });
     }
-  }
+  };
 
   getStudentsByClassWithSummary = async (req, res) => {
     try {
-      const { classId } = req.params;
+      const classId = parseInt(req.params.classId);
+
+      if (!classId || isNaN(classId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid class ID'
+        });
+      }
 
       const result = await this.studentClassService.getStudentsByClassWithSummary(classId);
 
@@ -138,18 +211,26 @@ class StudentClassController {
         error: parseErrorMessage(error)
       });
     }
-  }
+  };
 
   getClassByIdWithSchedules = async (req, res) => {
     try {
-      const { classId } = req.params;
+      const classId = parseInt(req.params.classId);
+
+      if (!classId || isNaN(classId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid class ID'
+        });
+      }
+
       const { includeInactive = 'false' } = req.query;
 
       const result = await this.studentClassService.getClassByIdWithSchedules(classId, {
         includeInactive: includeInactive === 'true' || includeInactive === true
       });
 
-      // If not found, return 404
+      // Return 404 if class not found
       if (!result.success) {
         return res.status(404).json(result);
       }
@@ -163,11 +244,18 @@ class StudentClassController {
         error: parseErrorMessage(error)
       });
     }
-  }
+  };
 
   getAllStudentsInClass = async (req, res) => {
     try {
-      const { classId } = req.params;
+      const classId = parseInt(req.params.classId);
+
+      if (!classId || isNaN(classId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid class ID'
+        });
+      }
 
       const result = await this.studentClassService.getAllStudentsInClass(classId);
 
@@ -180,7 +268,7 @@ class StudentClassController {
         error: parseErrorMessage(error)
       });
     }
-  }
+  };
 }
 
 module.exports = new StudentClassController();

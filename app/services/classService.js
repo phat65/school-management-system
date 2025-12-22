@@ -7,7 +7,6 @@ class ClassService {
     
     async getAllClasses(options = {}, userDepartmentId = null) {
         try {
-            // If user has department, only show their department's classes by default
             if (userDepartmentId && !options.department_id) {
                 options.department_id = userDepartmentId;
             }
@@ -65,12 +64,15 @@ class ClassService {
         }
     }
 
-    async updateClass(classId, classData, updaterDepartmentId = null) {
+    async updateClass(classId, classData, updaterDepartmentId = null, updaterId = null) {
         try {
+            this.validateClassData(classData);
+
             const updatedClass = await this.repository.updateClass(
                 classId,
                 classData,
-                updaterDepartmentId
+                updaterDepartmentId,
+                updaterId // pass updaterId
             );
 
             return {
@@ -98,12 +100,9 @@ class ClassService {
 
     async getClassesByLecturer(lecturerId, options = {}) {
         try {
-            const classes = await this.repository.getClassesByLecturer(lecturerId, options);
-            
-            return {
-                success: true,
-                data: classes.map(c => this.formatClassData(c))
-            };
+            const classLecturers = await this.repository.getClassesByLecturer(lecturerId, options);
+            const classes = classLecturers.map(cl => cl.class).filter(Boolean);
+            return { success: true, data: classes.map(c => this.formatClassData(c)) };
         } catch (error) {
             throw new Error(`Service Error - getClassesByLecturer: ${error.message}`);
         }
@@ -122,11 +121,53 @@ class ClassService {
         }
     }
 
+    async getClassesByStudent(studentId, options = {}) {
+        try {
+            if (!studentId) {
+                throw new Error('Student ID is required');
+            }
+
+            const enrollments = await this.repository.getClassesByStudent(studentId, options);
+
+            if (!enrollments || enrollments.length === 0) {
+                return {
+                    success: true,
+                    message: 'No classes found for this student',
+                    data: []
+                };
+            }
+
+            // Format the data
+            const classes = enrollments.map(enrollment => {
+                const classData = enrollment.class;
+                return {
+                    ...this.formatClassData(classData),
+                    enrollment: {
+                        enrollment_id: enrollment.enrollment_id,
+                        enrollment_status: enrollment.enrollment_status,
+                        enrollment_type: enrollment.enrollment_type,
+                        total_grade: enrollment.total_grade,
+                        letter_grade: enrollment.letter_grade,
+                        attendance_rate: enrollment.attendance_rate
+                    }
+                };
+            });
+
+            return {
+                success: true,
+                message: `Retrieved ${classes.length} classes`,
+                data: classes,
+                count: classes.length
+            };
+        } catch (error) {
+            throw new Error(`Service Error - getClassesByStudent: ${error.message}`);
+        }
+    }
+
     // --- ENROLLMENT MANAGEMENT ---
 
     async addStudentsToClass(classId, studentIds, enrollmentType = 'regular') {
         try {
-            // Validate inputs
             if (!classId) {
                 throw new Error('classId is required');
             }
@@ -135,20 +176,17 @@ class ClassService {
                 throw new Error('student_ids array is required and must not be empty');
             }
 
-            // Validate enrollment type
             const validTypes = ['regular', 'retake', 'improve'];
             if (!validTypes.includes(enrollmentType)) {
                 throw new Error('Invalid enrollment_type. Must be: regular, retake, or improve');
             }
 
-            // Call repository method
             const results = await this.repository.addStudentsToClass(
                 classId,
                 studentIds,
                 enrollmentType
             );
 
-            // Build response message
             const successCount = results.success.length;
             const failCount = results.failed.length;
             
@@ -175,18 +213,18 @@ class ClassService {
         }
     }
 
-    async getClassStudents(classId, departmentId = null) {
+    async getClassStudents(classId, departmentId = null, options = {}) {
         try {
             if (!classId) {
                 throw new Error('classId is required');
             }
 
-            const enrollments = await this.repository.getClassStudents(classId, departmentId);
+            const result = await this.repository.getClassStudents(classId, departmentId, options);
 
             return {
                 success: true,
-                total: enrollments.length,
-                data: enrollments.map(e => this.formatEnrollmentData(e))
+                ...result,
+                data: result.data.map(e => this.formatEnrollmentData(e))
             };
             
         } catch (error) {
@@ -228,7 +266,6 @@ class ClassService {
                 throw new Error('studentId is required');
             }
 
-            // Validate type if provided
             if (payload.hasOwnProperty('enrollment_type')) {
                 const validTypes = ['regular', 'retake', 'improve'];
                 if (!validTypes.includes(payload.enrollment_type)) {
@@ -236,7 +273,6 @@ class ClassService {
                 }
             }
 
-            // Validate status if provided
             if (payload.hasOwnProperty('enrollment_status')) {
                 const validStatuses = ['enrolled', 'dropped', 'completed'];
                 if (!validStatuses.includes(payload.enrollment_status)) {
@@ -244,7 +280,6 @@ class ClassService {
                 }
             }
 
-            // Call repository to update
             await this.repository.updateEnrollmentType(classId, studentId, payload);
 
             return {
@@ -275,7 +310,6 @@ class ClassService {
     }
 
     // --- VALIDATION & FORMATTING ---
-
     validateClassData(classData) {
         if (!classData.class_code) {
             throw new Error('class_code is required');
@@ -285,10 +319,7 @@ class ClassService {
         }
         if (!classData.semester_id) {
             throw new Error('semester_id is required');
-        }
-        if (!classData.lecturer_id) {
-            throw new Error('lecturer_id is required');
-        }
+        }   
         if (!classData.start_date) {
             throw new Error('start_date is required');
         }
@@ -323,63 +354,61 @@ class ClassService {
     }
 
     formatEnrollmentData(enrollmentData) {
-    const student = enrollmentData.student || {};
-    const user = student.user || {};
-    const major = student.major || {};
-    const department = major.department || {};
-    
-    return {
-        enrollment_id: enrollmentData.enrollment_id,
-        student_id: enrollmentData.student_id,
+        const student = enrollmentData.student || {};
+        const user = student.user || {};
+        const major = student.major || {};
+        const department = major.department || {};
         
-        student: {
-            user_id: user.user_id || enrollmentData.student_id,
-            username: user.username || '',
-            student_code: student.student_code || '',
-            name: user.full_name || `${user.last_name || ''} ${user.first_name || ''}`.trim(),
-            first_name: user.first_name || '',
-            last_name: user.last_name || '',
-            full_name: user.full_name || `${user.last_name || ''} ${user.first_name || ''}`.trim(),
+        return {
+            enrollment_id: enrollmentData.enrollment_id,
+            student_id: enrollmentData.student_id,
             
-            email: user.email || '',
-            phone: user.phone || '',
-            admission_year: student.admission_year || null,
-            
-            major: {
-                major_id: major.major_id || null,
-                major_code: major.major_code || '',
-                major_name: major.major_name || '',
-                department: {
-                    department_id: department.department_id || null,
-                    department_code: department.department_code || '',
-                    department_name: department.department_name || ''
+            student: {
+                user_id: user.user_id || enrollmentData.student_id,
+                username: user.username || '',
+                student_code: student.student_code || '',
+                name: user.full_name || `${user.last_name || ''} ${user.first_name || ''}`.trim(),
+                first_name: user.first_name || '',
+                last_name: user.last_name || '',
+                full_name: user.full_name || `${user.last_name || ''} ${user.first_name || ''}`.trim(),
+                
+                email: user.email || '',
+                phone: user.phone || '',
+                admission_year: student.admission_year || null,
+                
+                major: {
+                    major_id: major.major_id || null,
+                    major_code: major.major_code || '',
+                    major_name: major.major_name || '',
+                    department: {
+                        department_id: department.department_id || null,
+                        department_code: department.department_code || '',
+                        department_name: department.department_name || ''
+                    }
                 }
-            }
-        },
-        
-        enrollment_status: enrollmentData.enrollment_status || 'enrolled',
-        enrollment_type: enrollmentData.enrollment_type || 'regular',
-        enrollment_date: enrollmentData.enrollment_date || null,
-        drop_date: enrollmentData.drop_date || null,
-        
-        // Attendance
-        attendance_rate: enrollmentData.attendance_rate || 0,
-        
-        // Grades
-        grades: {
-            mini: enrollmentData.mini_test_grade || enrollmentData.grades?.mini || null,
-            assignment: enrollmentData.assignment_grade || enrollmentData.grades?.assignment || null,
-            lab: enrollmentData.lab_work_grade || enrollmentData.grades?.lab || null,
-            midterm: enrollmentData.midterm_grade || enrollmentData.grades?.midterm || null,
-            final: enrollmentData.final_grade || enrollmentData.grades?.final || null,
-            total: enrollmentData.total_grade || enrollmentData.grades?.total || null,
-            letter: enrollmentData.letter_grade || enrollmentData.grades?.letter || null,
-            gpa: enrollmentData.gpa_value || enrollmentData.grades?.gpa || null
-        },
-        
-        notes: enrollmentData.notes || ''
-    };
-}
+            },
+            
+            enrollment_status: enrollmentData.enrollment_status || 'enrolled',
+            enrollment_type: enrollmentData.enrollment_type || 'regular',
+            enrollment_date: enrollmentData.enrollment_date || null,
+            drop_date: enrollmentData.drop_date || null,
+            
+            attendance_rate: enrollmentData.attendance_rate || 0,
+            
+            grades: {
+                mini: enrollmentData.mini_test_grade || enrollmentData.grades?.mini || null,
+                assignment: enrollmentData.assignment_grade || enrollmentData.grades?.assignment || null,
+                lab: enrollmentData.lab_work_grade || enrollmentData.grades?.lab || null,
+                midterm: enrollmentData.midterm_grade || enrollmentData.grades?.midterm || null,
+                final: enrollmentData.final_grade || enrollmentData.grades?.final || null,
+                total: enrollmentData.total_grade || enrollmentData.grades?.total || null,
+                letter: enrollmentData.letter_grade || enrollmentData.grades?.letter || null,
+                gpa: enrollmentData.gpa_value || enrollmentData.grades?.gpa || null
+            },
+            
+            notes: enrollmentData.notes || ''
+        };
+    }
 
     formatStudentData(studentData) {
         const studentProfile = studentData.Student || {};
@@ -416,10 +445,30 @@ class ClassService {
     formatClassData(classData) {
         const rawData = classData.toJSON ? classData.toJSON() : classData;
         
+        // Extract all lecturers from class_lecturer array
+        const classLecturers = rawData.class_lecturer || [];
+        const primaryLecturer = classLecturers.find(cl => cl.is_primary);
+        
+        // Format all lecturers
+        const lecturers = classLecturers
+        .filter(cl => cl.lecturer && cl.lecturer.user)
+        .map(cl => ({
+            class_lecturer_id: cl.class_lecturer_id,
+            user_id: cl.lecturer.user_id,
+            lecturer_code: cl.lecturer.lecturer_code,
+            name: cl.lecturer.user.full_name,
+            email: cl.lecturer.user.email,
+            is_primary: cl.is_primary,
+            is_active: cl.is_active,
+            assigned_by: cl.assigned_by,
+            notes: cl.notes
+        }));
+        
         return {
             class_id: rawData.class_id,
             class_code: rawData.class_code,
             class_name: rawData.class_name,
+            
             course: {
                 course_id: rawData.course?.course_id,
                 course_code: rawData.course?.course_code,
@@ -431,18 +480,23 @@ class ClassService {
                     department_name: rawData.course?.department?.department_name
                 }
             },
+            
             semester: {
                 semester_id: rawData.semester?.semester_id,
                 semester_code: rawData.semester?.semester_code,
                 semester_name: rawData.semester?.semester_name,
                 academic_year: rawData.semester?.academic_year
             },
-            lecturer: {
-                user_id: rawData.lecturer?.user_id,
-                lecturer_code: rawData.lecturer?.lecturer_code,
-                name: rawData.lecturer?.user?.full_name,
-                email: rawData.lecturer?.user?.email
-            },
+            
+            lecturers: lecturers,
+            primary_lecturer: primaryLecturer ? {
+                class_lecturer_id: primaryLecturer.class_lecturer_id,
+                user_id: primaryLecturer.lecturer?.user_id,
+                lecturer_code: primaryLecturer.lecturer?.lecturer_code,
+                name: primaryLecturer.lecturer?.user?.full_name,
+                email: primaryLecturer.lecturer?.user?.email
+            } : null,
+            
             enrollment: {
                 current: rawData.current_enrollment || 0,
                 max: rawData.max_capacity || 0,
@@ -451,6 +505,7 @@ class ClassService {
                     ? Math.round(((rawData.current_enrollment || 0) / rawData.max_capacity) * 100) 
                     : 0
             },
+            
             class_type: rawData.class_type,
             class_status: rawData.class_status,
             start_date: rawData.start_date,

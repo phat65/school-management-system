@@ -86,7 +86,11 @@ function renderClassesTable(data) {
         const jsName = (cls.class_name || cls.class_code || '')
             .replace(/'/g, "\\'")
             .replace(/"/g, '&quot;'); 
-            const stt = (state.page - 1) * state.limit + index + 1;
+        const stt = (state.page - 1) * state.limit + index + 1;
+        
+        const lecturerName = cls.primary_lecturer?.name || 
+                           cls.lecturers?.[0]?.name || 
+                           '-';
 
         return `
         <tr>
@@ -97,7 +101,7 @@ function renderClassesTable(data) {
             </td>
             <td>${Utils.escapeHtml(cls.course?.course_code || '-')}</td>
             <td>${Utils.escapeHtml(cls.semester?.semester_name || '-')}</td>
-            <td>${Utils.escapeHtml(cls.lecturer?.name || '-')}</td>
+            <td>${Utils.escapeHtml(lecturerName)}</td>
             <td class="text-center">
                 <span class="enrollment-badge">
                     ${cls.enrollment?.current || 0}/${cls.enrollment?.max || 0}
@@ -203,13 +207,14 @@ async function openModal(mode, data = null) {
             
             const courseId = data.course?.course_id || data.course_id || '';
             const semesterId = data.semester?.semester_id || data.semester_id || '';
-            const lecturerId = data.lecturer?.user_id || data.lecturer_id || '';
+            const lecturerId = data.primary_lecturer?.user_id || 
+                              data.lecturers?.[0]?.user_id || 
+                              data.lecturer_id || '';
 
             document.getElementById('class_course_id').value = courseId;
             document.getElementById('class_semester_id').value = semesterId;
             document.getElementById('lecturer_id').value = lecturerId;
             
-            // --- KHÓA KHÔNG CHO SỬA KHÓA HỌC VÀ HỌC KỲ KHI UPDATE ---
             if(courseSelect) courseSelect.disabled = true;
             if(semesterSelect) semesterSelect.disabled = true;
 
@@ -233,7 +238,6 @@ async function openModal(mode, data = null) {
             document.getElementById('syllabus_url').value = data.syllabus_url || '';
             document.getElementById('notes').value = data.notes || '';
         } else {
-            // Chế độ thêm mới (ADD)
             if (state.courseId) {
                 courseSelect.value = state.courseId;
                 courseSelect.disabled = true;

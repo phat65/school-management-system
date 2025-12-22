@@ -1,6 +1,7 @@
 'use strict';
 
 const ScheduleRepository = require('../repositories/scheduleRepository');
+const db = require('../models');
 
 class ValidationError extends Error {
   constructor(message) {
@@ -172,7 +173,6 @@ class ScheduleService {
     }
   }
   async _validateConflict(payload, excludeScheduleId = null) {
-    // check conflict only with active schedule
     if (payload.is_active === false) return;
 
     const conflict = await this.repository.findConflict({
@@ -188,26 +188,28 @@ class ScheduleService {
 
     if (!conflict) return;
 
-    // Check if that day is individually Cancelled (Exceptions)
-    // If adding schedule for a specific Single Day
     if (payload.is_single_day && payload.single_date) {
-        let cancelledDates = conflict.cancelled_dates || [];
-        
-        // Parse JSON if DB stores as string
-        if (typeof cancelledDates === 'string') {
-            try { cancelledDates = JSON.parse(cancelledDates); } catch(e) { cancelledDates = []; }
-        }
+      let cancelledDates = conflict.cancelled_dates || [];
+      let deletedDates = conflict.deleted_dates || [];
+      
+      if (typeof cancelledDates === 'string') {
+        try { cancelledDates = JSON.parse(cancelledDates); } 
+        catch(e) { cancelledDates = []; }
+      }
+      if (typeof deletedDates === 'string') {
+        try { deletedDates = JSON.parse(deletedDates); } 
+        catch(e) { deletedDates = []; }
+      }
 
-        // If the day to add is in the cancelled list of the other schedule -> NO CONFLICT
-        if (cancelledDates.includes(payload.single_date)) {
-            return; // allow to save
-        }
+      if (cancelledDates.includes(payload.single_date) || 
+          deletedDates.includes(payload.single_date)) {
+        return;
+      }
     }
 
-    // If not in the exceptions above -> THROW ERROR
     const conflictingClass = conflict.class ? conflict.class.class_code : 'another class';
     throw new ValidationError(
-      `Room conflict detected! Room ${payload.room} (${payload.building}) is already occupied by ${conflictingClass} ...`
+      `Room conflict detected! Room ${payload.room} (${payload.building}) is already occupied by ${conflictingClass} on this time slot`
     );
   }
 
@@ -217,9 +219,10 @@ class ScheduleService {
   async createSchedule(scheduleData) {
     try {
       const payload = this._buildSchedulePayload(scheduleData);
+      await this._validateClassExists(payload.class_id);
+  
       await this._validateConflict(payload);
       const created = await this.repository.create(payload);
-
       if (created.class_id) {
           await this._syncClassSessions(created.class_id);
       }
@@ -231,6 +234,14 @@ class ScheduleService {
       }
       throw new Error(`Service Error - createSchedule: ${error.message}`);
     }
+  }
+
+  async _validateClassExists(classId) {
+    const classExists = await db.Classes.findByPk(classId);
+    if (!classExists) {
+      throw new ValidationError('Class not found');
+    }
+    return classExists;
   }
 
   /**
@@ -453,13 +464,15 @@ class ScheduleService {
    * Edit single occurrence (create override for specific date)
    */
   async editSingleOccurrence(scheduleId, dateStr, updateData) {
+    const transaction = await db.sequelize.transaction();
     try {
       const originalSchedule = await this.repository.findById(Number(scheduleId));
       if (!originalSchedule) {
+        await transaction.rollback();
         return { success: false, message: 'Original schedule not found' };
       }
 
-      // Create new schedule (Child schedule overrides)
+      // Create override schedule
       const overrideData = {
         ...updateData,
         is_single_day: true,
@@ -474,36 +487,37 @@ class ScheduleService {
 
       const payload = this._buildSchedulePayload(overrideData);
       await this._validateConflict(payload, Number(scheduleId));
-      const createdSchedule = await this.repository.create(payload);
+      
+      const createdSchedule = await db.Schedules.create(payload, { transaction });
 
-      // HANDLE OLD SCHEDULE (restore)
+      // Update original schedule
       let cancelled = originalSchedule.cancelled_dates || [];
       if (typeof cancelled === 'string') {
-          try { cancelled = JSON.parse(cancelled); } catch(e) { cancelled = []; }
+        try { cancelled = JSON.parse(cancelled); } 
+        catch(e) { cancelled = []; }
       }
 
-      // hide logic:
       if (originalSchedule.is_active) {
-          // Parent schedule is ACTIVE -> Need to ADD to cancelled list to hide it
-          if (!cancelled.includes(dateStr)) {
-              cancelled.push(dateStr);
-              await this.repository.update(Number(scheduleId), { cancelled_dates: cancelled });
-          }
+        if (!cancelled.includes(dateStr)) {
+          cancelled.push(dateStr);
+        }
       } else {
-          // Parent schedule is OFF (Cancel All) -> Need to REMOVE from cancelled list
-          // Why? If left in cancelled list, Frontend will think this is a Restored day (Exception).
-          // We want it fully off like the parent to make room for the new schedule.
-          if (cancelled.includes(dateStr)) {
-              cancelled = cancelled.filter(d => d !== dateStr);
-              await this.repository.update(Number(scheduleId), { cancelled_dates: cancelled });
-          }
+        cancelled = cancelled.filter(d => d !== dateStr);
       }
+      
+      await db.Schedules.update(
+        { cancelled_dates: cancelled },
+        { 
+          where: { schedule_id: scheduleId },
+          transaction 
+        }
+      );
 
-      return { success: true, 
-        data: createdSchedule 
-      };
+      await transaction.commit();
+      return { success: true, data: createdSchedule };
 
     } catch (error) {
+      await transaction.rollback();
       throw new Error(`Service Error - editSingleOccurrence: ${error.message}`);
     }
   }
@@ -607,11 +621,18 @@ class ScheduleService {
     const schedule = scheduleInstance.get ? scheduleInstance.get({ plain: true }) : scheduleInstance;
     const classData = schedule.class || {};
     const courseData = classData.course || {};
-    const lecturerData = classData.lecturer || {};
-    const lecturerUser = lecturerData.user || {};
-    const mainLecturer = classData.lecturer || {};
+
+    const classLecturers = classData.class_lecturer || [];
+    const primaryLecturer = Array.isArray(classLecturers) 
+        ? classLecturers.find(cl => cl.is_primary) || classLecturers[0]
+        : classLecturers;
+    
+    const mainLecturer = primaryLecturer?.lecturer || {};
     const subLecturer = schedule.schedule_lecturer || {};
-    const finalLecturer = (schedule.lecturer_id && subLecturer.user_id) ? subLecturer : mainLecturer;
+
+    const finalLecturer = (schedule.lecturer_id && subLecturer.user_id) 
+        ? subLecturer 
+        : mainLecturer;
     const finalUser = finalLecturer.user || {};
 
     const instructorName = finalUser.full_name || "TBA";
@@ -638,7 +659,7 @@ class ScheduleService {
       is_active: schedule.is_active,
       is_online: schedule.is_online,
       online_meeting_url: schedule.online_meeting_url,
-      lecturer_id: finalLecturer.user_id, // For frontend to know selected lecturer
+      lecturer_id: finalLecturer.user_id || null,
       lecturer_rank: finalLecturer.academic_rank || '',
       lecturer_degree: finalLecturer.degree || '',
       lecturer_email: finalUser.email || '',
@@ -658,16 +679,24 @@ class ScheduleService {
   // sync all
   async syncAllClassesPublic() {
     try {
-      // get list all classes
       const classIds = await this.repository.getAllClassIds();
-      // console.log(`[Sync All] Found ${classIds.length} classes. Starting sync...`);
+      
+      const results = await Promise.allSettled(
+        classIds.map(id => this._syncClassSessions(id))
+      );
 
-      // run sync for each class
-      // use Promise.all for parallel execution
-      const promises = classIds.map(id => this._syncClassSessions(id));
-      await Promise.all(promises);
-      // console.log(`[Sync All] Finished syncing ${classIds.length} classes.`);
-      return { count: classIds.length };
+      const succeeded = results.filter(r => r.status === 'fulfilled').length;
+      const failed = results.filter(r => r.status === 'rejected').length;
+
+      if (failed > 0) {
+        console.warn(`[Sync All] ${failed}/${classIds.length} classes failed to sync`);
+      }
+
+      return { 
+        total: classIds.length,
+        succeeded,
+        failed
+      };
     } catch (error) {
       console.error("Sync All Error:", error);
       throw error;
@@ -735,30 +764,24 @@ class ScheduleService {
   }
 
   // calculate exact occurrences
-  _calculateOccurrences(startDateStr, endDateStr, dayOfWeek) {
-      if (!startDateStr || !endDateStr || !dayOfWeek) return 0;
-      
-      const start = new Date(startDateStr);
-      const end = new Date(endDateStr);
-      // Reset time to 0 for accurate date comparison
-      start.setHours(0,0,0,0);
-      end.setHours(0,0,0,0);
+ _calculateOccurrences(startDateStr, endDateStr, dayOfWeek) {
+    if (!startDateStr || !endDateStr || !dayOfWeek) return 0;
+    
+    const start = new Date(startDateStr + 'T00:00:00.000Z');
+    const end = new Date(endDateStr + 'T00:00:00.000Z');
 
-      let count = 0;
-      let current = new Date(start);
-      
-      // Convert: DB Input (1=Mon...7=Sun) to JS (1=Mon...0=Sun)
-      // dayOfWeek % 7 turns 7 into 0, 1 into 1... standard JS getDay()
-      const targetJsDay = dayOfWeek % 7; 
+    let count = 0;
+    let current = new Date(start);
+    
+    const targetJsDay = dayOfWeek % 7;
 
-      while (current <= end) {
-          if (current.getDay() === targetJsDay) {
-              count++;
-          }
-          // safe increment day
-          current.setDate(current.getDate() + 1);
+    while (current <= end) {
+      if (current.getUTCDay() === targetJsDay) {
+        count++;
       }
-      return count;
+      current.setUTCDate(current.getUTCDate() + 1);
+    }
+    return count;
   }
 
   _formatDate(value) {

@@ -1231,6 +1231,450 @@ class CourseClassController {
             });
         }
     }
+
+    // ========================================
+    // LECTURER MANAGEMENT APIs (ADD THESE)
+    // ========================================
+
+    /**
+     * Get available lecturers for a department
+     * Used when creating/editing classes to select lecturers
+     */
+    getAvailableLecturers = async (req, res) => {
+        try {
+            const { departmentId, isAssistant, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
+            
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Department information not found'
+                });
+            }
+
+            const { search, is_active = 'true' } = req.query;
+            
+            // Import LecturerManagementService
+            const LecturerManagementService = require('../services/lecturerManagementService');
+            
+            const options = {
+                page: 1,
+                limit: 1000, // Get all for dropdown
+                search: search || null,
+                is_active: is_active === 'true',
+                include_deleted: false
+            };
+
+            const result = await LecturerManagementService.getLecturersByDepartment(
+                departmentId,
+                options
+            );
+
+            // Simplify the response for dropdown/selection
+            const lecturers = result.data.map(lecturer => ({
+                lecturer_id: lecturer.user_id,
+                lecturer_code: lecturer.lecturer.lecturer_code,
+                name: lecturer.full_name,
+                email: lecturer.email,
+                academic_rank: lecturer.lecturer.academic_rank,
+                degree: lecturer.lecturer.degree
+            }));
+
+            return res.status(200).json({
+                success: true,
+                data: lecturers
+            });
+        } catch (error) {
+            console.error('Controller Error - getAvailableLecturers:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: parseErrorMessage(error)
+            });
+        }
+    }
+
+    /**
+     * Get lecturers assigned to a specific class
+     */
+    getClassLecturers = async (req, res) => {
+        try {
+            const classId = parseInt(req.params.classId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            const { departmentId } = this.getUserDepartmentInfo(req.user);
+            
+            // Get class with lecturers
+            const classData = await this.classService.getClassById(classId);
+            
+            if (!classData.success) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Class not found'
+                });
+            }
+
+            // Check department access
+            if (departmentId && classData.data.course.department_id !== departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. Class does not belong to your department'
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                data: {
+                    class_id: classData.data.class_id,
+                    class_code: classData.data.class_code,
+                    lecturers: classData.data.lecturers || []
+                }
+            });
+        } catch (error) {
+            console.error('Controller Error - getClassLecturers:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: parseErrorMessage(error)
+            });
+        }
+    }
+
+    /**
+     * Add lecturer to class (assistant lecturer)
+     * Primary lecturer is set during class creation/update
+     */
+    addLecturerToClass = async (req, res) => {
+        try {
+            const classId = parseInt(req.params.classId);
+            const { lecturer_id, is_primary = false, notes } = req.body;
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            if (!lecturer_id) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'lecturer_id is required'
+                });
+            }
+
+            const { departmentId, userId } = this.getUserDepartmentInfo(req.user);
+
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Department information not found'
+                });
+            }
+
+            // Get current class info
+            const classData = await this.classService.getClassById(classId);
+            
+            if (!classData.success) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Class not found'
+                });
+            }
+
+            // Check department access
+            if (classData.data.course.department_id !== departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. Class does not belong to your department'
+                });
+            }
+
+            // Check if lecturer already assigned
+            const existingLecturers = classData.data.lecturers || [];
+            if (existingLecturers.find(l => l.lecturer_id === lecturer_id)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Lecturer is already assigned to this class'
+                });
+            }
+
+            // If trying to add as primary, check if there's already a primary
+            if (is_primary) {
+                const hasPrimary = existingLecturers.some(l => l.is_primary);
+                if (hasPrimary) {
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Class already has a primary lecturer. Remove or change the existing one first.'
+                    });
+                }
+            }
+
+            // Add new lecturer to the array
+            const updatedLecturers = [
+                ...existingLecturers.map(l => ({
+                    lecturer_id: l.lecturer_id,
+                    is_primary: l.is_primary,
+                    notes: l.notes
+                })),
+                {
+                    lecturer_id,
+                    is_primary,
+                    notes: notes || null
+                }
+            ];
+
+            // Update class with new lecturer list
+            const result = await this.classService.updateClass(
+                classId,
+                { lecturers: updatedLecturers },
+                departmentId
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: 'Lecturer added to class successfully',
+                data: result.data
+            });
+        } catch (error) {
+            console.error('Controller Error - addLecturerToClass:', error);
+            
+            const errorMessage = parseErrorMessage(error);
+            
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: errorMessage
+            });
+        }
+    }
+
+    /**
+     * Remove lecturer from class
+     */
+    removeLecturerFromClass = async (req, res) => {
+        try {
+            const classId = parseInt(req.params.classId);
+            const lecturerId = parseInt(req.params.lecturerId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            if (!lecturerId || isNaN(lecturerId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid lecturer ID'
+                });
+            }
+
+            const { departmentId } = this.getUserDepartmentInfo(req.user);
+
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Department information not found'
+                });
+            }
+
+            // Get current class info
+            const classData = await this.classService.getClassById(classId);
+            
+            if (!classData.success) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Class not found'
+                });
+            }
+
+            // Check department access
+            if (classData.data.course.department_id !== departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. Class does not belong to your department'
+                });
+            }
+
+            const existingLecturers = classData.data.lecturers || [];
+            const lecturerToRemove = existingLecturers.find(l => l.lecturer_id === lecturerId);
+
+            if (!lecturerToRemove) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Lecturer is not assigned to this class'
+                });
+            }
+
+            // Prevent removing primary lecturer if it's the only one
+            if (lecturerToRemove.is_primary && existingLecturers.length === 1) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Cannot remove the only primary lecturer. Assign another primary lecturer first.'
+                });
+            }
+
+            // Remove lecturer from the array
+            const updatedLecturers = existingLecturers
+                .filter(l => l.lecturer_id !== lecturerId)
+                .map(l => ({
+                    lecturer_id: l.lecturer_id,
+                    is_primary: l.is_primary,
+                    notes: l.notes
+                }));
+
+            // Update class with new lecturer list
+            const result = await this.classService.updateClass(
+                classId,
+                { lecturers: updatedLecturers },
+                departmentId
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: 'Lecturer removed from class successfully',
+                data: result.data
+            });
+        } catch (error) {
+            console.error('Controller Error - removeLecturerFromClass:', error);
+            
+            const errorMessage = parseErrorMessage(error);
+            
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: errorMessage
+            });
+        }
+    }
+
+    /**
+     * Update lecturer role in class (change primary/assistant or notes)
+     */
+    updateClassLecturer = async (req, res) => {
+        try {
+            const classId = parseInt(req.params.classId);
+            const lecturerId = parseInt(req.params.lecturerId);
+            const { is_primary, notes } = req.body;
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            if (!lecturerId || isNaN(lecturerId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid lecturer ID'
+                });
+            }
+
+            const { departmentId } = this.getUserDepartmentInfo(req.user);
+
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Department information not found'
+                });
+            }
+
+            // Get current class info
+            const classData = await this.classService.getClassById(classId);
+            
+            if (!classData.success) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Class not found'
+                });
+            }
+
+            // Check department access
+            if (classData.data.course.department_id !== departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. Class does not belong to your department'
+                });
+            }
+
+            const existingLecturers = classData.data.lecturers || [];
+            const lecturerIndex = existingLecturers.findIndex(l => l.lecturer_id === lecturerId);
+
+            if (lecturerIndex === -1) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Lecturer is not assigned to this class'
+                });
+            }
+
+            // If changing to primary, remove primary from others
+            const updatedLecturers = existingLecturers.map((l, idx) => ({
+                lecturer_id: l.lecturer_id,
+                is_primary: idx === lecturerIndex 
+                    ? (is_primary !== undefined ? is_primary : l.is_primary)
+                    : (is_primary === true ? false : l.is_primary), // If making this one primary, others become false
+                notes: idx === lecturerIndex && notes !== undefined ? notes : l.notes
+            }));
+
+            // Ensure at least one primary
+            const hasPrimary = updatedLecturers.some(l => l.is_primary);
+            if (!hasPrimary && updatedLecturers.length > 0) {
+                updatedLecturers[0].is_primary = true;
+            }
+
+            // Update class with new lecturer list
+            const result = await this.classService.updateClass(
+                classId,
+                { lecturers: updatedLecturers },
+                departmentId
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: 'Lecturer updated successfully',
+                data: result.data
+            });
+        } catch (error) {
+            console.error('Controller Error - updateClassLecturer:', error);
+            
+            const errorMessage = parseErrorMessage(error);
+            
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: errorMessage
+            });
+        }
+    }
 }
 
 module.exports = new CourseClassController();

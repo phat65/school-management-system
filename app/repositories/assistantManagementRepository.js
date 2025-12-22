@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Users, Assistants, Departments, Roles, UserRoles, sequelize, Enrollment } = require('../models');
+const { Users, Assistants, Departments, Roles, UserRoles, Enrollment, Students, Majors, Classes, Grades, sequelize } = require('../models');
 const bcrypt = require('bcryptjs');
 
 class AssistantManagementRepository {
@@ -30,7 +30,7 @@ class AssistantManagementRepository {
 
             const assistantInclude = {
                 model: Assistants,
-                as: 'Assistant',
+                as: 'assistant',
                 required: true,
                 attributes: [
                     'assistant_code',
@@ -131,7 +131,7 @@ class AssistantManagementRepository {
                 include: [
                     {
                         model: Assistants,
-                        as: 'Assistant',
+                        as: 'assistant',
                         required: true,
                         attributes: [
                             'assistant_code',
@@ -299,7 +299,7 @@ class AssistantManagementRepository {
                 },
                 include: [{
                     model: Assistants,
-                    as: 'Assistant',
+                    as: 'assistant',
                     required: true
                 }],
                 transaction
@@ -338,7 +338,7 @@ class AssistantManagementRepository {
 
             // Validate assistant_code if changed
             if (assistantData.assistant_code && 
-                assistantData.assistant_code !== user.Assistant.assistant_code) {
+                assistantData.assistant_code !== user.assistant.assistant_code) {
                 const codeExists = await Assistants.count({
                     where: { 
                         assistant_code: assistantData.assistant_code,
@@ -352,7 +352,7 @@ class AssistantManagementRepository {
 
             // Validate department if changed
             if (assistantData.department_id && 
-                assistantData.department_id !== user.Assistant.department_id) {
+                assistantData.department_id !== user.assistant.department_id) {
                 const department = await Departments.findByPk(assistantData.department_id);
                 if (!department || !department.is_active) {
                     throw new Error('Department not found or inactive');
@@ -403,7 +403,7 @@ class AssistantManagementRepository {
             });
 
             if (Object.keys(assistantUpdateFields).length > 0) {
-                await user.Assistant.update(assistantUpdateFields, { transaction });
+                await user.assistant.update(assistantUpdateFields, { transaction });
             }
 
             await transaction.commit();
@@ -424,7 +424,7 @@ class AssistantManagementRepository {
                 },
                 include: [{
                     model: Assistants,
-                    as: 'Assistant',
+                    as: 'assistant',
                     required: true
                 }],
                 transaction
@@ -442,7 +442,7 @@ class AssistantManagementRepository {
             }, { transaction });
 
             // Deactivate assistant record
-            await user.Assistant.update({
+            await user.assistant.update({
                 is_active: false
             }, { transaction });
 
@@ -464,7 +464,7 @@ class AssistantManagementRepository {
                 },
                 include: [{
                     model: Assistants,
-                    as: 'Assistant',
+                    as: 'assistant',
                     required: true
                 }],
                 transaction
@@ -482,7 +482,7 @@ class AssistantManagementRepository {
             }, { transaction });
 
             // Restore assistant record
-            await user.Assistant.update({
+            await user.assistant.update({
                 is_active: true
             }, { transaction });
 
@@ -492,51 +492,6 @@ class AssistantManagementRepository {
             await transaction.rollback();
             throw new Error(`Repository Error - restoreAssistant: ${error.message}`);
         }
-    }
-    
-    async findStudentsByClassWithGrades(classId) {
-        return await Enrollment.findAll({
-        where: { class_id: classId },
-        include: [
-            {
-            model: Students,
-            as: "student",
-            include: [
-                { model: Users, as: "user" },
-                { model: Majors, as: "major" }
-            ]
-            },
-            {
-            model: Classes,
-            as: "class"
-            },
-            {
-            model: Grades,
-            as: "grades",
-            include: ["grade_component"]
-            }
-        ],
-        order: [["enrollment_id", "ASC"]]
-        });
-    }
-
-    async updateEnrollmentScore(classId, studentId, data) {
-        return Enrollment.update(
-        {
-            attendance_rate: data.attendance_rate,
-            attendance_score: data.attendance_score,
-            midterm_grade: data.midterm,
-            final_grade: data.final,
-            total_grade: data.average,
-            comment: data.comment
-        },
-        {
-            where: {
-            class_id: classId,
-            student_id: studentId
-            }
-        }
-        );
     }
 }
 
