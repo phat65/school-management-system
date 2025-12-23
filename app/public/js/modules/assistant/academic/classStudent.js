@@ -49,7 +49,7 @@ function displayClassInfo(classData) {
         classData.semester?.semester_name || '';
     
     document.getElementById('classInfoLecturer').textContent = 
-        classData.lecturer?.name || classData.lecturer?.user?.full_name || '';
+        classData.primary_lecturer?.name || classData.primary_lecturer?.user?.full_name || '';
     
     document.getElementById('currentEnrollment').textContent = 
         classData.enrollment?.current || 0;

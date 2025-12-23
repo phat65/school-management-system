@@ -235,9 +235,9 @@ class EnrollmentService {
 
     async getClassesByAssistant(assistantId) {
         const user = await this.assistantRepo.getAssistantById(assistantId);
-        if (!user || !user.Assistant) throw new Error("Assistant not found");
+        if (!user || !user.assistant) throw new Error("Assistant not found");
         
-        return await this.repository.getClassesByDepartmentId(user.Assistant.department_id);
+        return await this.repository.getClassesByDepartmentId(user.assistant.department_id);
     }
 
     async getGradeWeights(classId, transaction = null) {

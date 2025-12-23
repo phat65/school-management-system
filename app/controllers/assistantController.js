@@ -4,7 +4,6 @@ const StudentDepartmentManagementService = require('../services/studentDepartmen
 const EnrollmentService = require('../services/enrollmentService'); 
 const db = require("../models"); 
 const ExcelJS = require('exceljs');
-const assistantManagementService = require("../services/assistantManagementService");
 const { parseErrorMessage } = require('../utils/errorHelper');
 
 class AssistantController {
@@ -495,7 +494,7 @@ class AssistantController {
 
 
     // ===== GRADE MANAGEMENT - CLASS LIST =====
-    async getAllClassesForGrade(req, res) {
+    getAllClassesForGrade = async (req, res) => {
         try {
             const assistantId = req.user.user_id;
             const departmentId = req.user?.Assistant?.department_id;
@@ -541,7 +540,7 @@ class AssistantController {
     }
 
     // ===== GRADE MANAGEMENT - RENDER GRADE PAGE =====
-    async renderGradeImportPage(req, res) {
+    renderGradeImportPage = async (req, res) => {
         try {
             const classId = req.params.classId;
             const upload = req.query.upload || null;
@@ -653,7 +652,7 @@ class AssistantController {
     }
 
     // ===== GRADE MANAGEMENT - UPDATE WEIGHTS =====
-    async updateGradeWeights(req, res) {
+    updateGradeWeights = async (req, res) => {
         try {
             const { classId, components } = req.body;
             const departmentId = req.user?.Assistant?.department_id;
@@ -719,7 +718,7 @@ class AssistantController {
     }
 
     // ===== GRADE MANAGEMENT - EXPORT TO EXCEL =====
-    async exportGradesTemplate(req, res) {
+    exportGradesTemplate = async (req, res) => {
         try {
             const classId = req.params.classId;
             const departmentId = req.user?.Assistant?.department_id;
@@ -855,7 +854,7 @@ class AssistantController {
     }
 
     // ===== GRADE MANAGEMENT - IMPORT FROM EXCEL =====
-    async importGradesFromExcel(req, res) {
+    importGradesFromExcel = async (req, res) => {
         try {
             const classId = req.params.classId;
             const departmentId = req.user?.Assistant?.department_id;
@@ -968,7 +967,7 @@ class AssistantController {
     }
 
     // ===== GRADE MANAGEMENT - BULK UPDATE =====
-    async bulkUpdateGrades(req, res) {
+    bulkUpdateGrades = async (req, res) => {
         try {
             const { classId, updates } = req.body;
             const departmentId = req.user?.Assistant?.department_id;

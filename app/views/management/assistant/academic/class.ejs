@@ -166,5 +166,65 @@
             </form>
         </div>
     </div>
+
+    <!-- Lecturer Management Modal -->
+    <div class="modal-overlay" id="lecturerManagementModal">
+        <div class="modal-content" style="max-width: 1500px;">
+            <button type="button" class="close-modal-btn" onclick="classManager.closeLecturerModal = () => document.getElementById('lecturerManagementModal').style.display='none'; classManager.closeLecturerModal()">&times;</button>
+            <h2 class="modal-title" id="lecturerModalTitle">Quản lý Giảng viên</h2>
+            
+            <input type="hidden" id="lecturer_class_id" />
+            
+            <!-- Add Lecturer Form -->
+            <div class="form-card" style="margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                <h4 style="margin-bottom: 15px;"><i class="fa-solid fa-user-plus"></i> Thêm Giảng viên</h4>
+                <form id="addLecturerForm" style="display: flex; gap: 10px; align-items: end;">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label>Chọn giảng viên <span class="text-red">*</span></label>
+                        <select id="add_lecturer_id" class="form-control" required>
+                            <option value="">-- Chọn giảng viên --</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" id="is_primary_lecturer" />
+                            Giảng viên chính
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-plus"></i> Thêm
+                    </button>
+                </form>
+                <p style="margin-top: 10px; font-size: 13px; color: #666;">
+                    <i class="fa-solid fa-info-circle"></i> 
+                    Lưu ý: Chỉ được có 1 giảng viên chính.
+                </p>
+            </div>
+            
+            <!-- Lecturers List -->
+            <div class="main-card">
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">STT</th>
+                                <th style="width: 150px;">Mã GV</th>
+                                <th>Họ và tên</th>
+                                <th style="width: 180px;" class="text-center">Vai trò</th>
+                                <th style="width: 120px;" class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="classLecturersBody">
+                            <tr><td colspan="5" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="modal-actions-footer">
+                <button type="button" class="btn-cancel" onclick="document.getElementById('lecturerManagementModal').style.display='none'">Đóng</button>
+            </div>
+        </div>
+    </div>
 </div>
 <script type="module" src="/js/modules/assistant/academic/class.js"></script>

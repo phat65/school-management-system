@@ -1,7 +1,7 @@
 
 
 document.addEventListener('DOMContentLoaded', function() {
-    console.log("✅ Role Layouts Loaded");
+    console.log("Role Layouts Loaded");
     
 
     initializeSidebar();

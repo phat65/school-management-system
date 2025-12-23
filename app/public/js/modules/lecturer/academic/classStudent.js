@@ -11,6 +11,21 @@ const state = {
     enrollmentStatusFilter: ''
 };
 
+/* --- HELPER FUNCTIONS --- */
+function formatGrade(grade) {
+    if (grade === null || grade === undefined || grade === '') {
+        return '-';
+    }
+    
+    const numGrade = Number(grade);
+    
+    if (isNaN(numGrade)) {
+        return '-';
+    }
+    
+    return numGrade.toFixed(2);
+}
+
 /* --- API SERVICE --- */
 const AcademicService = {
     getClassById: async (id) => {
@@ -20,13 +35,38 @@ const AcademicService = {
     
     getClassStudents: async (classId) => {
         const res = await fetch(`${API_BASE}/classes/${classId}/students`);
-        return res.json();
+        const data = await res.json();
+        return data;
     },
     
     getGradeWeights: async (classId) => {
         try {
             const res = await fetch(`/lecturer/api/grade-weights/${classId}`);
-            return res.json();
+            const result = await res.json();
+            
+            if (res.status === 403 || !result.success) {
+                return {
+                    attendance: 0,
+                    mini: 0,
+                    assignment: 0,
+                    lab: 0,
+                    midterm: 0,
+                    final: 0
+                };
+            }
+            
+            if (result.data) {
+                return result.data;
+            }
+            
+            return {
+                attendance: 0,
+                mini: 0,
+                assignment: 0,
+                lab: 0,
+                midterm: 0,
+                final: 0
+            };
         } catch (e) {
             console.error('Error fetching grade weights:', e);
             return {
@@ -58,13 +98,15 @@ async function loadClassInfo() {
 async function loadGradeWeights() {
     try {
         const weights = await AcademicService.getGradeWeights(state.classId);
-        state.gradeWeights = weights || {
-            attendance: 0,
-            mini: 0,
-            assignment: 0,
-            lab: 0,
-            midterm: 0,
-            final: 0
+        
+        // Convert weights from decimal to percentage (multiply by 100)
+        state.gradeWeights = {
+            attendance: (weights.attendance || 0) * 100,
+            mini: (weights.mini || 0) * 100,
+            assignment: (weights.assignment || 0) * 100,
+            lab: (weights.lab || 0) * 100,
+            midterm: (weights.midterm || 0) * 100,
+            final: (weights.final || 0) * 100
         };
     } catch (err) {
         console.error('Error loading grade weights:', err);
@@ -106,50 +148,55 @@ async function loadClassStudents() {
     const tbody = document.getElementById('studentsTableBody');
     const thead = document.getElementById('studentsTableHead');
     
-    // Show loading
     Utils.showLoading('studentsTableBody', 15);
     
     try {
-        // Load students
         const res = await AcademicService.getClassStudents(state.classId);
         
-        if (!res || !res.data) {
+        if (res && !res.success) {
+            const errorMessage = res.message || 'Bạn không có quyền xem danh sách học sinh của lớp này';
+            tbody.innerHTML = `<tr><td colspan="15" class="text-center">
+                <div class="alert alert-warning d-inline-block">
+                    <i class="fas fa-lock me-2"></i>${errorMessage}
+                </div>
+            </td></tr>`;
+            thead.innerHTML = '<tr><th></th></tr>';
+            return;
+        }
+        
+        if (!res || !res.data || res.data.length === 0) {
             tbody.innerHTML = '<tr><td colspan="15" class="text-center">Không có học sinh</td></tr>';
+            thead.innerHTML = '<tr><th>No Data</th></tr>';
             return;
         }
 
-        // Apply filters
         let filteredData = res.data;
         
-        // Search filter
         if (state.studentSearch) {
             const searchLower = state.studentSearch.toLowerCase();
             filteredData = filteredData.filter(enrollment => {
                 const student = enrollment.student || {};
                 const studentCode = (student.student_code || '').toLowerCase();
-                const fullName = (student.full_name || student.name || '').toLowerCase();
-                const email = (student.email || '').toLowerCase();
+                const fullName = (student.full_name || student.name || student.user?.full_name || '').toLowerCase();
+                const email = (student.user?.email || student.email || '').toLowerCase();
                 return studentCode.includes(searchLower) || 
                        fullName.includes(searchLower) || 
                        email.includes(searchLower);
             });
         }
         
-        // Enrollment type filter
         if (state.enrollmentTypeFilter) {
             filteredData = filteredData.filter(enrollment => 
                 enrollment.enrollment_type === state.enrollmentTypeFilter
             );
         }
         
-        // Enrollment status filter
         if (state.enrollmentStatusFilter) {
             filteredData = filteredData.filter(enrollment => 
                 enrollment.enrollment_status === state.enrollmentStatusFilter
             );
         }
         
-        // Render table with grades
         renderTableHeaders(thead);
         tbody.innerHTML = renderStudentsTable(filteredData);
         
@@ -165,43 +212,61 @@ function renderTableHeaders(thead) {
     
     let html = `
         <tr>
-            <th style="width: 50px;">STT</th>
-            <th style="width: 100px;">MSSV</th>
-            <th style="width: 200px;">Họ và tên</th>
-            <th style="width: 250px;">Email</th>
-            <th style="width: 150px;">Chuyên ngành</th>
-            <th style="width: 100px;" class="text-center">Năm nhập học</th>
-            <th style="width: 100px;" class="text-center">Chuyên cần</th>
+            <th style="width: 50px;" rowspan="2" class="align-middle">STT</th>
+            <th style="width: 100px;" rowspan="2" class="align-middle">MSSV</th>
+            <th style="width: 200px;" rowspan="2" class="align-middle">Họ và tên</th>
+            <th style="width: 250px;" rowspan="2" class="align-middle">Email</th>
+            <th style="width: 150px;" rowspan="2" class="align-middle">Chuyên ngành</th>
+            <th style="width: 100px;" rowspan="2" class="align-middle text-center">Năm nhập học</th>
     `;
     
-    if (weights.mini > 0) {
-        html += `<th style="width: 100px;" class="text-center">Mini Test</th>`;
-    }
+    let gradeColCount = 0;
+    if (weights.attendance > 0) gradeColCount++;
+    if (weights.mini > 0) gradeColCount++;
+    if (weights.assignment > 0) gradeColCount++;
+    if (weights.lab > 0) gradeColCount++;
+    if (weights.midterm > 0) gradeColCount++;
+    if (weights.final > 0) gradeColCount++;
     
-    if (weights.assignment > 0) {
-        html += `<th style="width: 100px;" class="text-center">Assignment</th>`;
-    }
-    
-    if (weights.lab > 0) {
-        html += `<th style="width: 100px;" class="text-center">Lab Work</th>`;
-    }
-    
-    if (weights.midterm > 0) {
-        html += `<th style="width: 100px;" class="text-center">Giữa kỳ</th>`;
-    }
-    
-    if (weights.final > 0) {
-        html += `<th style="width: 100px;" class="text-center">Cuối kỳ</th>`;
+    if (gradeColCount > 0) {
+        html += `<th colspan="${gradeColCount}" class="text-center bg-light">Thành phần điểm</th>`;
     }
     
     html += `
-            <th style="width: 100px;" class="text-center">Trung bình</th>
-            <th style="width: 80px;" class="text-center">Điểm chữ</th>
-            <th style="width: 80px;" class="text-center">GPA</th>
-            <th style="width: 120px;">Loại đăng ký</th>
-            <th style="width: 120px;">Trạng thái</th>
+            <th style="width: 100px;" rowspan="2" class="align-middle text-center">Trung bình</th>
+            <th style="width: 80px;" rowspan="2" class="align-middle text-center">Điểm chữ</th>
+            <th style="width: 80px;" rowspan="2" class="align-middle text-center">GPA</th>
+            <th style="width: 120px;" rowspan="2" class="align-middle">Loại đăng ký</th>
+            <th style="width: 120px;" rowspan="2" class="align-middle">Trạng thái</th>
         </tr>
+        <tr>
     `;
+    
+    if (weights.attendance > 0) {
+        html += `<th style="width: 100px;" class="text-center">Chuyên cần<br><small class="text-muted">(${weights.attendance.toFixed(1)}%)</small></th>`;
+    }
+    
+    if (weights.mini > 0) {
+        html += `<th style="width: 100px;" class="text-center">Mini Test<br><small class="text-muted">(${weights.mini.toFixed(1)}%)</small></th>`;
+    }
+    
+    if (weights.assignment > 0) {
+        html += `<th style="width: 100px;" class="text-center">Assignment<br><small class="text-muted">(${weights.assignment.toFixed(1)}%)</small></th>`;
+    }
+    
+    if (weights.lab > 0) {
+        html += `<th style="width: 100px;" class="text-center">Lab Work<br><small class="text-muted">(${weights.lab.toFixed(1)}%)</small></th>`;
+    }
+    
+    if (weights.midterm > 0) {
+        html += `<th style="width: 100px;" class="text-center">Giữa kỳ<br><small class="text-muted">(${weights.midterm.toFixed(1)}%)</small></th>`;
+    }
+    
+    if (weights.final > 0) {
+        html += `<th style="width: 100px;" class="text-center">Cuối kỳ<br><small class="text-muted">(${weights.final.toFixed(1)}%)</small></th>`;
+    }
+    
+    html += `</tr>`;
     
     thead.innerHTML = html;
 }
@@ -215,20 +280,22 @@ function renderStudentsTable(students) {
 
     return students.map((enrollment, index) => {
         const student = enrollment.student || {};
-        const grades = enrollment.grades || {};
         
         const student_code = student.student_code || '';
-        const full_name = student.full_name || student.name || '';
-        const email = student.email || '';
+        const full_name = student.full_name || student.name || student.user?.full_name || '';
+        const email = student.user?.email || student.email || '';
         const major_name = student.major?.major_name || '';
         const admission_year = student.admission_year || '';
         
         const enrollStatus = enrollment.enrollment_status || 'enrolled';
         const enrollType = enrollment.enrollment_type || 'regular';
 
-        // Calculate attendance score (20% of attendance_rate)
+        const grades = enrollment.grades || {};
+
         const attendanceRate = enrollment.attendance_rate || 0;
-        const attendanceScore = (attendanceRate * 0.2).toFixed(2);
+        const attendanceScore = weights.attendance > 0 
+            ? (attendanceRate * weights.attendance / 100).toFixed(2) 
+            : '0.00';
 
         const stt = index + 1;
 
@@ -240,32 +307,34 @@ function renderStudentsTable(students) {
                 <td>${Utils.escapeHtml(email)}</td>
                 <td>${Utils.escapeHtml(major_name)}</td>
                 <td class="text-center">${admission_year || '-'}</td>
-                <td class="text-center">${attendanceScore}</td>
         `;
         
-        // Dynamic grade columns
+        if (weights.attendance > 0) {
+            html += `<td class="text-center">${attendanceScore}</td>`;
+        }
+        
         if (weights.mini > 0) {
-            html += `<td class="text-center">${grades.mini || '-'}</td>`;
+            html += `<td class="text-center">${formatGrade(grades.mini)}</td>`;
         }
         
         if (weights.assignment > 0) {
-            html += `<td class="text-center">${grades.assignment || '-'}</td>`;
+            html += `<td class="text-center">${formatGrade(grades.assignment)}</td>`;
         }
         
         if (weights.lab > 0) {
-            html += `<td class="text-center">${grades.lab || '-'}</td>`;
+            html += `<td class="text-center">${formatGrade(grades.lab)}</td>`;
         }
         
         if (weights.midterm > 0) {
-            html += `<td class="text-center">${grades.midterm || '-'}</td>`;
+            html += `<td class="text-center">${formatGrade(grades.midterm)}</td>`;
         }
         
         if (weights.final > 0) {
-            html += `<td class="text-center">${grades.final || '-'}</td>`;
+            html += `<td class="text-center">${formatGrade(grades.final)}</td>`;
         }
         
         html += `
-                <td class="text-center fw-bold">${grades.total || '-'}</td>
+                <td class="text-center fw-bold">${formatGrade(grades.total)}</td>
                 <td class="text-center fw-bold">${grades.letter || '-'}</td>
                 <td class="text-center">${grades.gpa || '-'}</td>
                 <td>${getEnrollmentTypeBadge(enrollType)}</td>
@@ -330,7 +399,6 @@ async function init() {
 
     state.classId = parseInt(state.classId);
 
-    // Load data in parallel
     await Promise.all([
         loadClassInfo(),
         loadGradeWeights()

@@ -165,5 +165,53 @@ export const AcademicService = {
             console.error('Error fetching majors:', e);
             return { data: [] };
         }
+    },
+
+    // --- LECTURER MANAGEMENT FOR CLASSES ---
+    getAvailableLecturers: async (params = {}) => {
+        try {
+            const query = new URLSearchParams(params).toString();
+            const url = query ? `${API_BASE}/lecturers/available?${query}` : `${API_BASE}/lecturers/available`;
+            const res = await fetch(url);
+            return res.json();
+        } catch (e) {
+            console.error('Error fetching available lecturers:', e);
+            return { data: [] };
+        }
+    },
+
+    getClassLecturers: async (classId) => {
+        try {
+            const res = await fetch(`${API_BASE}/classes/${classId}/lecturers`);
+            return res.json();
+        } catch (e) {
+            console.error('Error fetching class lecturers:', e);
+            return { data: [] };
+        }
+    },
+
+    addLecturerToClass: async (classId, data) => {
+        const res = await fetch(`${API_BASE}/classes/${classId}/lecturers`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        return res.json();
+    },
+
+    removeLecturerFromClass: async (classId, lecturerId) => {
+        const res = await fetch(`${API_BASE}/classes/${classId}/lecturers/${lecturerId}`, {
+            method: 'DELETE'
+        });
+        return res.json();
+    },
+
+    updateClassLecturer: async (classId, lecturerId, data) => {
+        const res = await fetch(`${API_BASE}/classes/${classId}/lecturers/${lecturerId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        return res.json();
     }
 };

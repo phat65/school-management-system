@@ -1006,10 +1006,10 @@ class CourseClassController {
                     });
                 }
                 
-                if (classInfo.data.lecturer.user_id !== userId) {
+                if (classInfo.data.primary_lecturer?.user_id !== userId) {
                     return res.status(403).json({
                         success: false,
-                        message: 'Access denied. You can only view students in your own classes.'
+                        message: 'Access denied. Only the primary lecturer can view student grades in this class.'
                     });
                 }
                 
@@ -1242,16 +1242,7 @@ class CourseClassController {
      */
     getAvailableLecturers = async (req, res) => {
         try {
-            const { departmentId, isAssistant, isLecturer, userId } = this.getUserDepartmentInfo(req.user);
-            
-            if (!departmentId) {
-                return res.status(403).json({
-                    success: false,
-                    message: 'Department information not found'
-                });
-            }
-
-            const { search, is_active = 'true' } = req.query;
+            const { search, is_active = 'true', department_id } = req.query;
             
             // Import LecturerManagementService
             const LecturerManagementService = require('../services/lecturerManagementService');
@@ -1261,13 +1252,12 @@ class CourseClassController {
                 limit: 1000, // Get all for dropdown
                 search: search || null,
                 is_active: is_active === 'true',
+                department_id: department_id ? parseInt(department_id) : null, // Allow filtering by department if needed
                 include_deleted: false
             };
 
-            const result = await LecturerManagementService.getLecturersByDepartment(
-                departmentId,
-                options
-            );
+            // Get ALL lecturers (not filtered by user's department)
+            const result = await LecturerManagementService.getAllLecturers(options);
 
             // Simplify the response for dropdown/selection
             const lecturers = result.data.map(lecturer => ({
@@ -1276,7 +1266,9 @@ class CourseClassController {
                 name: lecturer.full_name,
                 email: lecturer.email,
                 academic_rank: lecturer.lecturer.academic_rank,
-                degree: lecturer.lecturer.degree
+                degree: lecturer.lecturer.degree,
+                department_code: lecturer.lecturer.department?.department_code,
+                department_name: lecturer.lecturer.department?.department_name
             }));
 
             return res.status(200).json({
@@ -1320,10 +1312,21 @@ class CourseClassController {
             }
 
             // Check department access
-            if (departmentId && classData.data.course.department_id !== departmentId) {
+            if (departmentId && classData.data.course?.department?.department_id !== departmentId) {
+                console.log('Department check failed:', {
+                    userDepartmentId: departmentId,
+                    classDepartmentId: classData.data.course?.department?.department_id,
+                    courseId: classData.data.course?.course_id,
+                    user: req.user?.role
+                });
+                
                 return res.status(403).json({
                     success: false,
-                    message: 'Access denied. Class does not belong to your department'
+                    message: 'Access denied. Class does not belong to your department',
+                    debug: {
+                        yourDepartment: departmentId,
+                        classDepartment: classData.data.course?.department?.department_id
+                    }
                 });
             }
 
@@ -1388,7 +1391,13 @@ class CourseClassController {
             }
 
             // Check department access
-            if (classData.data.course.department_id !== departmentId) {
+            if (classData.data.course?.department?.department_id !== departmentId) {
+                console.log('Department check failed in addLecturer:', {
+                    userDepartmentId: departmentId,
+                    classDepartmentId: classData.data.course?.department?.department_id,
+                    classId: classId
+                });
+                
                 return res.status(403).json({
                     success: false,
                     message: 'Access denied. Class does not belong to your department'
@@ -1503,7 +1512,7 @@ class CourseClassController {
             }
 
             // Check department access
-            if (classData.data.course.department_id !== departmentId) {
+            if (classData.data.course?.department?.department_id !== departmentId) {
                 return res.status(403).json({
                     success: false,
                     message: 'Access denied. Class does not belong to your department'
@@ -1612,13 +1621,12 @@ class CourseClassController {
             }
 
             // Check department access
-            if (classData.data.course.department_id !== departmentId) {
+            if (classData.data.course?.department?.department_id !== departmentId) {
                 return res.status(403).json({
                     success: false,
                     message: 'Access denied. Class does not belong to your department'
                 });
             }
-
             const existingLecturers = classData.data.lecturers || [];
             const lecturerIndex = existingLecturers.findIndex(l => l.lecturer_id === lecturerId);
 

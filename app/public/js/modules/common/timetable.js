@@ -735,29 +735,35 @@ const resetForm = () => {
 
 const handleScheduleTypeChange = () => {
     const type = scheduleTypeInput.value;
-    // If Lecture or Exam -> Must use main lecturer (Default)
-    const isLocked = (type === 'lecture' || type === 'exam');
+    // Allow selecting lecturer for all schedule types
+    lecturerSelect.disabled = false;
+    lecturerSelect.style.backgroundColor = "#fff";
+};
 
-    if (isLocked) {
-        lecturerSelect.value = ""; // Reset to default
+const handleClassChange = async () => {
+    const selectedClassId = classSelect.value;
+    
+    if (!selectedClassId) {
+        // Reset lecturer dropdown
+        lecturerSelect.innerHTML = '<option value="">-- Select a class first --</option>';
         lecturerSelect.disabled = true;
-        lecturerSelect.style.backgroundColor = "#f5f5f5"; // Gray out
-    } else {
-        lecturerSelect.disabled = false;
-        lecturerSelect.style.backgroundColor = "#fff";
+        return;
     }
-};
-
-const handleClassChange = () => {
-    const selectedOption = classSelect.options[classSelect.selectedIndex];
-    const defaultLecturerId = selectedOption.getAttribute('data-default-lecturer');
-
+    
+    // Load lecturers from the selected class
+    await loadClassLecturers(selectedClassId);
+    
+    // Reset lecturer selection
     lecturerSelect.value = "";
-    handleScheduleTypeChange();
+    lecturerSelect.disabled = false;
 };
 
-const populateFormForEdit = (schedule, occurrenceDate = null) => {
+const populateFormForEdit = async (schedule, occurrenceDate = null) => {
   classSelect.value = schedule.class_id;
+  
+  // Load lecturers for this class
+  await loadClassLecturers(schedule.class_id);
+  
   roomInput.value = schedule.room || "";
   buildingInput.value = schedule.building || "";
   campusInput.value = schedule.campus || "";
@@ -973,16 +979,18 @@ const fetchClassOptions = async () => {
 
 const fetchLecturerOptions = async () => {
     try {
+        // Only load lecturers for the filter dropdown, not the modal
         const payload = await requestJson('/api/schedules/options/lecturers');
         cachedLecturers = payload.data || [];
         
-        let modalHtml = '<option value="">-- Default (Class Lecturer) --</option>';
-        cachedLecturers.forEach(lec => {
-          const name = lec.user ? lec.user.full_name : lec.lecturer_code;
-          modalHtml += `<option value="${lec.user_id}">${name} (${lec.lecturer_code})</option>`;
-        });
-        if(lecturerSelect) lecturerSelect.innerHTML = modalHtml;
+        // DON'T populate modal dropdown here - it will be populated per class
+        // Initialize modal dropdown with placeholder
+        if(lecturerSelect) {
+            lecturerSelect.innerHTML = '<option value="">-- Select a class first --</option>';
+            lecturerSelect.disabled = true;
+        }
 
+        // Only populate filter dropdown
         const filterSelect = document.getElementById("lecturerFilterSelect");
         if (filterSelect) {
              let filterHtml = '<option value="">All Lecturers</option>';
@@ -994,7 +1002,12 @@ const fetchLecturerOptions = async () => {
              filterSelect.onchange = () => refreshSchedules();
         }
 
-    } catch (e) { console.error(e); }
+    } catch (e) { 
+        console.error('Error loading lecturers:', e); 
+        if(lecturerSelect) {
+            lecturerSelect.innerHTML = '<option value="">-- Error loading options --</option>';
+        }
+    }
 };
 
 const buildPayloadFromForm = () => {
@@ -1628,3 +1641,39 @@ const checkUrlAndNavigate = async () => {
       await checkUrlAndNavigate();
   }
 })();
+
+const loadClassLecturers = async (classId) => {
+    try {
+        // Get class lecturers from the class management API
+        const response = await fetch(`/assistant/api/classes/${classId}/lecturers`);
+        const payload = await response.json();
+        
+        if (!payload.success || !payload.data || !payload.data.lecturers) {
+            lecturerSelect.innerHTML = '<option value="">-- No lecturers found --</option>';
+            return;
+        }
+        
+        const lecturers = payload.data.lecturers;
+        
+        // Build options - Primary lecturer first
+        let optionsHTML = '<option value="">-- Default (Primary Lecturer) --</option>';
+        
+        // Sort: Primary first, then assistants
+        const sortedLecturers = lecturers.sort((a, b) => {
+            if (a.is_primary && !b.is_primary) return -1;
+            if (!a.is_primary && b.is_primary) return 1;
+            return 0;
+        });
+        
+        sortedLecturers.forEach(lec => {
+            const role = lec.is_primary ? 'Primary Lecturer' : 'Lecturer';
+            optionsHTML += `<option value="${lec.user_id}">${lec.name} (${lec.lecturer_code}) - ${role}</option>`;
+        });
+        
+        lecturerSelect.innerHTML = optionsHTML;
+        
+    } catch (error) {
+        console.error('Error loading class lecturers:', error);
+        lecturerSelect.innerHTML = '<option value="">-- Error loading lecturers --</option>';
+    }
+};

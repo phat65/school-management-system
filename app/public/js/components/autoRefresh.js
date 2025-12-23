@@ -76,7 +76,7 @@
     }
 
     function autoLogout() {
-        console.warn('🚪 Session timed out. Logging out...');
+        console.warn('Session timed out. Logging out...');
         
         fetch(API_LOGOUT, { method: 'POST' })
             .then(() => {

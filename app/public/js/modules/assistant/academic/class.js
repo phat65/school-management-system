@@ -101,7 +101,17 @@ function renderClassesTable(data) {
             </td>
             <td>${Utils.escapeHtml(cls.course?.course_code || '-')}</td>
             <td>${Utils.escapeHtml(cls.semester?.semester_name || '-')}</td>
-            <td>${Utils.escapeHtml(lecturerName)}</td>
+            <td>
+                <div style="display: flex; align-items: center; gap: 8px; justify-content: space-between;">
+                    <span style="flex: 1;">${Utils.escapeHtml(lecturerName)}${cls.lecturers && cls.lecturers.length > 1 ? ` <span class="badge-secondary" style="font-size: 11px;">(+${cls.lecturers.length - 1})</span>` : ''}</span>
+                    <button class="btn-icon-sm" 
+                            onclick="event.stopPropagation(); classManager.viewLecturers(${cls.class_id}, '${jsName}')" 
+                            title="Quản lý giảng viên"
+                            style="background: #1976d2; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                        <i class="fa-solid fa-user-gear"></i>
+                    </button>
+                </div>
+            </td>
             <td class="text-center">
                 <span class="enrollment-badge">
                     ${cls.enrollment?.current || 0}/${cls.enrollment?.max || 0}
@@ -397,6 +407,170 @@ function viewStudents(classId, className) {
     window.location.href = `/assistant/course/semester/class/students?${params.toString()}`;
 }
 
+async function viewLecturers(classId, className) {
+    try {
+        const res = await AcademicService.getClassLecturers(classId);
+        if (res && res.success) {
+            openLecturerModal(classId, className, res.data.lecturers || []);
+        } else {
+            window.showToast('error', res?.message || 'Không thể tải danh sách giảng viên');
+        }
+    } catch (e) {
+        console.error('Error loading class lecturers:', e);
+        window.showToast('error', 'Lỗi khi tải danh sách giảng viên: ' + e.message);
+    }
+}
+
+async function openLecturerModal(classId, className, lecturers) {
+    const modal = document.getElementById('lecturerManagementModal');
+    document.getElementById('lecturerModalTitle').textContent = `Quản lý Giảng viên - ${className}`;
+    document.getElementById('lecturer_class_id').value = classId;
+    
+    // Load available lecturers for dropdown
+    const availableLecturers = await AcademicService.getAvailableLecturers();
+    console.log('Available lecturers:', availableLecturers); // DEBUG
+    
+    const lecturerSelect = document.getElementById('add_lecturer_id');
+    if (!availableLecturers || !availableLecturers.data || availableLecturers.data.length === 0) {
+        lecturerSelect.innerHTML = '<option value="">-- Không có giảng viên nào --</option>';
+        console.error('No lecturers found');
+    } else {
+        lecturerSelect.innerHTML = '<option value="">-- Chọn giảng viên --</option>' +
+            availableLecturers.data.map(l => 
+                `<option value="${l.lecturer_id}">${Utils.escapeHtml(l.lecturer_code)} - ${Utils.escapeHtml(l.name)} (${Utils.escapeHtml(l.department_code || '')})</option>`
+            ).join('');
+    }
+    
+    // Render current lecturers
+    console.log('Current lecturers:', lecturers); // DEBUG
+    renderLecturersList(lecturers);
+    
+    modal.style.display = 'flex';
+}
+
+function renderLecturersList(lecturers) {
+    const tbody = document.getElementById('classLecturersBody');
+    if (!lecturers || lecturers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center">Chưa có giảng viên nào</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = lecturers.map((l, idx) => `
+        <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td><span class="code-badge">${Utils.escapeHtml(l.lecturer_code)}</span></td>
+            <td class="fw-bold">${Utils.escapeHtml(l.name)}</td>
+            <td class="text-center">
+                ${l.is_primary 
+                    ? '<span class="badge-success">Giảng viên chính</span>' 
+                    : '<span class="badge-secondary">Giảng viên phụ</span>'}
+            </td>
+            <td class="text-center">
+                ${!l.is_primary ? `
+                    <button class="btn-icon-sm btn-warning" onclick="classManager.makePrimaryLecturer(${l.user_id})" title="Đặt làm giảng viên chính">
+                        <i class="fa-solid fa-star"></i>
+                    </button>
+                ` : ''}
+                <button class="btn-icon-sm btn-danger" onclick="classManager.removeLecturer(${l.user_id}, '${Utils.escapeHtml(l.name)}')" title="Xóa">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function handleAddLecturer(e) {
+    e.preventDefault();
+    const classId = parseInt(document.getElementById('lecturer_class_id').value);
+    const lecturerId = parseInt(document.getElementById('add_lecturer_id').value);
+    const isPrimary = document.getElementById('is_primary_lecturer').checked;
+    
+    if (!lecturerId) {
+        window.showToast('warning', 'Vui lòng chọn giảng viên');
+        return;
+    }
+    
+    try {
+        const res = await AcademicService.addLecturerToClass(classId, {
+            lecturer_id: lecturerId,
+            is_primary: isPrimary
+        });
+        
+        if (res && res.success) {
+            window.showToast('success', 'Đã thêm giảng viên thành công');
+            // Reload lecturer list
+            const lecturersRes = await AcademicService.getClassLecturers(classId);
+            if (lecturersRes.success) {
+                renderLecturersList(lecturersRes.data.lecturers || []);
+            }
+            // Reset form
+            document.getElementById('addLecturerForm').reset();
+            // Reload main table
+            loadClasses();
+        } else {
+            window.showToast('error', res?.message || 'Thêm giảng viên thất bại');
+        }
+    } catch (e) {
+        console.error('Error adding lecturer:', e);
+        window.showToast('error', 'Lỗi khi thêm giảng viên: ' + e.message);
+    }
+}
+
+async function removeLecturer(lecturerId, lecturerName) {
+    const classId = parseInt(document.getElementById('lecturer_class_id').value);
+    
+    ConfirmModal.show(
+        `Bạn có chắc chắn muốn xóa giảng viên "${lecturerName}" khỏi lớp học này không?`,
+        async () => {
+            try {
+                const res = await AcademicService.removeLecturerFromClass(classId, lecturerId);
+                if (res && res.success) {
+                    window.showToast('success', 'Đã xóa giảng viên thành công');
+                    // Reload lecturer list
+                    const lecturersRes = await AcademicService.getClassLecturers(classId);
+                    if (lecturersRes.success) {
+                        renderLecturersList(lecturersRes.data.lecturers || []);
+                    }
+                    loadClasses();
+                } else {
+                    window.showToast('error', res?.message || 'Xóa giảng viên thất bại');
+                }
+            } catch (e) {
+                window.showToast('error', 'Lỗi khi xóa giảng viên: ' + e.message);
+            }
+        },
+        'Xóa', 'Xóa Giảng viên'
+    );
+}
+
+async function makePrimaryLecturer(lecturerId) {
+    const classId = parseInt(document.getElementById('lecturer_class_id').value);
+    
+    try {
+        const res = await AcademicService.updateClassLecturer(classId, lecturerId, {
+            is_primary: true
+        });
+        
+        if (res && res.success) {
+            window.showToast('success', 'Đã đặt làm giảng viên chính thành công');
+            // Reload lecturer list
+            const lecturersRes = await AcademicService.getClassLecturers(classId);
+            if (lecturersRes.success) {
+                renderLecturersList(lecturersRes.data.lecturers || []);
+            }
+            loadClasses();
+        } else {
+            window.showToast('error', res?.message || 'Cập nhật thất bại');
+        }
+    } catch (e) {
+        window.showToast('error', 'Lỗi khi cập nhật: ' + e.message);
+    }
+}
+
+function closeLecturerModal() {
+    document.getElementById('lecturerManagementModal').style.display = 'none';
+}
+
 /* --- EVENT LISTENERS & INIT --- */
 
 function setupEventListeners() {
@@ -410,11 +584,13 @@ function setupEventListeners() {
     document.getElementById('lecturerFilter')?.addEventListener('change', () => { state.page = 1; loadClasses(); });
     
     document.getElementById('classForm')?.addEventListener('submit', handleFormSubmit);
-    
+    document.getElementById('addLecturerForm')?.addEventListener('submit', handleAddLecturer);
+
     window.addEventListener('click', (e) => {
         if (e.target.classList?.contains('modal-overlay')) {
             const id = e.target.id;
             if (id === 'classModal') closeModal('class');
+            if (id === 'lecturerManagementModal') closeLecturerModal();
             if (id === 'confirmModal') closeConfirm();
         }
     });
@@ -432,6 +608,9 @@ const PublicAPI = {
     edit: editClass,
     delete: deleteClass,
     viewStudents,
+    viewLecturers,
+    removeLecturer,
+    makePrimaryLecturer,
     goToPage: (page) => {
         if (page < 1) return;
         state.page = page;

@@ -893,7 +893,7 @@ class ClassRepository {
                 include: [
                     {
                         model: Students,
-                        as: 'Student',
+                        as: 'student',
                         required: true,
                         where: Object.keys(studentWhere).length > 0 ? studentWhere : undefined,
                         attributes: ['student_code', 'major_id', 'admission_year', 'student_status'],

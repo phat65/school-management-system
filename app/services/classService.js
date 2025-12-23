@@ -66,13 +66,18 @@ class ClassService {
 
     async updateClass(classId, classData, updaterDepartmentId = null, updaterId = null) {
         try {
-            this.validateClassData(classData);
+            // Skip validation if only updating lecturers
+            const isLecturerOnlyUpdate = classData.lecturers && Object.keys(classData).length === 1;
+            
+            if (!isLecturerOnlyUpdate) {
+                this.validateClassData(classData);
+            }
 
             const updatedClass = await this.repository.updateClass(
                 classId,
                 classData,
                 updaterDepartmentId,
-                updaterId // pass updaterId
+                updaterId
             );
 
             return {
@@ -454,6 +459,7 @@ class ClassService {
         .filter(cl => cl.lecturer && cl.lecturer.user)
         .map(cl => ({
             class_lecturer_id: cl.class_lecturer_id,
+            lecturer_id: cl.lecturer.user_id,  // Add this for consistency
             user_id: cl.lecturer.user_id,
             lecturer_code: cl.lecturer.lecturer_code,
             name: cl.lecturer.user.full_name,
@@ -491,6 +497,7 @@ class ClassService {
             lecturers: lecturers,
             primary_lecturer: primaryLecturer ? {
                 class_lecturer_id: primaryLecturer.class_lecturer_id,
+                lecturer_id: primaryLecturer.lecturer?.user_id,  // Add this
                 user_id: primaryLecturer.lecturer?.user_id,
                 lecturer_code: primaryLecturer.lecturer?.lecturer_code,
                 name: primaryLecturer.lecturer?.user?.full_name,

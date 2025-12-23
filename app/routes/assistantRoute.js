@@ -32,6 +32,12 @@ router.get('/students/:userId/edit', AssistantController.getStudentEditPage);
 router.get('/grade', AssistantController.getAllClassesForGrade);
 router.get('/grade/:classId', AssistantController.renderGradeImportPage);
 
+// API - LECTURER For CLASS
+router.get('/api/lecturers/available', CourseClassController.getAvailableLecturers);
+router.get('/api/classes/:classId/lecturers', CourseClassController.getClassLecturers);
+router.post('/api/classes/:classId/lecturers', CourseClassController.addLecturerToClass);
+router.delete('/api/classes/:classId/lecturers/:lecturerId', CourseClassController.removeLecturerFromClass);
+router.put('/api/classes/:classId/lecturers/:lecturerId', CourseClassController.updateClassLecturer);
 
 // API - LECTURER Management
 router.get('/api/lecturers', AssistantController.getLecturers);
