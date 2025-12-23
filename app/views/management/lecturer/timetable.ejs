@@ -3,23 +3,22 @@
         <div class="controls-wrapper">
     
             <div class="controls-left">
-                <button id="todayBtn" class="control-btn">Today</button>
+                <button id="todayBtn" class="control-btn"><%= __('timetable_btn_today') %></button>
                 <div class="view-switcher">
-                    <button id="viewWeekBtn" class="view-btn">Week</button>
-                    <button id="viewMonthBtn" class="view-btn active">Month</button>
+                    <button id="viewWeekBtn" class="view-btn"><%= __('timetable_btn_week') %></button>
+                    <button id="viewMonthBtn" class="view-btn active"><%= __('timetable_btn_month') %></button>
                 </div>
             </div>
     
             <div class="controls-right">
                 <button id="refreshScheduleBtn" class="control-btn refresh-btn">
-                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                    <i class="fa-solid fa-arrows-rotate"></i> <%= __('timetable_btn_refresh') %>
                 </button>
             </div>
     
         </div>
     </div>
     <div class="main-container">
-        <!-- calendar -->
         <div class="calendar">
             <div class="header">
                 <div class="nav-group">
@@ -33,7 +32,7 @@
                 <div class="filter-group">
                     <i class="fa-solid fa-book filter-icon"></i>
                     <select id="courseFilterSelect" class="filter-select">
-                        <option value="">All Courses</option>
+                        <option value=""><%= __('timetable_filter_course_all') %></option>
                     </select>
                     <i class="fa-solid fa-chevron-down custom-arrow"></i>
                 </div>
@@ -41,7 +40,7 @@
                 <div class="filter-group">
                     <i class="fa-solid fa-filter filter-icon"></i>
                     <select id="classFilterSelect" class="filter-select">
-                        <option value="">All Classes</option>
+                        <option value=""><%= __('timetable_filter_class_all') %></option>
                     </select>
                     <i class="fa-solid fa-chevron-down custom-arrow"></i>
                 </div>
@@ -50,29 +49,28 @@
                     <div class="filter-group">
                         <i class="fa-solid fa-chalkboard-user filter-icon"></i>
                         <select id="lecturerFilterSelect" class="filter-select">
-                            <option value="">All Lecturers</option>
+                            <option value=""><%= __('timetable_filter_lecturer_all') %></option>
                         </select>
                         <i class="fa-solid fa-chevron-down custom-arrow"></i>
                     </div>
-                    <% } %>
+                <% } %>
             </div>
         
             <div id="monthViewContainer">
                 <div class="days">
-                    <div class="day">Mon</div>
-                    <div class="day">Tue</div>
-                    <div class="day">Wed</div>
-                    <div class="day">Thu</div>
-                    <div class="day">Fri</div>
-                    <div class="day">Sat</div>
-                    <div class="day">Sun</div>
+                    <div class="day"><%= __('timetable_day_mon') %></div>
+                    <div class="day"><%= __('timetable_day_tue') %></div>
+                    <div class="day"><%= __('timetable_day_wed') %></div>
+                    <div class="day"><%= __('timetable_day_thu') %></div>
+                    <div class="day"><%= __('timetable_day_fri') %></div>
+                    <div class="day"><%= __('timetable_day_sat') %></div>
+                    <div class="day"><%= __('timetable_day_sun') %></div>
                 </div>
                 <div class="dates" id="dates"></div>
             </div>
             
             <div id="weekViewContainer" class="week-view" style="display: none;">
                 <div class="week-header" id="weekHeader"></div>
-            
                 <div class="week-body">
                     <div class="time-labels">
                         <div>05:00</div>
@@ -101,46 +99,76 @@
                     <button id="pickerNextYear"><i class="fa-solid fa-chevron-right"></i></button>
                 </div>
                 <div class="months-grid">
-                    <div class="month-item" data-month="0">Jan</div>
-                    <div class="month-item" data-month="1">Feb</div>
-                    <div class="month-item" data-month="2">Mar</div>
-                    <div class="month-item" data-month="3">Apr</div>
-                    <div class="month-item" data-month="4">May</div>
-                    <div class="month-item" data-month="5">Jun</div>
-                    <div class="month-item" data-month="6">Jul</div>
-                    <div class="month-item" data-month="7">Aug</div>
-                    <div class="month-item" data-month="8">Sep</div>
-                    <div class="month-item" data-month="9">Oct</div>
-                    <div class="month-item" data-month="10">Nov</div>
-                    <div class="month-item" data-month="11">Dec</div>
+                    <div class="month-item" data-month="0"><%= __('timetable_month_jan') %></div>
+                    <div class="month-item" data-month="1"><%= __('timetable_month_feb') %></div>
+                    <div class="month-item" data-month="2"><%= __('timetable_month_mar') %></div>
+                    <div class="month-item" data-month="3"><%= __('timetable_month_apr') %></div>
+                    <div class="month-item" data-month="4"><%= __('timetable_month_may') %></div>
+                    <div class="month-item" data-month="5"><%= __('timetable_month_jun') %></div>
+                    <div class="month-item" data-month="6"><%= __('timetable_month_jul') %></div>
+                    <div class="month-item" data-month="7"><%= __('timetable_month_aug') %></div>
+                    <div class="month-item" data-month="8"><%= __('timetable_month_sep') %></div>
+                    <div class="month-item" data-month="9"><%= __('timetable_month_oct') %></div>
+                    <div class="month-item" data-month="10"><%= __('timetable_month_nov') %></div>
+                    <div class="month-item" data-month="11"><%= __('timetable_month_dec') %></div>
                 </div>
             </div>
         </div>
 
-        <!-- detail -->
         <div class="schedule-detail">
             <div class="detail-header">
-                <h3 id="selectedDate">Today</h3>
+                <h3 id="selectedDate"><%= __('timetable_btn_today') %></h3>
             </div>
             <div class="schedule-list" id="scheduleList">
                 <div class="no-schedule">
                     <i class="fa-regular fa-calendar"></i>
-                    <p>No schedule</p>
+                    <p><%= __('timetable_msg_no_schedule') %></p>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Timetable JavaScript -->
 <script>
     window.USER_ROLE = '<%= (typeof role !== "undefined") ? role : "lecturer" %>';
     window.IS_HEAD_LECTURER = "<%= (typeof isHeadLecturer !== 'undefined' && isHeadLecturer) ? 'true' : 'false' %>" === "true";
     var rawUserId = "<%= (typeof currentUserId !== 'undefined') ? currentUserId : ((typeof user !== 'undefined') ? user.user_id : '') %>";
     window.CURRENT_USER_ID = rawUserId ? Number(rawUserId) : null;
-
-    // console.log('=== Debug Permissions ===');
-    // console.log('Role:', window.USER_ROLE);
-    // console.log('Is Head:', window.IS_HEAD_LECTURER);
-    // console.log('User ID:', window.CURRENT_USER_ID);
+    window.i18nData = {
+        locale: "<%= locale %>", // 'vi' hoặc 'en'
+        
+        // Dịch dropdown
+        allCourses: "<%= __('timetable_filter_course_all') %>",
+        allClasses: "<%= __('timetable_filter_class_all') %>",
+        allLecturers: "<%= __('timetable_filter_lecturer_all') %>",
+        
+        // Dịch ngày tháng cho lịch
+        daysShort: [
+            "<%= __('timetable_day_sun') %>",
+            "<%= __('timetable_day_mon') %>",
+            "<%= __('timetable_day_tue') %>",
+            "<%= __('timetable_day_wed') %>",
+            "<%= __('timetable_day_thu') %>",
+            "<%= __('timetable_day_fri') %>",
+            "<%= __('timetable_day_sat') %>"
+        ],
+        monthsShort: [
+            "<%= __('timetable_month_jan') %>", 
+            "<%= __('timetable_month_feb') %>", 
+            "<%= __('timetable_month_mar') %>", 
+            "<%= __('timetable_month_apr') %>", 
+            "<%= __('timetable_month_may') %>", 
+            "<%= __('timetable_month_jun') %>", 
+            "<%= __('timetable_month_jul') %>", 
+            "<%= __('timetable_month_aug') %>", 
+            "<%= __('timetable_month_sep') %>", 
+            "<%= __('timetable_month_oct') %>", 
+            "<%= __('timetable_month_nov') %>", 
+            "<%= __('timetable_month_dec') %>"
+        ],
+        
+        // Text thông báo
+        noSchedule: "<%= __('timetable_msg_no_schedule') %>",
+        today: "<%= __('timetable_btn_today') %>"
+    };
 </script>

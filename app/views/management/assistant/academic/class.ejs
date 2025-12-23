@@ -1,13 +1,9 @@
 <div class="academic-page">
     <div class="breadcrumb-wrapper">
         <div class="breadcrumb-nav">
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %>
-            </span>
+            <span class="breadcrumb-item"><i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %></span>
             <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-calendar-alt"></i> <%= __('breadcrumb_semester') %>
-            </span>
+            <span class="breadcrumb-item"><i class="fa-solid fa-calendar-alt"></i> <%= __('breadcrumb_semester') %></span>
             <i class="fa-solid fa-chevron-right"></i>
             <span class="breadcrumb-item active"><%= __('breadcrumb_class') %></span>
         </div>
@@ -24,8 +20,7 @@
         <div class="filter-row">
             <div class="filter-item flex-grow-1">
                 <label for="classSearch"><%= __('class_filter_search_label') %></label>
-                <input type="text" id="classSearch" class="form-control" 
-                       placeholder="<%= __('class_filter_search_placeholder') %>">
+                <input type="text" id="classSearch" class="form-control" placeholder="<%= __('class_filter_search_placeholder') %>">
             </div>
             <div class="filter-item">
                 <label for="lecturerFilter"><%= __('class_filter_lecturer_label') %></label>
@@ -53,8 +48,8 @@
         </div>
     </div>
 
-    <div style="margin-bottom: 15px; color: #666; font-size: 14px;">
-        <%= __('class_stats_total') %>: <strong id="totalClasses" style="color: #1565c0;">0</strong> <%= __('class_stats_unit') %>
+    <div style="margin-bottom: 15px; color: #666; font-size: 14px; text-align: center;">
+        <%= __('class_stats_total') %>: <strong id="totalClasses" style="color: #1d4ed8;">0</strong> <%= __('class_stats_unit') %>
     </div>
 
     <div class="main-card">
@@ -68,14 +63,14 @@
                         <th style="width: 120px;"><%= __('class_table_course') %></th>
                         <th style="width: 150px;"><%= __('class_table_semester') %></th>
                         <th style="width: 150px;"><%= __('class_table_lecturer') %></th>
-                        <th style="width: 100px;" class="text-center"><%= __('class_table_capacity') %></th>
+                        <th style="width: 100px;"><%= __('class_table_capacity') %></th>
                         <th style="width: 120px;"><%= __('class_table_type') %></th>
                         <th style="width: 120px;"><%= __('class_table_status') %></th>
-                        <th style="width: 150px;" class="text-center"><%= __('class_table_action') %></th>
+                        <th style="width: 150px;"><%= __('class_table_action') %></th>
                     </tr>
                 </thead>
                 <tbody id="classTableBody">
-                    <tr><td colspan="9" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('class_table_loading') %></td></tr>
+                    <tr><td colspan="10" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('class_table_loading') %></td></tr>
                 </tbody>
             </table>
         </div>
@@ -89,7 +84,7 @@
             <form id="classForm">
                 <div class="form-grid-layout">
                     <div class="form-col">
-                        <h4><%= __('class_modal_section_basic') %></h4>
+                         <h4><%= __('class_modal_section_basic') %></h4>
                         <div class="form-group">
                             <label><%= __('class_modal_label_code') %> <span class="text-red">*</span></label>
                             <input type="text" name="class_code" id="class_code" class="form-control" required>
@@ -119,7 +114,7 @@
                     </div>
                     <div class="form-col">
                         <h4><%= __('class_modal_section_detail') %></h4>
-                        <div class="form-group">
+                         <div class="form-group">
                             <label><%= __('class_modal_label_max_capacity') %></label>
                             <input type="number" name="max_capacity" id="max_capacity" class="form-control" value="50" min="1">
                         </div>
@@ -145,7 +140,7 @@
                             <label><%= __('class_modal_label_start_date') %> <span class="text-red">*</span></label>
                             <input type="date" name="start_date" id="start_date" class="form-control" required>
                         </div>
-                        <div class="form-group">
+                         <div class="form-group">
                             <label><%= __('class_modal_label_end_date') %> <span class="text-red">*</span></label>
                             <input type="date" name="end_date" id="end_date" class="form-control" required>
                         </div>

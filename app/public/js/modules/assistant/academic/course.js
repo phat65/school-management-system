@@ -92,12 +92,14 @@ function renderPagination(totalPages, currentPage) {
         <div class="pagination-controls">
             <button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} 
                     onclick="window.courseManager.goToPage(${currentPage - 1})">
-                <i class="fa-solid fa-chevron-left"></i>
+                Trước
             </button>
+            
             <span class="page-info">Trang ${currentPage} / ${totalPages}</span>
+            
             <button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} 
                     onclick="window.courseManager.goToPage(${currentPage + 1})">
-                <i class="fa-solid fa-chevron-right"></i>
+                Sau
             </button>
         </div>
     `;

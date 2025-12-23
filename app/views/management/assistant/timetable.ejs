@@ -3,23 +3,22 @@
         <div class="controls-wrapper">
     
             <div class="controls-left">
-                <button id="todayBtn" class="control-btn">Today</button>
+                <button id="todayBtn" class="control-btn"><%= __('timetable_btn_today') %></button>
                 <div class="view-switcher">
-                    <button id="viewWeekBtn" class="view-btn">Week</button>
-                    <button id="viewMonthBtn" class="view-btn active">Month</button>
+                    <button id="viewWeekBtn" class="view-btn"><%= __('timetable_btn_week') %></button>
+                    <button id="viewMonthBtn" class="view-btn active"><%= __('timetable_btn_month') %></button>
                 </div>
             </div>
     
             <div class="controls-right">
                 <button id="refreshScheduleBtn" class="control-btn refresh-btn">
-                    <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                    <i class="fa-solid fa-arrows-rotate"></i> <%= __('timetable_btn_refresh') %>
                 </button>
             </div>
     
         </div>
     </div>
     <div class="main-container">
-        <!-- calendar -->
         <div class="calendar">
             <div class="header">
                 <div class="nav-group">
@@ -33,7 +32,7 @@
                 <div class="filter-group">
                     <i class="fa-solid fa-book filter-icon"></i>
                     <select id="courseFilterSelect" class="filter-select">
-                        <option value="">All Courses</option>
+                        <option value=""><%= __('timetable_filter_course_all') %></option>
                     </select>
                     <i class="fa-solid fa-chevron-down custom-arrow"></i>
                 </div>
@@ -41,7 +40,7 @@
                 <div class="filter-group">
                     <i class="fa-solid fa-filter filter-icon"></i>
                     <select id="classFilterSelect" class="filter-select">
-                        <option value="">All Classes</option>
+                        <option value=""><%= __('timetable_filter_class_all') %></option>
                     </select>
                     <i class="fa-solid fa-chevron-down custom-arrow"></i>
                 </div>
@@ -50,29 +49,28 @@
                     <div class="filter-group">
                         <i class="fa-solid fa-chalkboard-user filter-icon"></i>
                         <select id="lecturerFilterSelect" class="filter-select">
-                            <option value="">All Lecturers</option>
+                            <option value=""><%= __('timetable_filter_lecturer_all') %></option>
                         </select>
                         <i class="fa-solid fa-chevron-down custom-arrow"></i>
                     </div>
-                    <% } %>
+                <% } %>
             </div>
         
             <div id="monthViewContainer">
                 <div class="days">
-                    <div class="day">Mon</div>
-                    <div class="day">Tue</div>
-                    <div class="day">Wed</div>
-                    <div class="day">Thu</div>
-                    <div class="day">Fri</div>
-                    <div class="day">Sat</div>
-                    <div class="day">Sun</div>
+                    <div class="day"><%= __('timetable_day_mon') %></div>
+                    <div class="day"><%= __('timetable_day_tue') %></div>
+                    <div class="day"><%= __('timetable_day_wed') %></div>
+                    <div class="day"><%= __('timetable_day_thu') %></div>
+                    <div class="day"><%= __('timetable_day_fri') %></div>
+                    <div class="day"><%= __('timetable_day_sat') %></div>
+                    <div class="day"><%= __('timetable_day_sun') %></div>
                 </div>
                 <div class="dates" id="dates"></div>
             </div>
 
             <div id="weekViewContainer" class="week-view" style="display: none;">
                 <div class="week-header" id="weekHeader"></div>
-            
                 <div class="week-body">
                     <div class="time-labels">
                         <div>05:00</div>
@@ -101,46 +99,44 @@
                     <button id="pickerNextYear"><i class="fa-solid fa-chevron-right"></i></button>
                 </div>
                 <div class="months-grid">
-                    <div class="month-item" data-month="0">Jan</div>
-                    <div class="month-item" data-month="1">Feb</div>
-                    <div class="month-item" data-month="2">Mar</div>
-                    <div class="month-item" data-month="3">Apr</div>
-                    <div class="month-item" data-month="4">May</div>
-                    <div class="month-item" data-month="5">Jun</div>
-                    <div class="month-item" data-month="6">Jul</div>
-                    <div class="month-item" data-month="7">Aug</div>
-                    <div class="month-item" data-month="8">Sep</div>
-                    <div class="month-item" data-month="9">Oct</div>
-                    <div class="month-item" data-month="10">Nov</div>
-                    <div class="month-item" data-month="11">Dec</div>
+                    <div class="month-item" data-month="0"><%= __('timetable_month_jan') %></div>
+                    <div class="month-item" data-month="1"><%= __('timetable_month_feb') %></div>
+                    <div class="month-item" data-month="2"><%= __('timetable_month_mar') %></div>
+                    <div class="month-item" data-month="3"><%= __('timetable_month_apr') %></div>
+                    <div class="month-item" data-month="4"><%= __('timetable_month_may') %></div>
+                    <div class="month-item" data-month="5"><%= __('timetable_month_jun') %></div>
+                    <div class="month-item" data-month="6"><%= __('timetable_month_jul') %></div>
+                    <div class="month-item" data-month="7"><%= __('timetable_month_aug') %></div>
+                    <div class="month-item" data-month="8"><%= __('timetable_month_sep') %></div>
+                    <div class="month-item" data-month="9"><%= __('timetable_month_oct') %></div>
+                    <div class="month-item" data-month="10"><%= __('timetable_month_nov') %></div>
+                    <div class="month-item" data-month="11"><%= __('timetable_month_dec') %></div>
                 </div>
             </div>
         </div>
 
-        <!-- detail -->
         <div class="schedule-detail">
             <div class="detail-header">
-                <h3 id="selectedDate">Today</h3>
+                <h3 id="selectedDate"><%= __('timetable_btn_today') %></h3>
                 <div class="detail-actions">
                     <button id="addScheduleBtn" class="add-btn">
-                        <i class="fa-solid fa-plus"></i> Add
+                        <i class="fa-solid fa-plus"></i> <%= __('timetable_btn_add') %>
                     </button>
                 </div>
             </div>
             <div class="schedule-list" id="scheduleList">
                 <div class="no-schedule">
                     <i class="fa-regular fa-calendar"></i>
-                    <p>No schedule</p>
+                    <p><%= __('timetable_msg_no_schedule') %></p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Action Choice Modal (for recurring schedules) -->
     <div id="actionModal" class="modal">
         <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header">
-                <h3 id="actionModalTitle">Choose Action</h3>
+                <h3 id="actionModalTitle"><%= __('timetable_modal_action_title') %></h3>
                 <button id="closeActionModal" class="close-btn">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -149,21 +145,20 @@
                 <p id="actionModalMessage" style="margin-bottom: 20px; color: #666;"></p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button id="actionThisDay" class="btn-primary" style="width: 100%;">
-                        <i class="fa-solid fa-calendar-day"></i> This day only
+                        <i class="fa-solid fa-calendar-day"></i> <%= __('timetable_action_this_day') %>
                     </button>
                     <button id="actionAllDays" class="btn-secondary" style="width: 100%;">
-                        <i class="fa-solid fa-calendar-week"></i> All occurrences
+                        <i class="fa-solid fa-calendar-week"></i> <%= __('timetable_action_all_days') %>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- schedule modal -->
     <div id="scheduleModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 id="modalTitle">Add new schedule</h3>
+                <h3 id="modalTitle"><%= __('timetable_modal_add_title') %></h3>
                 <button id="closeModal" class="close-btn">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -171,116 +166,114 @@
             <form id="scheduleForm">
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="classSelect">Class *</label>
+                        <label for="classSelect"><%= __('timetable_label_class') %> *</label>
                         <select id="classSelect" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                            <option value="">-- Select a class --</option>
+                            <option value=""><%= __('timetable_select_class_default') %></option>
                         </select>
-                        <small class="form-hint">Select the class from the database list.</small>
+                        <small class="form-hint"><%= __('timetable_hint_class') %></small>
                     </div>                    
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="scheduleRoom">Room *</label>
+                            <label for="scheduleRoom"><%= __('timetable_label_room') %> *</label>
                             <input type="text" id="scheduleRoom" placeholder="A1-201" required>
                         </div>
                         <div class="form-group">
-                            <label for="scheduleBuilding">Building *</label>
+                            <label for="scheduleBuilding"><%= __('timetable_label_building') %> *</label>
                             <input type="text" id="scheduleBuilding" placeholder="Building A1">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="scheduleCampus">Campus</label>
+                            <label for="scheduleCampus"><%= __('timetable_label_campus') %></label>
                             <input type="text" id="scheduleCampus" placeholder="Main campus">
                         </div>
                         <div class="form-group">
-                            <label for="scheduleType">Schedule type *</label>
+                            <label for="scheduleType"><%= __('timetable_label_type') %> *</label>
                             <select id="scheduleType">
-                                <option value="lecture">Lecture</option>
-                                <option value="lab">Lab</option>
-                                <option value="tutorial">Tutorial</option>
-                                <option value="exam">Exam</option>
-                                <option value="review">Review</option>
+                                <option value="lecture"><%= __('timetable_type_lecture') %></option>
+                                <option value="lab"><%= __('timetable_type_lab') %></option>
+                                <option value="tutorial"><%= __('timetable_type_tutorial') %></option>
+                                <option value="exam"><%= __('timetable_type_exam') %></option>
+                                <option value="review"><%= __('timetable_type_review') %></option>
                             </select>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="lecturerSelect">Instructor</label>
+                        <label for="lecturerSelect"><%= __('timetable_label_instructor') %></label>
                         <select id="lecturerSelect" style="width: 100%;">
-                            <option value="">-- Default (Class Lecturer) --</option>
+                            <option value=""><%= __('timetable_select_instructor_default') %></option>
                         </select>
                         <small class="form-hint" id="lecturerHint">
-                            "Lecture" defaults to the main lecturer. Change type to "Tutorial/Lab" to assign others.
+                            <%= __('timetable_hint_instructor') %>
                         </small>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="scheduleStartTime">Start time *</label>
+                            <label for="scheduleStartTime"><%= __('timetable_label_start_time') %> *</label>
                             <input type="time" id="scheduleStartTime" required step="300">
                         </div>
                         <div class="form-group">
-                            <label for="scheduleEndTime">End time *</label>
+                            <label for="scheduleEndTime"><%= __('timetable_label_end_time') %> *</label>
                             <input type="time" id="scheduleEndTime" required step="300">
                         </div>
                     </div>
                     <div class="form-group">
                         <label class="checkbox-label">
                             <input type="checkbox" id="isRecurring" checked>
-                            <span>Repeat weekly</span>
+                            <span><%= __('timetable_label_repeat_weekly') %></span>
                         </label>
-                        <small class="form-hint">Turn off to create a single-day schedule for the currently selected
-                            date.</small>
+                        <small class="form-hint"><%= __('timetable_hint_repeat') %></small>
                     </div>
                     <div id="recurringOptions" class="recurring-options">
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="dayOfWeek">Day of week *</label>
+                                <label for="dayOfWeek"><%= __('timetable_label_day_of_week') %> *</label>
                                 <select id="dayOfWeek">
-                                    <option value="1">Monday</option>
-                                    <option value="2">Tuesday</option>
-                                    <option value="3">Wednesday</option>
-                                    <option value="4">Thursday</option>
-                                    <option value="5">Friday</option>
-                                    <option value="6">Saturday</option>
-                                    <option value="7">Sunday</option>
+                                    <option value="1"><%= __('timetable_day_mon') %></option>
+                                    <option value="2"><%= __('timetable_day_tue') %></option>
+                                    <option value="3"><%= __('timetable_day_wed') %></option>
+                                    <option value="4"><%= __('timetable_day_thu') %></option>
+                                    <option value="5"><%= __('timetable_day_fri') %></option>
+                                    <option value="6"><%= __('timetable_day_sat') %></option>
+                                    <option value="7"><%= __('timetable_day_sun') %></option>
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="effectiveFrom">Effective from *</label>
+                                <label for="effectiveFrom"><%= __('timetable_label_effective_from') %> *</label>
                                 <input type="date" id="effectiveFrom">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="effectiveTo">Effective to</label>
+                                <label for="effectiveTo"><%= __('timetable_label_effective_to') %></label>
                                 <input type="date" id="effectiveTo">
-                                <small class="form-hint">Leave blank to keep the schedule active until
-                                    cancelled.</small>
+                                <small class="form-hint"><%= __('timetable_hint_effective_to') %></small>
                             </div>
                         </div>
                     </div>
                     <div id="singleDateInfo" class="single-date-info" style="display: none;">
                         <i class="fa-solid fa-info-circle"></i>
-                        <span>This schedule will only apply on <strong id="selectedDateText"></strong></span>
+                        <span><%= __('timetable_msg_single_date_apply') %> <strong id="selectedDateText"></strong></span>
                     </div>
                     <div class="form-group" style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
                         <label class="checkbox-label">
                             <input type="checkbox" id="isOnline">
-                            <span>Online meeting</span>
+                            <span><%= __('timetable_label_online') %></span>
                         </label>
-                        <small class="form-hint">Enable to add a meeting URL.</small>
+                        <small class="form-hint"><%= __('timetable_hint_online') %></small>
                     </div>
                     <div class="form-group" id="onlineUrlGroup">
-                        <label for="onlineMeetingUrl">Online meeting URL *</label>
+                        <label for="onlineMeetingUrl"><%= __('timetable_label_online_url') %> *</label>
                         <input type="url" id="onlineMeetingUrl" placeholder="https://meet.google.com/xxx-xxxx-xxx">
                     </div>
                     <div class="form-group">
-                        <label for="scheduleNotes">Notes</label>
-                        <textarea id="scheduleNotes" placeholder="Optional notes..."></textarea>
+                        <label for="scheduleNotes"><%= __('timetable_label_notes') %></label>
+                        <textarea id="scheduleNotes" placeholder="<%= __('timetable_placeholder_notes') %>"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" id="cancelBtn" class="btn-secondary">Cancel</button>
-                    <button type="submit" id="saveBtn" class="btn-primary">Save</button>
+                    <button type="button" id="cancelBtn" class="btn-secondary"><%= __('btn_cancel') %></button>
+                    <button type="submit" id="saveBtn" class="btn-primary"><%= __('btn_save') %></button>
                 </div>
             </form>
         </div>
@@ -296,4 +289,43 @@
 
     console.log('=== Assistant Config ===');
     console.log('My Dept ID:', window.MY_DEPT_ID);
+
+    // Tạo biến toàn cục để file JS bên ngoài có thể đọc được ngôn ngữ hiện tại
+    window.i18nData = {
+        locale: "<%= locale %>", // 'vi' hoặc 'en'
+        
+        // Dịch dropdown
+        allCourses: "<%= __('timetable_filter_course_all') %>",
+        allClasses: "<%= __('timetable_filter_class_all') %>",
+        allLecturers: "<%= __('timetable_filter_lecturer_all') %>",
+        
+        // Dịch ngày tháng cho lịch
+        daysShort: [
+            "<%= __('timetable_day_sun') %>",
+            "<%= __('timetable_day_mon') %>",
+            "<%= __('timetable_day_tue') %>",
+            "<%= __('timetable_day_wed') %>",
+            "<%= __('timetable_day_thu') %>",
+            "<%= __('timetable_day_fri') %>",
+            "<%= __('timetable_day_sat') %>"
+        ],
+        monthsShort: [
+            "<%= __('timetable_month_jan') %>", 
+            "<%= __('timetable_month_feb') %>", 
+            "<%= __('timetable_month_mar') %>", 
+            "<%= __('timetable_month_apr') %>", 
+            "<%= __('timetable_month_may') %>", 
+            "<%= __('timetable_month_jun') %>", 
+            "<%= __('timetable_month_jul') %>", 
+            "<%= __('timetable_month_aug') %>", 
+            "<%= __('timetable_month_sep') %>", 
+            "<%= __('timetable_month_oct') %>", 
+            "<%= __('timetable_month_nov') %>", 
+            "<%= __('timetable_month_dec') %>"
+        ],
+        
+        // Text thông báo
+        noSchedule: "<%= __('timetable_msg_no_schedule') %>",
+        today: "<%= __('timetable_btn_today') %>"
+    };
 </script>

@@ -11,6 +11,42 @@ const state = {
     enrollmentStatusFilter: ''
 };
 
+// --- I18N CONFIG ---
+const i18n = window.i18nData || {
+    headers: {
+        stt: "STT",
+        studentCode: "MSSV",
+        fullName: "Họ và tên",
+        email: "Email",
+        major: "Chuyên ngành",
+        admissionYear: "Năm nhập học",
+        attendance: "Chuyên cần",
+        miniTest: "Mini Test",
+        assignment: "Assignment",
+        labWork: "Lab Work",
+        midterm: "Giữa kỳ",
+        final: "Cuối kỳ",
+        average: "Trung bình",
+        letter: "Điểm chữ",
+        gpa: "GPA",
+        enrollType: "Loại đăng ký",
+        status: "Trạng thái"
+    },
+    badges: {
+        regular: "Thông thường",
+        retake: "Học lại",
+        improve: "Cải thiện",
+        enrolled: "Đang học",
+        dropped: "Đã rút",
+        completed: "Hoàn thành"
+    },
+    messages: {
+        noStudents: "Không có học sinh",
+        errorLoad: "Không thể tải danh sách",
+        errorInvalidClass: "Không tìm thấy thông tin lớp học hợp lệ"
+    }
+};
+
 /* --- HELPER FUNCTIONS --- */
 function formatGrade(grade) {
     if (grade === null || grade === undefined || grade === '') {
@@ -25,6 +61,7 @@ function formatGrade(grade) {
     
     return numGrade.toFixed(2);
 }
+
 
 /* --- API SERVICE --- */
 const AcademicService = {
@@ -153,6 +190,7 @@ async function loadClassStudents() {
     try {
         const res = await AcademicService.getClassStudents(state.classId);
         
+        // Handle permissions error
         if (res && !res.success) {
             const errorMessage = res.message || 'Bạn không có quyền xem danh sách học sinh của lớp này';
             tbody.innerHTML = `<tr><td colspan="15" class="text-center">
@@ -164,8 +202,9 @@ async function loadClassStudents() {
             return;
         }
         
+        // Handle no data
         if (!res || !res.data || res.data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="15" class="text-center">Không có học sinh</td></tr>';
+            tbody.innerHTML = `<tr><td colspan="15" class="text-center">${i18n.messages.noStudents}</td></tr>`;
             thead.innerHTML = '<tr><th>No Data</th></tr>';
             return;
         }
@@ -202,7 +241,7 @@ async function loadClassStudents() {
         
     } catch (err) {
         console.error('Error loading students:', err);
-        Utils.showError('studentsTableBody', err.message || 'Không thể tải danh sách', 15);
+        Utils.showError('studentsTableBody', err.message || i18n.messages.errorLoad, 15);
     }
 }
 
@@ -210,14 +249,15 @@ async function loadClassStudents() {
 function renderTableHeaders(thead) {
     const weights = state.gradeWeights;
     
+    // Merged: Using Layout from HEAD but strings from i18n
     let html = `
         <tr>
-            <th style="width: 50px;" rowspan="2" class="align-middle">STT</th>
-            <th style="width: 100px;" rowspan="2" class="align-middle">MSSV</th>
-            <th style="width: 200px;" rowspan="2" class="align-middle">Họ và tên</th>
-            <th style="width: 250px;" rowspan="2" class="align-middle">Email</th>
-            <th style="width: 150px;" rowspan="2" class="align-middle">Chuyên ngành</th>
-            <th style="width: 100px;" rowspan="2" class="align-middle text-center">Năm nhập học</th>
+            <th style="width: 50px;" rowspan="2" class="align-middle">${i18n.headers.stt}</th>
+            <th style="width: 100px;" rowspan="2" class="align-middle">${i18n.headers.studentCode}</th>
+            <th style="width: 200px;" rowspan="2" class="align-middle">${i18n.headers.fullName}</th>
+            <th style="width: 250px;" rowspan="2" class="align-middle">${i18n.headers.email}</th>
+            <th style="width: 150px;" rowspan="2" class="align-middle">${i18n.headers.major}</th>
+            <th style="width: 100px;" rowspan="2" class="align-middle text-center">${i18n.headers.admissionYear}</th>
     `;
     
     let gradeColCount = 0;
@@ -233,37 +273,37 @@ function renderTableHeaders(thead) {
     }
     
     html += `
-            <th style="width: 100px;" rowspan="2" class="align-middle text-center">Trung bình</th>
-            <th style="width: 80px;" rowspan="2" class="align-middle text-center">Điểm chữ</th>
-            <th style="width: 80px;" rowspan="2" class="align-middle text-center">GPA</th>
-            <th style="width: 120px;" rowspan="2" class="align-middle">Loại đăng ký</th>
-            <th style="width: 120px;" rowspan="2" class="align-middle">Trạng thái</th>
+            <th style="width: 100px;" rowspan="2" class="align-middle text-center">${i18n.headers.average}</th>
+            <th style="width: 80px;" rowspan="2" class="align-middle text-center">${i18n.headers.letter}</th>
+            <th style="width: 80px;" rowspan="2" class="align-middle text-center">${i18n.headers.gpa}</th>
+            <th style="width: 120px;" rowspan="2" class="align-middle">${i18n.headers.enrollType}</th>
+            <th style="width: 120px;" rowspan="2" class="align-middle">${i18n.headers.status}</th>
         </tr>
         <tr>
     `;
     
     if (weights.attendance > 0) {
-        html += `<th style="width: 100px;" class="text-center">Chuyên cần<br><small class="text-muted">(${weights.attendance.toFixed(1)}%)</small></th>`;
+        html += `<th style="width: 100px;" class="text-center">${i18n.headers.attendance}<br><small class="text-muted">(${weights.attendance.toFixed(1)}%)</small></th>`;
     }
     
     if (weights.mini > 0) {
-        html += `<th style="width: 100px;" class="text-center">Mini Test<br><small class="text-muted">(${weights.mini.toFixed(1)}%)</small></th>`;
+        html += `<th style="width: 100px;" class="text-center">${i18n.headers.miniTest}<br><small class="text-muted">(${weights.mini.toFixed(1)}%)</small></th>`;
     }
     
     if (weights.assignment > 0) {
-        html += `<th style="width: 100px;" class="text-center">Assignment<br><small class="text-muted">(${weights.assignment.toFixed(1)}%)</small></th>`;
+        html += `<th style="width: 100px;" class="text-center">${i18n.headers.assignment}<br><small class="text-muted">(${weights.assignment.toFixed(1)}%)</small></th>`;
     }
     
     if (weights.lab > 0) {
-        html += `<th style="width: 100px;" class="text-center">Lab Work<br><small class="text-muted">(${weights.lab.toFixed(1)}%)</small></th>`;
+        html += `<th style="width: 100px;" class="text-center">${i18n.headers.labWork}<br><small class="text-muted">(${weights.lab.toFixed(1)}%)</small></th>`;
     }
     
     if (weights.midterm > 0) {
-        html += `<th style="width: 100px;" class="text-center">Giữa kỳ<br><small class="text-muted">(${weights.midterm.toFixed(1)}%)</small></th>`;
+        html += `<th style="width: 100px;" class="text-center">${i18n.headers.midterm}<br><small class="text-muted">(${weights.midterm.toFixed(1)}%)</small></th>`;
     }
     
     if (weights.final > 0) {
-        html += `<th style="width: 100px;" class="text-center">Cuối kỳ<br><small class="text-muted">(${weights.final.toFixed(1)}%)</small></th>`;
+        html += `<th style="width: 100px;" class="text-center">${i18n.headers.final}<br><small class="text-muted">(${weights.final.toFixed(1)}%)</small></th>`;
     }
     
     html += `</tr>`;
@@ -273,7 +313,7 @@ function renderTableHeaders(thead) {
 
 function renderStudentsTable(students) {
     if (!students || students.length === 0) {
-        return '<tr><td colspan="16" class="text-center">Không có học sinh</td></tr>';
+        return `<tr><td colspan="16" class="text-center">${i18n.messages.noStudents}</td></tr>`;
     }
 
     const weights = state.gradeWeights;
@@ -348,18 +388,18 @@ function renderStudentsTable(students) {
 
 function getEnrollmentTypeBadge(type) {
     const map = {
-        'regular': '<span class="enrollment-type-badge enrollment-type-regular">Thông thường</span>',
-        'retake': '<span class="enrollment-type-badge enrollment-type-retake">Học lại</span>',
-        'improve': '<span class="enrollment-type-badge enrollment-type-improve">Cải thiện</span>'
+        'regular': `<span class="enrollment-type-badge enrollment-type-regular">${i18n.badges.regular}</span>`,
+        'retake': `<span class="enrollment-type-badge enrollment-type-retake">${i18n.badges.retake}</span>`,
+        'improve': `<span class="enrollment-type-badge enrollment-type-improve">${i18n.badges.improve}</span>`
     };
     return map[type] || Utils.escapeHtml(type || 'regular');
 }
 
 function getEnrollmentStatusBadge(status) {
     const map = {
-        'enrolled': '<span class="enrollment-status-badge enrollment-status-enrolled">Đang học</span>',
-        'dropped': '<span class="enrollment-status-badge enrollment-status-dropped">Đã rút</span>',
-        'completed': '<span class="enrollment-status-badge enrollment-status-completed">Hoàn thành</span>'
+        'enrolled': `<span class="enrollment-status-badge enrollment-status-enrolled">${i18n.badges.enrolled}</span>`,
+        'dropped': `<span class="enrollment-status-badge enrollment-status-dropped">${i18n.badges.dropped}</span>`,
+        'completed': `<span class="enrollment-status-badge enrollment-status-completed">${i18n.badges.completed}</span>`
     };
     return map[status] || Utils.escapeHtml(status || 'enrolled');
 }
@@ -392,7 +432,7 @@ async function init() {
     state.classId = urlParams.get('classId');
 
     if (!state.classId || isNaN(state.classId)) {
-        alert('Không tìm thấy thông tin lớp học hợp lệ');
+        alert(i18n.messages.errorInvalidClass);
         window.location.href = '/lecturer/course/semester/class';
         return;
     }

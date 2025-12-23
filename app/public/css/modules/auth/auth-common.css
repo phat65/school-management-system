@@ -7,31 +7,24 @@
     background-color: var(--primary-color);
 }
 
-/* Form container - khung trắng */
+/* Form container */
 .form-container {
     background-color: var(--bg-white);
-    /* padding: var(--spacing-20); */
     border-radius: var(--border-radius);
     box-shadow: var(--box-shadow);
-    /* width: var(--form-width); */
     text-align: center;
-    width: 450px;          /* trước là 380px → to hơn nhiều */
-    padding: 35px 40px;    /* tăng padding cho thoáng */
+    width: 450px;
+    padding: 35px 40px;
 }
 
-
-
-/* Title chung */
 .login-text {
     font-size: var(--font-size-title-large);
 }
 
-/* Span chung */
 span {
     color: var(--text-secondary);
 }
 
-/* Link chung */
 .signup-link {
     text-decoration: none;
     color: var(--primary-color);

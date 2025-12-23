@@ -1,9 +1,7 @@
 <div class="academic-page">
     <div class="breadcrumb-wrapper">
         <div class="breadcrumb-nav">
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %>
-            </span>
+            <span class="breadcrumb-item"><i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %></span>
             <i class="fa-solid fa-chevron-right"></i>
             <span class="breadcrumb-item active"><%= __('breadcrumb_semester') %></span>
         </div>
@@ -20,8 +18,7 @@
         <div class="filter-row">
             <div class="filter-item flex-grow-1">
                 <label for="semesterSearch"><%= __('semester_filter_search_label') %></label>
-                <input type="text" id="semesterSearch" class="form-control" 
-                       placeholder="<%= __('semester_filter_search_placeholder') %>">
+                <input type="text" id="semesterSearch" class="form-control" placeholder="<%= __('semester_filter_search_placeholder') %>">
             </div>
             <div class="filter-item">
                 <label for="semesterStatusFilter"><%= __('semester_filter_status_label') %></label>
@@ -40,8 +37,8 @@
         </div>
     </div>
 
-    <div style="margin-bottom: 15px; color: #666; font-size: 14px;">
-        <%= __('semester_stats_total') %>: <strong id="totalSemesters" style="color: #1565c0;">0</strong> <%= __('semester_stats_unit') %>
+    <div style="margin-bottom: 15px; color: #666; font-size: 14px; text-align: center;">
+        <%= __('semester_stats_total') %>: <strong id="totalSemesters" style="color: #1d4ed8;">0</strong> <%= __('semester_stats_unit') %>
     </div>
 
     <div class="main-card">
@@ -55,11 +52,11 @@
                         <th style="width: 150px;"><%= __('semester_table_year') %></th>
                         <th style="width: 130px;"><%= __('semester_table_enroll_date') %></th>
                         <th style="width: 120px;"><%= __('semester_table_status') %></th>
-                        <th style="width: 150px;" class="text-center"><%= __('semester_table_action') %></th>
+                        <th style="width: 150px;"><%= __('semester_table_action') %></th>
                     </tr>
                 </thead>
                 <tbody id="semesterTableBody">
-                    <tr><td colspan="6" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('semester_table_loading') %></td></tr>
+                    <tr><td colspan="7" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('semester_table_loading') %></td></tr>
                 </tbody>
             </table>
         </div>
@@ -73,15 +70,15 @@
             <form id="semesterForm">
                 <div class="form-group">
                     <label><%= __('semester_modal_label_code') %> <span class="text-red">*</span></label>
-                    <input type="text" name="semester_code" id="semester_code" class="form-control" required placeholder="<%= __('semester_modal_placeholder_code') %>">
+                    <input type="text" name="semester_code" id="semester_code" class="form-control" required>
                 </div>
                 <div class="form-group">
                     <label><%= __('semester_modal_label_name') %> <span class="text-red">*</span></label>
-                    <input type="text" name="semester_name" id="semester_name" class="form-control" required placeholder="<%= __('semester_modal_placeholder_name') %>">
+                    <input type="text" name="semester_name" id="semester_name" class="form-control" required>
                 </div>
                 <div class="form-group">
                     <label><%= __('semester_modal_label_year') %> <span class="text-red">*</span></label>
-                    <input type="text" name="academic_year" id="academic_year" class="form-control" required placeholder="<%= __('semester_modal_placeholder_year') %>">
+                    <input type="text" name="academic_year" id="academic_year" class="form-control" required>
                 </div>
                 <div class="form-group">
                     <label><%= __('semester_modal_label_enroll_date') %> <span class="text-red">*</span></label>

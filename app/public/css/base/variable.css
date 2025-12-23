@@ -15,14 +15,13 @@
     --spacing-50: 50px;
     
     /* Sizes */
-     --form-width: 380px;      /* trước là 380px */
-    --input-height: 40px;     /* trước 40px */
-    --input-width: 290px;     /* trước 290px */
-    --button-width: 300px;    /* trước 300px */
-    --button-height: 40px;    /* trước 40px */
+     --form-width: 380px;
+    --input-height: 40px;
+    --input-width: 290px;
+    --button-width: 300px;
+    --button-height: 40px;
     
     /* Border radius */
-    /* --border-radius: 10px; */
     --border-radius: 14px;
     
     /* Font sizes */

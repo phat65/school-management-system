@@ -1,33 +1,47 @@
-
-
 document.addEventListener('DOMContentLoaded', function() {
-    console.log("Role Layouts Loaded");
-    
-
     initializeSidebar();
-
     initializePageNavigation();
-
-
     initializeLanguage();
+    // View for mobile web
+    checkMobileView();
 });
 
-// --- SIDEBAR ---
+// --- SIDEBAR & PERSISTENCE ---
 function initializeSidebar() {
     const toggleBtn = document.getElementById('sidebar-toggle-btn');
+    const body = document.body;
+    const STORAGE_KEY = 'sidebar_state';
+
+    // Restore state from LocalStorage on load
+    const savedState = localStorage.getItem(STORAGE_KEY);
+    if (savedState === 'collapsed') {
+        body.classList.add('sidebar-collapsed');
+    } else {
+        body.classList.remove('sidebar-collapsed');
+    }
+
+    // Toggle and Save state
     if (toggleBtn) {
         toggleBtn.addEventListener('click', function() {
-            document.body.classList.toggle('sidebar-collapsed');
+            body.classList.toggle('sidebar-collapsed');
+            
+            // Save current state to LocalStorage
+            const isCollapsed = body.classList.contains('sidebar-collapsed');
+            localStorage.setItem(STORAGE_KEY, isCollapsed ? 'collapsed' : 'expanded');
         });
     }
 }
 
-// ========== ACTIVE NAV ITEM HIGHLIGHTING ==========
+// --- ACTIVE NAV HIGHLIGHTING ---
 function highlightActiveNav() {
     const currentPath = window.location.pathname;
+    
+    // Reset active state
     document.querySelectorAll('.nav-item').forEach(item => {
         item.classList.remove('active');
     });
+
+    // Match current URL with nav links
     const navLinks = document.querySelectorAll('.nav-item a[href]');
     navLinks.forEach(link => {
         const href = link.getAttribute('href');
@@ -38,36 +52,30 @@ function highlightActiveNav() {
 }
 highlightActiveNav();
 
-// ========== HANDLE LOGOUT ==========
-const logoutLinks = document.querySelectorAll('a[href*="/logout"]');
-logoutLinks.forEach(link => {
-    link.addEventListener('click', function(e) {
-        e.preventDefault();
-        if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
-            localStorage.removeItem('authToken');
-            sessionStorage.clear();
-            window.location.href = '/auth/logout';
-        }
-    });
-});
-
-// --- PAGE NAVIGATION  ---
+// --- PAGE NAVIGATION (SPA Feel) ---
 function initializePageNavigation() {
     const navLinks = document.querySelectorAll('.sidebar a[data-target], .sidebar-logo-container a[data-target]');
+    
     navLinks.forEach(link => {
         link.addEventListener('click', function(e) {
-            
             const targetId = this.getAttribute('data-target');
             if (targetId) {
                 e.preventDefault();
+                
+                // Switch content
                 document.querySelectorAll('.page-content').forEach(page => page.classList.remove('active'));
                 const targetPage = document.getElementById(targetId);
                 if (targetPage) targetPage.classList.add('active');
                 
-                // Update active state in sidebar
+                // Update sidebar active state
                 document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
                 const navItem = this.closest('.nav-item');
                 if (navItem) navItem.classList.add('active');
+
+                // UX: Auto-close sidebar on mobile when a link is clicked
+                if (window.innerWidth <= 768) {
+                    document.body.classList.add('sidebar-collapsed');
+                }
             }
         });
     });
@@ -75,7 +83,7 @@ function initializePageNavigation() {
 
 // --- LANGUAGE SWITCHER ---
 function initializeLanguage() {
-    // 1. Xử lý sự kiện click vào từng ngôn ngữ để chuyển trang (Code cũ của bạn)
+    // Handle language selection
     const langLinks = document.querySelectorAll('.language-dropdown .dropdown-item[data-lang]');
     langLinks.forEach(link => {
         link.addEventListener('click', function(e) {
@@ -87,18 +95,17 @@ function initializeLanguage() {
         });
     });
 
-    // 2. PHẦN MỚI THÊM: Xử lý sự kiện click vào biểu tượng để MỞ/ĐÓNG menu
-    const langTrigger = document.getElementById('language-trigger'); [cite_start]// Nút lá cờ [cite: 179]
-    const langSwitcher = document.querySelector('.language-switcher'); [cite_start]// Container bao ngoài [cite: 179]
+    // Handle dropdown toggle logic
+    const langTrigger = document.getElementById('language-trigger'); 
+    const langSwitcher = document.querySelector('.language-switcher'); 
 
     if (langTrigger && langSwitcher) {
-        // Khi click vào nút lá cờ -> Bật/Tắt class 'active' cho container
         langTrigger.addEventListener('click', function(e) {
-            e.stopPropagation(); // Ngăn chặn sự kiện click lan ra ngoài
+            e.stopPropagation();
             langSwitcher.classList.toggle('active');
         });
 
-        // Khi click bất kỳ đâu bên ngoài -> Đóng menu
+        // Close menu when clicking outside
         document.addEventListener('click', function(e) {
             if (!langSwitcher.contains(e.target)) {
                 langSwitcher.classList.remove('active');
@@ -107,43 +114,43 @@ function initializeLanguage() {
     }
 }
 
-// ==================================================
-// AUTO-COLLAPSE SIDEBAR ON MOBILE
-// ==================================================
+// --- RESPONSIVE HANDLER ---
 function checkMobileView() {
+    // Force collapse on small screens
     if (window.innerWidth <= 768) {
         document.body.classList.add('sidebar-collapsed');
     }
 }
-checkMobileView();
 window.addEventListener('resize', checkMobileView);
 
-// ========== SMOOTH PAGE TRANSITIONS (Optional) ==========
+// --- SMOOTH TRANSITIONS ---
 const pageLinks = document.querySelectorAll('.nav-item a[href]:not([href*="logout"])');
 pageLinks.forEach(link => {
     link.addEventListener('click', function(e) {
         const href = this.getAttribute('href');
-
+        // Add loading effect for actual page navigation
         if (href && href.startsWith('/') && !href.startsWith('//') && !this.hasAttribute('data-target')) {
-            
             document.body.classList.add('page-loading');
         }
     });
 });
 
-
+// --- COMPLAINT FORM ---
 window.submitComplaint = async function(event) {
     event.preventDefault();
     const form = document.getElementById('complaint-form');
     const btn = document.getElementById('btn-submit-complaint');
     const originalText = btn.innerText;
-    btn.innerText = "Đang gửi...";
+    
+    btn.innerText = "Sending...";
     btn.disabled = true;
+    
     const formData = {
         monHoc: document.getElementById('mon-hoc').value,
         maMonHoc: document.getElementById('ma-mon-hoc').value,
         noiDung: document.getElementById('noi-dung').value
     };
+
     try {
         const response = await fetch('/student/send-complaint', {
             method: 'POST',
@@ -156,11 +163,11 @@ window.submitComplaint = async function(event) {
             document.getElementById('thank-you-message').style.display = 'block';
             form.reset();
         } else {
-            alert("Lỗi: " + result.message);
+            alert("Error: " + result.message);
         }
     } catch (error) {
         console.error(error);
-        alert("Không thể kết nối đến Server!");
+        alert("Cannot connect to Server!");
     } finally {
         btn.innerText = originalText;
         btn.disabled = false;

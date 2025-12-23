@@ -1,53 +1,41 @@
-/* ===== Student Management Styles (Times New Roman Theme) ===== */
+/* ===== Student Management Styles (Unified with Modals) ===== */
 
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
   --text: #0f172a;
   --muted: #64748b;
-  --border: #e6e9f2;
+  --border: #cbd5e1;
   --primary: #4A90E2;
   --primary-weak: #e9f0ff;
   --primary-strong: #1d4ed8;
   --danger: #ef4444;
+  --danger-weak: #fef2f2;
   --row-hover: #f9fbff;
   --radius: 12px;
 }
 
-/* 1. CẤU HÌNH FONT CHỮ (Chỉ sửa phần này) */
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif;
+  font-weight: 400;
 }
 
-/* Ép buộc font Times New Roman cho tất cả các thẻ chi tiết */
-button, input, select, textarea, table, th, td, 
-h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a, li, label {
-  font-family: 'Times New Roman', Times, serif !important;
+button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, h5, h6, div, a {
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
 /* --- Page Layout --- */
-.assistant-student-page {
-  margin-top: 0 !important;
-  padding: 0 20px 30px;
-  background: transparent;
-}
-
+.assistant-student-page { margin-top: 0 !important; padding: 0 20px 30px; }
 .assistant-student-page .page-title {
-  font-size: 24px;
-  font-weight: 800;
-  color: #1a1a1a;
-  margin: 0 0 20px 0;
+  font-size: 24px; font-weight: 600; color: #1a1a1a; margin: 0 0 20px 0;
 }
 
 /* --- Card & Filter --- */
 .student-index-container {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 24px; box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
 }
 
 .actions-row { display: flex; justify-content: flex-end; margin-bottom: 16px; }
@@ -55,13 +43,13 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a, li, label {
   display: inline-flex; align-items: center; gap: 8px;
   background: var(--primary); color: #fff; border: 0;
   border-radius: 8px; padding: 8px 16px;
-  font-weight: 700; cursor: pointer; text-decoration: none; font-size: 14px;
+  font-weight: 500; cursor: pointer; text-decoration: none; font-size: 14px;
 }
 .create-new-btn:hover { background: var(--primary-strong); }
 
 .search-filter-row { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .search-group { display: flex; flex-direction: column; gap: 6px; }
-.search-group label { font-size: 13px; font-weight: 700; color: var(--text); }
+.search-group label { font-size: 13px; font-weight: 600; color: var(--text); }
 
 .search-keyword-input, .specialization-select {
   height: 40px; padding: 0 12px;
@@ -72,12 +60,10 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a, li, label {
   height: 40px; padding: 0 20px;
   background: var(--primary-weak); color: var(--primary-strong);
   border-radius: 8px; border: 1px solid transparent;
-  font-weight: 700; cursor: pointer; font-size: 14px;
+  font-weight: 600; cursor: pointer; font-size: 14px;
   display: flex; align-items: center; gap: 8px;
 }
 .search-btn-main:hover { background: var(--primary); color: white; }
-
-.inline-total { margin-left: auto; align-self: center; font-size: 14px; font-weight: 500; }
 
 /* --- Table Styles --- */
 .table-responsive {
@@ -85,76 +71,121 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a, li, label {
   border: 1px solid var(--border); border-radius: 10px; margin-top: 10px;
 }
 
-.student-table {
-  width: 100%; border-collapse: collapse; white-space: nowrap;
-}
+.student-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
 
-/* Header */
 .student-table thead th {
-  background: #f1f5f9;
+  background: #e0f2fe;
   color: #0f172a;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 13px; font-weight: 600; 
   text-transform: uppercase;
   padding: 14px 16px;
-  border-bottom: 2px solid #94a3b8;
-  position: sticky; top: 0; z-index: 10;
+  border: 1px solid var(--border);
   text-align: center !important;
 }
 
-/* Body */
 .student-table tbody td {
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
   font-size: 14px; color: var(--text);
   vertical-align: middle;
   text-align: center !important;
 }
 .student-table tbody tr:hover { background: var(--row-hover); }
-.student-table tbody tr:last-child td { border-bottom: none; }
 
-/* --- CẤU HÌNH CỘT --- */
-/* Cột 1: STT */
+/* Column Config */
 .student-table th:nth-child(1), .student-table td:nth-child(1) { width: 50px; }
-
-/* Cột 2: Họ tên */
-.student-table th:nth-child(2) { font-weight: 900 !important; }
-.student-table td:nth-child(2) { font-weight: 600; }
-
-/* Cột 3: Mã SV */
-.student-table th:nth-child(3) { color: #0f172a !important; }
-.student-table td:nth-child(3) {
-  color: var(--primary) !important;
-  font-weight: 700;
-  font-family: 'Consolas', monospace !important;
-}
+.student-table td:nth-child(2) { font-weight: 500; color: var(--primary-strong); }
+.student-table td:nth-child(3) { font-weight: 600; font-family: 'Consolas', monospace !important; }
 
 /* --- BADGE STATUS --- */
 .status-badge {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: capitalize;
-  white-space: nowrap;
+  padding: 4px 10px; border-radius: 6px;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
 }
-
 .status-active { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
 .status-inactive, .status-suspended { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 .status-graduated { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
 
-/* Actions & Pagination */
+/* --- ACTIONS --- */
 .action-btn {
-  border: 1px solid var(--border); background: #fff; padding: 6px;
-  border-radius: 6px; margin: 0 2px; cursor: pointer; color: var(--muted);
+  width: 32px; height: 32px;
+  border: 1px solid var(--border); background: #fff;
+  border-radius: 6px; margin: 0 4px;
+  cursor: pointer; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.2s ease-in-out;
 }
-.action-btn:hover { border-color: var(--primary); color: var(--primary); }
-.action-btn.delete-btn:hover { border-color: var(--danger); color: var(--danger); }
+.action-btn.edit-btn:hover {
+  background-color: #3b82f6; color: #ffffff !important; border-color: #3b82f6;
+  box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3); transform: translateY(-2px);
+}
+.action-btn.edit-btn:hover i { color: #ffffff !important; }
 
-.pagination { display: flex; justify-content: flex-end; padding-top: 20px; gap: 6px; align-items: center; }
+.action-btn.delete-btn:hover {
+  background-color: #ef4444; color: #ffffff !important; border-color: #ef4444;
+  box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3); transform: translateY(-2px);
+}
+.action-btn.delete-btn:hover i { color: #ffffff !important; }
+
+/* --- FOOTER & PAGINATION --- */
+.table-footer {
+    display: flex; justify-content: center; align-items: center;
+    gap: 20px; padding-top: 20px; margin-top: 10px;
+}
+.total-info { font-size: 14px; color: var(--muted); font-weight: 500; }
+.total-info strong { color: var(--primary-strong); }
+
+.pagination { display: flex; gap: 6px; align-items: center; }
 .pagination button {
   border: 1px solid var(--border); background: #fff; padding: 6px 12px;
-  border-radius: 6px; font-weight: 700; cursor: pointer;
+  border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--text);
 }
-.pagination button:hover:not(:disabled) { background: #f8fafc; }
+.pagination button:hover:not(:disabled) { 
+    background: var(--primary-weak); color: var(--primary); border-color: var(--primary);
+}
+.pagination span { font-size: 14px; color: var(--muted); margin: 0 8px; }
+
+/* --- MODAL STYLES (NEW) --- */
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+    z-index: 9999; display: none; justify-content: center; align-items: center;
+}
+.modal-content {
+    background-color: #ffffff; width: 800px; max-width: 95%; max-height: 90vh;
+    border-radius: 12px; padding: 30px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    position: relative; overflow-y: auto; animation: slideDown 0.3s ease;
+}
+@keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+.close-modal-btn {
+    position: absolute; top: 20px; right: 24px; font-size: 24px; color: var(--muted);
+    cursor: pointer; background: transparent; border: none;
+}
+.close-modal-btn:hover { color: var(--danger); }
+
+.modal-title { 
+    font-size: 20px; font-weight: 600; color: #1e293b; 
+    border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;
+}
+
+.form-grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.form-col h4 { 
+    color: var(--primary); font-weight: 600; font-size: 15px;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px;
+}
+
+.form-group { margin-bottom: 16px; }
+.form-group label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; display: block; }
+.form-control {
+    width: 100%; padding: 8px 12px; height: 40px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; outline: none;
+}
+.form-control:focus { border-color: var(--primary); }
+.form-control:disabled { background-color: #f1f5f9; cursor: not-allowed; }
+
+.text-red { color: var(--danger); }
+.modal-actions-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.btn-save { background: var(--primary); color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-cancel { font-weight: 600; border-radius: 8px; background: white; border: 1px solid var(--border); padding: 10px 20px; cursor: pointer; color: var(--muted); }

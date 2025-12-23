@@ -62,6 +62,19 @@ const API_ENDPOINT = "/api/schedules";
 const USER_ROLE = window.USER_ROLE || 'student';
 const IS_ASSISTANT = USER_ROLE === 'assistant';
 
+// --- I18N SETUP ---
+// Lấy dữ liệu từ điển đã khai báo ở file .ejs, nếu không có thì dùng fallback tiếng Anh
+const i18n = window.i18nData || {
+    locale: 'en-US',
+    allCourses: 'All Courses',
+    allClasses: 'All Classes',
+    allLecturers: 'All Lecturers',
+    daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    noSchedule: 'No schedule for this day',
+    today: 'Today'
+};
+
 let cachedClasses = [];
 let currentDate = new Date();
 let selectedDate = new Date();
@@ -98,8 +111,8 @@ const switchView = async (view) => {
         // Shrink Toolbar (to 1010px)
         if (controlsContainer) controlsContainer.classList.remove('full-width');
 
-        // Reset text
-        const monthYearString = currentDate.toLocaleDateString("default", { month: "long", year: "numeric" });
+        // Reset text (SỬA: Dùng Locale chuẩn)
+        const monthYearString = currentDate.toLocaleDateString(i18n.locale, { month: "long", year: "numeric" });
         monthYearElement.textContent = monthYearString;
         
         // Show detail panel again
@@ -133,10 +146,10 @@ const renderWeekView = () => {
     const startOfWeek = new Date(currentDate);
     startOfWeek.setDate(diff);
 
-    // Update Header Text
+    // Update Header Text (SỬA: Dùng Locale chuẩn)
     const endOfWeek = new Date(startOfWeek);
     endOfWeek.setDate(startOfWeek.getDate() + 6);
-    monthYearElement.textContent = `${startOfWeek.toLocaleDateString('en-US', {month:'short', day:'numeric'})} - ${endOfWeek.toLocaleDateString('en-US', {month:'short', day:'numeric'})}, ${endOfWeek.getFullYear()}`;
+    monthYearElement.textContent = `${startOfWeek.toLocaleDateString(i18n.locale, {month:'short', day:'numeric'})} - ${endOfWeek.toLocaleDateString(i18n.locale, {month:'short', day:'numeric'})}, ${endOfWeek.getFullYear()}`;
 
     // Update Header Row
     let headerHTML = `<div class="week-day-cell empty-corner" style="border-bottom: 1px solid #e0e0e0; background: #f8f9fa;"></div>`;
@@ -146,9 +159,15 @@ const renderWeekView = () => {
         d.setDate(startOfWeek.getDate() + i);
         weekDates.push(d);
         const isToday = d.toDateString() === new Date().toDateString();
-        headerHTML += `<div class="week-day-cell ${isToday ? 'today' : ''}">
-            ${d.toLocaleDateString('en-US', {weekday: 'short'})} ${d.getDate()}
+        
+
+        const dayName = i18n.daysShort[d.getDay()];
+
+        headerHTML += `<div class="week-day-cell ${isToday ? 'today' : ''}" style="display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.2; gap: 4px;">
+            <span style="font-size: 0.85em; opacity: 0.8; text-transform: uppercase;">${dayName}</span>
+            <span style="font-size: 1.2em; font-weight: bold;">${d.getDate()}</span>
         </div>`;
+        // --------------------
     }
     weekHeader.innerHTML = headerHTML;
 
@@ -682,7 +701,8 @@ const updateSelectedDateInfo = () => {
     month: "long",
     day: "numeric"
   };
-  selectedDateText.textContent = selectedDate.toLocaleDateString("en-US", options);
+  // SỬA: Dùng Locale chuẩn
+  selectedDateText.textContent = selectedDate.toLocaleDateString(i18n.locale, options);
 };
 
 const toggleRecurringOptions = () => {
@@ -849,7 +869,7 @@ const openActionModal = (action, schedule, dateKey) => {
   pendingDateKey = dateKey;
 
   const date = new Date(dateKey);
-  const dateStr = date.toLocaleDateString("en-US", {
+  const dateStr = date.toLocaleDateString(i18n.locale, { // SỬA: Dùng locale
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -920,7 +940,8 @@ const renderClassOptions = (filterByCourseCode = null) => {
     }
 
     if (classFilterSelect) {
-        let filterHTML = '<option value="">All Classes</option>';
+        // SỬA: Dùng i18n cho option đầu tiên
+        let filterHTML = `<option value="">${i18n.allClasses}</option>`;
         
         const filteredList = filterByCourseCode 
             ? cachedClasses.filter(cls => cls.course && cls.course.course_code === filterByCourseCode)
@@ -962,7 +983,8 @@ const fetchClassOptions = async () => {
         
         uniqueCourses.sort((a, b) => a.code.localeCompare(b.code));
 
-        let courseHTML = '<option value="">All Courses</option>';
+        // SỬA: Dùng i18n cho option đầu tiên
+        let courseHTML = `<option value="">${i18n.allCourses}</option>`;
         uniqueCourses.forEach(c => {
             courseHTML += `<option value="${c.code}">${c.code} - ${c.name}</option>`;
         });
@@ -993,7 +1015,8 @@ const fetchLecturerOptions = async () => {
         // Only populate filter dropdown
         const filterSelect = document.getElementById("lecturerFilterSelect");
         if (filterSelect) {
-             let filterHtml = '<option value="">All Lecturers</option>';
+             // SỬA: Dùng i18n cho option đầu tiên
+             let filterHtml = `<option value="">${i18n.allLecturers}</option>`;
              cachedLecturers.forEach(lec => {
                 const name = lec.user ? lec.user.full_name : lec.lecturer_code;
                 filterHtml += `<option value="${lec.user_id}">${name} (${lec.lecturer_code})</option>`;
@@ -1055,13 +1078,15 @@ const displayScheduleDetail = (date) => {
     month: "long",
     day: "numeric"
   };
-  selectedDateElement.textContent = date.toLocaleDateString("en-US", options);
+  // SỬA: Dùng Locale chuẩn
+  selectedDateElement.textContent = date.toLocaleDateString(i18n.locale, options);
   updateSelectedDateInfo();
 
   const daySchedules = getSchedulesForDate(date);
 
   if (daySchedules.length === 0) {
-    showStatusMessage("No schedule for this day");
+    // SỬA: Dùng text từ i18n
+    showStatusMessage(i18n.noSchedule);
     return;
   }
 
@@ -1200,7 +1225,8 @@ const updateCalendar = () => {
   const firstDayIndex = firstDay.getDay();
   const lastDayIndex = lastDay.getDay();
 
-  const monthYearString = currentDate.toLocaleDateString("default", {
+  // SỬA: Dùng Locale chuẩn
+  const monthYearString = currentDate.toLocaleDateString(i18n.locale, {
     month: "long",
     year: "numeric",
   });

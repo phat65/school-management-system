@@ -1,384 +1,382 @@
-<div class="page-header-block">
-    <div class="header-left">
-        <h2 class="page-title"><%= __('staff_page_title') %></h2>
-    </div>
-    <div class="header-right">
-        <div class="dropdown-group" style="position: relative;">
-            <button class="btn-primary-add dropdown-toggle" onclick="window.staffManager.toggleDropdown(event)" type="button">
-                <i class="fa-solid fa-plus"></i> <%= __('staff_btn_add_new') %> <i class="fa-solid fa-caret-down"></i>
-            </button>
-           
-            <div id="addDropdown" class="dropdown-menu" style="display: none;">
-                <a href="javascript:void(0)" onclick="window.staffManager.openModal('assistant', 'add'); return false;">
-                    <i class="fa-solid fa-user-gear"></i> <%= __('staff_role_assistant') %>
-                </a>
-                <a href="javascript:void(0)" onclick="window.staffManager.openModal('lecturer', 'add'); return false;">
-                    <i class="fa-solid fa-chalkboard-user"></i> <%= __('staff_role_lecturer') %>
-                </a>
+<div class="assistant-student-page">
+    <div class="page-header-block">
+        
+        <div class="header-right">
+            <div class="dropdown-group" style="position: relative;">
+                <button class="btn-primary-add dropdown-toggle" onclick="window.staffManager.toggleDropdown(event)" type="button">
+                    <i class="fa-solid fa-plus"></i> <%= __('staff_btn_add_new') %> <i class="fa-solid fa-caret-down"></i>
+                </button>
+            
+                <div id="addDropdown" class="dropdown-menu" style="display: none;">
+                    <a href="javascript:void(0)" onclick="window.staffManager.openModal('assistant', 'add'); return false;">
+                        <i class="fa-solid fa-user-gear"></i> <%= __('staff_role_assistant') %>
+                    </a>
+                    <a href="javascript:void(0)" onclick="window.staffManager.openModal('lecturer', 'add'); return false;">
+                        <i class="fa-solid fa-chalkboard-user"></i> <%= __('staff_role_lecturer') %>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="main-card filter-card">
-    <div class="filter-row">
-        <div class="filter-item flex-grow-1">
-            <label><%= __('staff_filter_search_label') %></label>
-            <div class="search-wrapper" style="position: relative;">
-               <input type="text" id="globalSearch" class="form-control" placeholder="<%= __('staff_filter_search_placeholder') %>">
-                <button id="clearSearchBtn" title="<%= __('btn_clear') %>" type="button"
-                    style="display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #666; font-size: 16px; cursor: pointer;">
-                    <i class="fa-solid fa-xmark"></i>
+    <div class="filter-card">
+        <div class="filter-row">
+            <div class="filter-item flex-grow-1">
+                <label><%= __('staff_filter_search_label') %></label>
+                <div class="search-wrapper" style="position: relative;">
+                   <input type="text" id="globalSearch" class="form-control" placeholder="<%= __('staff_filter_search_placeholder') %>">
+                    <button id="clearSearchBtn" title="<%= __('btn_clear') %>" type="button"
+                        style="display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #666; font-size: 16px; cursor: pointer;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="filter-item">
+                <label><%= __('staff_filter_status_label') %></label>
+                <select id="staffStatusFilter" class="form-control" style="min-width: 200px;">
+                    <option value="" selected><%= __('staff_filter_status_all') %></option>
+                    <option value="true"><%= __('staff_status_active') %></option>
+                    <option value="false"><%= __('staff_status_inactive') %></option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <button onclick="window.staffManager.performSearch()" class="btn-search" type="button">
+                    <i class="fa-solid fa-search"></i> <%= __('staff_btn_search') %>
                 </button>
             </div>
         </div>
-        <div class="filter-item">
-            <label><%= __('staff_filter_status_label') %></label>
-            <select id="staffStatusFilter" class="form-control">
-                <option value="" selected><%= __('staff_filter_status_all') %></option>
-                <option value="true"><%= __('staff_status_active') %></option>
-                <option value="false"><%= __('staff_status_inactive') %></option>
-            </select>
-        </div>
-        <div class="filter-item">
-            <button onclick="window.staffManager.performSearch()" class="btn-search" type="button">
-             <i class="fa-solid fa-search"></i> <%= __('staff_btn_search') %>
-            </button>
-        </div>
     </div>
-</div>
 
-<div class="staff-tabs mt-20">
-    <button id="lecturerTab" class="tab-btn active" onclick="window.staffManager.switchTab('lecturer')" type="button">
-        <%= __('staff_tab_lecturer') %> (<span id="totalLecturers">0</span>)
-    </button>
-    <button id="assistantTab" class="tab-btn" onclick="window.staffManager.switchTab('assistant')" type="button">
-        <%= __('staff_tab_assistant') %> (<span id="totalAssistants">0</span>)
-    </button>
-</div>
+    <div class="staff-tabs mt-20" style="padding-left: 0; border-bottom: none; margin-bottom: 0;">
+        <button id="lecturerTab" class="tab-btn active" onclick="window.staffManager.switchTab('lecturer')" type="button">
+            <%= __('staff_tab_lecturer') %> (<span id="totalLecturers">0</span>)
+        </button>
+        <button id="assistantTab" class="tab-btn" onclick="window.staffManager.switchTab('assistant')" type="button">
+            <%= __('staff_tab_assistant') %> (<span id="totalAssistants">0</span>)
+        </button>
+    </div>
 
-<div class="tab-content-container">
-
-    <div id="tab-assistant" class="tab-pane" style="display: none;">
-        <div class="main-card no-top-border">
-            <div class="table-responsive">
-                <table class="custom-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 50px;">STT</th>
-                            <th style="width: 200px;"><%= __('staff_table_fullname') %></th>
-                            <th style="width: 100px;"><%= __('staff_table_code_assistant') %></th>
-                            <th><%= __('staff_table_email') %></th>
-                            <th style="width: 80px;"><%= __('staff_table_phone') %></th>
-                            <th style="width: 50px;"><%= __('staff_table_gender') %></th>
-                            <th style="width: 200px;"><%= __('staff_table_dept') %></th>
-                            <th style="width: 80px;"><%= __('staff_table_academic_rank') %></th>
-                            <th style="width: 80px;"><%= __('staff_table_degree') %></th>
-                            <th style="width: 100px;"><%= __('staff_table_office') %></th>
-                            <th style="width: 150px;"><%= __('staff_table_status') %></th>
-                            <th class="text-center"><%= __('staff_table_action') %></th>
-                        </tr>
-                    </thead>
-                    <tbody id="assistantTableBody">
-                        <tr><td colspan="11" class="text-center"><%= __('staff_table_loading') %></td></tr>
-                    </tbody>
-                </table>
+    <div class="tab-content-container">
+        <div id="tab-assistant" class="tab-pane" style="display: none;">
+            <div class="main-card no-top-border">
+                <div class="table-responsive">
+                    <table class="custom-table"> <thead>
+                            <tr>
+                                <th style="width: 50px;">STT</th>
+                                <th style="width: 200px;"><%= __('staff_table_fullname') %></th>
+                                <th style="width: 100px;"><%= __('staff_table_code_assistant') %></th>
+                                <th><%= __('staff_table_email') %></th>
+                                <th style="width: 120px;"><%= __('staff_table_phone') %></th>
+                                <th style="width: 80px;"><%= __('staff_table_gender') %></th>
+                                <th style="width: 200px;"><%= __('staff_table_dept') %></th>
+                                <th style="width: 120px;"><%= __('staff_table_academic_rank') %></th>
+                                <th style="width: 100px;"><%= __('staff_table_degree') %></th>
+                                <th style="width: 100px;"><%= __('staff_table_office') %></th>
+                                <th style="width: 150px;"><%= __('staff_table_status') %></th>
+                                <th class="text-center" style="width: 120px;"><%= __('staff_table_action') %></th>
+                            </tr>
+                        </thead>
+                        <tbody id="assistantTableBody">
+                            <tr><td colspan="12" class="text-center"><%= __('staff_table_loading') %></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-wrapper" id="pagination-assistant"></div>
             </div>
-            <div class="pagination-wrapper" id="pagination-assistant"></div>
         </div>
-    </div>
 
-    <div id="tab-lecturer" class="tab-pane active">
-        <div class="main-card no-top-border">
-            <div class="table-responsive">
-                <table class="custom-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 50px;">STT</th>
-                            <th style="width: 200px;"><%= __('staff_table_fullname') %></th>
-                            <th style="width: 100px;"><%= __('staff_table_code_lecturer') %></th>
-                            <th><%= __('staff_table_email') %></th>
-                            <th style="width: 80px;"><%= __('staff_table_phone') %></th>
-                            <th style="width: 50px;"><%= __('staff_table_gender') %></th>
-                            <th style="width: 200px;"><%= __('staff_table_dept') %></th>
-                            <th style="width: 80px;"><%= __('staff_table_academic_rank') %></th>
-                            <th style="width: 80px;"><%= __('staff_table_degree') %></th>
-                            <th style="width: 100px;"><%= __('staff_table_office') %></th>
-                            <th style="width: 150px;"><%= __('staff_table_status') %></th>
-                            <th class="text-center"><%= __('staff_table_action') %></th>
-                        </tr>
-                    </thead>
-                    <tbody id="lecturerTableBody">
-                        <tr><td colspan="12" class="text-center"><%= __('staff_table_loading') %></td></tr>
-                    </tbody>
-                </table>
+        <div id="tab-lecturer" class="tab-pane active">
+            <div class="main-card no-top-border">
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">STT</th>
+                                <th style="width: 200px;"><%= __('staff_table_fullname') %></th>
+                                <th style="width: 100px;"><%= __('staff_table_code_lecturer') %></th>
+                                <th><%= __('staff_table_email') %></th>
+                                <th style="width: 120px;"><%= __('staff_table_phone') %></th>
+                                <th style="width: 80px;"><%= __('staff_table_gender') %></th>
+                                <th style="width: 200px;"><%= __('staff_table_dept') %></th>
+                                <th style="width: 120px;"><%= __('staff_table_academic_rank') %></th>
+                                <th style="width: 100px;"><%= __('staff_table_degree') %></th>
+                                <th style="width: 100px;"><%= __('staff_table_office') %></th>
+                                <th style="width: 150px;"><%= __('staff_table_status') %></th>
+                                <th class="text-center" style="width: 120px;"><%= __('staff_table_action') %></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lecturerTableBody">
+                            <tr><td colspan="12" class="text-center"><%= __('staff_table_loading') %></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-wrapper" id="pagination-lecturer"></div>
             </div>
-            <div class="pagination-wrapper" id="pagination-lecturer"></div>
         </div>
     </div>
-</div>
 
-<div id="lecturerModal" class="modal-overlay" style="display: none;">
-    <div class="modal-content">
-        <span class="close-modal-btn" onclick="window.staffManager.closeModal('lecturer')">&times;</span>
-        <h3 id="lec_modalTitle" class="modal-title"><%= __('staff_modal_title_add_lecturer') %></h3>
-        <form id="lecturerForm">
-            <div class="form-grid-layout">
-                <div class="form-col">
-                    <h4 style="margin-bottom: 15px; color: #0d6efd;"><%= __('staff_modal_section_account') %></h4>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_username') %> <span class="text-red">*</span></label>
-                        <input type="text" name="username" id="lec_username" class="form-control" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_password') %> <span class="text-red" id="lec_passwordRequired">*</span></label>
-                        <input type="password" name="password" id="lec_password" class="form-control" placeholder="<%= __('staff_placeholder_password') %>">
-                        <small style="color: #666;"><%= __('staff_hint_password_update') %></small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_lastname') %> <span class="text-red">*</span></label>
-                        <input type="text" name="last_name" id="lec_last_name" class="form-control" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_firstname') %> <span class="text-red">*</span></label>
-                        <input type="text" name="first_name" id="lec_first_name" class="form-control" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_email') %> <span class="text-red">*</span></label>
-                        <input type="email" name="email" id="lec_email" class="form-control" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_phone') %></label>
-                        <input type="tel" name="phone" id="lec_phone" class="form-control" placeholder="0123456789">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_dob') %></label>
-                        <input type="date" name="date_of_birth" id="lec_date_of_birth" class="form-control">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_gender') %></label>
-                        <select name="gender" id="lec_gender" class="form-control">
-                            <option value="male"><%= __('staff_gender_male') %></option>
-                            <option value="female"><%= __('staff_gender_female') %></option>
-                            <option value="other"><%= __('staff_gender_other') %></option>
-                        </select>
-                    </div>
+    <div id="lecturerModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button type="button" class="close-modal-btn" onclick="window.staffManager.closeModal('lecturer')">&times;</button>
+            <h3 id="lec_modalTitle" class="modal-title"><%= __('staff_modal_title_add_lecturer') %></h3>
+            <form id="lecturerForm">
+                <div class="form-grid-layout">
+                    <div class="form-col">
+                        <h4><%= __('staff_modal_section_account') %></h4>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_username') %> <span class="text-red">*</span></label>
+                            <input type="text" name="username" id="lec_username" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_password') %> <span class="text-red" id="lec_passwordRequired">*</span></label>
+                            <input type="password" name="password" id="lec_password" class="form-control" placeholder="<%= __('staff_placeholder_password') %>">
+                            <small style="color: #64748b; font-size: 12px;"><%= __('staff_hint_password_update') %></small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_lastname') %> <span class="text-red">*</span></label>
+                            <input type="text" name="last_name" id="lec_last_name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_firstname') %> <span class="text-red">*</span></label>
+                            <input type="text" name="first_name" id="lec_first_name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_email') %> <span class="text-red">*</span></label>
+                            <input type="email" name="email" id="lec_email" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_phone') %></label>
+                            <input type="tel" name="phone" id="lec_phone" class="form-control" placeholder="0123456789">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_dob') %></label>
+                            <input type="date" name="date_of_birth" id="lec_date_of_birth" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_gender') %></label>
+                            <select name="gender" id="lec_gender" class="form-control">
+                                <option value="male"><%= __('staff_gender_male') %></option>
+                                <option value="female"><%= __('staff_gender_female') %></option>
+                                <option value="other"><%= __('staff_gender_other') %></option>
+                            </select>
+                        </div>
 
-                    <div class="form-group">
-                        <label><%= __('staff_label_address') %></label>
-                        <input type="text" name="address" id="lec_address" class="form-control" placeholder="<%= __('staff_placeholder_address') %>">
+                        <div class="form-group">
+                            <label><%= __('staff_label_address') %></label>
+                            <input type="text" name="address" id="lec_address" class="form-control" placeholder="<%= __('staff_placeholder_address') %>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-col">
+                        <h4><%= __('staff_modal_section_lecturer_info') %></h4>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_code_lecturer') %> <span class="text-red">*</span></label>
+                            <input type="text" name="lecturer_code" id="lec_lecturer_code" class="form-control" placeholder="VD: GV001" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_dept') %> <span class="text-red">*</span></label>
+                            <select name="department_id" id="lec_department_id" class="form-control" required>
+                                <option value=""><%= __('staff_select_dept_default') %></option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_academic_rank') %></label>
+                            <select name="academic_rank" id="lec_academic_rank" class="form-control">
+                                <option value=""><%= __('staff_select_rank_default') %></option>
+                                <option value="Phó Giáo sư"><%= __('staff_rank_assoc_prof') %></option>
+                                <option value="Giáo sư"><%= __('staff_rank_prof') %></option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_degree') %></label>
+                            <select name="degree" id="lec_degree" class="form-control">
+                                <option value=""><%= __('staff_select_degree_default') %></option>
+                                <option value="Cử nhân"><%= __('staff_degree_bachelor') %></option>
+                                <option value="Kỹ sư"><%= __('staff_degree_engineer') %></option>
+                                <option value="Thạc sĩ"><%= __('staff_degree_master') %></option>
+                                <option value="Tiến sĩ"><%= __('staff_degree_phd') %></option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_office') %></label>
+                            <input type="text" name="office_room" id="lec_office_room" class="form-control" placeholder="VD: P301">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_office_hours') %></label>
+                            <input type="text" name="office_hours" id="lec_office_hours" class="form-control" placeholder="VD: T2-T6: 8h-17h">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_bio') %></label>
+                            <textarea name="bio" id="lec_bio" class="form-control" rows="3" placeholder="<%= __('staff_placeholder_bio_lecturer') %>"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                             <label><%= __('staff_filter_status_label') %></label>
+                            <select name="is_active" id="lec_is_active" class="form-control">
+                                <option value="true"><%= __('staff_status_active_long') %></option>
+                                <option value="false"><%= __('staff_status_inactive_long') %></option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 
-                <div class="form-col">
-                    <h4 style="margin-bottom: 15px; color: #0d6efd;"><%= __('staff_modal_section_lecturer_info') %></h4>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_code_lecturer') %> <span class="text-red">*</span></label>
-                        <input type="text" name="lecturer_code" id="lec_lecturer_code" class="form-control" placeholder="VD: GV001" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_dept') %> <span class="text-red">*</span></label>
-                        <select name="department_id" id="lec_department_id" class="form-control" required>
-                            <option value=""><%= __('staff_select_dept_default') %></option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_academic_rank') %></label>
-                        <select name="academic_rank" id="lec_academic_rank" class="form-control">
-                             <option value=""><%= __('staff_select_rank_default') %></option>
-                             <option value="Phó Giáo sư"><%= __('staff_rank_assoc_prof') %></option>
-                            <option value="Giáo sư"><%= __('staff_rank_prof') %></option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_degree') %></label>
-                        <select name="degree" id="lec_degree" class="form-control">
-                            <option value=""><%= __('staff_select_degree_default') %></option>
-                            <option value="Cử nhân"><%= __('staff_degree_bachelor') %></option>
-                            <option value="Kỹ sư"><%= __('staff_degree_engineer') %></option>
-                            <option value="Thạc sĩ"><%= __('staff_degree_master') %></option>
-                            <option value="Tiến sĩ"><%= __('staff_degree_phd') %></option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_office') %></label>
-                        <input type="text" name="office_room" id="lec_office_room" class="form-control" placeholder="VD: P301">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_office_hours') %></label>
-                        <input type="text" name="office_hours" id="lec_office_hours" class="form-control" placeholder="VD: T2-T6: 8h-17h">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_bio') %></label>
-                        <textarea name="bio" id="lec_bio" class="form-control" rows="3" placeholder="<%= __('staff_placeholder_bio_lecturer') %>"></textarea>
-                    </div>
-                    
-                    <div class="form-group">
-                         <label><%= __('staff_filter_status_label') %></label>
-                        <select name="is_active" id="lec_is_active" class="form-control">
-                             <option value="true"><%= __('staff_status_active_long') %></option>
-                            <option value="false"><%= __('staff_status_inactive_long') %></option>
-                        </select>
-                    </div>
+                <div class="modal-actions-footer">
+                    <button type="button" onclick="window.staffManager.closeModal('lecturer')" class="btn-cancel">
+                        <i class="fa-solid fa-times"></i> <%= __('btn_cancel') %>
+                    </button>
+                    <button type="submit" class="btn-save">
+                        <i class="fa-solid fa-save"></i> <%= __('btn_save') %>
+                    </button>
                 </div>
-            </div>
-            
-            <div class="modal-actions-footer">
-                <button type="button" onclick="window.staffManager.closeModal('lecturer')" class="btn-cancel">
-                    <i class="fa-solid fa-times"></i> <%= __('btn_cancel') %>
-                </button>
-                <button type="submit" class="btn-save">
-                    <i class="fa-solid fa-save"></i> <%= __('btn_save') %>
-                </button>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
-</div>
 
-<div id="assistantModal" class="modal-overlay" style="display: none;">
-    <div class="modal-content">
-        <span class="close-modal-btn" onclick="window.staffManager.closeModal('assistant')">&times;</span>
-        <h3 id="asst_modalTitle" class="modal-title"><%= __('staff_modal_title_add_assistant') %></h3>
-        <form id="assistantForm">
-            <div class="form-grid-layout">
-                <div class="form-col">
-                     <h4 style="margin-bottom: 15px; color: #0d6efd;"><%= __('staff_modal_section_account') %></h4>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_username') %> <span class="text-red">*</span></label>
-                        <input type="text" name="username" id="asst_username" class="form-control" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_password') %> <span class="text-red" id="asst_passwordRequired">*</span></label>
-                        <input type="password" name="password" id="asst_password" class="form-control" placeholder="<%= __('staff_placeholder_password') %>">
-                        <small style="color: #666;"><%= __('staff_hint_password_update') %></small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_lastname') %> <span class="text-red">*</span></label>
-                        <input type="text" name="last_name" id="asst_last_name" class="form-control" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_firstname') %> <span class="text-red">*</span></label>
-                        <input type="text" name="first_name" id="asst_first_name" class="form-control" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_email') %> <span class="text-red">*</span></label>
-                        <input type="email" name="email" id="asst_email" class="form-control" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_phone') %></label>
-                        <input type="tel" name="phone" id="asst_phone" class="form-control" placeholder="0123456789">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_dob') %></label>
-                        <input type="date" name="date_of_birth" id="asst_date_of_birth" class="form-control">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_gender') %></label>
-                        <select name="gender" id="asst_gender" class="form-control">
-                            <option value="male"><%= __('staff_gender_male') %></option>
-                            <option value="female"><%= __('staff_gender_female') %></option>
-                            <option value="other"><%= __('staff_gender_other') %></option>
-                        </select>
-                    </div>
+    <div id="assistantModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button type="button" class="close-modal-btn" onclick="window.staffManager.closeModal('assistant')">&times;</button>
+            <h3 id="asst_modalTitle" class="modal-title"><%= __('staff_modal_title_add_assistant') %></h3>
+            <form id="assistantForm">
+                <div class="form-grid-layout">
+                    <div class="form-col">
+                         <h4><%= __('staff_modal_section_account') %></h4>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_username') %> <span class="text-red">*</span></label>
+                            <input type="text" name="username" id="asst_username" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_password') %> <span class="text-red" id="asst_passwordRequired">*</span></label>
+                            <input type="password" name="password" id="asst_password" class="form-control" placeholder="<%= __('staff_placeholder_password') %>">
+                            <small style="color: #64748b; font-size: 12px;"><%= __('staff_hint_password_update') %></small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_lastname') %> <span class="text-red">*</span></label>
+                            <input type="text" name="last_name" id="asst_last_name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_firstname') %> <span class="text-red">*</span></label>
+                            <input type="text" name="first_name" id="asst_first_name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_email') %> <span class="text-red">*</span></label>
+                            <input type="email" name="email" id="asst_email" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_phone') %></label>
+                            <input type="tel" name="phone" id="asst_phone" class="form-control" placeholder="0123456789">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_dob') %></label>
+                            <input type="date" name="date_of_birth" id="asst_date_of_birth" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_gender') %></label>
+                            <select name="gender" id="asst_gender" class="form-control">
+                                <option value="male"><%= __('staff_gender_male') %></option>
+                                <option value="female"><%= __('staff_gender_female') %></option>
+                                <option value="other"><%= __('staff_gender_other') %></option>
+                            </select>
+                        </div>
 
-                    <div class="form-group">
-                        <label><%= __('staff_label_address') %></label>
-                        <input type="text" name="address" id="asst_address" class="form-control" placeholder="<%= __('staff_placeholder_address_full') %>">
+                        <div class="form-group">
+                            <label><%= __('staff_label_address') %></label>
+                            <input type="text" name="address" id="asst_address" class="form-control" placeholder="<%= __('staff_placeholder_address_full') %>">
+                        </div>
+                    </div>
+                    
+                    <div class="form-col">
+                        <h4><%= __('staff_modal_section_assistant_info') %></h4>
+                        
+                        <div class="form-group">
+                             <label><%= __('staff_table_code_assistant') %> <span class="text-red">*</span></label>
+                            <input type="text" name="assistant_code" id="asst_assistant_code" class="form-control" placeholder="VD: TL001" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_dept') %> <span class="text-red">*</span></label>
+                            <select name="department_id" id="asst_department_id" class="form-control" required>
+                                <option value=""><%= __('staff_select_dept_default') %></option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_academic_rank') %></label>
+                            <select name="academic_rank" id="asst_academic_rank" class="form-control">
+                                <option value=""><%= __('staff_select_rank_default') %></option>
+                                <option value="Phó Giáo sư"><%= __('staff_rank_assoc_prof') %></option>
+                                <option value="Giáo sư"><%= __('staff_rank_prof') %></option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_degree') %></label>
+                            <select name="degree" id="asst_degree" class="form-control">
+                                <option value=""><%= __('staff_select_degree_default') %></option>
+                                <option value="Cử nhân"><%= __('staff_degree_bachelor') %></option>
+                                <option value="Kỹ sư"><%= __('staff_degree_engineer') %></option>
+                                <option value="Thạc sĩ"><%= __('staff_degree_master') %></option>
+                                <option value="Tiến sĩ"><%= __('staff_degree_phd') %></option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_table_office') %></label>
+                            <input type="text" name="office_room" id="asst_office_room" class="form-control" placeholder="VD: P201">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_office_hours') %></label>
+                            <input type="text" name="office_hours" id="asst_office_hours" class="form-control" placeholder="VD: T2-T6: 8h-17h">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_label_bio') %></label>
+                            <textarea name="bio" id="asst_bio" class="form-control" rows="3" placeholder="<%= __('staff_placeholder_bio_assistant') %>"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><%= __('staff_filter_status_label') %></label>
+                            <select name="is_active" id="asst_is_active" class="form-control">
+                                <option value="true"><%= __('staff_status_active_long') %></option>
+                                <option value="false"><%= __('staff_status_inactive_long') %></option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 
-                <div class="form-col">
-                    <h4 style="margin-bottom: 15px; color: #0d6efd;"><%= __('staff_modal_section_assistant_info') %></h4>
-                    
-                    <div class="form-group">
-                         <label><%= __('staff_table_code_assistant') %> <span class="text-red">*</span></label>
-                        <input type="text" name="assistant_code" id="asst_assistant_code" class="form-control" placeholder="VD: TL001" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_dept') %> <span class="text-red">*</span></label>
-                        <select name="department_id" id="asst_department_id" class="form-control" required>
-                            <option value=""><%= __('staff_select_dept_default') %></option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_academic_rank') %></label>
-                        <select name="academic_rank" id="asst_academic_rank" class="form-control">
-                             <option value=""><%= __('staff_select_rank_default') %></option>
-                            <option value="Phó Giáo sư"><%= __('staff_rank_assoc_prof') %></option>
-                            <option value="Giáo sư"><%= __('staff_rank_prof') %></option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_degree') %></label>
-                        <select name="degree" id="asst_degree" class="form-control">
-                            <option value=""><%= __('staff_select_degree_default') %></option>
-                            <option value="Cử nhân"><%= __('staff_degree_bachelor') %></option>
-                            <option value="Kỹ sư"><%= __('staff_degree_engineer') %></option>
-                            <option value="Thạc sĩ"><%= __('staff_degree_master') %></option>
-                            <option value="Tiến sĩ"><%= __('staff_degree_phd') %></option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_table_office') %></label>
-                        <input type="text" name="office_room" id="asst_office_room" class="form-control" placeholder="VD: P201">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_office_hours') %></label>
-                        <input type="text" name="office_hours" id="asst_office_hours" class="form-control" placeholder="VD: T2-T6: 8h-17h">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_label_bio') %></label>
-                        <textarea name="bio" id="asst_bio" class="form-control" rows="3" placeholder="<%= __('staff_placeholder_bio_assistant') %>"></textarea>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label><%= __('staff_filter_status_label') %></label>
-                        <select name="is_active" id="asst_is_active" class="form-control">
-                            <option value="true"><%= __('staff_status_active_long') %></option>
-                            <option value="false"><%= __('staff_status_inactive_long') %></option>
-                        </select>
-                    </div>
+                <div class="modal-actions-footer">
+                    <button type="button" onclick="window.staffManager.closeModal('assistant')" class="btn-cancel">
+                        <i class="fa-solid fa-times"></i> <%= __('btn_cancel') %>
+                    </button>
+                    <button type="submit" class="btn-save">
+                        <i class="fa-solid fa-save"></i> <%= __('btn_save') %>
+                    </button>
                 </div>
-            </div>
-            
-            <div class="modal-actions-footer">
-                <button type="button" onclick="window.staffManager.closeModal('assistant')" class="btn-cancel">
-                    <i class="fa-solid fa-times"></i> <%= __('btn_cancel') %>
-                </button>
-                <button type="submit" class="btn-save">
-                    <i class="fa-solid fa-save"></i> <%= __('btn_save') %>
-                </button>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
 </div>
 <script type="module" src="/js/modules/admin/staff/main.js"></script>

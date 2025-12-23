@@ -1,80 +1,70 @@
-<div class="academic-wrapper">
-    <div class="breadcrumb-wrapper">
-        <div class="breadcrumb-nav">
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %>
-            </span>
-            <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-calendar-alt"></i> <%= __('breadcrumb_semester') %>
-            </span>
-            <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item">
-                <i class="fa-solid fa-chalkboard"></i> <%= __('breadcrumb_class') %>
-            </span>
-            <i class="fa-solid fa-chevron-right"></i>
-            <span class="breadcrumb-item active" id="currentClassBreadcrumb"><%= __('breadcrumb_student') %></span>
-        </div>
+<div class="assistant-student-page">
+    <div style="margin-bottom: 20px; color: #64748b; font-size: 14px;">
+        <span class="breadcrumb-item"><i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %></span>
+        <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin: 0 5px;"></i>
+        <span class="breadcrumb-item"><i class="fa-solid fa-calendar-alt"></i> <%= __('breadcrumb_semester') %></span>
+        <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin: 0 5px;"></i>
+        <span class="breadcrumb-item"><i class="fa-solid fa-chalkboard"></i> <%= __('breadcrumb_class') %></span>
+        <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin: 0 5px;"></i>
+        <span class="breadcrumb-item active" id="currentClassBreadcrumb" style="color: var(--primary); font-weight: 600;"><%= __('breadcrumb_student') %></span>
     </div>
 
-    <div class="filter-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 20px;">
+    <div style="background: linear-gradient(135deg, #4A90E2 0%, #1d4ed8 100%); color: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);">
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.3rem;">
+                <h3 style="margin: 0 0 10px 0; font-size: 1.5rem; font-weight: 600;">
                     <i class="fa-solid fa-chalkboard"></i> <span id="classInfoName">...</span>
                 </h3>
-                <div style="display: flex; gap: 20px; font-size: 0.95rem;">
+                <div style="display: flex; gap: 20px; font-size: 0.95rem; opacity: 0.9;">
                     <span><i class="fa-solid fa-book"></i> <span id="classInfoCourse">...</span></span>
                     <span><i class="fa-solid fa-calendar-alt"></i> <span id="classInfoSemester">...</span></span>
                     <span><i class="fa-solid fa-chalkboard-user"></i> <span id="classInfoLecturer">...</span></span>
                 </div>
             </div>
             <div style="text-align: right;">
-                <div style="font-size: 2rem; font-weight: bold;">
+                <div style="font-size: 2.2rem; font-weight: 700;">
                     <span id="currentEnrollment">0</span>/<span id="maxCapacity">0</span>
                 </div>
-                <div style="font-size: 0.85rem; opacity: 0.9;"><%= __('lecturer_class_std_label_capacity') %></div>
+                <div style="font-size: 0.9rem; opacity: 0.9;"><%= __('lecturer_class_std_label_capacity') %></div>
             </div>
         </div>
     </div>
 
-    <div class="filter-card">
-        <div class="filter-row">
-            <div class="filter-item flex-grow-1">
+    <div class="student-index-container">
+        <div class="search-filter-row">
+            <div class="search-group" style="flex-grow: 1;">
                 <label for="studentSearch"><%= __('lecturer_class_std_filter_search_label') %></label>
-                <input type="text" id="studentSearch" class="form-control" 
-                       placeholder="<%= __('lecturer_class_std_filter_search_placeholder') %>">
+                <input type="text" id="studentSearch" class="search-keyword-input" 
+                       placeholder="<%= __('lecturer_class_std_filter_search_placeholder') %>" style="width: 100%;">
             </div>
-            <div class="filter-item">
+
+            <div class="search-group">
                 <label for="enrollmentTypeFilter"><%= __('lecturer_class_std_filter_type_label') %></label>
-                <select id="enrollmentTypeFilter" class="form-control">
+                <select id="enrollmentTypeFilter" class="specialization-select">
                     <option value=""><%= __('lecturer_class_std_filter_all') %></option>
                     <option value="regular"><%= __('lecturer_class_std_type_regular') %></option>
                     <option value="retake"><%= __('lecturer_class_std_type_retake') %></option>
                     <option value="improve"><%= __('lecturer_class_std_type_improve') %></option>
                 </select>
             </div>
-            <div class="filter-item">
+
+            <div class="search-group">
                 <label for="enrollmentStatusFilter"><%= __('lecturer_class_std_filter_status_label') %></label>
-                <select id="enrollmentStatusFilter" class="form-control">
+                <select id="enrollmentStatusFilter" class="specialization-select">
                     <option value=""><%= __('lecturer_class_std_filter_all') %></option>
                     <option value="enrolled"><%= __('lecturer_class_std_status_enrolled') %></option>
                     <option value="dropped"><%= __('lecturer_class_std_status_dropped') %></option>
                     <option value="completed"><%= __('lecturer_class_std_status_completed') %></option>
                 </select>
             </div>
-            <div class="filter-item">
-                <label>&nbsp;</label>
-                <button type="button" class="btn-search" id="searchStudentBtn">
-                    <i class="fa-solid fa-search"></i> <%= __('lecturer_class_std_btn_search') %>
-                </button>
-            </div>
-        </div>
-    </div>
 
-    <div class="main-card">
+            <button type="button" class="search-btn-main" id="searchStudentBtn">
+                <i class="fa-solid fa-search"></i> <%= __('lecturer_class_std_btn_search') %>
+            </button>
+        </div>
+
         <div class="table-responsive">
-            <table class="custom-table">
+            <table class="student-table">
                 <thead id="studentsTableHead">
                     <tr>
                         <th style="width: 50px;"><%= __('lecturer_class_std_table_stt') %></th>
@@ -82,18 +72,54 @@
                         <th><%= __('lecturer_class_std_table_name') %></th>
                         <th><%= __('lecturer_class_std_table_email') %></th>
                         <th><%= __('lecturer_class_std_table_major') %></th>
-                        <th><%= __('lecturer_class_std_table_admission') %></th>
-                        <th><%= __('lecturer_class_std_table_attendance') %></th>
-                        <th><%= __('lecturer_class_std_table_type') %></th>
-                        <th><%= __('lecturer_class_std_table_status') %></th>
+                        <th class="text-center"><%= __('lecturer_class_std_table_admission') %></th>
+                        <th class="text-center"><%= __('lecturer_class_std_table_attendance') %></th>
+                        <th class="text-center"><%= __('lecturer_class_std_table_type') %></th>
+                        <th class="text-center"><%= __('lecturer_class_std_table_status') %></th>
                     </tr>
                 </thead>
                 <tbody id="studentsTableBody">
-                    <tr><td colspan="15" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('lecturer_class_std_table_loading') %></td></tr>
+                    <tr><td colspan="9" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('lecturer_class_std_table_loading') %></td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+<script>
+    window.i18nData = {
+        headers: {
+            stt: "<%= __('class_student_table_stt') %>",
+            studentCode: "<%= __('class_student_table_student_code') %>",
+            fullName: "<%= __('class_student_table_fullname') %>",
+            email: "<%= __('class_student_table_email') %>",
+            major: "<%= __('class_student_table_major') %>",
+            admissionYear: "<%= __('class_student_table_admission_year') %>",
+            attendance: "<%= __('class_student_table_attendance') %>",
+            miniTest: "<%= __('grade_grades_table_mini_test') %>", 
+            assignment: "<%= __('grade_grades_table_assignment') %>",
+            labWork: "<%= __('grade_grades_table_lab_work') %>",
+            midterm: "<%= __('grade_grades_table_midterm') %>",
+            final: "<%= __('grade_grades_table_final') %>",
+            average: "<%= __('grade_grades_table_average') %>",
+            letter: "<%= __('grade_grades_table_letter') %>",
+            gpa: "<%= __('grade_grades_table_gpa') %>",
+            enrollType: "<%= __('class_student_table_enroll_type') %>",
+            status: "<%= __('class_student_table_status') %>"
+        },
+        badges: {
+            regular: "<%= __('class_student_badge_regular') %>",
+            retake: "<%= __('class_student_badge_retake') %>",
+            improve: "<%= __('class_student_badge_improve') %>",
+            enrolled: "<%= __('class_student_badge_enrolled') %>",
+            dropped: "<%= __('class_student_badge_dropped') %>",
+            completed: "<%= __('class_student_badge_completed') %>"
+        },
+        messages: {
+            noStudents: "<%= __('class_student_msg_no_students') %>",
+            errorLoad: "<%= __('class_student_msg_error_load') %>",
+            errorInvalidClass: "<%= __('class_student_msg_error_invalid_class') %>"
+        }
+    };
+</script>
 
 <script type="module" src="/js/modules/lecturer/academic/classStudent.js"></script>

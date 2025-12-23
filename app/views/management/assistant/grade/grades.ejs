@@ -89,38 +89,38 @@
                 <td class="text-center"><%= (s.attendance_display ?? 0).toFixed(0) %>%</td>
 
                 <% if (gradeWeights.mini_test > 0) { %> 
-                  <td class="editable" data-field="mini_test_grade" data-id="<%= s.enrollment_id %>">
-                    <input value="<%= s.mini_test_grade ?? "" %>" placeholder="-">
+                  <td class="editable text-center" data-field="mini_test_grade" data-id="<%= s.enrollment_id %>">
+                    <%= (s.mini_test_grade !== null && s.mini_test_grade !== "") ? s.mini_test_grade : "-" %>
                   </td> 
                 <% } %>
                 <% if (gradeWeights.assignment > 0) { %> 
-                  <td class="editable" data-field="assignment_grade" data-id="<%= s.enrollment_id %>">
-                    <input value="<%= s.assignment_grade ?? "" %>" placeholder="-">
+                  <td class="editable text-center" data-field="assignment_grade" data-id="<%= s.enrollment_id %>">
+                    <%= (s.assignment_grade !== null && s.assignment_grade !== "") ? s.assignment_grade : "-" %>
                   </td> 
                 <% } %>
                 <% if (gradeWeights.lab_work > 0) { %> 
-                  <td class="editable" data-field="lab_work_grade" data-id="<%= s.enrollment_id %>">
-                    <input value="<%= s.lab_work_grade ?? "" %>" placeholder="-">
-                  </td> 
+                 <td class="editable text-center" data-field="lab_work_grade" data-id="<%= s.enrollment_id %>">
+                      <%= (s.lab_work_grade !== null && s.lab_work_grade !== "") ? s.lab_work_grade : "-" %>
+                    </td>
                 <% } %>
                 <% if (gradeWeights.midterm > 0) { %> 
-                  <td class="editable" data-field="midterm_grade" data-id="<%= s.enrollment_id %>">
-                    <input value="<%= s.grades_summary?.midterm ?? "" %>" placeholder="-">
-                  </td> 
+                    <td class="editable text-center" data-field="midterm_grade" data-id="<%= s.enrollment_id %>">
+                      <%= (s.grades_summary?.midterm !== null && s.grades_summary?.midterm !== undefined && s.grades_summary?.midterm !== "") ? s.grades_summary.midterm : "-" %>
+                    </td>
                 <% } %>
                 <% if (gradeWeights.final > 0) { %> 
-                  <td class="editable" data-field="final_grade" data-id="<%= s.enrollment_id %>">
-                    <input value="<%= s.grades_summary?.final ?? "" %>" placeholder="-">
-                  </td> 
+                  <td class="editable text-center" data-field="final_grade" data-id="<%= s.enrollment_id %>">
+                    <%= (s.grades_summary?.final !== null && s.grades_summary?.final !== undefined && s.grades_summary?.final !== "") ? s.grades_summary.final : "-" %>
+                  </td>
                 <% } %>
                 
                 <td class="text-center col-result"><%= s.grades_summary?.total ?? "" %></td>
                 <td class="text-center col-result"><%= s.grades_summary?.letter ?? "" %></td>
                 <td class="text-center col-result"><%= s.grades_summary?.gpa ?? "" %></td>
                 
-                <td class="editable" style="width: auto;">
-                    <input value="<%= s.notes ?? "" %>" style="text-align: left; padding-left: 10px;">
-                </td>
+                <td class="editable" data-field="notes" data-id="<%= s.enrollment_id %>" style="width: auto; text-align: left; padding-left: 10px;">
+                          <%= s.notes ?? "" %>
+                      </td>
               </tr>
             <% }) %>
           <% } else { %>

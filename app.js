@@ -42,40 +42,40 @@ app.use(expressLayouts);
 app.use(express.static(path.join(__dirname, "app", "public")));
 // Set messages empty for EJS 
 app.use((req, res, next) => {
-  res.locals.messages = [];
-  next();
+    res.locals.messages = [];
+    next();
 });
 
 
 //Notification
 app.use(sessionMiddleware);
 app.use((req, res, next) => {
-  res.locals.toasts = consumeToasts(req); 
-  next();
+    res.locals.toasts = consumeToasts(req);
+    next();
 });
 
 // Change layouts
 app.use((req, res, next) => {
-  if (req.path.startsWith("/api/auth")) {
-    app.set("layout", "layouts/auth");
-  } else {
-    app.set("layout", "layouts/management"); 
-  }
-  next();
+    if (req.path.startsWith("/api/auth")) {
+        app.set("layout", "layouts/auth");
+    } else {
+        app.set("layout", "layouts/management");
+    }
+ next();
 });
 
 
 // Database
 (async () => {
-  try {
-    console.log("Checking database...");
-    await initDatabase();
-    console.log("Connecting to MySQL...");
-    await sequelize.authenticate();
-    console.log("Successfully connected to the database.");
-  } catch (err) {
-    console.error(`Error Database: `, err.message);
-  }
+    try {
+        console.log("Checking database...");
+        await initDatabase();
+        console.log("Connecting to MySQL...");
+        await sequelize.authenticate();
+        console.log("Successfully connected to the database.");
+    } catch (err) {
+        console.error(`Error Database: `, err.message);
+    }
 })();
 
 
@@ -87,5 +87,5 @@ registerRoutes(app);
 // Server
 const PORT = process.env.PORT;
 app.listen(PORT, () =>
-  console.log(`>>>>>Server is running at http://localhost:${PORT}<<<<<`)
+    console.log(`>>>>>Server is running at http://localhost:${PORT}<<<<<`)
 );

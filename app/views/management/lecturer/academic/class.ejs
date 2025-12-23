@@ -1,27 +1,24 @@
-<div class="academic-wrapper">
-    <div class="breadcrumb-wrapper">
-        <div class="breadcrumb-nav">
-            </div>
-    </div>
-
+<div class="assistant-student-page">
     <div id="headLecturerInfo" style="display: none;"></div>
 
-    <div class="filter-card">
-        <div class="filter-row">
-            <div class="filter-item flex-grow-1">
+    <div class="student-index-container">
+        <div class="search-filter-row">
+            <div class="search-group" style="flex-grow: 1;">
                 <label for="classSearch"><%= __('lecturer_class_filter_search_label') %></label>
-                <input type="text" id="classSearch" class="form-control" 
-                       placeholder="<%= __('lecturer_class_filter_search_placeholder') %>">
+                <input type="text" id="classSearch" class="search-keyword-input" 
+                       placeholder="<%= __('lecturer_class_filter_search_placeholder') %>" style="width: 100%;">
             </div>
-            <div class="filter-item lecturer-filter-item" style="display: none;">
+
+            <div class="search-group lecturer-filter-item" style="display: none;">
                 <label for="lecturerFilter"><%= __('lecturer_class_filter_lecturer_label') %></label>
-                <select id="lecturerFilter" class="form-control">
+                <select id="lecturerFilter" class="specialization-select">
                     <option value=""><%= __('lecturer_class_filter_lecturer_all') %></option>
                 </select>
             </div>
-            <div class="filter-item">
+
+            <div class="search-group">
                 <label for="classStatusFilter"><%= __('lecturer_class_filter_status_label') %></label>
-                <select id="classStatusFilter" class="form-control">
+                <select id="classStatusFilter" class="specialization-select">
                     <option value=""><%= __('lecturer_class_filter_all') %></option>
                     <option value="planning"><%= __('lecturer_class_status_planning') %></option>
                     <option value="open"><%= __('lecturer_class_status_open') %></option>
@@ -30,22 +27,14 @@
                     <option value="cancelled"><%= __('lecturer_class_status_cancelled') %></option>
                 </select>
             </div>
-            <div class="filter-item">
-                <label>&nbsp;</label>
-                <button type="button" class="btn-search" id="searchClassBtn">
-                    <i class="fa-solid fa-search"></i> <%= __('lecturer_class_btn_search') %>
-                </button>
-            </div>
+
+            <button type="button" class="search-btn-main" id="searchClassBtn">
+                <i class="fa-solid fa-search"></i> <%= __('lecturer_class_btn_search') %>
+            </button>
         </div>
-    </div>
 
-    <div style="margin-bottom: 15px; color: #666; font-size: 14px;">
-        <%= __('lecturer_class_stats_total') %>: <strong id="totalClasses" style="color: #1565c0;">0</strong> <%= __('lecturer_class_stats_unit') %>
-    </div>
-
-    <div class="main-card">
         <div class="table-responsive">
-            <table class="custom-table">
+            <table class="student-table">
                 <thead>
                     <tr>
                         <th style="width: 50px;"><%= __('lecturer_class_table_stt') %></th>
@@ -61,11 +50,17 @@
                     </tr>
                 </thead>
                 <tbody id="classTableBody">
-                    <tr><td colspan="9" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('lecturer_class_table_loading') %></td></tr>
+                    <tr><td colspan="10" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> <%= __('lecturer_class_table_loading') %></td></tr>
                 </tbody>
             </table>
         </div>
-        <div class="pagination-wrapper" id="pagination-class"></div>
+
+        <div class="table-footer">
+            <div class="total-info">
+                <%= __('lecturer_class_stats_total') %>: <strong id="totalClasses">0</strong> <%= __('lecturer_class_stats_unit') %>
+            </div>
+            <div class="pagination" id="pagination-class"></div>
+        </div>
     </div>
 </div>
 <script type="module" src="/js/modules/lecturer/academic/class.js"></script>
