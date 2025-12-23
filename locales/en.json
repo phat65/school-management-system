@@ -697,5 +697,24 @@
   "timetable_hint_online": "Enable to add a meeting URL.",
   "timetable_label_online_url": "Online meeting URL",
   "timetable_label_notes": "Notes",
-  "timetable_placeholder_notes": "Optional notes..."
+  "timetable_placeholder_notes": "Optional notes...", 
+
+  "class_student_table_stt": "#",
+  "class_student_table_student_code": "Student ID",
+  "class_student_table_fullname": "Full Name",
+  "class_student_table_email": "Email",
+  "class_student_table_major": "Major",
+  "class_student_table_admission_year": "Admission Year",
+  "class_student_table_attendance": "Attendance",
+  "class_student_table_enroll_type": "Enroll Type",
+  "class_student_table_status": "Status",
+  "class_student_badge_regular": "Regular",
+  "class_student_badge_retake": "Retake",
+  "class_student_badge_improve": "Improve",
+  "class_student_badge_enrolled": "Enrolled",
+  "class_student_badge_dropped": "Dropped",
+  "class_student_badge_completed": "Completed",
+  "class_student_msg_no_students": "No students found",
+  "class_student_msg_error_load": "Unable to load list",
+  "class_student_msg_error_invalid_class": "Invalid class information found"
 }

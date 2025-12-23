@@ -1,5 +1,5 @@
 /* ========================================
-   ACADEMIC MANAGEMENT - UNIFIED THEME
+   ACADEMIC MANAGEMENT - FINAL FIX
    (Grid Theme - SVN Poppins - Fixed Layout)
    ======================================== */
 
@@ -11,7 +11,7 @@
   --border: #cbd5e1;
   --primary: #4A90E2;
   --primary-weak: #e9f0ff;
-  --primary-strong: #1d4ed8;
+  --primary-strong: #1d4ed8; /* Màu xanh đậm cho text */
   --danger: #ef4444;
   --danger-weak: #fef2f2;
   --row-hover: #f9fbff;
@@ -25,12 +25,17 @@ body {
   font-weight: 400;
 }
 
-button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, h5, h6, a, div {
+button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, h5, h6, a, div, strong, b {
   font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
 /* --- 1. LAYOUT & HEADER --- */
-.academic-page { width: 100%; padding: 0 0 40px 0; }
+.academic-page, .assistant-student-page { 
+    width: 100%; 
+    padding: 30px 40px 40px 40px; 
+    box-sizing: border-box;
+}
+
 .page-header-block { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .page-title { font-size: 24px; font-weight: 600; color: #1a1a1a; margin: 0; }
 
@@ -41,40 +46,58 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
 .breadcrumb-nav i { font-size: 10px; color: #cbd5e1; margin: 0 4px; }
 
 /* --- 2. FILTER CARD --- */
-.filter-card {
+.filter-card, .student-index-container {
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
   padding: 24px; margin-bottom: 24px;
 }
 
-.filter-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
-.filter-item { display: flex; flex-direction: column; gap: 6px; }
+.filter-row, .search-filter-row { 
+    display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; 
+}
+
+.filter-item, .search-group { display: flex; flex-direction: column; gap: 6px; }
 
 /* Thanh tìm kiếm gọn gàng */
-.filter-item.flex-grow-1 { 
-    flex-grow: 0;      
-    width: 350px;      
+.filter-item.flex-grow-1, .search-group:first-child { 
+    flex-grow: 0 !important;      
+    width: 300px !important;      
     max-width: 100%;   
 }
 
-.filter-item label { font-size: 13px; font-weight: 600; color: var(--text); }
+.filter-item label, .search-group label { font-size: 13px; font-weight: 600; color: var(--text); }
 
-.form-control {
+.form-control, .search-keyword-input, .specialization-select {
   height: 40px; padding: 0 12px;
   border: 1px solid var(--border); border-radius: 8px;
-  font-size: 14px; min-width: 200px; outline: none;
+  font-size: 14px; min-width: 180px; outline: none;
+  background-color: #fff;
+  box-sizing: border-box;
+  width: 100%; /* Đảm bảo input chiếm hết ô chứa */
 }
 .form-control:focus { border-color: var(--primary); }
 
-.btn-primary-add {
+/* --- [FIX] TEXTAREA CỐ ĐỊNH (Description, Notes...) --- */
+textarea.form-control {
+    height: auto !important; /* Ghi đè height 40px của class chung */
+    min-height: 100px;       /* Độ cao mặc định hợp lý */
+    resize: none;            /* [QUAN TRỌNG] Khóa không cho kéo giãn */
+    font-family: inherit;
+    line-height: 1.5;
+    padding: 10px;           /* Thêm padding cho dễ nhìn */
+}
+
+/* --- BUTTONS --- */
+.btn-primary-add, .create-new-btn {
   background: var(--primary); color: #fff; border: 0;
   border-radius: 8px; padding: 8px 16px; height: 40px;
   font-weight: 500; cursor: pointer; text-decoration: none; font-size: 14px;
   display: inline-flex; align-items: center; gap: 8px;
+  margin-left: 2px;
 }
 .btn-primary-add:hover { background: var(--primary-strong); }
 
-.btn-search {
+.btn-search, .search-btn-main {
   height: 40px; padding: 0 20px;
   background: var(--primary-weak); color: var(--primary-strong);
   border-radius: 8px; border: 1px solid transparent;
@@ -94,16 +117,20 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
     width: 100%; 
     overflow-x: auto; 
     -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
-.custom-table { 
+.custom-table, .student-table { 
     width: 100%; 
     border-collapse: collapse; 
     table-layout: fixed; 
-    min-width: 1200px; 
+    min-width: 1300px; 
 }
 
-.custom-table th, .custom-table td {
+/* Căn giữa toàn bộ bảng */
+.custom-table th, .custom-table td, 
+.student-table th, .student-table td {
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
     border-right: 1px solid var(--border);
@@ -112,55 +139,65 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-align: center !important; 
 }
 
 /* Header */
-.custom-table thead th {
+.custom-table thead th, .student-table thead th {
   background: #e0f2fe; color: #0f172a;
   font-size: 13px; font-weight: 600;
   text-transform: uppercase;
-  text-align: center !important;
+  height: 45px;
 }
 
 /* Body */
-.custom-table tbody td {
+.custom-table tbody td, .student-table tbody td {
   color: var(--text);
-  text-align: center !important;
+  height: 50px;
 }
-.custom-table tbody tr:hover { background: var(--row-hover); }
+.custom-table tbody tr:hover, .student-table tbody tr:hover { background: var(--row-hover); }
 
-/* --- CẤU HÌNH CỘT (ĐÃ CẬP NHẬT MÀU) --- */
-
+/* --- CẤU HÌNH CỘT --- */
 /* Cột 1: STT */
-.custom-table th:nth-child(1), .custom-table td:nth-child(1) { width: 60px; }
+.custom-table th:nth-child(1), .custom-table td:nth-child(1),
+.student-table th:nth-child(1), .student-table td:nth-child(1) { width: 60px; }
 
-/* Cột 2: MÃ / EMAIL / MÃ LỚP (ĐÃ ĐỔI THÀNH MÀU ĐEN) */
-.custom-table th:nth-child(2), .custom-table td:nth-child(2) { 
-    width: 180px; /* Tăng độ rộng để chứa Email nếu cần */
-    font-weight: 600; 
-    color: var(--text) !important; /* [QUAN TRỌNG] Đổi từ Xanh sang Đen */
-    text-align: center !important; /* Căn giữa */
+/* Cột 2: MÃ */
+.custom-table th:nth-child(2), .custom-table td:nth-child(2),
+.student-table th:nth-child(2), .student-table td:nth-child(2) { 
+    width: 150px; font-weight: 600; color: var(--text) !important;
 }
 
-/* Cột 3: TÊN (Căn trái) */
-.custom-table th:nth-child(3), .custom-table td:nth-child(3) { 
+/* Cột 3: TÊN */
+.custom-table th:nth-child(3), .custom-table td:nth-child(3),
+.student-table th:nth-child(3), .student-table td:nth-child(3) { 
     width: 300px; 
-    text-align: left !important; 
     font-weight: 600; 
-    color: var(--text);
+    color: var(--primary-strong) !important; 
 }
+.custom-table th:nth-child(3), .student-table th:nth-child(3) { color: #0f172a !important; }
 
-/* Các cột thông tin khác */
-.custom-table th:nth-child(4), .custom-table td:nth-child(4) { width: 120px; }
-.custom-table th:nth-child(5), .custom-table td:nth-child(5) { width: 100px; }
-.custom-table th:nth-child(6), .custom-table td:nth-child(6) { width: 100px; }
-.custom-table th:nth-child(7), .custom-table td:nth-child(7) { width: 100px; }
+/* Các cột khác */
+.custom-table th:nth-child(4), .custom-table td:nth-child(4),
+.student-table th:nth-child(4), .student-table td:nth-child(4) { width: 120px; }
 
-/* Cột Trạng thái */
-.custom-table th:nth-child(8), .custom-table td:nth-child(8) { width: 140px; }
+.custom-table th:nth-child(5), .custom-table td:nth-child(5),
+.student-table th:nth-child(5), .student-table td:nth-child(5) { width: 100px; }
 
-/* Cột Hành động */
-.custom-table th:last-child, .custom-table td:last-child { width: 140px; text-align: center !important; }
+.custom-table th:nth-child(6), .custom-table td:nth-child(6),
+.student-table th:nth-child(6), .student-table td:nth-child(6) { width: 180px; }
+
+.custom-table th:nth-child(7), .custom-table td:nth-child(7),
+.student-table th:nth-child(7), .student-table td:nth-child(7) { width: 100px; }
+
+.custom-table th:nth-child(8), .custom-table td:nth-child(8),
+.student-table th:nth-child(8), .student-table td:nth-child(8) { width: 140px; }
+
+.custom-table th:nth-child(9), .custom-table td:nth-child(9),
+.student-table th:nth-child(9), .student-table td:nth-child(9) { width: 140px; }
+
+.custom-table th:last-child, .custom-table td:last-child,
+.student-table th:last-child, .student-table td:last-child { width: 140px; }
 
 
 /* --- 4. ACTION BUTTONS --- */
@@ -178,7 +215,6 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
   transition: all 0.2s ease-in-out;
 }
 
-/* Logic Hover cho 3 nút (Sửa ở giữa) */
 .action-btn.delete-btn:hover, .btn-icon:last-child:hover {
   background-color: #ef4444; color: #ffffff !important; border-color: #ef4444;
   box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3); transform: translateY(-2px);

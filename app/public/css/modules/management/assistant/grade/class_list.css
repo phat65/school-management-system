@@ -17,7 +17,7 @@
   --row-hover: #f9fbff;
 }
 
-/* 1. CẤU HÌNH FONT CHỮ */
+/* 1. CẤU HÌNH FONT CHỮ (ĐÃ BỔ SUNG ĐẦY ĐỦ) */
 body {
   background-color: var(--bg);
   color: var(--text);
@@ -25,7 +25,8 @@ body {
   font-weight: 400;
 }
 
-button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4, h5, h6 {
+/* Ép buộc font cho toàn bộ elements */
+button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4, h5, h6, label, strong, b {
   font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
@@ -50,24 +51,21 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 .class-table { 
     width: 100%; 
     border-collapse: collapse; 
-    /* [QUAN TRỌNG] Khóa độ rộng cột */
-    table-layout: fixed; 
-    /* Đảm bảo bảng đủ rộng */
-    min-width: 1200px; 
+    table-layout: fixed; /* Khóa độ rộng cột */
+    min-width: 1200px; /* Đảm bảo bảng không bị co rúm */
 }
 
-/* Cấu hình chung cho ô */
+/* Cấu hình chung cho ô (Mặc định căn giữa) */
 .class-table th, .class-table td {
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
     border-right: 1px solid var(--border);
     font-size: 14px;
     vertical-align: middle;
-    
-    /* Ẩn nội dung tràn */
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-align: center !important; /* [QUAN TRỌNG] Căn giữa toàn bộ */
 }
 
 /* HEADER */
@@ -76,14 +74,12 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
   color: #0f172a;
   font-size: 13px; font-weight: 600;
   text-transform: uppercase;
-  text-align: center !important;
   height: 45px;
 }
 
 /* BODY */
 .class-table tbody td {
   color: var(--text);
-  text-align: center !important;
   height: 50px;
 }
 .class-table tbody tr:hover { background-color: var(--row-hover); }
@@ -93,40 +89,34 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 /* 1. STT */
 .class-table th:nth-child(1), .class-table td:nth-child(1) { width: 60px; }
 
-/* 2. TÊN LỚP / MÔN HỌC */
+/* 2. TÊN LỚP / MÔN HỌC (ĐÃ SỬA: CĂN GIỮA) */
 .class-table th:nth-child(2) { 
     width: 300px; 
-    text-align: left !important;
     font-weight: 600; 
     color: #0f172a; /* Tiêu đề Đen */
-    padding-left: 20px;
 }
 
 .class-table td:nth-child(2) { 
     width: 300px; 
-    text-align: left !important;
     font-weight: 600; 
-    /* [ĐÃ SỬA] Dòng trên (Lớp IT...) màu Đen */
-    color: var(--text) !important; 
-    padding-left: 20px;
+    color: var(--text) !important; /* Dòng trên màu Đen */
 }
 
-/* [ĐÃ SỬA] Dòng dưới (Tên môn học: Lập trình...) màu Xanh */
+/* Dòng dưới (Tên môn học) màu Xanh */
 .class-table td:nth-child(2) .course-name {
-    display: block; /* Xuống dòng */
+    display: block; 
     color: var(--primary-strong) !important; /* Màu xanh đậm */
     font-weight: 500;
-    margin-top: 4px; /* Khoảng cách nhỏ giữa 2 dòng */
+    margin-top: 4px;
 }
 
 /* 3. MÃ LỚP (Code) */
 .class-table th:nth-child(3), .class-table td:nth-child(3) { 
     width: 150px; 
     font-weight: 600; 
-    color: #0f172a !important; /* Màu Đen */
+    color: #0f172a !important; 
     font-family: 'Consolas', monospace !important;
 }
-/* Xử lý thẻ con bên trong cột mã (nếu có) */
 .class-table td:nth-child(3) .badge-code {
     color: #0f172a !important;
     background: transparent;
@@ -138,12 +128,10 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 /* 5. HỌC KỲ */
 .class-table th:nth-child(5), .class-table td:nth-child(5) { width: 100px; }
 
-/* 6. GIẢNG VIÊN (Căn trái) */
-.class-table th:nth-child(6) { 
-    width: 180px; text-align: left !important; padding-left: 20px;
-}
-.class-table td:nth-child(6) { 
-    width: 180px; text-align: left !important; padding-left: 20px;
+/* 6. GIẢNG VIÊN (ĐÃ SỬA: CĂN GIỮA) */
+.class-table th:nth-child(6), .class-table td:nth-child(6) { 
+    width: 180px; 
+    padding-left: 0 !important; /* Xóa padding cũ */
     font-weight: 500;
 }
 
@@ -157,7 +145,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 .class-table th:nth-child(9), .class-table td:nth-child(9) { width: 140px; }
 
 /* 10. HÀNH ĐỘNG */
-.class-table th:last-child, .class-table td:last-child { width: 120px; text-align: center !important; }
+.class-table th:last-child, .class-table td:last-child { width: 120px; }
 
 
 /* --- BUTTONS & HOVER --- */

@@ -31,6 +31,13 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
+/* --- PAGE LAYOUT --- */
+.assistant-student-page {
+    width: 100%;
+    padding: 30px 40px 40px 40px; 
+    box-sizing: border-box;
+}
+
 /* --- PAGE HEADER --- */
 .page-header-block {
     display: flex; justify-content: space-between; align-items: center;
@@ -47,6 +54,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     border-radius: 8px; font-weight: 500; cursor: pointer;
     transition: all 0.2s; display: flex; align-items: center; gap: 8px;
     font-size: 14px;
+    margin-left: 2px; 
 }
 .btn-primary-add:hover { background-color: var(--primary-strong); transform: translateY(-1px); }
 
@@ -67,10 +75,11 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 .filter-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
 .filter-item { display: flex; flex-direction: column; gap: 6px; }
 
-/* Giới hạn độ rộng ô tìm kiếm */
+/* Thu nhỏ thanh tìm kiếm */
 .filter-item.flex-grow-1 { 
     flex-grow: 0 !important; 
-    width: 350px !important;
+    width: 300px !important;
+    max-width: 100%;
 }
 
 .filter-item label { font-size: 13px; font-weight: 600; color: var(--text); }
@@ -79,8 +88,18 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     padding: 8px 12px; height: 40px;
     border: 1px solid var(--border); border-radius: 8px;
     font-size: 14px; transition: border-color 0.2s; outline: none; background: #fff;
+    width: 100%; box-sizing: border-box;
 }
 .form-control:focus { border-color: var(--primary); }
+
+/* Textarea Biography */
+textarea.form-control {
+    height: auto !important;
+    min-height: 100px;
+    resize: none; 
+    font-family: inherit;
+    line-height: 1.5;
+}
 
 /* --- TABS --- */
 .staff-tabs {
@@ -118,9 +137,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 .custom-table { 
     width: 100%; 
     border-collapse: collapse; 
-    /* QUAN TRỌNG: Cố định bố cục bảng */
     table-layout: fixed; 
-    /* Đảm bảo bảng đủ rộng */
     min-width: 1500px; 
 }
 
@@ -155,18 +172,18 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 /* 1. STT */
 .custom-table th:nth-child(1), .custom-table td:nth-child(1) { width: 50px; }
 
-/* 2. HỌ TÊN (HEADER ĐEN - BODY XANH) */
+/* 2. HỌ TÊN (HEADER ĐEN - BODY XANH) - [ĐÃ SỬA: CĂN GIỮA] */
 .custom-table th:nth-child(2) { 
     width: 220px; 
-    text-align: left !important;
+    text-align: center !important; /* Căn giữa */
     font-weight: 600; 
-    color: #0f172a !important; /* Tiêu đề màu đen */
+    color: #0f172a !important; 
 }
 .custom-table td:nth-child(2) { 
     width: 220px; 
-    text-align: left !important;
+    text-align: center !important; /* Căn giữa */
     font-weight: 500; 
-    color: var(--primary-strong) !important; /* Nội dung màu xanh */
+    color: var(--primary-strong) !important; 
 }
 
 /* 3. MÃ NV (Đậm, Đen) */
@@ -174,10 +191,10 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     width: 120px; font-weight: 600; color: #0f172a !important;
 }
 
-/* 4. EMAIL (Căn trái) */
+/* 4. EMAIL - [ĐÃ SỬA: CĂN GIỮA] */
 .custom-table th:nth-child(4), .custom-table td:nth-child(4) { 
     width: 240px; 
-    text-align: left !important;
+    text-align: center !important; /* Căn giữa */
 }
 
 /* 5. SĐT */

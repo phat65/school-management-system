@@ -1,11 +1,11 @@
 /* ========================================
-   DEPARTMENT MANAGEMENT - UNIFIED THEME (SVN Poppins)
+   DEPARTMENT MANAGEMENT - FINAL ADJUSTMENT
    ======================================== */
 
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
-  --text: #0f172a; /* Màu đen chuẩn */
+  --text: #0f172a;
   --muted: #64748b;
   --border: #cbd5e1;
   --primary: #4A90E2;
@@ -45,7 +45,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     color: white; border: none; padding: 8px 16px;
     border-radius: 8px; font-weight: 500; cursor: pointer;
     transition: all 0.2s; display: flex; align-items: center; gap: 8px;
-    font-size: 14px;
+    font-size: 14px; white-space: nowrap;
 }
 .btn-primary-add:hover { background-color: var(--primary-strong); transform: translateY(-1px); }
 
@@ -53,7 +53,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     background-color: var(--primary-weak); color: var(--primary-strong);
     border: 1px solid transparent; padding: 0 20px;
     border-radius: 8px; cursor: pointer; font-weight: 600;
-    height: 40px; display: flex; align-items: center; gap: 8px;
+    height: 40px; display: flex; align-items: center; gap: 8px; white-space: nowrap;
 }
 .btn-search:hover { background-color: var(--primary); color: white; }
 
@@ -78,8 +78,39 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     padding: 8px 12px; height: 40px;
     border: 1px solid var(--border); border-radius: 8px;
     font-size: 14px; transition: border-color 0.2s; outline: none; background: #fff;
+    width: 100%; box-sizing: border-box;
 }
 .form-control:focus { border-color: var(--primary); }
+
+/* Textarea Description */
+textarea.form-control {
+    height: auto !important;
+    min-height: 120px;
+    resize: none;
+    line-height: 1.5;
+    font-family: inherit;
+}
+
+/* --- TABS --- */
+.staff-tabs {
+    display: flex; gap: 10px; margin-bottom: 0; 
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    overflow-x: auto;
+}
+.tab-btn {
+    padding: 10px 20px; background: transparent; border: none;
+    border-bottom: 3px solid transparent; font-size: 15px; font-weight: 600;
+    color: var(--muted); cursor: pointer; transition: all 0.3s ease;
+    white-space: nowrap;
+}
+.tab-btn:hover { color: var(--primary); }
+.tab-btn.active {
+    color: var(--primary); border-bottom-color: var(--primary);
+    background-color: var(--primary-weak); border-radius: 8px 8px 0 0;
+}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
 
 /* --- TABLE STYLES --- */
 .main-card {
@@ -90,13 +121,16 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 .main-card.no-top-border { border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; }
 
 .table-responsive { 
-    width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    width: 100%; 
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch;
 }
 
 .custom-table { 
-    width: 100%; border-collapse: collapse; 
-    table-layout: fixed; /* Khóa layout */
-    min-width: 1000px; 
+    width: 100%; 
+    border-collapse: collapse; 
+    table-layout: fixed; 
+    min-width: 1200px; 
 }
 
 .custom-table th, .custom-table td {
@@ -122,24 +156,61 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 .custom-table tbody tr:hover { background-color: var(--row-hover); }
 
 /* --- CẤU HÌNH CỘT --- */
-.custom-table th:nth-child(1), .custom-table td:nth-child(1) { width: 60px; } /* STT */
+
+/* 1. STT */
+.custom-table th:nth-child(1), .custom-table td:nth-child(1) { width: 50px; }
+
+/* 2. MÃ */
 .custom-table th:nth-child(2), .custom-table td:nth-child(2) { 
-    width: 150px; font-weight: 600; color: var(--text) !important; /* MÃ (Đen) */
+    width: 100px; font-weight: 600; color: var(--text) !important;
 }
 
-/* CỘT TÊN (Tiêu đề Đen - Nội dung Xanh) */
+/* 3. TÊN (NAME) */
 .custom-table th:nth-child(3) { 
-    width: 300px; text-align: left !important; font-weight: 600; color: #0f172a !important; padding-left: 20px;
+    width: 200px; text-align: center !important; font-weight: 600; color: #0f172a !important; 
 }
 .custom-table td:nth-child(3) { 
-    width: 300px; text-align: left !important; font-weight: 500; color: var(--primary-strong) !important; padding-left: 20px;
+    width: 200px; text-align: center !important; font-weight: 500; color: var(--primary-strong) !important; 
 }
 
-.custom-table th:nth-child(4), .custom-table td:nth-child(4) { width: 120px; }
-.custom-table th:nth-child(5), .custom-table td:nth-child(5) { width: 100px; }
-.custom-table th:nth-child(6), .custom-table td:nth-child(6) { width: 120px; }
-.custom-table th:nth-child(7), .custom-table td:nth-child(7) { width: 120px; }
-.custom-table th:last-child, .custom-table td:last-child { width: 120px; text-align: center !important; }
+/* --- [FIX] CỘT 4 & 5: CĂN GIỮA (HEAD/DEGREE & CONTACT/CREDITS) --- */
+
+/* 4. TRƯỞNG KHOA (Dept) / DEGREE (Major) */
+.custom-table th:nth-child(4), .custom-table td:nth-child(4) { 
+    width: 160px; 
+    text-align: center !important; /* [QUAN TRỌNG] Căn giữa */
+} 
+
+/* 5. LIÊN HỆ (Dept) / CREDITS (Major) */
+/* Rule chung cho cả 2 bảng */
+.custom-table th:nth-child(5), .custom-table td:nth-child(5) { 
+    text-align: center !important; /* [QUAN TRỌNG] Căn giữa */
+}
+
+/* Tinh chỉnh độ rộng riêng cho từng bảng */
+/* Bảng Department (Cột Contact cần rộng) */
+#tab-department .custom-table th:nth-child(5),
+#tab-department .custom-table td:nth-child(5) { width: 220px; }
+
+/* Bảng Major (Cột Credits cần hẹp) */
+#tab-major .custom-table th:nth-child(5),
+#tab-major .custom-table td:nth-child(5) { width: 100px; }
+
+
+/* 6. ĐỊA ĐIỂM (Dept) / DURATION (Major) */
+.custom-table th:nth-child(6), .custom-table td:nth-child(6) { width: 100px; }
+
+/* 7, 8, 9. SỐ LƯỢNG */
+.custom-table th:nth-child(7), .custom-table td:nth-child(7) { width: 85px; } /* GV */
+.custom-table th:nth-child(8), .custom-table td:nth-child(8) { width: 85px; } /* TG */
+.custom-table th:nth-child(9), .custom-table td:nth-child(9) { width: 85px; } /* Ngành */
+
+/* 10. TRẠNG THÁI */
+.custom-table th:nth-child(10), .custom-table td:nth-child(10) { width: 120px; }
+
+/* 11. HÀNH ĐỘNG */
+.custom-table th:last-child, .custom-table td:last-child { width: 110px; text-align: center !important; }
+
 
 /* --- BADGES --- */
 .status-badge {
@@ -150,7 +221,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 .status-active { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
 .status-inactive { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
-/* --- ACTIONS (ĐÃ FIX LỖI HOVER CON MẮT) --- */
+/* --- ACTIONS --- */
 .action-buttons { display: flex; gap: 6px; justify-content: center; white-space: nowrap; }
 
 .action-btn, .btn-icon {
@@ -160,26 +231,23 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     cursor: pointer; transition: all 0.2s; color: var(--muted); margin: 0 2px;
 }
 
-/* 1. Mặc định (Sửa/Xem/Nút đơn lẻ) -> Màu Xanh Dương (Blue) */
+/* Hover chung */
 .action-btn:hover, .btn-icon:hover {
     background-color: #3b82f6; color: #ffffff !important; border-color: #3b82f6;
     box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3); transform: translateY(-2px);
 }
 .action-btn:hover i, .btn-icon:hover i { color: #ffffff !important; }
 
-/* 2. Nút Xem (View/Con mắt) -> Màu Xanh Lá (Green) */
-/* Áp dụng nếu có class .view-btn HOẶC là nút thứ 3 từ dưới lên */
+/* Hover Xem */
 .action-btn.view-btn:hover, .btn-icon:nth-last-child(3):hover {
     background-color: #10b981; border-color: #10b981;
 }
 
-/* 3. Nút Xóa (Delete) -> Màu Đỏ (Red) */
-/* [FIX] Chỉ đỏ khi có class .delete-btn HOẶC là nút cuối cùng NHƯNG KHÔNG PHẢI nút duy nhất */
+/* Hover Xóa */
 .action-btn.delete-btn:hover, 
 .btn-icon:not(:first-child):last-child:hover {
     background-color: #ef4444; border-color: #ef4444;
 }
-
 
 /* --- PAGINATION --- */
 .pagination-wrapper { 

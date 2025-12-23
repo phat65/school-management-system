@@ -85,4 +85,41 @@
         </div>
     </div>
 </div>
+<script>
+    window.i18nData = {
+        headers: {
+            stt: "<%= __('class_student_table_stt') %>",
+            studentCode: "<%= __('class_student_table_student_code') %>",
+            fullName: "<%= __('class_student_table_fullname') %>",
+            email: "<%= __('class_student_table_email') %>",
+            major: "<%= __('class_student_table_major') %>",
+            admissionYear: "<%= __('class_student_table_admission_year') %>",
+            attendance: "<%= __('class_student_table_attendance') %>",
+            miniTest: "<%= __('grade_grades_table_mini_test') %>", 
+            assignment: "<%= __('grade_grades_table_assignment') %>",
+            labWork: "<%= __('grade_grades_table_lab_work') %>",
+            midterm: "<%= __('grade_grades_table_midterm') %>",
+            final: "<%= __('grade_grades_table_final') %>",
+            average: "<%= __('grade_grades_table_average') %>",
+            letter: "<%= __('grade_grades_table_letter') %>",
+            gpa: "<%= __('grade_grades_table_gpa') %>",
+            enrollType: "<%= __('class_student_table_enroll_type') %>",
+            status: "<%= __('class_student_table_status') %>"
+        },
+        badges: {
+            regular: "<%= __('class_student_badge_regular') %>",
+            retake: "<%= __('class_student_badge_retake') %>",
+            improve: "<%= __('class_student_badge_improve') %>",
+            enrolled: "<%= __('class_student_badge_enrolled') %>",
+            dropped: "<%= __('class_student_badge_dropped') %>",
+            completed: "<%= __('class_student_badge_completed') %>"
+        },
+        messages: {
+            noStudents: "<%= __('class_student_msg_no_students') %>",
+            errorLoad: "<%= __('class_student_msg_error_load') %>",
+            errorInvalidClass: "<%= __('class_student_msg_error_invalid_class') %>"
+        }
+    };
+</script>
+
 <script type="module" src="/js/modules/lecturer/academic/classStudent.js"></script>

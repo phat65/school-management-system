@@ -15,12 +15,12 @@
   --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
-/* 1. CẤU HÌNH FONT CHỮ TOÀN TRANG */
+/* 1. CẤU HÌNH FONT CHỮ TOÀN TRANG (ĐÃ BỔ SUNG ĐẦY ĐỦ) */
 body {
   background-color: var(--bg);
   color: var(--text);
   font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif;
-  font-weight: 400; /* Normal */
+  font-weight: 400; 
 }
 
 /* Ép buộc font cho toàn bộ các thẻ con */
@@ -82,30 +82,30 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 
 .grade-table { 
     width: 100%; 
-    border-collapse: collapse; /* Kẻ lưới liền mạch */
+    border-collapse: collapse; 
     white-space: nowrap; 
 }
 
-/* HEADER: Xanh nhạt, Viền rõ */
+/* HEADER */
 .grade-table thead th {
-  background: #e0f2fe; /* Màu xanh nhạt */
+  background: #e0f2fe; 
   color: #0f172a;
   font-size: 13px; 
   font-weight: 600;
   text-transform: uppercase; 
   padding: 14px 16px; 
-  border: 1px solid var(--border); /* Kẻ khung */
+  border: 1px solid var(--border); 
   text-align: center !important; 
 }
 
-/* BODY: Kẻ lưới từng ô */
+/* BODY */
 .grade-table tbody td {
   padding: 10px 16px; 
-  border: 1px solid var(--border); /* Kẻ khung */
+  border: 1px solid var(--border); 
   font-size: 14px; 
   vertical-align: middle; 
   color: var(--text);
-  text-align: center !important;
+  text-align: center !important; /* Căn giữa toàn bộ */
 }
 .grade-table tbody tr:hover { background-color: #f9fbff; }
 
@@ -116,17 +116,19 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     font-weight: 600;
 }
 
-/* Cột Họ tên */
+/* Cột Họ tên (ĐÃ SỬA: CĂN GIỮA) */
 .grade-table tbody td:nth-child(3) {
-    text-align: left !important;
+    text-align: center !important; /* Căn giữa */
     font-weight: 500;
-    padding-left: 15px !important;
+    padding-left: 0 !important; /* Bỏ padding lệch */
 }
 
-/* Inputs nhập điểm trong bảng */
+/* Inputs nhập điểm */
 .editable input {
   font-family: 'svn-poppins', 'Poppins', sans-serif !important;
-  font-weight: 600; text-align: center; color: var(--text);
+  font-weight: 600; 
+  text-align: center; /* Input điểm luôn căn giữa */
+  color: var(--text);
   border: 1px solid transparent; background: transparent; width: 100%; padding: 8px 0;
 }
 .editable input:hover { background: #fff; border-color: var(--border); }
@@ -139,14 +141,11 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     border-top: 1px solid var(--border); 
 }
 
-/* =========================================
-   MODAL STYLES (ĐÃ KHÔI PHỤC ĐẦY ĐỦ)
-   ========================================= */
+/* --- MODAL --- */
 .modal-overlay { 
     position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
     background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); 
-    z-index: 9999; 
-    display: none; /* JS sẽ toggle class 'show' để hiện */
+    z-index: 9999; display: none; 
     justify-content: center; align-items: center; 
 }
 .modal-overlay.show { display: flex; }
