@@ -1,5 +1,5 @@
-// [I18N CONFIG]
-const i18n = (window.i18nData && window.i18nData.confirmModal) || {
+
+const confirmI18n = (window.i18nData && window.i18nData.confirmModal) || {
     processing: 'Xử lý...',
     defaultDelete: 'Xóa',
     defaultTitle: 'Xác nhận'
@@ -7,14 +7,15 @@ const i18n = (window.i18nData && window.i18nData.confirmModal) || {
 
 let confirmCallback = null;
 
-const modal = document.getElementById('globalConfirmModal');
+
+const confirmModalEl = document.getElementById('globalConfirmModal');
 const titleEl = document.getElementById('globalConfirmTitle');
 const msgEl = document.getElementById('globalConfirmMessage');
 const okBtn = document.getElementById('globalConfirmOkBtn');
 const cancelBtn = document.getElementById('globalConfirmCancelBtn');
 
 function hideModal() {
-    if (modal) modal.style.display = 'none';
+    if (confirmModalEl) confirmModalEl.style.display = 'none';
     confirmCallback = null;
 }
 
@@ -23,7 +24,7 @@ if (okBtn) {
         if (confirmCallback) {
             const oldText = okBtn.innerHTML;
 
-            okBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + i18n.processing;
+            okBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + confirmI18n.processing;
             okBtn.disabled = true;
 
             try {
@@ -45,16 +46,16 @@ if (cancelBtn) {
     cancelBtn.addEventListener('click', hideModal);
 }
 
-if (modal) {
+if (confirmModalEl) {
     window.addEventListener('click', (e) => {
-        if (e.target === modal) hideModal();
+        if (e.target === confirmModalEl) hideModal();
     });
 }
 
 export const ConfirmModal = {
 
-    show: (message, onConfirm, confirmText = i18n.defaultDelete, title = i18n.defaultTitle) => {
-        if (!modal) {
+    show: (message, onConfirm, confirmText = confirmI18n.defaultDelete, title = confirmI18n.defaultTitle) => {
+        if (!confirmModalEl) {
             console.error('Confirm Modal HTML not found in DOM');
             return;
         }
@@ -63,7 +64,6 @@ export const ConfirmModal = {
         if (titleEl) titleEl.textContent = title;
         if (okBtn) {
             okBtn.textContent = confirmText;
-            
             
             const dangerKeywords = ['Xóa', 'Delete', 'Đăng xuất', 'Log out', 'Huỷ', 'Cancel'];
             
@@ -75,7 +75,7 @@ export const ConfirmModal = {
         }
 
         confirmCallback = onConfirm;
-        modal.style.display = 'flex';
+        confirmModalEl.style.display = 'flex';
     },
 
     hide: hideModal
