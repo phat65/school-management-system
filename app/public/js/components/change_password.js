@@ -1,6 +1,17 @@
 (() => {
+    
+    const i18n = (window.i18nData && window.i18nData.changePassword) || {
+        fillAll: "Please fill in all fields",
+        confirmMismatch: "Confirm password does not match",
+        sessionExpired: "Session expired. Please log in again.",
+        defaultError: "Password change failed",
+        success: "Password changed successfully. Logging out...",
+        systemError: "System error. Please try again later."
+    };
+    // -----------------------------------------
+
     let msgTimeoutId = null;
-    // Handle Internal Messages (Inline)
+    
     const clearMessageAfterDelay = (delay = 4000) => {
         if (msgTimeoutId) clearTimeout(msgTimeoutId);
 
@@ -24,7 +35,6 @@
         if (!ok) clearMessageAfterDelay();
     };
     
-    // Toggle Password Visibility (Eye Icon)
     const setupPasswordToggle = (inputId, toggleId) => {
         const input = document.getElementById(inputId);
         const toggle = document.getElementById(toggleId);
@@ -45,7 +55,6 @@
         setupPasswordToggle("confirmPassword", "toggleConfirmPassword");
     });
 
-    // Handle Form Submission
     const form = document.getElementById("changePwForm");
     if (!form) return;
 
@@ -58,13 +67,14 @@
         const newPassword = fd.get("newPassword");
         const confirm = fd.get("confirm");
 
-        // Validate input data
+        
         if (!nowEmail || !oldPassword || !newPassword) {
-            return showInline("Please fill in all fields");
+            return showInline(i18n.fillAll);
         }
 
+        
         if (newPassword !== confirm) {
-            return showInline("Confirm password does not match");
+            return showInline(i18n.confirmMismatch);
         }
 
         try {
@@ -74,19 +84,17 @@
                 body: JSON.stringify({ oldPassword, newPassword, nowEmail }),
             });
 
-            // If Access Token expired (401) -> Try refreshing token once
             if (res.status === 401) {
                 const refresh = await fetch("/auth/refresh", { method: "POST" });
                 
                 if (!refresh.ok) {
-                    // If refresh fails -> Force re-login
                     if (typeof showToast === 'function') {
-                         showToast("error", "Session expired. Please log in again.");
+                         
+                         showToast("error", i18n.sessionExpired);
                     }
                     return;
                 }
 
-                // Refresh successful -> Retry password change API call
                 res = await fetch("/auth/password", {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
@@ -94,24 +102,22 @@
                 });
             }
 
-            // Handle API error response
             if (!res.ok) {
                 const j = await res.json().catch(() => ({}));
                 if (typeof showToast === 'function') {
-                    showToast("error", j.message || "Password change failed");
+                    
+                    showToast("error", j.message || i18n.defaultError);
                 }
                 return;
             }
 
-            // --- SUCCESS ---
             if (typeof showToast === 'function') {
-                showToast("success", "Password changed successfully. Logging out...");
+                
+                showToast("success", i18n.success);
             }
 
-            // Clear Access Token on Client (Cookie)
             document.cookie = "access_token=; Path=/; Max-Age=0; SameSite=Strict";
 
-            // Redirect to login page after 4 seconds (to allow reading the toast)
             setTimeout(() => {
                 window.location.href = "/auth/login";
             }, 4000);
@@ -119,7 +125,8 @@
         } catch (err) {
             console.error(err);
             if (typeof showToast === 'function') {
-                showToast("error", "System error. Please try again later.");
+                
+                showToast("error", i18n.systemError);
             }
         }
     });

@@ -99,4 +99,47 @@
         </div>
     </div>
 </div>
+<script>
+    window.i18nData = {
+        semesterManager: {
+            table: {
+                noData: "<%= __('semester_table_no_data') %>",
+                btnView: "<%= __('semester_btn_view_classes') %>",
+                btnEdit: "<%= __('semester_btn_edit') %>",
+                btnDelete: "<%= __('semester_btn_delete') %>"
+            },
+            pagination: { 
+                prev: "<%= __('semester_pagination_prev') %>", 
+                next: "<%= __('semester_pagination_next') %>", 
+                pageInfo: "<%= __('semester_pagination_info') %>" 
+            },
+            modal: {
+                addTitle: "<%= __('semester_modal_add_title') %>",
+                editTitle: "<%= __('semester_modal_edit_title') %>"
+            },
+            messages: {
+                loading: "<%= __('semester_msg_loading') %>",
+                saving: "<%= __('semester_msg_saving') %>",
+                updateSuccess: "<%= __('semester_msg_update_success') %>",
+                addSuccess: "<%= __('semester_msg_add_success') %>",
+                actionFailed: "<%= __('semester_msg_action_failed') %>",
+                systemError: "<%= __('semester_msg_system_error') %>",
+                notFound: "<%= __('semester_msg_not_found') %>",
+                loadError: "<%= __('semester_msg_load_error') %>",
+                deleteConfirm: "<%= __('semester_msg_delete_confirm') %>",
+                deleteSuccess: "<%= __('semester_msg_delete_success') %>",
+                deleteFailed: "<%= __('semester_msg_delete_failed') %>",
+                networkError: "<%= __('semester_msg_network_error') %>"
+            },
+            breadcrumb: {
+                course: "<%= __('breadcrumb_course') %>",
+                semester: "<%= __('breadcrumb_semester') %>"
+            },
+            confirm: {
+                btnDelete: "<%= __('semester_confirm_btn_delete') %>",
+                titleDelete: "<%= __('semester_confirm_title_delete') %>"
+            }
+        }
+    };
+</script>
 <script type="module" src="/js/modules/assistant/academic/semester.js"></script>

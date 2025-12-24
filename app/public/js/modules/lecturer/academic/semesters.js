@@ -10,6 +10,14 @@ const state = {
     isHeadLecturer: false
 };
 
+const i18n = (window.i18nData && window.i18nData.semesterManager) || {
+    table: { noData: "Không có dữ liệu" },
+    breadcrumb: { course: "Khóa học", semester: "Học kỳ" },
+    msg: {
+        headLecturerInfo: "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả học kỳ và lớp học trong khoa"
+    }
+};
+
 /* --- API SERVICE --- */
 const AcademicService = {
     getSemesters: async (params) => {
@@ -63,7 +71,8 @@ async function loadSemesters() {
             document.getElementById('semesterTableBody').innerHTML = renderSemestersTable(res.data);
             document.getElementById('pagination-semester').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('semesterTableBody').innerHTML = '<tr><td colspan="6" class="text-center">Không có dữ liệu</td></tr>';
+            // [FIX] Dùng i18n
+            document.getElementById('semesterTableBody').innerHTML = `<tr><td colspan="6" class="text-center">${i18n.table.noData}</td></tr>`;
         }
     } catch (err) {
         console.error('loadSemesters error', err);
@@ -77,11 +86,10 @@ function updateBreadcrumb() {
 
     let html = `
         <span class="breadcrumb-item">
-            <i class="fa-solid fa-book"></i> Khóa học
+            <i class="fa-solid fa-book"></i> ${i18n.breadcrumb.course}
         </span>
     `;
 
-    // Nếu có courseId, thêm course name
     if (state.courseId && state.courseName) {
         html += `
             <i class="fa-solid fa-chevron-right"></i>
@@ -94,7 +102,7 @@ function updateBreadcrumb() {
     html += `
         <i class="fa-solid fa-chevron-right"></i>
         <span class="breadcrumb-item active">
-            <i class="fa-solid fa-calendar-alt"></i> Học kỳ
+            <i class="fa-solid fa-calendar-alt"></i> ${i18n.breadcrumb.semester}
         </span>
     `;
 
@@ -104,7 +112,8 @@ function updateBreadcrumb() {
 /* --- RENDER TABLE --- */
 function renderSemestersTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="7" class="text-center">Không có dữ liệu</td></tr>';
+        // [FIX] Dùng i18n
+        return `<tr><td colspan="7" class="text-center">${i18n.table.noData}</td></tr>`;
     }
     
     return data.map((semester, index) => {
@@ -185,7 +194,6 @@ const PublicAPI = {
         params.set('semesterId', semesterId);
         params.set('semesterName', semesterName);
 
-        // Truyền courseId và courseName nếu có
         if (state.courseId) {
             params.set('courseId', state.courseId);
             params.set('courseName', state.courseName);
@@ -199,12 +207,10 @@ const PublicAPI = {
 document.addEventListener('DOMContentLoaded', async () => {
     window.lecturerSemesterManager = PublicAPI;
     
-    // ĐỌC URL PARAMS
     const urlParams = new URLSearchParams(window.location.search);
     state.courseId = urlParams.get('courseId');
     state.courseName = urlParams.get('courseName') || '';
 
-    // Nếu có courseId nhưng không có courseName, fetch thông tin
     if (state.courseId && !state.courseName) {
         const courseRes = await AcademicService.getCourseById(state.courseId);
         if (courseRes?.data) {
@@ -212,14 +218,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Cập nhật breadcrumb
     updateBreadcrumb();
     
     // Check if head lecturer
     const headCheck = await AcademicService.checkHeadLecturer();
     state.isHeadLecturer = headCheck?.isHeadLecturer || false;
-    
-    // Hiển thị thông báo vai trò
     const pageHeader = document.querySelector('.page-header-block');
     if (pageHeader) {
         const infoDiv = document.createElement('div');
@@ -229,7 +232,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             infoDiv.innerHTML = `
                 <div style="padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px;">
                     <i class="fa-solid fa-info-circle"></i> 
-                    <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả học kỳ và lớp học trong khoa
+                    ${i18n.msg.headLecturerInfo}
                 </div>
             `;
         }

@@ -98,3 +98,25 @@
     </form>
   </div>
 </div>
+<script>
+    window.i18nData = Object.assign(window.i18nData || {}, {
+        studentManager: {
+            messages: {
+                errorPrefix: "<%= __('msg_error_prefix') %>",
+                createSuccess: "<%= __('msg_create_success') %>",
+                createFailed: "<%= __('msg_create_failed') %>",
+                connectionError: "<%= __('msg_connection_error') %>"
+            },
+            validation: {
+                emailDomain: "<%= __('val_email_domain_edu') %>",
+                gradYear: "<%= __('val_grad_year_invalid') %>",
+                reqMajor: "<%= __('val_req_major') %>"
+            },
+            form: {
+                selectMajorDefault: "<%= __('form_select_major_default') %>",
+                creating: "<%= __('form_btn_creating') %>"
+            }
+        }
+    });
+</script>
+<script type="module" src="/js/modules/assistant/studentCreate.js"></script>

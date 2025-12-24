@@ -1,24 +1,18 @@
-/* ========================================
-   ACADEMIC MANAGEMENT - FINAL FIX
-   (Grid Theme - SVN Poppins - Fixed Layout)
-   ======================================== */
-
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
-  --text: #0f172a; /* Màu đen chuẩn */
+  --text: #0f172a;
   --muted: #64748b;
   --border: #cbd5e1;
   --primary: #4A90E2;
   --primary-weak: #e9f0ff;
-  --primary-strong: #1d4ed8; /* Màu xanh đậm cho text */
+  --primary-strong: #1d4ed8;
   --danger: #ef4444;
   --danger-weak: #fef2f2;
   --row-hover: #f9fbff;
   --radius: 12px;
 }
 
-/* --- 1. CẤU HÌNH FONT CHỮ (ĐÃ BỔ SUNG ĐẦY ĐỦ) --- */
 body {
   background-color: var(--bg);
   color: var(--text);
@@ -27,7 +21,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Ép buộc font cho toàn bộ elements */
 button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, h5, h6, a, div, strong, b {
   font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
@@ -65,7 +58,6 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
     display: flex; flex-direction: column; gap: 6px; 
 }
 
-/* Thanh tìm kiếm */
 .search-filter-row > .search-group:first-child { 
     flex-grow: 0 !important;      
     width: 300px !important;      
@@ -93,7 +85,6 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
     border-color: var(--primary); 
 }
 
-/* Textarea cố định */
 textarea.form-control {
     height: auto !important;
     min-height: 100px;
@@ -121,7 +112,7 @@ textarea.form-control {
 }
 .btn-search:hover { background: var(--primary); color: white; }
 
-/* --- 4. TABLE STYLES --- */
+/* --- 4. GENERAL TABLE STYLES --- */
 .main-card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
@@ -140,93 +131,155 @@ textarea.form-control {
     width: 100%; 
     border-collapse: collapse; 
     table-layout: fixed; 
-    min-width: 1300px; 
+    min-width: 1200px;
 }
 
-/* --- [FIX] CĂN GIỮA TOÀN BỘ BẢNG --- */
+/* Header & Cell Styles */
 .custom-table th, .custom-table td, 
 .student-table th, .student-table td {
-    padding: 12px 16px;
+    padding: 10px 12px; 
     border-bottom: 1px solid var(--border);
     border-right: 1px solid var(--border);
-    font-size: 14px;
+    font-size: 13px;
     vertical-align: middle;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    text-align: center !important; /* Ép căn giữa cho tất cả các cột */
+    text-align: center !important;
 }
 
-/* Header Style */
 .custom-table thead th, .student-table thead th {
   background: #e0f2fe; 
   color: #0f172a;
-  font-size: 13px; font-weight: 600;
+  font-weight: 600;
   text-transform: uppercase;
-  height: 45px;
+  height: 40px;
 }
 
-/* Body Style */
 .custom-table tbody td, .student-table tbody td {
   color: var(--text);
-  height: 50px;
+  height: 45px;
 }
 .custom-table tbody tr:hover, .student-table tbody tr:hover { background: var(--row-hover); }
 
-/* --- CẤU HÌNH CỘT (PX) --- */
+/* --- 5. LECTURER GRADE TABLE STYLES --- */
 
-/* Cột 1: STT */
-.custom-table th:nth-child(1), .custom-table td:nth-child(1),
-.student-table th:nth-child(1), .student-table td:nth-child(1) { width: 60px; }
-
-/* Cột 2: MÃ (Code) */
-.custom-table th:nth-child(2), .custom-table td:nth-child(2),
-.student-table th:nth-child(2), .student-table td:nth-child(2) { 
-    width: 150px; font-weight: 600; color: var(--text) !important;
+table.grade-table, .table-responsive table.grade-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed !important;
+    min-width: 1650px !important;
 }
 
-/* Cột 3: TÊN (Name) - [ĐÃ CĂN GIỮA] */
-.custom-table th:nth-child(3), .custom-table td:nth-child(3),
-.student-table th:nth-child(3), .student-table td:nth-child(3) { 
-    width: 300px; 
-    font-weight: 600; 
-    color: var(--primary-strong) !important; /* Nội dung màu xanh */
-}
-/* Riêng tiêu đề cột 3 màu đen */
-.custom-table th:nth-child(3), .student-table th:nth-child(3) {
-    color: #0f172a !important;
-}
-
-/* Cột 4, 5 (Type, Credits, Semester...) */
-.custom-table th:nth-child(4), .custom-table td:nth-child(4),
-.student-table th:nth-child(4), .student-table td:nth-child(4) { width: 120px; }
-
-.custom-table th:nth-child(5), .custom-table td:nth-child(5),
-.student-table th:nth-child(5), .student-table td:nth-child(5) { width: 100px; }
-
-/* Cột 6: GIẢNG VIÊN / LÝ THUYẾT - [ĐÃ CĂN GIỮA] */
-.custom-table th:nth-child(6), .custom-table td:nth-child(6),
-.student-table th:nth-child(6), .student-table td:nth-child(6) { 
-    width: 180px; 
-    padding-left: 0 !important; /* Xóa padding lệch */
+table.grade-table th, table.grade-table td {
+    padding: 6px 8px !important;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+    text-align: center;
+    color: var(--text);
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    white-space: nowrap;
+    width: 70px !important;
 }
 
-/* Các cột còn lại */
-.custom-table th:nth-child(7), .custom-table td:nth-child(7),
-.student-table th:nth-child(7), .student-table td:nth-child(7) { width: 100px; }
+/* Header */
+table.grade-table thead th {
+    background: #e0f2fe; 
+    color: #0f172a;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 11px !important;
+    height: auto !important;
+    padding: 8px 4px !important;
+}
 
-.custom-table th:nth-child(8), .custom-table td:nth-child(8),
-.student-table th:nth-child(8), .student-table td:nth-child(8) { width: 140px; }
+table.grade-table tbody tr:hover { background: var(--row-hover); }
 
-.custom-table th:nth-child(9), .custom-table td:nth-child(9),
-.student-table th:nth-child(9), .student-table td:nth-child(9) { width: 140px; }
+/* 1. STT (No.) */
+table.grade-table th:nth-child(1), table.grade-table td:nth-child(1) { 
+    width: 45px !important; 
+}
 
-/* Hành động */
-.custom-table th:last-child, .custom-table td:last-child,
-.student-table th:last-child, .student-table td:last-child { width: 140px; }
+/* 2. Student ID */
+table.grade-table th:nth-child(2), table.grade-table td:nth-child(2) { 
+    width: 110px !important; 
+    font-family: 'Consolas', monospace;
+    font-weight: 600;
+}
+
+/* 3. Full Name */
+table.grade-table th:nth-child(3), table.grade-table td:nth-child(3) { 
+    width: 200px !important; 
+    text-align: left !important;
+    padding-left: 10px !important;
+    font-weight: 600;
+}
+
+/* 4. Email */
+table.grade-table th:nth-child(4), table.grade-table td:nth-child(4) { 
+    width: 240px !important; 
+    text-align: left !important;
+    padding-left: 10px !important;
+}
+
+/* 5. Major (Ngành) */
+table.grade-table th:nth-child(5), table.grade-table td:nth-child(5) { 
+    width: 250px !important; 
+    text-align: left !important;
+    padding-left: 10px !important;
+    white-space: normal !important; /* Cho phép xuống dòng */
+    line-height: 1.3;
+}
+
+/* 6. Admission Year */
+table.grade-table th:nth-child(6), table.grade-table td:nth-child(6) { 
+    width: 80px !important; 
+}
+
+table.grade-table th:last-child, table.grade-table td:last-child { 
+    width: 100px !important; 
+}
+
+/* Enroll Type (Áp chót) */
+table.grade-table th:nth-last-child(2), table.grade-table td:nth-last-child(2) { 
+    width: 90px !important; 
+}
+
+/* GPA */
+table.grade-table th:nth-last-child(3), table.grade-table td:nth-last-child(3) { 
+    width: 65px !important; 
+    background-color: #fafafa;
+    font-weight: 600;
+}
+
+/* Letter Grade */
+table.grade-table th:nth-last-child(4), table.grade-table td:nth-last-child(4) { 
+    width: 65px !important; 
+    background-color: #fafafa;
+    font-weight: 600;
+}
+
+/* Average */
+table.grade-table th:nth-last-child(5), table.grade-table td:nth-last-child(5) { 
+    width: 65px !important; 
+    background-color: #fafafa;
+    font-weight: 600;
+}
+
+/* Input grade*/
+.editable input {
+  font-family: 'svn-poppins', 'Poppins', sans-serif !important;
+  font-weight: 600; text-align: center; 
+  background: transparent; width: 100%; padding: 4px 0;
+  border: 1px solid transparent; border-radius: 4px;
+}
+.editable input:hover { background: #fff; border-color: var(--border); }
+.editable input:focus { border-color: var(--primary); outline: none; }
 
 
-/* --- 5. ACTION BUTTONS --- */
+/* --- 6. ACTION BUTTONS --- */
 .action-buttons { display: flex; gap: 6px; justify-content: center; white-space: nowrap; }
 
 .action-btn, .btn-icon {
@@ -258,7 +311,7 @@ textarea.form-control {
 }
 .action-btn.view-btn:hover i, .btn-icon:nth-last-child(3):hover i { color: #ffffff !important; }
 
-/* --- 6. BADGES --- */
+/* --- 7. BADGES --- */
 .status-badge, .type-badge {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 4px 10px; border-radius: 6px;
@@ -270,7 +323,7 @@ textarea.form-control {
 .type-mandatory { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 .type-elective { background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; }
 
-/* --- 7. PAGINATION --- */
+/* --- 8. PAGINATION --- */
 .pagination-wrapper {
   display: flex; justify-content: center;
   align-items: center; gap: 20px;
@@ -284,7 +337,7 @@ textarea.form-control {
   background: var(--primary-weak); color: var(--primary); border-color: var(--primary);
 }
 
-/* --- 8. MODALS --- */
+/* --- 9. MODALS --- */
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
   backdrop-filter: blur(2px); z-index: 9999;

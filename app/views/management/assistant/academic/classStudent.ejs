@@ -197,4 +197,53 @@
         </div>
     </div>
 </div>
+<script>
+    window.i18nData = {
+        locale: "<%= locale %>",
+        classStudentsManager: {
+            filter: { all: "<%= __('class_std_filter_all') %>" },
+            table: {
+                noStudents: "<%= __('class_std_table_no_students') %>",
+                btnUpdate: "<%= __('class_std_btn_update') %>",
+                btnRemove: "<%= __('class_std_btn_remove') %>"
+            },
+            available: {
+                loading: "<%= __('class_std_avail_loading') %>",
+                noData: "<%= __('class_std_avail_no_data') %>",
+                error: "<%= __('class_std_avail_error') %>"
+            },
+            badges: {
+                regular: "<%= __('class_student_badge_regular') %>",
+                retake: "<%= __('class_student_badge_retake') %>",
+                improve: "<%= __('class_student_badge_improve') %>",
+                enrolled: "<%= __('class_student_badge_enrolled') %>",
+                dropped: "<%= __('class_student_badge_dropped') %>",
+                completed: "<%= __('class_student_badge_completed') %>"
+            },
+            messages: {
+                selectOne: "<%= __('class_std_msg_select_one') %>",
+                noValidId: "<%= __('class_std_msg_no_valid_id') %>",
+                adding: "<%= __('class_std_msg_adding') %>",
+                addSuccess: "<%= __('class_std_msg_add_success') %>",
+                addFailCount: "<%= __('class_std_msg_add_fail_count') %>",
+                addError: "<%= __('class_std_msg_add_error') %>",
+                systemError: "<%= __('class_std_msg_system_error') %>",
+                updating: "<%= __('class_std_msg_updating') %>",
+                updateSuccess: "<%= __('class_std_msg_update_success') %>",
+                updateFailed: "<%= __('class_std_msg_update_failed') %>",
+                invalidStudentId: "<%= __('class_std_msg_invalid_id') %>",
+                deleteConfirm: "<%= __('class_std_msg_delete_confirm') %>",
+                deleteSuccess: "<%= __('class_std_msg_delete_success') %>",
+                deleteError: "<%= __('class_std_msg_delete_error') %>",
+                networkError: "<%= __('class_std_msg_network_error') %>",
+                redirecting: "<%= __('class_std_msg_redirecting') %>",
+                invalidClass: "<%= __('class_std_msg_invalid_class') %>"
+            },
+            modal: {
+                deleteTitle: "<%= __('class_std_modal_delete_title') %>",
+                btnDelete: "<%= __('class_std_btn_delete') %>"
+            }
+        }
+    };
+</script>
 <script type="module" src="/js/modules/assistant/academic/classStudent.js"></script>

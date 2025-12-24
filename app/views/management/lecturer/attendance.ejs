@@ -183,12 +183,12 @@
         const radios = document.querySelectorAll('.status-radio');
         radios.forEach(radio => {
             radio.addEventListener('change', function() {
-                // Tìm select ẩn tương ứng trong cùng dòng
+               
                 const row = this.closest('tr');
                 const hiddenSelect = row.querySelector('.status-select');
                 if (hiddenSelect) {
                     hiddenSelect.value = this.value;
-                    // Trigger change event cho select để JS chính bắt được
+                   
                     const event = new Event('change', { bubbles: true });
                     hiddenSelect.dispatchEvent(event);
                 }

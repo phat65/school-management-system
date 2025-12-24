@@ -1,4 +1,3 @@
-/* ====== Palette & base ====== */
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
@@ -16,7 +15,7 @@
 .student-form-page, 
 #student-edit-page, 
 .assistant-student-page {
-  /* Reset lại vì đã nằm trong page-container */
+
   width: 100%;
   padding: 0 20px 40px;
   background: transparent;

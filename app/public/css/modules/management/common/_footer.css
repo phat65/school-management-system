@@ -2,16 +2,16 @@
    1. MAIN FOOTER CONTAINER
    ========================================= */
 
-/* LƯU Ý: Tên class phải là .main-footer để khớp với file EJS */
+
 .main-footer {
-    /* QUAN TRỌNG: Xóa bỏ lề trái do code cũ */
+    
     margin-left: 0 !important; 
     width: 100% !important;
 
-    /* Đẩy footer xuống đáy */
+    
     margin-top: auto;
 
-    /* Giao diện */
+   
     background-color: #f8f9fa;
     border-top: 1px solid #e0e0e0;
     padding-top: 40px;
@@ -22,35 +22,35 @@
 }
 
 /* =========================================
-   2. CONTENT LAYOUT (4 Cột)
+   2. CONTENT LAYOUT 
    ========================================= */
 
 .footer-content {
     display: flex;
-    flex-wrap: wrap; /* Cho phép xuống dòng trên màn hình nhỏ */
-    justify-content: space-between; /* Chia đều khoảng cách */
+    flex-wrap: wrap; 
+    justify-content: space-between; 
     gap: 30px;
     
-    /* Căn giữa và giới hạn độ rộng */
+    
     max-width: 1400px;
     margin: 0 auto;
     padding: 0 30px 30px 30px;
 }
 
-/* Các cột bên trong */
+
 .footer-column {
-    flex: 1;            /* Co giãn đều */
-    min-width: 200px;   /* Đảm bảo không bị bóp quá bé */
+    flex: 1;           
+    min-width: 200px;  
 }
 
-/* Cột 1: Logo & About (Cần rộng hơn chút) */
+
 .footer-about {
     flex: 1.5; 
     min-width: 250px;
 }
 
 .footer-logo {
-    max-width: 180px; /* Chỉnh lại kích thước logo */
+    max-width: 180px; 
     height: auto;
     margin-bottom: 15px;
     display: block;
@@ -63,13 +63,13 @@
     font-weight: 500;
 }
 
-/* Tiêu đề các cột */
+
 .footer-column h4 {
     font-size: 1.1rem;
     font-weight: 700;
     color: #212529;
     margin-bottom: 20px;
-    text-transform: uppercase; /* Chữ in hoa cho đẹp */
+    text-transform: uppercase; 
     letter-spacing: 0.5px;
 }
 
@@ -86,7 +86,7 @@
 .footer-column li {
     margin-bottom: 12px;
     display: flex;
-    align-items: flex-start; /* Căn icon thẳng hàng với dòng đầu tiên */
+    align-items: flex-start;
 }
 
 .footer-column a {
@@ -96,11 +96,11 @@
 }
 
 .footer-column a:hover {
-    color: #0d6efd; /* Màu xanh USTH */
+    color: #0d6efd;
     padding-left: 5px;
 }
 
-/* Icon liên hệ */
+
 .footer-contact i {
     color: #0d6efd;
     width: 25px;
@@ -108,7 +108,7 @@
 }
 
 /* =========================================
-   4. SOCIAL MEDIA (Cột 4)
+   4. SOCIAL MEDIA 
    ========================================= */
 
 .social-links {
@@ -124,7 +124,7 @@
     height: 36px;
     background-color: #fff;
     border: 1px solid #dee2e6;
-    border-radius: 50%; /* Hình tròn */
+    border-radius: 50%; 
     color: #555;
     font-size: 16px;
     transition: all 0.3s ease;
@@ -134,7 +134,7 @@
     background-color: #0d6efd;
     color: #fff;
     border-color: #0d6efd;
-    transform: translateY(-3px); /* Hiệu ứng bay lên nhẹ */
+    transform: translateY(-3px); 
 }
 
 /* =========================================
@@ -146,7 +146,7 @@
     border-top: 1px solid #e9ecef;
     padding: 15px 30px;
     display: flex;
-    justify-content: space-between; /* Đẩy bản quyền sang trái, links sang phải */
+    justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     font-size: 0.85rem;
@@ -173,7 +173,7 @@
    ========================================= */
 @media (max-width: 768px) {
     .footer-content {
-        flex-direction: column; /* Xếp chồng lên nhau trên mobile */
+        flex-direction: column; 
         gap: 40px;
     }
     

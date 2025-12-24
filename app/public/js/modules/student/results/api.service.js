@@ -1,5 +1,3 @@
-// public/js/modules/student/results/api.service.js
-
 export const ResultsService = {
     getEnrollments: async (studentId, semesterId = '') => {
         if (!studentId) throw new Error('Student ID is missing');
@@ -13,6 +11,6 @@ export const ResultsService = {
         }
         
         const json = await res.json();
-        return json.data || json; // Support both format
+        return json.data || json;
     }
 };

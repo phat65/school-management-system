@@ -4,7 +4,17 @@
     let totalRecordsCount = 0;
     const ITEMS_PER_PAGE = 10;
 
-    // Read assistant department id from window (injected by EJS) with simple fallbacks.
+    function getI18nText(category, key, defaultText) {
+        if (window.i18nData && 
+            window.i18nData.lecturerManager && 
+            window.i18nData.lecturerManager[category] && 
+            window.i18nData.lecturerManager[category][key]) {
+            return window.i18nData.lecturerManager[category][key];
+        }
+        return defaultText;
+    }
+
+    // Read assistant department id from window with simple fallbacks.
     const ASSISTANT_DEPARTMENT_ID = (function() {
         try {
             if (typeof window !== 'undefined' && window.ASSISTANT_DEPARTMENT_ID != null) {
@@ -53,7 +63,10 @@
         if (typeof page === 'number') currentPage = page;
         const tbody = document.getElementById('lecturerTableBody');
         if (!tbody) return;
-        tbody.innerHTML = '<tr><td colspan="11" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>';
+        
+        const loadingText = getI18nText('table', 'loading', 'Đang tải dữ liệu...');
+        tbody.innerHTML = `<tr><td colspan="12" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</td></tr>`;
+        
         try {
             const params = buildQueryParams();
             const url = `/assistant/api/lecturers?${params}`;
@@ -61,10 +74,12 @@
             if (!response.ok) {
                 if (response.status === 403) {
                     const json = await safeJson(response);
-                    tbody.innerHTML = `<tr><td colspan="11" class="text-center text-red">${escapeHtml(json?.message || 'Không có quyền truy cập dữ liệu')}</td></tr>`;
+                    const noAccessText = getI18nText('messages', 'noAccess', 'Không có quyền truy cập dữ liệu');
+                    tbody.innerHTML = `<tr><td colspan="12" class="text-center text-red">${escapeHtml(json?.message || noAccessText)}</td></tr>`;
                     return;
                 }
-                throw new Error(`Lỗi HTTP: ${response.status}`);
+                const httpErrorText = getI18nText('messages', 'httpError', 'Lỗi HTTP');
+                throw new Error(`${httpErrorText}: ${response.status}`);
             }
             const result = await response.json();
             totalRecordsCount = result.total || 0;
@@ -74,7 +89,8 @@
             updateTableInfo();
         } catch (error) {
             console.error('Lỗi tải giảng viên:', error);
-            tbody.innerHTML = `<tr><td colspan="11" class="text-center text-red">Không thể tải dữ liệu: ${escapeHtml(error.message || String(error))}</td></tr>`;
+            const loadErrorText = getI18nText('messages', 'loadError', 'Không thể tải dữ liệu');
+            tbody.innerHTML = `<tr><td colspan="12" class="text-center text-red">${loadErrorText}: ${escapeHtml(error.message || String(error))}</td></tr>`;
         }
     }
 
@@ -104,9 +120,11 @@
     function getStatusBadge(isActive) {
         const active = (isActive === true || isActive === 'true' || isActive === 1 || isActive === '1');
         if (active) {
-            return `<span class="status-badge status-active">Hoạt động</span>`;
+            const activeText = getI18nText('status', 'active', 'Hoạt động');
+            return `<span class="status-badge status-active">${activeText}</span>`;
         } else {
-            return `<span class="status-badge status-inactive">Ngừng hoạt động</span>`;
+            const inactiveText = getI18nText('status', 'inactive', 'Ngừng hoạt động');
+            return `<span class="status-badge status-inactive">${inactiveText}</span>`;
         }
     }
 
@@ -114,7 +132,8 @@
         const tbody = document.getElementById('lecturerTableBody');
         if (!tbody) return;
         if (!data || data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="12" class="text-center">Không tìm thấy giảng viên nào</td></tr>';
+            const noDataText = getI18nText('table', 'noData', 'Không tìm thấy giảng viên nào');
+            tbody.innerHTML = `<tr><td colspan="12" class="text-center">${noDataText}</td></tr>`;
             return;
         }
         tbody.innerHTML = data.map((item, index) => {
@@ -176,8 +195,13 @@
         const end = Math.min(currentPage * ITEMS_PER_PAGE, totalRecordsCount);
         const totalRecordsEl = document.getElementById('totalRecords');
         const paginationInfoEl = document.getElementById('paginationInfo');
-        if (totalRecordsEl) totalRecordsEl.textContent = `Tổng: ${totalRecordsCount} giảng viên`;
-        if (paginationInfoEl) paginationInfoEl.textContent = totalRecordsCount > 0 ? `Hiển thị ${start}-${end} của ${totalRecordsCount}` : '';
+        const totalText = getI18nText('pagination', 'total', 'Tổng');
+        const unitText = getI18nText('pagination', 'unit', 'giảng viên');
+        const showingText = getI18nText('pagination', 'showing', 'Hiển thị');
+        const ofText = getI18nText('pagination', 'of', 'của');
+
+        if (totalRecordsEl) totalRecordsEl.textContent = `${totalText}: ${totalRecordsCount} ${unitText}`;
+        if (paginationInfoEl) paginationInfoEl.textContent = totalRecordsCount > 0 ? `${showingText} ${start}-${end} ${ofText} ${totalRecordsCount}` : '';
     }
 
     function performSearch() {

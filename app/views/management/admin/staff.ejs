@@ -379,4 +379,68 @@
         </div>
     </div>
 </div>
+
+<script>
+    window.i18nData = Object.assign(window.i18nData || {}, {
+        
+        utils: {
+            status: { 
+                active: "<%= __('utils_status_active') %>", 
+                inactive: "<%= __('utils_status_inactive') %>" 
+            },
+            gender: { 
+                male: "<%= __('utils_gender_male') %>", 
+                female: "<%= __('utils_gender_female') %>", 
+                other: "<%= __('utils_gender_other') %>" 
+            },
+            loading: "<%= __('utils_loading') %>",
+            errorPrefix: "<%= __('utils_error_prefix') %>"
+        },
+        
+        
+        staffManager: {
+           
+            lecturer: "<%= __('staff_type_lecturer') %>",
+            assistant: "<%= __('staff_type_assistant') %>",
+            
+            // -- Modal --
+            modal: {
+                updateTitle: "<%= __('staff_modal_update_title') %>",
+                addTitle: "<%= __('staff_modal_add_title') %>",
+            },
+
+            // -- (Messages) --
+            messages: {
+                loadError: "<%= __('staff_msg_load_error') %>",
+                unknownError: "<%= __('staff_msg_unknown_error') %>",
+                passwordReq: "<%= __('staff_msg_password_req') %>",
+                success: "<%= __('staff_msg_success') %>",
+                failed: "<%= __('staff_msg_failed') %>",
+                systemError: "<%= __('staff_msg_system_error') %>",
+                confirmDelete: "<%= __('staff_msg_confirm_delete') %>",
+                deleteSuccess: "<%= __('staff_msg_delete_success') %>",
+                deleteFail: "<%= __('staff_msg_delete_fail') %>",
+                confirmRestore: "<%= __('staff_msg_confirm_restore') %>",
+                restoreSuccess: "<%= __('staff_msg_restore_success') %>",
+                restoreFail: "<%= __('staff_msg_restore_fail') %>",
+                deleteTitle: "<%= __('staff_msg_delete_title') %>",
+                restoreTitle: "<%= __('staff_msg_restore_title') %>"
+            },
+
+            // -- (Table) & Dropdown (UI Renderer) --
+            table: {
+                noData: "<%= __('staff_table_no_data') %>",
+                statusDeleted: "<%= __('staff_table_status_deleted') %>"
+            },
+            buttons: {
+                restore: "<%= __('btn_restore') %>",
+                edit: "<%= __('btn_edit') %>",
+                delete: "<%= __('btn_delete') %>"
+            },
+            dropdown: {
+                selectDept: "<%= __('staff_dropdown_select_dept') %>"
+            }
+        }
+    });
+</script>
 <script type="module" src="/js/modules/admin/staff/main.js"></script>

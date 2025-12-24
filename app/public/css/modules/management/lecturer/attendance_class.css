@@ -26,7 +26,7 @@ body {
     font-weight: 400;
 }
 
-/* Ép buộc font */
+
 button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, div, a {
     font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
@@ -157,9 +157,11 @@ button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, div, a {
     margin: 0 0 16px 0;
     line-height: 1.4;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 2; 
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    
     transition: color 0.2s;
 }
 

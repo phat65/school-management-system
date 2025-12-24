@@ -1,9 +1,38 @@
 import { escapeHtml, getGenderText, getStatusBadge } from './utils.js';
 
+const getI18n = () => (window.i18nData && window.i18nData.staffManager) || {
+    table: {
+        noData: "Không có dữ liệu",
+        statusDeleted: "Đã xóa"
+    },
+    buttons: {
+        restore: "Khôi phục",
+        edit: "Chỉnh sửa",
+        delete: "Xóa"
+    },
+    dropdown: {
+        selectDept: "-- Chọn khoa --"
+    }
+};
+
+const DEPT_NAME_MAPPING = {
+    "Công nghệ thông tin": "Information Technology",
+    "Hóa học": "Chemistry",
+    "Ngoại ngữ": "Foreign Languages",
+    "Toán học": "Mathematics",
+    "Vật lý": "Physics",
+    "Sinh học": "Biology",
+    "Lịch sử": "History",
+    "Địa lý": "Geography",
+    "Văn học": "Literature",
+    "Kinh tế": "Economics"
+};
+
 export const StaffUI = {
     renderLecturersTable: (data, page = 1, limit = 8) => {
+        const i18n = getI18n();
         if (!data || !data.length) {
-            return '<tr><td colspan="13" class="text-center">Không có dữ liệu</td></tr>';
+            return `<tr><td colspan="13" class="text-center">${i18n.table.noData}</td></tr>`;
         }
         return data.map((item, index) => {
             const l = item.lecturer || {};
@@ -25,38 +54,37 @@ export const StaffUI = {
                     <td>${escapeHtml(l.academic_rank) || '-'}</td>
                     <td>${escapeHtml(l.degree) || '-'}</td>
                     <td>${escapeHtml(l.office_room) || '-'}</td>
-                    <td>${isDeleted ? '<span class="status-badge status-deleted">Đã xóa</span>' : getStatusBadge(l.is_active)}</td>
+                    <td>${isDeleted ? `<span class="status-badge status-deleted">${i18n.table.statusDeleted}</span>` : getStatusBadge(l.is_active)}</td>
                     <td class="text-center">
+                        <div class="action-buttons">
                         ${isDeleted ? `
-                            <div class="action-buttons">
-                                <button type="button" class="btn-icon btn-restore" 
-                                    onclick="window.staffManager.restoreItem('lecturer', ${item.user_id})" 
-                                    title="Khôi phục">
-                                    <i class="fa-solid fa-rotate-left"></i>
-                                </button>
-                            </div>
+                            <button type="button" class="btn-icon btn-restore" 
+                                onclick="window.staffManager.restoreItem('lecturer', ${item.user_id})" 
+                                title="${i18n.buttons.restore}">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
                         ` : `
-                            <div class="action-buttons">
-                                <button type="button" class="btn-icon btn-edit" 
-                                    onclick="window.staffManager.openModal('lecturer', 'edit', ${item.user_id})" 
-                                    title="Chỉnh sửa">
-                                    <i class="fa-solid fa-pen"></i>
-                                </button>
-                                <button type="button" class="btn-icon btn-delete" 
-                                    onclick="window.staffManager.deleteItem('lecturer', ${item.user_id})" 
-                                    title="Xóa">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </div>
+                            <button type="button" class="btn-icon btn-edit" 
+                                onclick="window.staffManager.openModal('lecturer', 'edit', ${item.user_id})" 
+                                title="${i18n.buttons.edit}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="btn-icon btn-delete" 
+                                onclick="window.staffManager.deleteItem('lecturer', ${item.user_id})" 
+                                title="${i18n.buttons.delete}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         `}
+                        </div>
                     </td>
                 </tr>`;
         }).join('');
     },
 
     renderAssistantsTable: (data, page = 1, limit = 8) => {
+        const i18n = getI18n();
         if (!data || !data.length) {
-            return '<tr><td colspan="12" class="text-center">Không có dữ liệu</td></tr>';
+            return `<tr><td colspan="12" class="text-center">${i18n.table.noData}</td></tr>`;
         }
         return data.map((item, index) => {
             const a = item.assistant || {};
@@ -78,30 +106,28 @@ export const StaffUI = {
                     <td>${escapeHtml(a.academic_rank) || '-'}</td>
                     <td>${escapeHtml(a.degree) || '-'}</td>
                     <td>${escapeHtml(a.office_room) || '-'}</td>
-                    <td>${isDeleted ? '<span class="status-badge status-deleted">Đã xóa</span>' : getStatusBadge(a.is_active)}</td>
+                    <td>${isDeleted ? `<span class="status-badge status-deleted">${i18n.table.statusDeleted}</span>` : getStatusBadge(a.is_active)}</td>
                     <td class="text-center">
+                        <div class="action-buttons">
                         ${isDeleted ? `
-                            <div class="action-buttons">
-                                <button type="button" class="btn-icon btn-restore" 
-                                    onclick="window.staffManager.restoreItem('assistant', ${item.user_id})" 
-                                    title="Khôi phục">
-                                    <i class="fa-solid fa-rotate-left"></i>
-                                </button>
-                            </div>
+                            <button type="button" class="btn-icon btn-restore" 
+                                onclick="window.staffManager.restoreItem('assistant', ${item.user_id})" 
+                                title="${i18n.buttons.restore}">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
                         ` : `
-                            <div class="action-buttons">
-                                <button type="button" class="btn-icon btn-edit" 
-                                    onclick="window.staffManager.openModal('assistant', 'edit', ${item.user_id})" 
-                                    title="Chỉnh sửa">
-                                    <i class="fa-solid fa-pen"></i>
-                                </button>
-                                <button type="button" class="btn-icon btn-delete" 
-                                    onclick="window.staffManager.deleteItem('assistant', ${item.user_id})" 
-                                    title="Xóa">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </div>
+                            <button type="button" class="btn-icon btn-edit" 
+                                onclick="window.staffManager.openModal('assistant', 'edit', ${item.user_id})" 
+                                title="${i18n.buttons.edit}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="btn-icon btn-delete" 
+                                onclick="window.staffManager.deleteItem('assistant', ${item.user_id})" 
+                                title="${i18n.buttons.delete}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         `}
+                        </div>
                     </td>
                 </tr>`;
         }).join('');
@@ -109,14 +135,13 @@ export const StaffUI = {
 
     renderPagination: (totalPages, currentPage, type) => {
         if (!totalPages || totalPages <= 1) return '';
-        
         return `
             <div class="pagination-controls">
                 <button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} 
                     onclick="window.staffManager.goTo('${type}', ${currentPage - 1})">
                     <i class="fa-solid fa-chevron-left"></i>
                 </button>
-                <span class="page-info">Trang ${currentPage} / ${totalPages}</span>
+                <span class="page-info">${currentPage} / ${totalPages}</span>
                 <button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} 
                     onclick="window.staffManager.goTo('${type}', ${currentPage + 1})">
                     <i class="fa-solid fa-chevron-right"></i>
@@ -126,10 +151,19 @@ export const StaffUI = {
     },
 
     renderDepartmentOptions: (departments) => {
-        return '<option value="">-- Chọn khoa --</option>' +
+        const i18n = getI18n();
+        const defaultText = (i18n.dropdown && i18n.dropdown.selectDept) ? i18n.dropdown.selectDept : "-- Chọn khoa --";
+        const isEnglish = defaultText.includes("Select");
+
+        return `<option value="">${defaultText}</option>` +
             departments.map(d => {
                 const id = d.department_id ?? d.id ?? '';
-                const name = d.department_name ?? d.name ?? '';
+                let name = d.department_name ?? d.name ?? '';
+
+                if (isEnglish && DEPT_NAME_MAPPING[name]) {
+                    name = DEPT_NAME_MAPPING[name];
+                }
+
                 return `<option value="${escapeHtml(String(id))}">${escapeHtml(name)}</option>`;
             }).join('');
     },

@@ -1,45 +1,68 @@
 import { ConfirmModal } from '../../components/confirm-modal.js';
 
+// --- Global State ---
 const edited = {};
 const READ_ONLY_FIELDS = ["total_grade", "letter_grade", "gpa_value"];
-let isEditingCell = false;
+let isEditingCell = false; // Prevent double edit triggers
+
+// --- I18N Config ---
+const i18n = (window.i18nData && window.i18nData.gradeManager) || {
+  validation: {
+    range: "Điểm phải nằm trong khoảng 0 đến 20",
+    noChanges: "Không có thay đổi nào để lưu",
+    confirmSave: "Bạn có chắc muốn lưu %s thay đổi?",
+    invalidId: "Không tìm thấy classId",
+    invalidScore: "Có giá trị điểm không hợp lệ (phải trong khoảng 0-20). Vui lòng kiểm tra lại.",
+    weightSum: "Tổng trọng số phải bằng 100%",
+    confirmWeight: "Bạn có chắc muốn lưu cấu hình trọng số điểm?"
+  },
+  messages: {
+    saveSuccess: "Lưu & tính lại điểm thành công!",
+    saveError: "Đã xảy ra lỗi khi lưu điểm",
+    weightSuccess: "Lưu trọng số & tính lại điểm thành công!",
+    weightError: "Đã xảy ra lỗi khi lưu trọng số",
+    updateFailed: "Cập nhật thất bại"
+  }
+};
+
+const formatString = (str, ...args) => str.replace(/%s/g, () => args.shift() || "");
 
 document.addEventListener("DOMContentLoaded", function() {
+  // [FIX] Singleton Pattern to prevent double execution
+  if (window.HAS_GRADE_SCRIPT_RUN) return;
+  window.HAS_GRADE_SCRIPT_RUN = true;
+
+  console.log("Grade management script initialized");
+
   const gradeTable = document.querySelector(".grade-table");
-  
   if (gradeTable) {
+    gradeTable.removeEventListener("dblclick", handleCellEdit);
     gradeTable.addEventListener("dblclick", handleCellEdit);
-  } else {
-    console.error("Grade table not found!");
   }
+
+  // Weight Inputs Listener
+  const weightInputs = document.querySelectorAll(".weight-input");
+  weightInputs.forEach((input) => {
+    input.addEventListener("input", updateTotalWeight);
+  });
 });
 
+// --- 1. CELL EDITING LOGIC ---
 function handleCellEdit(e) {
-  if (isEditingCell) {
-    return;
-  }
+  if (isEditingCell) return;
 
   const cell = e.target.closest(".editable");
-  
-  if (!cell) {
-    return;
-  }
-  
-  if (cell.querySelector("input, textarea")) {
-    return;
-  }
+  if (!cell) return;
+  if (cell.querySelector("input, textarea")) return;
+  if (READ_ONLY_FIELDS.includes(cell.dataset.field)) return;
 
-  if (READ_ONLY_FIELDS.includes(cell.dataset.field)) {
-    return;
-  }
-  
   isEditingCell = true;
-  
+
   const isNotes = cell.dataset.field === "notes";
   const currentValue = cell.innerText.trim();
-  
+
   const input = document.createElement(isNotes ? "textarea" : "input");
-  
+
   if (!isNotes) {
     input.type = "number";
     input.step = "0.01";
@@ -49,14 +72,12 @@ function handleCellEdit(e) {
 
   input.value = currentValue === '-' ? '' : currentValue;
   input.className = "form-control form-control-sm";
-  
+
   cell.innerHTML = "";
   cell.appendChild(input);
   input.focus();
-  
-  if (!isNotes) {
-    input.select();
-  }
+
+  if (!isNotes) input.select();
 
   let saved = false;
 
@@ -71,9 +92,9 @@ function handleCellEdit(e) {
     if (!isNotes && value !== '') {
       const n = parseFloat(value);
       if (!Number.isFinite(n) || n < 0 || n > 20) {
-        if (window.showToast) window.showToast('error', 'Điểm phải nằm trong khoảng 0 đến 20');
-        else alert("Điểm phải nằm trong khoảng 0 đến 20");
-        cell.innerText = currentValue === '-' ? '-' : currentValue;
+        if (window.showToast) window.showToast('error', i18n.validation.range);
+        else alert(i18n.validation.range);
+        cell.innerText = currentValue === '-' ? '-' : currentValue; // Revert
         return;
       }
       const display = Math.round(n * 100) / 100;
@@ -84,6 +105,7 @@ function handleCellEdit(e) {
       value = value === '' ? null : value;
     }
 
+    // Save to edited object
     if (!edited[cell.dataset.id]) {
       edited[cell.dataset.id] = {};
     }
@@ -99,7 +121,7 @@ function handleCellEdit(e) {
   };
 
   input.addEventListener("blur", saveEdit, { once: true });
-  
+
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !isNotes) {
       e.preventDefault();
@@ -111,32 +133,29 @@ function handleCellEdit(e) {
   });
 }
 
+// --- 2. SAVE ALL GRADES ---
 window.saveAll = async function() {
   if (Object.keys(edited).length === 0) {
-    if (window.showToast) {
-      window.showToast('warning', 'Không có thay đổi nào để lưu');
-    } else {
-      alert("Không có thay đổi nào để lưu");
-    }
+    if (window.showToast) window.showToast('info', i18n.validation.noChanges);
+    else alert(i18n.validation.noChanges);
     return;
   }
 
+  // Use ConfirmModal from HEAD for better UI
   ConfirmModal.show(
-    `Bạn có chắc muốn lưu ${Object.keys(edited).length} thay đổi?`,
+    formatString(i18n.validation.confirmSave, Object.keys(edited).length),
     async () => {
       const pathParts = window.location.pathname.split('/');
       const classId = pathParts[pathParts.indexOf('grade') + 1];
 
       if (!classId) {
-        if (window.showToast) {
-          window.showToast('error', 'Không tìm thấy classId');
-        } else {
-          alert("Không tìm thấy classId");
-        }
+        const msg = i18n.validation.invalidId;
+        if (window.showToast) window.showToast('error', msg);
+        else alert(msg);
         throw new Error('Class ID not found');
       }
 
-      // Validate all grades
+      // Final Validation
       for (const enrollmentId of Object.keys(edited)) {
         const row = edited[enrollmentId];
         for (const field of Object.keys(row)) {
@@ -144,59 +163,51 @@ window.saveAll = async function() {
           if (v === null || v === '' || field === 'notes') continue;
           const n = Number(v);
           if (!Number.isFinite(n) || n < 0 || n > 20) {
-            if (window.showToast) {
-              window.showToast('error', 'Có giá trị điểm không hợp lệ (phải trong khoảng 0-20). Vui lòng kiểm tra lại.');
-            } else {
-              alert("Có giá trị điểm không hợp lệ (phải trong khoảng 0-20). Vui lòng kiểm tra lại.");
-            }
+            const msg = i18n.validation.invalidScore;
+            if (window.showToast) window.showToast('error', msg);
+            else alert(msg);
             throw new Error('Invalid grade value');
           }
         }
       }
 
-      const response = await fetch("/assistant/grades/bulk-update", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          classId: classId,
-          updates: edited
-        })
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        if (window.showToast) {
-          window.showToast('success', 'Lưu & tính lại điểm thành công!');
-        } else {
-          alert("Lưu & tính lại điểm thành công!");
-        }
-        
-        // Clear edited state
-        Object.keys(edited).forEach(key => delete edited[key]);
-        
-        // Remove edited class from cells
-        document.querySelectorAll('.edited').forEach(cell => {
-          cell.classList.remove('edited');
+      try {
+        const response = await fetch("/assistant/grades/bulk-update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            classId: classId,
+            updates: edited
+          })
         });
-        
-        // Reload page after a short delay to show toast
-        setTimeout(() => {
-          location.reload();
-        }, 1500);
-      } else {
-        if (window.showToast) {
-          window.showToast('error', result.message || 'Cập nhật thất bại');
+
+        const result = await response.json();
+
+        if (result.success) {
+          if (window.showToast) window.showToast('success', i18n.messages.saveSuccess);
+          else alert(i18n.messages.saveSuccess);
+
+          // Clear state
+          for (const key in edited) delete edited[key];
+          document.querySelectorAll('.edited').forEach(c => c.classList.remove('edited'));
+
+          setTimeout(() => location.reload(), 1000);
         } else {
-          alert(result.message || "Cập nhật thất bại");
+          const msg = result.message || i18n.messages.saveError;
+          if (window.showToast) window.showToast('error', msg);
+          else alert(msg);
         }
-        throw new Error(result.message || 'Update failed');
+      } catch (error) {
+        console.error("Error saving grades:", error);
+        if (window.showToast) window.showToast('error', i18n.messages.saveError);
       }
     },
     'Lưu',
     'Xác nhận'
   );
 }
+
+// --- 3. WEIGHT LOGIC ---
 
 window.openWeightModal = function() {
   const modal = document.getElementById("weightModal");
@@ -218,14 +229,13 @@ function updateTotalWeight() {
   let total = 0;
 
   inputs.forEach((input) => {
-    const value = parseFloat(input.value) || 0;
-    total += value;
+    total += (parseFloat(input.value) || 0);
   });
 
   const totalElement = document.getElementById("totalWeight");
   if (totalElement) {
     totalElement.textContent = total.toFixed(0);
-    
+    // Compare against 100 (percent) for display validation
     if (Math.abs(total - 100) > 0.1) {
       totalElement.style.color = "#dc3545";
     } else {
@@ -234,33 +244,23 @@ function updateTotalWeight() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const weightInputs = document.querySelectorAll(".weight-input");
-  weightInputs.forEach((input) => {
-    input.addEventListener("input", updateTotalWeight);
-  });
-});
-
 window.confirmSaveWeights = function() {
   const inputs = document.querySelectorAll(".weight-input");
   let sum = 0;
 
   inputs.forEach((input) => {
-    const weightPercent = parseFloat(input.value) || 0;
-    sum += weightPercent;
+    sum += (parseFloat(input.value) || 0);
   });
 
   if (Math.abs(sum - 100) > 0.1) {
-    if (window.showToast) {
-      window.showToast('error', 'Tổng trọng số phải bằng 100%');
-    } else {
-      alert("Tổng trọng số phải bằng 100%");
-    }
+    const msg = i18n.validation.weightSum;
+    if (window.showToast) window.showToast('error', msg);
+    else alert(msg);
     return;
   }
 
   ConfirmModal.show(
-    "Bạn có chắc muốn lưu cấu hình trọng số điểm?",
+    i18n.validation.confirmWeight,
     saveWeights,
     'Lưu',
     'Xác nhận'
@@ -273,6 +273,7 @@ async function saveWeights() {
 
   inputs.forEach((input) => {
     const weightPercent = parseFloat(input.value) || 0;
+    // Normalize to 0-1 for backend
     const weight = weightPercent / 100;
 
     components.push({
@@ -286,47 +287,40 @@ async function saveWeights() {
   const classId = pathParts[pathParts.indexOf('grade') + 1];
 
   if (!classId) {
-    if (window.showToast) {
-      window.showToast('error', 'Không tìm thấy classId');
-    } else {
-      alert("Không tìm thấy classId");
-    }
-    throw new Error('Class ID not found');
+    alert(i18n.validation.invalidId);
+    return;
   }
 
-  const response = await fetch("/assistant/grades/weights/update", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      classId: classId,
-      components: components
-    })
-  });
+  try {
+    const response = await fetch("/assistant/grades/weights/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        classId: classId,
+        components: components
+      })
+    });
 
-  const result = await response.json();
+    const result = await response.json();
 
-  if (result.success) {
-    if (window.showToast) {
-      window.showToast('success', 'Lưu trọng số & tính lại điểm thành công!');
+    if (result.success) {
+      if (window.showToast) window.showToast('success', i18n.messages.weightSuccess);
+      else alert(i18n.messages.weightSuccess);
+      
+      window.closeWeightModal();
+      setTimeout(() => location.reload(), 1000);
     } else {
-      alert("Lưu trọng số & tính lại điểm thành công!");
+      const msg = result.message || i18n.messages.updateFailed;
+      if (window.showToast) window.showToast('error', msg);
+      else alert(msg);
     }
-    window.closeWeightModal();
-    
-    // Reload page after a short delay to show toast
-    setTimeout(() => {
-      location.reload();
-    }, 1000);
-  } else {
-    if (window.showToast) {
-      window.showToast('error', result.message || 'Cập nhật thất bại');
-    } else {
-      alert(result.message || "Cập nhật thất bại");
-    }
-    throw new Error(result.message || 'Update failed');
+  } catch (error) {
+    console.error("Error saving weights:", error);
+    if (window.showToast) window.showToast('error', i18n.messages.weightError);
   }
 }
 
+// Global Event Listeners for Modal Closing
 document.addEventListener("click", (e) => {
   const modal = document.getElementById("weightModal");
   if (modal && e.target === modal) {

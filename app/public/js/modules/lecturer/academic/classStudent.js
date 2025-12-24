@@ -11,7 +11,6 @@ const state = {
     enrollmentStatusFilter: ''
 };
 
-// --- I18N CONFIG ---
 const i18n = window.i18nData || {
     headers: {
         stt: "STT",
@@ -30,7 +29,8 @@ const i18n = window.i18nData || {
         letter: "Điểm chữ",
         gpa: "GPA",
         enrollType: "Loại đăng ký",
-        status: "Trạng thái"
+        status: "Trạng thái",
+        gradeComponent: "Thành phần điểm"
     },
     badges: {
         regular: "Thông thường",
@@ -43,7 +43,8 @@ const i18n = window.i18nData || {
     messages: {
         noStudents: "Không có học sinh",
         errorLoad: "Không thể tải danh sách",
-        errorInvalidClass: "Không tìm thấy thông tin lớp học hợp lệ"
+        errorInvalidClass: "Không tìm thấy thông tin lớp học hợp lệ",
+        permissionDenied: "Bạn không có quyền xem danh sách học sinh của lớp này"
     }
 };
 
@@ -192,7 +193,7 @@ async function loadClassStudents() {
         
         // Handle permissions error
         if (res && !res.success) {
-            const errorMessage = res.message || 'Bạn không có quyền xem danh sách học sinh của lớp này';
+            const errorMessage = res.message || i18n.messages.permissionDenied;
             tbody.innerHTML = `<tr><td colspan="15" class="text-center">
                 <div class="alert alert-warning d-inline-block">
                     <i class="fas fa-lock me-2"></i>${errorMessage}
@@ -205,7 +206,7 @@ async function loadClassStudents() {
         // Handle no data
         if (!res || !res.data || res.data.length === 0) {
             tbody.innerHTML = `<tr><td colspan="15" class="text-center">${i18n.messages.noStudents}</td></tr>`;
-            thead.innerHTML = '<tr><th>No Data</th></tr>';
+            thead.innerHTML = `<tr><th>${i18n.messages.noStudents}</th></tr>`;
             return;
         }
 
@@ -249,7 +250,6 @@ async function loadClassStudents() {
 function renderTableHeaders(thead) {
     const weights = state.gradeWeights;
     
-    // Merged: Using Layout from HEAD but strings from i18n
     let html = `
         <tr>
             <th style="width: 50px;" rowspan="2" class="align-middle">${i18n.headers.stt}</th>
@@ -269,7 +269,7 @@ function renderTableHeaders(thead) {
     if (weights.final > 0) gradeColCount++;
     
     if (gradeColCount > 0) {
-        html += `<th colspan="${gradeColCount}" class="text-center bg-light">Thành phần điểm</th>`;
+        html += `<th colspan="${gradeColCount}" class="text-center bg-light">${i18n.headers.gradeComponent}</th>`;
     }
     
     html += `

@@ -91,3 +91,30 @@
     </form>
   </div>
 </div>
+
+<script>
+    window.i18nData = Object.assign(window.i18nData || {}, {
+        studentManager: {
+            messages: {
+                errorPrefix: "<%= __('msg_error_prefix') %>",
+                updateSuccess: "<%= __('msg_update_success') %>",
+                updateFailed: "<%= __('msg_update_failed') %>",
+                connectionError: "<%= __('msg_connection_error') %>",
+                notFound: "<%= __('msg_not_found') %>",
+                loadDetailError: "<%= __('msg_load_detail_error') %>"
+            },
+            validation: {
+                emailInvalid: "<%= __('val_email_invalid') %>"
+            },
+            status: {
+                active: "<%= __('student_status_active') %>",
+                suspended: "<%= __('student_status_suspended') %>",
+                graduated: "<%= __('student_status_graduated') %>"
+            },
+            form: {
+                selectMajorDefault: "<%= __('form_select_major_default') %>",
+                saving: "<%= __('form_btn_saving') %>"
+            }
+        }
+    });
+</script>

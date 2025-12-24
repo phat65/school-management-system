@@ -2,6 +2,44 @@ import { AcademicService } from './api.service.js';
 import * as Utils from './utils.js';
 import { ConfirmModal } from '/js/components/confirm-modal.js';
 
+const i18n = (window.i18nData && window.i18nData.semesterManager) || {
+    table: {
+        noData: "Không có dữ liệu",
+        btnView: "Xem lớp học",
+        btnEdit: "Sửa thông tin học kỳ",
+        btnDelete: "Xóa học kỳ"
+    },
+    pagination: { prev: "Trước", next: "Sau", pageInfo: "Trang %s / %s" },
+    modal: {
+        addTitle: "Thêm học kỳ mới",
+        editTitle: "Cập nhật học kỳ"
+    },
+    messages: {
+        loading: "Đang tải...",
+        saving: "Đang lưu...",
+        updateSuccess: "Cập nhật thành công!",
+        addSuccess: "Thêm mới Thành công!",
+        actionFailed: "Thao tác thất bại!",
+        systemError: "Lỗi hệ thống: ",
+        notFound: "Không tìm thấy dữ liệu",
+        loadError: "Lỗi tải dữ liệu: ",
+        deleteConfirm: "Bạn có chắc chắn muốn xóa học kỳ này không?",
+        deleteSuccess: "Đã xóa thành công!",
+        deleteFailed: "Xóa thất bại!",
+        networkError: "Lỗi mạng: "
+    },
+    breadcrumb: {
+        course: "Khóa học",
+        semester: "Học kỳ"
+    },
+    confirm: {
+        btnDelete: "Xóa",
+        titleDelete: "Xóa Học kỳ"
+    }
+};
+
+const formatString = (str, ...args) => str.replace(/%s/g, () => args.shift() || "");
+
 const state = {
     page: 1,
     limit: 7,
@@ -34,7 +72,7 @@ async function loadSemesters() {
             document.getElementById('semesterTableBody').innerHTML = renderSemestersTable(res.data);
             document.getElementById('pagination-semester').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('semesterTableBody').innerHTML = '<tr><td colspan="6" class="text-center">Không có dữ liệu</td></tr>';
+            document.getElementById('semesterTableBody').innerHTML = `<tr><td colspan="6" class="text-center">${i18n.table.noData}</td></tr>`;
         }
     } catch (err) {
         console.error('loadSemesters error', err);
@@ -46,7 +84,7 @@ async function loadSemesters() {
 
 function renderSemestersTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="7" class="text-center">Không có dữ liệu</td></tr>';
+        return `<tr><td colspan="7" class="text-center">${i18n.table.noData}</td></tr>`;
     }
     
     return data.map((semester, index) => {
@@ -67,17 +105,17 @@ function renderSemestersTable(data) {
                     <div class="action-buttons">
                         <button type="button" class="btn-icon btn-view" 
                             onclick="window.semesterManager.goToClass(${semester.semester_id}, '${jsName}')" 
-                            title="Xem lớp học">
+                            title="${i18n.table.btnView}">
                             <i class="fa-solid fa-chalkboard-user"></i>
                         </button>
                         <button type="button" class="btn-icon btn-edit" 
                             onclick="window.semesterManager.edit(${semester.semester_id})" 
-                            title="Sửa thông tin học kỳ">
+                            title="${i18n.table.btnEdit}">
                             <i class="fa-solid fa-pen"></i>
                         </button>
                         <button type="button" class="btn-icon btn-delete" 
                             onclick="window.semesterManager.delete(${semester.semester_id})" 
-                            title="Xóa học kỳ">
+                            title="${i18n.table.btnDelete}">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
@@ -93,12 +131,12 @@ function renderPagination(totalPages, currentPage) {
         <div class="pagination-controls">
             <button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} 
                     onclick="window.semesterManager.goToPage(${currentPage - 1})">
-                Trước
+                ${i18n.pagination.prev}
             </button>
-            <span class="page-info">Trang ${currentPage} / ${totalPages}</span>
+            <span class="page-info">${formatString(i18n.pagination.pageInfo, currentPage, totalPages)}</span>
             <button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} 
                     onclick="window.semesterManager.goToPage(${currentPage + 1})">
-                Sau
+                ${i18n.pagination.next}
             </button>
         </div>
     `;
@@ -115,7 +153,7 @@ function openModal(mode, data = null) {
 
     if (mode === 'edit' && data) {
         state.editingId = data.semester_id;
-        title.textContent = 'Cập nhật học kỳ';
+        title.textContent = i18n.modal.editTitle;
         document.getElementById('semester_code').value = data.semester_code || '';
         document.getElementById('semester_name').value = data.semester_name || '';
         document.getElementById('academic_year').value = data.academic_year || '';
@@ -125,7 +163,7 @@ function openModal(mode, data = null) {
         document.getElementById('semester_is_active').value = data.is_active ? 'true' : 'false';
     } else {
         state.editingId = null;
-        title.textContent = 'Thêm học kỳ mới';
+        title.textContent = i18n.modal.addTitle;
         document.getElementById('semester_is_active').value = 'true';
     }
 
@@ -142,7 +180,7 @@ async function handleFormSubmit(e) {
     const form = e.target;
     const btn = form.querySelector('.btn-save');
     const oldText = btn?.innerHTML;
-    if (btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...'; btn.disabled = true; }
+    if (btn) { btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${i18n.messages.saving}`; btn.disabled = true; }
 
     try {
         const formData = new FormData(form);
@@ -163,18 +201,18 @@ async function handleFormSubmit(e) {
 
         if (res && res.success) {
             if(state.editingId) {
-                window.showToast('success', 'Cập nhật thành công!');
+                window.showToast('success', i18n.messages.updateSuccess);
             } else {
-                window.showToast('success', 'Thêm mới Thành công!');
+                window.showToast('success', i18n.messages.addSuccess);
             }
             closeModal();
             loadSemesters();
         } else {
-            window.showToast('error', res.message || 'Thao tác thất bại!');
+            window.showToast('error', res.message || i18n.messages.actionFailed);
         }
     } catch (err) {
         console.error(err);
-        window.showToast('error', 'Lỗi hệ thống: ' + (err.message || err));
+        window.showToast('error', i18n.messages.systemError + (err.message || err));
     } finally {
         if (btn) { btn.innerHTML = oldText; btn.disabled = false; }
     }
@@ -188,30 +226,30 @@ async function editSemester(id) {
         if (res && (res.data || res.semester_id)) {
             openModal('edit', res.data || res);
         } else {
-            window.showToast('error', 'Không tìm thấy dữ liệu');
+            window.showToast('error', i18n.messages.notFound);
         }
     } catch (e) {
-        window.showToast('error', 'Lỗi tải dữ liệu: ' + e.message);
+        window.showToast('error', i18n.messages.loadError + e.message);
     }
 }
 
 function deleteSemester(id) {
     ConfirmModal.show(
-        'Bạn có chắc chắn muốn xóa học kỳ này không?',
+        i18n.messages.deleteConfirm,
         async () => {
             try {
                 const res = await AcademicService.deleteSemester(id);
                 if (res && res.success) {
-                    window.showToast('success', 'Đã xóa thành công!');
+                    window.showToast('success', i18n.messages.deleteSuccess);
                     loadSemesters();
                 } else {
-                    window.showToast('error', res.message || 'Xóa thất bại!');
+                    window.showToast('error', res.message || i18n.messages.deleteFailed);
                 }
             } catch (e) {
-                window.showToast('error', 'Lỗi mạng: ' + e.message);
+                window.showToast('error', i18n.messages.networkError + e.message);
             }
         },
-        'Xóa', 'Xóa Học kỳ'
+        i18n.confirm.btnDelete, i18n.confirm.titleDelete
     );
 }
 
@@ -280,11 +318,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (breadcrumb) {
             breadcrumb.innerHTML = `
                 <span class="breadcrumb-item">
-                    <i class="fa-solid fa-book"></i> Khóa học
+                    <i class="fa-solid fa-book"></i> ${i18n.breadcrumb.course}
                 </span>
                 <i class="fa-solid fa-chevron-right"></i>
                 <span class="breadcrumb-item active">
-                    <i class="fa-solid fa-calendar-alt"></i> ${Utils.escapeHtml(state.courseName || 'Học kỳ')}
+                    <i class="fa-solid fa-calendar-alt"></i> ${Utils.escapeHtml(state.courseName || i18n.breadcrumb.semester)}
                 </span>
             `;
         }

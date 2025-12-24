@@ -12,6 +12,15 @@ const state = {
     isHeadLecturer: false
 };
 
+const i18n = (window.i18nData && window.i18nData.classManager) || {
+    filter: { allLecturers: "Tất cả giảng viên" },
+    table: { noData: "Không có dữ liệu" },
+    breadcrumb: { course: "Khóa học", class: "Lớp học" },
+    msg: {
+        headLecturerInfo: "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả lớp học trong khoa"
+    }
+};
+
 /* --- API SERVICE --- */
 const AcademicService = {
     getClasses: async (params) => {
@@ -73,11 +82,9 @@ async function loadClasses() {
             class_status: document.getElementById('classStatusFilter')?.value || ''
         };
 
-        // QUAN TRỌNG: Thêm courseId và semesterId vào params
         if (state.courseId) params.course_id = parseInt(state.courseId);
         if (state.semesterId) params.semester_id = parseInt(state.semesterId);
 
-        // Chỉ thêm lecturer filter nếu là head lecturer VÀ có chọn
         if (state.isHeadLecturer) {
             const lecturerFilter = document.getElementById('lecturerFilter')?.value;
             if (lecturerFilter) {
@@ -85,7 +92,6 @@ async function loadClasses() {
             }
         }
 
-        // Xóa các params null/undefined/empty
         Object.keys(params).forEach(k => {
             const v = params[k];
             if (v === null || v === undefined || v === '' || Number.isNaN(v)) {
@@ -93,9 +99,6 @@ async function loadClasses() {
             }
         });
 
-        // Backend sẽ tự động filter:
-        // - Regular lecturer: chỉ thấy lớp của mình
-        // - Head lecturer: thấy tất cả lớp trong khoa
         const res = await AcademicService.getClasses(params);
 
         if (res && res.data) {
@@ -105,7 +108,7 @@ async function loadClasses() {
             document.getElementById('classTableBody').innerHTML = renderClassesTable(res.data);
             document.getElementById('pagination-class').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('classTableBody').innerHTML = '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
+            document.getElementById('classTableBody').innerHTML = `<tr><td colspan="9" class="text-center">${i18n.table.noData}</td></tr>`;
         }
     } catch (err) {
         console.error('loadClasses error', err);
@@ -114,7 +117,6 @@ async function loadClasses() {
 }
 
 async function loadLecturersForFilter() {
-    // Chỉ hiện lecturer filter cho head-lecturers
     const filterItem = document.querySelector('.lecturer-filter-item');
     
     if (!state.isHeadLecturer) {
@@ -130,7 +132,7 @@ async function loadLecturersForFilter() {
         
         const filterSelect = document.getElementById('lecturerFilter');
         if (filterSelect) {
-            filterSelect.innerHTML = '<option value="">Tất cả giảng viên</option>' +
+            filterSelect.innerHTML = `<option value="">${i18n.filter.allLecturers}</option>` +
                 lecturers.map(l => {
                     const userId = l.user_id || l.id || '';
                     const code = l.lecturer_code || l.Lecturer?.lecturer_code || '';
@@ -150,11 +152,10 @@ function updateBreadcrumb() {
 
     let html = `
         <span class="breadcrumb-item">
-            <i class="fa-solid fa-book"></i> Khóa học
+            <i class="fa-solid fa-book"></i> ${i18n.breadcrumb.course}
         </span>
     `;
 
-    // Nếu có courseId, thêm course name
     if (state.courseId && state.courseName) {
         html += `
             <i class="fa-solid fa-chevron-right"></i>
@@ -164,7 +165,6 @@ function updateBreadcrumb() {
         `;
     }
 
-    // Nếu có semesterId, thêm semester name
     if (state.semesterId && state.semesterName) {
         html += `
             <i class="fa-solid fa-chevron-right"></i>
@@ -176,7 +176,7 @@ function updateBreadcrumb() {
 
     html += `
         <i class="fa-solid fa-chevron-right"></i>
-        <span class="breadcrumb-item active">Lớp học</span>
+        <span class="breadcrumb-item active">${i18n.breadcrumb.class}</span>
     `;
 
     breadcrumb.innerHTML = html;
@@ -215,7 +215,8 @@ function updateContextInfo() {
 /* --- RENDER TABLE --- */
 function renderClassesTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="10" class="text-center">Không có dữ liệu</td></tr>';
+        // [FIX] Dùng i18n
+        return `<tr><td colspan="10" class="text-center">${i18n.table.noData}</td></tr>`;
     }
 
     return data.map((cls, index) => {
@@ -314,14 +315,12 @@ const PublicAPI = {
 document.addEventListener('DOMContentLoaded', async () => {
     window.lecturerClassManager = PublicAPI;
 
-    // ĐỌC URL PARAMS
     const urlParams = new URLSearchParams(window.location.search);
     state.courseId = urlParams.get('courseId');
     state.courseName = urlParams.get('courseName') || '';
     state.semesterId = urlParams.get('semesterId');
     state.semesterName = urlParams.get('semesterName') || '';
 
-    // Nếu có courseId hoặc semesterId, fetch thông tin đầy đủ nếu thiếu
     if (state.courseId && !state.courseName) {
         const courseRes = await AcademicService.getCourseById(state.courseId);
         if (courseRes?.data) {
@@ -336,15 +335,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Cập nhật breadcrumb và context info
     updateBreadcrumb();
     updateContextInfo();
 
-    // Check if head lecturer
     const headCheck = await AcademicService.checkHeadLecturer();
     state.isHeadLecturer = headCheck?.isHeadLecturer || false;
     
-    // Hiển thị thông báo vai trò
     const infoDiv = document.getElementById('headLecturerInfo');
     if (infoDiv) {
         infoDiv.style.display = 'block';
@@ -352,17 +348,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             infoDiv.innerHTML = `
                 <div style="padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px; margin-bottom: 15px;">
                     <i class="fa-solid fa-info-circle"></i> 
-                    <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả lớp học trong khoa
+                    ${i18n.msg.headLecturerInfo}
                 </div>
             `;
         }
     }
 
-    // Load lecturer filter CHỈ cho head-lecturers
     if (state.isHeadLecturer) {
         await loadLecturersForFilter();
     } else {
-        // Ẩn lecturer filter cho regular lecturers
         const filterItem = document.querySelector('.lecturer-filter-item');
         if (filterItem) filterItem.style.display = 'none';
     }

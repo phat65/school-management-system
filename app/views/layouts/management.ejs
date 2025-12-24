@@ -59,7 +59,49 @@
     <script src="/js/components/autoRefresh.js"></script>
     <script src="/js/components/fa-eye.js"></script>
     <script type="module" src="/js/components/logout.js"></script>
-    <script src="/js/components/role_layouts.js"></script>
+    
+    <% if (locals.role) { %>
+        <script>
+    
+    window.i18nData = Object.assign(window.i18nData || {}, {
+        sending: "<%= __('layout_msg_sending') %>",         
+        errorPrefix: "<%= __('layout_msg_error_prefix') %>", 
+        errorConnection: "<%= __('layout_msg_connection_error') %>",
+
+        announcement: {
+                    prefix: "<%= __('announcement_prefix') %>",
+                    today: "<%= __('announcement_classes_today') %>",
+                    and: "<%= __('announcement_and') %>",
+                    tomorrow: "<%= __('announcement_classes_tomorrow') %>",
+                    click: "<%= __('announcement_click') %>"
+                },
+                changePassword: {
+            fillAll: "<%= __('change_password_msg_fill_all') %>",
+            confirmMismatch: "<%= __('change_password_msg_confirm_mismatch') %>",
+            sessionExpired: "<%= __('change_password_msg_session_expired') %>",
+            defaultError: "<%= __('change_password_msg_failed') %>",
+            success: "<%= __('change_password_msg_success_logout') %>",
+            systemError: "<%= __('change_password_msg_system_error') %>"
+        },
+
+        confirmModal: {
+            processing: "<%= __('confirm_modal_processing') %>",
+            defaultDelete: "<%= __('confirm_modal_btn_delete') %>",
+            defaultTitle: "<%= __('confirm_modal_title') %>"
+        },
+
+        logout: {
+            confirmMessage: "<%= __('logout_msg_confirm') %>",
+            btnLabel: "<%= __('logout_btn_label') %>",
+            modalTitle: "<%= __('logout_modal_title') %>"
+        },
+           
+    });
+</script>
+
+        <script src="/js/components/role_layouts.js"></script>
+        <% } %>
+
     <% if (locals.additionalJS) { %>
         <% additionalJS.forEach(js => { %>
             <script src="<%= js %>"></script>

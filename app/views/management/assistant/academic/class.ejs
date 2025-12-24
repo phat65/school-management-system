@@ -10,7 +10,6 @@
     </div>
 
     <div class="page-header-block">
-        
         <button type="button" class="btn-primary-add" id="addClassBtn">
             <i class="fa-solid fa-plus"></i> <%= __('class_btn_add') %>
         </button>
@@ -40,7 +39,6 @@
                 </select>
             </div>
             <div class="filter-item">
-                <label>&nbsp;</label>
                 <button type="button" class="btn-search" id="searchClassBtn">
                     <i class="fa-solid fa-search"></i> <%= __('class_btn_search') %>
                 </button>
@@ -57,7 +55,7 @@
             <table class="custom-table">
                 <thead>
                     <tr>
-                        <th style="width: 70px;">STT</th>
+                        <th style="width: 70px;"><%= __('class_table_stt') %></th>
                         <th style="width: 200px;"><%= __('class_table_code') %></th>
                         <th><%= __('class_table_name') %></th>
                         <th style="width: 120px;"><%= __('class_table_course') %></th>
@@ -78,33 +76,39 @@
     </div>
 
     <div class="modal-overlay" id="classModal">
-        <div class="modal-content">
+        <div class="modal-content" style="width: 900px; max-width: 95%;">
             <button type="button" class="close-modal-btn" data-modal="class">&times;</button>
             <h2 class="modal-title" id="classModalTitle"><%= __('class_modal_title_add') %></h2>
+            
             <form id="classForm">
                 <div class="form-grid-layout">
                     <div class="form-col">
-                         <h4><%= __('class_modal_section_basic') %></h4>
+                        <h4><%= __('class_modal_section_basic') %></h4>
+                        
                         <div class="form-group">
                             <label><%= __('class_modal_label_code') %> <span class="text-red">*</span></label>
-                            <input type="text" name="class_code" id="class_code" class="form-control" required>
+                            <input type="text" name="class_code" id="class_code" class="form-control" required placeholder="VD: IT101-01">
                         </div>
+                        
                         <div class="form-group">
-                            <label><%= __('class_modal_label_name') %></label>
-                            <input type="text" name="class_name" id="class_name" class="form-control">
+                            <label><%= __('class_modal_label_name') %> <span class="text-red">*</span></label>
+                            <input type="text" name="class_name" id="class_name" class="form-control" required placeholder="VD: Lớp Lập trình Căn bản 01">
                         </div>
+                        
                         <div class="form-group">
                             <label><%= __('class_modal_label_course') %> <span class="text-red">*</span></label>
                             <select name="course_id" id="class_course_id" class="form-control" required>
                                 <option value=""><%= __('class_select_default') %></option>
                             </select>
                         </div>
+                        
                         <div class="form-group">
                             <label><%= __('class_modal_label_semester') %> <span class="text-red">*</span></label>
                             <select name="semester_id" id="class_semester_id" class="form-control" required>
                                 <option value=""><%= __('class_select_default') %></option>
                             </select>
                         </div>
+                        
                         <div class="form-group">
                             <label><%= __('class_modal_label_lecturer') %> <span class="text-red">*</span></label>
                             <select name="lecturer_id" id="lecturer_id" class="form-control" required>
@@ -112,12 +116,15 @@
                             </select>
                         </div>
                     </div>
+
                     <div class="form-col">
                         <h4><%= __('class_modal_section_detail') %></h4>
-                         <div class="form-group">
-                            <label><%= __('class_modal_label_max_capacity') %></label>
-                            <input type="number" name="max_capacity" id="max_capacity" class="form-control" value="50" min="1">
+                        
+                        <div class="form-group">
+                            <label><%= __('class_modal_label_max_capacity') %> <span class="text-red">*</span></label>
+                            <input type="number" name="max_capacity" id="max_capacity" class="form-control" value="50" min="1" required>
                         </div>
+                        
                         <div class="form-group">
                             <label><%= __('class_modal_label_type') %></label>
                             <select name="class_type" id="class_type" class="form-control">
@@ -126,6 +133,7 @@
                                 <option value="hybrid"><%= __('class_type_hybrid') %></option>
                             </select>
                         </div>
+                        
                         <div class="form-group">
                             <label><%= __('class_modal_label_status') %></label>
                             <select name="class_status" id="class_status" class="form-control">
@@ -136,90 +144,179 @@
                                 <option value="cancelled"><%= __('class_status_cancelled') %></option>
                             </select>
                         </div>
+                        
                         <div class="form-group">
                             <label><%= __('class_modal_label_start_date') %> <span class="text-red">*</span></label>
                             <input type="date" name="start_date" id="start_date" class="form-control" required>
                         </div>
-                         <div class="form-group">
+                        
+                        <div class="form-group">
                             <label><%= __('class_modal_label_end_date') %> <span class="text-red">*</span></label>
                             <input type="date" name="end_date" id="end_date" class="form-control" required>
                         </div>
                     </div>
                 </div>
+
                 <div class="form-group">
                     <label><%= __('class_modal_label_syllabus') %></label>
-                    <input type="url" name="syllabus_url" id="syllabus_url" class="form-control">
+                    <input type="url" name="syllabus_url" id="syllabus_url" class="form-control" placeholder="https://example.com/syllabus.pdf">
                 </div>
+                
                 <div class="form-group">
                     <label><%= __('class_modal_label_notes') %></label>
-                    <textarea name="notes" id="notes" class="form-control" rows="2"></textarea>
+                    <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Ghi chú thêm về lớp học..."></textarea>
                 </div>
+
                 <div class="modal-actions-footer">
-                    <button type="button" class="btn-cancel" data-modal="class"><%= __('btn_cancel') %></button>
-                    <button type="submit" class="btn-save"><i class="fa-solid fa-save"></i> <%= __('btn_save') %></button>
+                    <button type="button" class="btn-cancel" data-modal="class">
+                        <i class="fa-solid fa-times"></i> <%= __('btn_cancel') %>
+                    </button>
+                    <button type="submit" class="btn-save">
+                        <i class="fa-solid fa-save"></i> <%= __('btn_save') %>
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Lecturer Management Modal -->
     <div class="modal-overlay" id="lecturerManagementModal">
-        <div class="modal-content" style="max-width: 1500px;">
+        <div class="modal-content" style="width: 1000px; max-width: 95%;">
             <button type="button" class="close-modal-btn" onclick="classManager.closeLecturerModal = () => document.getElementById('lecturerManagementModal').style.display='none'; classManager.closeLecturerModal()">&times;</button>
-            <h2 class="modal-title" id="lecturerModalTitle">Quản lý Giảng viên</h2>
+            
+            <h2 class="modal-title" id="lecturerModalTitle" style="margin-bottom: 20px;"></h2>
             
             <input type="hidden" id="lecturer_class_id" />
             
-            <!-- Add Lecturer Form -->
-            <div class="form-card" style="margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px;">
-                <h4 style="margin-bottom: 15px;"><i class="fa-solid fa-user-plus"></i> Thêm Giảng viên</h4>
-                <form id="addLecturerForm" style="display: flex; gap: 10px; align-items: end;">
-                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
-                        <label>Chọn giảng viên <span class="text-red">*</span></label>
-                        <select id="add_lecturer_id" class="form-control" required>
-                            <option value="">-- Chọn giảng viên --</option>
+            <div class="form-card" style="background: #f8f9fa; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px;">
+                <h4 style="font-size: 16px; font-weight: 600; color: var(--primary); margin-bottom: 16px; border-bottom: none; padding-bottom: 0;">
+                    <i class="fa-solid fa-user-plus me-2"></i> <%= __('class_lecturer_title_add') %>
+                </h4>
+                
+                <form id="addLecturerForm" style="display: flex; gap: 16px; align-items: flex-end;">
+                    <div class="form-group" style="flex-grow: 1; margin-bottom: 0;">
+                        <label style="font-weight: 600; font-size: 13px; color: var(--text); margin-bottom: 6px; display: block;">
+                            <%= __('class_lecturer_label_select') %> <span class="text-red">*</span>
+                        </label>
+                        <select id="add_lecturer_id" class="form-control" style="width: 100%;" required>
+                             <option value=""><%= __('class_lecturer_placeholder_search') %></option>
                         </select>
                     </div>
+                    
                     <div class="form-group" style="margin-bottom: 0;">
-                        <label style="display: flex; align-items: center; gap: 5px;">
-                            <input type="checkbox" id="is_primary_lecturer" />
-                            Giảng viên chính
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; font-size: 14px; height: 40px; margin: 0; user-select: none;">
+                            <input type="checkbox" id="is_primary_lecturer" style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;">
+                            <span><%= __('class_lecturer_label_is_primary') %></span>
                         </label>
                     </div>
-                    <button type="submit" class="btn-primary">
-                        <i class="fa-solid fa-plus"></i> Thêm
-                    </button>
+                    
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <button type="submit" class="btn-primary-add" style="height: 40px; padding: 0 24px; margin-left: 0;">
+                            <i class="fa-solid fa-plus"></i> <%= __('btn_add') %>
+                        </button>
+                    </div>
                 </form>
-                <p style="margin-top: 10px; font-size: 13px; color: #666;">
-                    <i class="fa-solid fa-info-circle"></i> 
-                    Lưu ý: Chỉ được có 1 giảng viên chính.
-                </p>
+                
+                <div style="margin-top: 12px; font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-circle-info"></i> 
+                    <span><%= __('class_lecturer_note_limit') %></span>
+                </div>
             </div>
             
-            <!-- Lecturers List -->
-            <div class="main-card">
+            <div class="main-card no-top-border">
                 <div class="table-responsive">
-                    <table class="custom-table">
+                    <table class="custom-table" style="min-width: 100%;">
                         <thead>
                             <tr>
-                                <th style="width: 60px;">STT</th>
-                                <th style="width: 150px;">Mã GV</th>
-                                <th>Họ và tên</th>
-                                <th style="width: 180px;" class="text-center">Vai trò</th>
-                                <th style="width: 120px;" class="text-center">Thao tác</th>
+                                <th style="width: 60px;"><%= __('class_table_stt') %></th>
+                                <th style="width: 150px;"><%= __('class_lecturer_col_code') %></th>
+                                <th><%= __('class_lecturer_col_name') %></th>
+                                <th style="width: 180px;" class="text-center"><%= __('class_lecturer_col_role') %></th>
+                                <th style="width: 100px;" class="text-center"><%= __('class_table_action') %></th>
                             </tr>
                         </thead>
                         <tbody id="classLecturersBody">
-                            <tr><td colspan="5" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                            <tr><td colspan="5" class="text-center" style="padding: 20px; color: var(--muted);">
+                                <i class="fa-solid fa-spinner fa-spin"></i> <%= __('class_msg_loading_data') %>
+                            </td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
             
             <div class="modal-actions-footer">
-                <button type="button" class="btn-cancel" onclick="document.getElementById('lecturerManagementModal').style.display='none'">Đóng</button>
+                <button type="button" class="btn-cancel" onclick="document.getElementById('lecturerManagementModal').style.display='none'">
+                    <%= __('btn_close') %>
+                </button>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    const i18n = {
+        classManager: {
+            filter: { allLecturers: "<%= __('class_mgr_filter_all_lecturers') %>" },
+            table: {
+                noData: "<%= __('class_mgr_table_no_data') %>",
+                btnLecturers: "<%= __('class_mgr_btn_lecturers') %>",
+                btnStudents: "<%= __('class_mgr_btn_students') %>",
+                btnEdit: "<%= __('class_mgr_btn_edit') %>",
+                btnDelete: "<%= __('class_mgr_btn_delete') %>",
+                manageLecturersTitle: "<%= __('class_mgr_title_manage_lecturers') %>",
+                noLecturersList: "<%= __('class_mgr_msg_no_lecturers_list') %>",
+                primaryLecturer: "<%= __('class_mgr_label_primary_lecturer') %>",
+                secondaryLecturer: "<%= __('class_mgr_label_secondary_lecturer') %>",
+                btnMakePrimary: "<%= __('class_mgr_btn_make_primary') %>"
+            },
+            pagination: { 
+                prev: "<%= __('class_mgr_pagination_prev') %>", 
+                next: "<%= __('class_mgr_pagination_next') %>", 
+                pageInfo: "<%= __('class_mgr_pagination_info') %>" 
+            },
+            modal: {
+                addTitle: "<%= __('class_mgr_modal_add_title') %>",
+                editTitle: "<%= __('class_mgr_modal_edit_title') %>",
+                selectDefault: "<%= __('class_mgr_modal_select_default') %>",
+                noLecturersFound: "<%= __('class_mgr_modal_no_lecturers') %>",
+                selectLecturer: "<%= __('class_mgr_modal_select_lecturer') %>"
+            },
+            messages: {
+                loadDropdownError: "<%= __('class_mgr_msg_load_dropdown_error') %>",
+                loadDetailError: "<%= __('class_mgr_msg_load_detail_error') %>",
+                processing: "<%= __('class_mgr_msg_processing') %>",
+                reqCourse: "<%= __('class_mgr_msg_req_course') %>",
+                reqSemester: "<%= __('class_mgr_msg_req_semester') %>",
+                reqLecturer: "<%= __('class_mgr_msg_req_lecturer') %>",
+                addSuccess: "<%= __('class_mgr_msg_add_success') %>",
+                updateSuccess: "<%= __('class_mgr_msg_update_success') %>",
+                serverError: "<%= __('class_mgr_msg_server_error') %>",
+                errorPrefix: "<%= __('class_mgr_msg_error_prefix') %>",
+                invalidId: "<%= __('class_mgr_msg_invalid_id') %>",
+                notFound: "<%= __('class_mgr_msg_not_found') %>",
+                deleted: "<%= __('class_mgr_msg_deleted') %>",
+                connectionError: "<%= __('class_mgr_msg_connection_error') %>",
+                deleteConfirm: "<%= __('class_mgr_msg_delete_confirm') %>",
+                deleteSuccess: "<%= __('class_mgr_msg_delete_success') %>",
+                deleteFailed: "<%= __('class_mgr_msg_delete_failed') %>",
+                networkError: "<%= __('class_mgr_msg_network_error') %>",
+                loadLecturersError: "<%= __('class_mgr_msg_load_lecturers_error') %>",
+                loadLecturersException: "<%= __('class_mgr_msg_load_lecturers_exception') %>",
+                selectLecturerWarning: "<%= __('class_mgr_msg_select_lecturer_warning') %>",
+                addLecturerSuccess: "<%= __('class_mgr_msg_add_lecturer_success') %>",
+                addLecturerFailed: "<%= __('class_mgr_msg_add_lecturer_failed') %>",
+                addLecturerError: "<%= __('class_mgr_msg_add_lecturer_error') %>",
+                deleteLecturerConfirm: "<%= __('class_mgr_msg_delete_lecturer_confirm') %>",
+                deleteLecturerSuccess: "<%= __('class_mgr_msg_delete_lecturer_success') %>",
+                deleteLecturerFailed: "<%= __('class_mgr_msg_delete_lecturer_failed') %>",
+                deleteLecturerError: "<%= __('class_mgr_msg_delete_lecturer_error') %>",
+                makePrimarySuccess: "<%= __('class_mgr_msg_make_primary_success') %>",
+                updateFailed: "<%= __('class_mgr_msg_update_failed') %>",
+                updateError: "<%= __('class_mgr_msg_update_error') %>"
+            },
+            breadcrumb: {
+                course: "<%= __('breadcrumb_course') %>",
+                class: "<%= __('breadcrumb_class') %>"
+            }
+        }}
+</script>  
 <script type="module" src="/js/modules/assistant/academic/class.js"></script>

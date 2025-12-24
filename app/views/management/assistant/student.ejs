@@ -236,3 +236,35 @@
     </div>
   </div>
 </div>
+<script>
+    window.i18nData = Object.assign(window.i18nData || {}, {
+        studentManager: {
+            table: {
+                loading: "<%= __('student_table_loading') %>",
+                noData: "<%= __('student_table_no_data') %>",
+                btnEdit: "<%= __('btn_edit') %>",
+                btnDelete: "<%= __('btn_delete') %>"
+            },
+            status: {
+                active: "<%= __('student_status_active') %>",
+                suspended: "<%= __('student_status_suspended') %>",
+                graduated: "<%= __('student_status_graduated') %>",
+                inactive: "<%= __('student_status_inactive') %>"
+            },
+            messages: {
+                errorPrefix: "<%= __('msg_error_prefix') %>",
+                loadError: "<%= __('msg_load_error') %>",
+                loadListError: "<%= __('msg_load_list_error') %>",
+                connectionError: "<%= __('msg_connection_error') %>",
+                deleteConfirm: "<%= __('msg_delete_confirm') %>",
+                deleteSuccess: "<%= __('msg_delete_success') %>",
+                deleteFailed: "<%= __('msg_delete_failed') %>",
+                loadDetailError: "<%= __('msg_load_detail_error') %>"
+            },
+            
+            form: {
+                selectMajorDefault: "<%= __('form_select_major_default') %>"
+            }
+        }
+    });
+</script>

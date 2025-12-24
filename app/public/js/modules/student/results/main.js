@@ -9,6 +9,13 @@ const DOM = {
     loading: document.getElementById('loadingMsg')
 };
 
+const getI18n = () => (window.i18nData && window.i18nData.results) || {
+    messages: { 
+        missingId: "Không tìm thấy ID sinh viên",
+        errorLoad: "Lỗi tải dữ liệu"
+    }
+};
+
 let state = {
     allData: [],
     isLoading: false,
@@ -17,8 +24,10 @@ let state = {
 
 async function loadData() {
     if (state.isLoading) return;
+    const i18n = getI18n();
+
     if (!state.studentId) {
-        ResultsUI.renderEmptyState(DOM.content, 'Không tìm thấy ID sinh viên', 'fa-exclamation-triangle');
+        ResultsUI.renderEmptyState(DOM.content, i18n.messages.missingId, 'fa-exclamation-triangle');
         return;
     }
 
@@ -56,7 +65,7 @@ async function loadData() {
 
     } catch (err) {
         console.error(err);
-        ResultsUI.renderEmptyState(DOM.content, err.message || 'Lỗi tải dữ liệu', 'fa-bug');
+        ResultsUI.renderEmptyState(DOM.content, err.message || i18n.messages.errorLoad, 'fa-bug');
     } finally {
         state.isLoading = false;
         Utils.hideLoading(DOM.loading);

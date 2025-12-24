@@ -2,7 +2,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const root = document.getElementById('assistant-student-page');
   if (!root) return;
 
-  // --- Constants & State ---
+  function getI18nText(category, key, defaultText) {
+    if (window.i18nData && 
+        window.i18nData.studentManager && 
+        window.i18nData.studentManager[category] && 
+        window.i18nData.studentManager[category][key]) {
+        return window.i18nData.studentManager[category][key];
+    }
+    return defaultText;
+  }
+
   const API_BASE = "/assistant/api/students";
   const state = {
     page: 1,
@@ -14,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
     majorsLoaded: false
   };
 
-  // --- Elements ---
   const tbody = root.querySelector('#studentTableBody');
   const searchInput = root.querySelector('.search-keyword-input');
   const searchBtn = root.querySelector('.search-btn-main');
@@ -25,10 +33,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const totalAllEl = root.querySelector('[data-total="all"]');
   const createModalBtn = document.getElementById('openCreateModalBtn');
 
-  // --- Helpers ---
   const notify = (type, msg) => {
     if (window.showToast) window.showToast(type, msg);
-    else alert(type === 'error' ? `Lỗi: ${msg}` : msg);
+    else alert(type === 'error' ? `${getI18nText('messages', 'errorPrefix', 'Error')}: ${msg}` : msg);
   };
 
   const formatDate = (d) => {
@@ -44,10 +51,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return s;
   };
 
-  // --- 1. DATA LOADING (READ) ---
   async function loadStudents() {
     try {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="12" class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
+      const loadingText = getI18nText('table', 'loading', 'Loading...');
+      if (tbody) tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</td></tr>`;
 
       const params = new URLSearchParams({
         page: state.page,
@@ -57,7 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (state.major_code) params.set("major_code", state.major_code);
 
       const res = await fetch(`${API_BASE}?${params.toString()}`, { credentials: "include" });
-      if (!res.ok) throw new Error(`Lỗi tải dữ liệu (${res.status})`);
+      const loadErrorText = getI18nText('messages', 'loadError', 'Error loading data');
+      if (!res.ok) throw new Error(`${loadErrorText} (${res.status})`);
       const data = await res.json();
       
       const list = Array.isArray(data.data) ? data.data : [];
@@ -71,46 +79,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
     } catch (err) {
       console.error(err);
-      notify('error', 'Không thể tải danh sách: ' + err.message);
-      if(tbody) tbody.innerHTML = '<tr><td colspan="12" class="text-center text-red">Lỗi kết nối server</td></tr>';
+      const loadListErrorText = getI18nText('messages', 'loadListError', 'Cannot load list');
+      notify('error', `${loadListErrorText}: ${err.message}`);
+      
+      const connErrorText = getI18nText('messages', 'connectionError', 'Connection error');
+      if(tbody) tbody.innerHTML = `<tr><td colspan="12" class="text-center text-red">${connErrorText}</td></tr>`;
     }
   }
 
   function renderTable(list) {
     if (!tbody) return;
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4 text-muted">Không tìm thấy dữ liệu</td></tr>`;
+      const noDataText = getI18nText('table', 'noData', 'No data found');
+      tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4 text-muted">${noDataText}</td></tr>`;
       return;
     }
 
     tbody.innerHTML = list.map((s, index) => {
       const stt = (state.page - 1) * state.limit + index + 1;
-      const id = s.user_id || s.id;
+      const id = s.student?.id || s.user_id || s.id;
       const status = (s.student?.student_status || '').toLowerCase();
-      const isDeleted = s.is_deleted || false; // ← THÊM
+      const isDeleted = s.is_deleted || false;
       
       let badgeClass = 'status-inactive'; 
-      let statusText = 'Ngừng hoạt động'; 
+      let statusText = getI18nText('status', 'inactive', 'Inactive'); 
 
       if (isDeleted) {
         badgeClass = 'status-deleted';
-        statusText = 'Đã xóa';
+        statusText = getI18nText('status', 'deleted', 'Deleted');
       } else if (status === 'active') {
         badgeClass = 'status-active';
-        statusText = 'Hoạt động';
+        statusText = getI18nText('status', 'active', 'Active');
       } else if (status === 'suspended') {
         badgeClass = 'status-suspended';
-        statusText = 'Đình chỉ';
+        statusText = getI18nText('status', 'suspended', 'Suspended');
       } else if (status === 'graduated') {
         badgeClass = 'status-graduated';
-        statusText = 'Đã tốt nghiệp';
+        statusText = getI18nText('status', 'graduated', 'Graduated');
       }
       
-      // ← SỬA PHẦN NÚT ACTION
-      const actionButtons = isDeleted 
-        ? `<button class="action-btn restore-btn" title="Khôi phục"><i class="fa-solid fa-trash-arrow-up"></i></button>`
-        : `<button class="action-btn edit-btn" title="Sửa"><i class="fa-regular fa-pen-to-square"></i></button>
-           <button class="action-btn delete-btn" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>`;
+      let actionButtons;
+      if (isDeleted) {
+          actionButtons = `<button class="action-btn restore-btn" title="${getI18nText('table', 'btnRestore', 'Restore')}"><i class="fa-solid fa-trash-arrow-up"></i></button>`;
+      } else {
+          actionButtons = `
+             <button class="action-btn edit-btn" title="${getI18nText('table', 'btnEdit', 'Edit')}"><i class="fa-regular fa-pen-to-square"></i></button>
+             <button class="action-btn delete-btn" title="${getI18nText('table', 'btnDelete', 'Delete')}"><i class="fa-solid fa-trash-can"></i></button>
+          `;
+      }
       
       return `
         <tr data-id="${id}" ${isDeleted ? 'class="row-deleted"' : ''}>
@@ -132,14 +148,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updatePagination() {
-    if (pageInfo) pageInfo.textContent = `Trang ${state.page} / ${state.totalPages}`;
+    const pageText = getI18nText('pagination', 'page', 'Page');
+    if (pageInfo) pageInfo.textContent = `${pageText} ${state.page} / ${state.totalPages}`;
     if (prevBtn) prevBtn.disabled = state.page <= 1;
     if (nextBtn) nextBtn.disabled = state.page >= state.totalPages;
   }
 
-  // --- 2. COMMON LOGIC (MAJORS) ---
   async function loadMajors(selectElement) {
-    if (selectElement.options.length > 1) return; // Đã load rồi
+    if (selectElement.options.length > 1) return; 
 
     const deptInput = document.getElementById('current-department-id');
     const departmentId = deptInput ? deptInput.value : null;
@@ -150,7 +166,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const json = await res.json();
       const list = json.data || [];
       
-      selectElement.innerHTML = '<option value="">-- Chọn chuyên ngành --</option>';
+      const selectDefault = getI18nText('form', 'selectMajorDefault', '-- Select Major --');
+      selectElement.innerHTML = `<option value="">${selectDefault}</option>`;
+      
       list.forEach(m => {
         const opt = document.createElement('option');
         opt.value = m.major_id;
@@ -159,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectElement.appendChild(opt);
       });
     } catch (err) {
-      console.error("Lỗi load major:", err);
+      console.error("Error loading majors:", err);
     }
   }
 
@@ -167,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById(formId);
     const select = form.elements['major_name'];
     const degreeInput = form.elements['degree_type'];
-    const hiddenId = form.elements['major_id']; // Chỉ form create có cái này
+    const hiddenId = form.elements['major_id']; 
 
     if (select) {
         select.addEventListener('change', () => {
@@ -178,11 +196,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- 3. MODAL HANDLERS ---
   function openModal(id) { document.getElementById(id).style.display = 'flex'; }
   function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-  // --- 4. CREATE LOGIC ---
   if (createModalBtn) {
     createModalBtn.addEventListener('click', async () => {
         const form = document.getElementById('create-student-form');
@@ -199,7 +215,8 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const btn = createForm.querySelector('.btn-save');
         const oldText = btn.innerHTML;
-        btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang tạo...';
+        const creatingText = getI18nText('form', 'creating', 'Creating...');
+        btn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> ${creatingText}`;
         btn.disabled = true;
 
         const fd = new FormData(createForm);
@@ -216,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             studentData: {
                 student_code: fd.get('student_code')?.trim(),
-                major_id: Number(fd.get('major_id') || fd.get('major_name')), // Fallback
+                major_id: Number(fd.get('major_id') || fd.get('major_name')), 
                 admission_year: Number(fd.get('admission_year')) || null,
                 expected_graduation_year: Number(fd.get('expected_graduation_year')) || null,
                 Duration_year: Number(fd.get('Duration_year')) || 4
@@ -232,15 +249,15 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const result = await res.json();
             if (result.success) {
-                notify('success', 'Tạo sinh viên thành công!');
+                notify('success', getI18nText('messages', 'createSuccess', 'Student created successfully!'));
                 closeModal('createStudentModal');
                 loadStudents();
             } else {
-                notify('error', result.message || 'Tạo thất bại');
+                notify('error', result.message || getI18nText('messages', 'createFailed', 'Creation failed'));
             }
         } catch (err) {
             console.error(err);
-            notify('error', 'Lỗi kết nối');
+            notify('error', getI18nText('messages', 'connectionError', 'Connection error'));
         } finally {
             btn.disabled = false;
             btn.innerHTML = oldText;
@@ -248,7 +265,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // --- 5. EDIT LOGIC ---
   async function handleEdit(id) {
     state.editingId = id;
     const form = document.getElementById('edit-student-form');
@@ -257,21 +273,24 @@ document.addEventListener('DOMContentLoaded', () => {
     
     form.reset();
     
-    // Load options
     const majorSelect = form.elements['major_name'];
     await loadMajors(majorSelect);
     setupMajorChange('edit-student-form');
 
     const statusSelect = form.elements['student_status'];
     statusSelect.innerHTML = '';
-    ['active', 'suspended', 'graduated'].forEach(st => {
+    const statuses = [
+        {val: 'active', text: getI18nText('status', 'active', 'Active')},
+        {val: 'suspended', text: getI18nText('status', 'suspended', 'Suspended')},
+        {val: 'graduated', text: getI18nText('status', 'graduated', 'Graduated')}
+    ];
+    statuses.forEach(st => {
         const opt = document.createElement('option');
-        opt.value = st;
-        opt.textContent = st === 'active' ? 'Hoạt động' : (st === 'suspended' ? 'Đình chỉ' : 'Tốt nghiệp');
+        opt.value = st.val;
+        opt.textContent = st.text;
         statusSelect.appendChild(opt);
     });
 
-    // Fetch detail
     try {
         const res = await fetch(`${API_BASE}/${id}`, { credentials: 'include' });
         const json = await res.json();
@@ -281,12 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = json.data;
         const stu = data.student || {};
 
-        // Fill form
-        const setVal = (name, val) => { 
-          if (form.elements[name]) {
-            form.elements[name].value = val || '';
-          }
-        };
+        const setVal = (name, val) => { if (form.elements[name]) form.elements[name].value = val || ''; };
         
         setVal('first_name', data.first_name);
         setVal('last_name', data.last_name);
@@ -296,23 +310,20 @@ document.addEventListener('DOMContentLoaded', () => {
         setVal('gender', (data.gender || '').toLowerCase());
         
         setVal('student_code', stu.student_code);
-        setVal('major_name', stu.major_id);
+        setVal('major_name', stu.major_id); 
         setVal('admission_year', stu.admission_year);
         setVal('expected_graduation_year', stu.expected_graduation_year);
         setVal('Duration_year', stu.Duration_year || 4);
         setVal('student_status', stu.student_status);
 
-        // Update degree display
         const selectedOpt = majorSelect.querySelector(`option[value="${stu.major_id}"]`);
         if(selectedOpt && form.elements['degree_type']) {
             form.elements['degree_type'].value = selectedOpt.dataset.degree || '';
         }
 
-
     } catch (err) {
         console.error(err);
-        notify('error', 'Không lấy được thông tin chi tiết');
-        closeModal('editStudentModal');
+        notify('error', getI18nText('messages', 'loadDetailError', 'Unable to load details'));
     }
   }
 
@@ -322,7 +333,8 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const btn = editForm.querySelector('.btn-save');
         const oldText = btn.innerHTML;
-        btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang lưu...';
+        const savingText = getI18nText('form', 'saving', 'Saving...');
+        btn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> ${savingText}`;
         btn.disabled = true;
 
         const fd = new FormData(editForm);
@@ -353,15 +365,15 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const result = await res.json();
             if (result.success) {
-                notify('success', 'Cập nhật thành công!');
+                notify('success', getI18nText('messages', 'updateSuccess', 'Update successful!'));
                 closeModal('editStudentModal');
                 loadStudents();
             } else {
-                notify('error', result.message || 'Cập nhật thất bại');
+                notify('error', result.message || getI18nText('messages', 'updateFailed', 'Update failed'));
             }
         } catch (err) {
             console.error(err);
-            notify('error', 'Lỗi kết nối');
+            notify('error', getI18nText('messages', 'connectionError', 'Connection error'));
         } finally {
             btn.disabled = false;
             btn.innerHTML = oldText;
@@ -369,9 +381,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // --- 6. DELETE LOGIC ---
   async function handleDelete(id) {
-    if (!confirm("Bạn có chắc chắn muốn xóa sinh viên này?")) return;
+    const confirmMsg = getI18nText('messages', 'deleteConfirm', 'Are you sure you want to delete this student?');
+    if (!confirm(confirmMsg)) return;
     try {
         const res = await fetch(`${API_BASE}/${id}`, { 
             method: 'DELETE', 
@@ -380,19 +392,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const result = await res.json();
         if (result.success) {
-            notify('success', 'Xóa thành công!');
+            notify('success', getI18nText('messages', 'deleteSuccess', 'Deleted successfully!'));
             loadStudents();
         } else {
-            notify('error', result.message || 'Xóa thất bại');
+            notify('error', result.message || getI18nText('messages', 'deleteFailed', 'Delete failed'));
         }
     } catch (err) {
-        notify('error', "Lỗi kết nối");
+        notify('error', getI18nText('messages', 'connectionError', "Connection error"));
     }
   }
 
-  // --- 7. RESTORE LOGIC --- ← THÊM MỚI
   async function handleRestore(id) {
-    if (!confirm("Bạn có muốn khôi phục sinh viên này không?")) return;
+    const confirmMsg = getI18nText('messages', 'restoreConfirm', 'Do you want to restore this student?');
+    if (!confirm(confirmMsg)) return;
     try {
         const res = await fetch(`/assistant/api/student/${id}/restore`, { 
             method: 'POST', 
@@ -401,17 +413,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const result = await res.json();
         if (result.success) {
-            notify('success', 'Khôi phục thành công!');
+            notify('success', getI18nText('messages', 'restoreSuccess', 'Restored successfully!'));
             loadStudents();
         } else {
-            notify('error', result.message || 'Khôi phục thất bại');
+            notify('error', result.message || getI18nText('messages', 'restoreFailed', 'Restore failed'));
         }
     } catch (err) {
-        notify('error', "Lỗi kết nối");
+        notify('error', getI18nText('messages', 'connectionError', "Connection error"));
     }
   }
 
-  // --- 8. EVENT LISTENERS --- ← SỬA SỐ
   if (tbody) {
     tbody.addEventListener("click", (e) => {
       const btn = e.target.closest(".action-btn");
@@ -423,28 +434,25 @@ document.addEventListener('DOMContentLoaded', () => {
         handleEdit(id);
       } else if (btn.classList.contains("delete-btn")) {
         handleDelete(id);
-      } else if (btn.classList.contains("restore-btn")) { // ← THÊM
+      } else if (btn.classList.contains("restore-btn")) {
         handleRestore(id);
       }
     });
   }
 
-  // Close Modals
   document.querySelectorAll('.close-modal-btn, .btn-cancel').forEach(btn => {
     btn.addEventListener('click', (e) => {
-        const modalId = e.target.getAttribute('data-modal') + 'Modal'; // e.g. createStudentModal
+        const modalId = e.target.getAttribute('data-modal') + 'Modal'; 
         closeModal(modalId);
     });
   });
 
-  // Click outside to close
   window.addEventListener('click', (e) => {
     if (e.target.classList.contains('modal-overlay')) {
         e.target.style.display = 'none';
     }
   });
 
-  // Search & Pagination
   if (searchBtn) {
     searchBtn.addEventListener("click", () => {
       state.page = 1;
@@ -459,6 +467,5 @@ document.addEventListener('DOMContentLoaded', () => {
   if (prevBtn) prevBtn.onclick = () => { if (state.page > 1) { state.page--; loadStudents(); }};
   if (nextBtn) nextBtn.onclick = () => { if (state.page < state.totalPages) { state.page++; loadStudents(); }};
 
-  // Init
   loadStudents();
 });

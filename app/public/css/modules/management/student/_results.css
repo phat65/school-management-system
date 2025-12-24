@@ -1,7 +1,3 @@
-/* ========================================
-   STUDENT RESULTS - UNIFIED THEME (SVN Poppins)
-   ======================================== */
-
 :root {
     --bg: #f6f8fc;
     --card: #ffffff;
@@ -93,7 +89,7 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
 }
 .form-select:focus { border-color: var(--primary); }
 
-/* --- TABLE STYLES (Đồng bộ Student) --- */
+/* --- TABLE STYLES --- */
 #gradesContent {
     width: 100%; overflow-x: auto;
     border: 1px solid var(--border); border-radius: 10px;
@@ -103,9 +99,8 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
     width: 100%; border-collapse: collapse; white-space: nowrap;
 }
 
-/* Header: Xanh nhạt, Chữ đậm */
 #gradesContent table thead th {
-    background: #e0f2fe; /* Màu chuẩn Student */
+    background: #e0f2fe;
     color: #0f172a;
     font-size: 13px; font-weight: 600;
     text-transform: uppercase;
@@ -114,7 +109,6 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
     text-align: center !important;
 }
 
-/* Body: Căn giữa, Border bao quanh */
 #gradesContent table tbody td {
     padding: 12px 16px;
     border: 1px solid var(--border);
@@ -124,14 +118,11 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
 }
 #gradesContent table tbody tr:hover { background: var(--primary-weak); }
 
-/* --- CẤU HÌNH CỘT --- */
-/* Cột Mã Môn & Tên Môn */
 #gradesContent table tbody td:nth-child(1) { font-weight: 600; color: var(--muted); }
 #gradesContent table tbody td:nth-child(2) { 
     font-weight: 500; color: var(--primary-strong); text-align: center !important; padding-left: 12px; padding-right: 12px;
 }
 
-/* Điểm số & Badges */
 .grade-A, .grade-A-plus { color: #ef4444; font-weight: 700; } 
 .grade-B, .grade-B-plus { color: var(--primary); font-weight: 600; }
 .grade-C, .grade-C-plus { color: #d97706; font-weight: 600; }
@@ -160,10 +151,9 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
 }
 
 .pagination button {
-  /* Xóa width: 36px cũ */
   height: 36px;
-  padding: 0 16px; /* Thêm khoảng cách 2 bên để chứa chữ */
-  min-width: 80px; /* Độ rộng tối thiểu cho đẹp */
+  padding: 0 16px;
+  min-width: 80px;
   
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--border); 
@@ -172,7 +162,7 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
   cursor: pointer;
   transition: all 0.2s;
   color: var(--text);
-  font-weight: 600; /* Chữ đậm */
+  font-weight: 600;
   font-family: 'svn-poppins', sans-serif !important;
 }
 
@@ -191,13 +181,12 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
 }
 /* --- SEMESTER TOGGLE STYLES --- */
 
-/* 1. Style cho header để người dùng biết có thể bấm vào */
 .semester-header {
-    background-color: #f1f5f9; /* Màu nền nhẹ phân cách */
+    background-color: #f1f5f9; 
     padding: 12px 20px;
     border-radius: 8px;
     margin-bottom: 10px;
-    cursor: pointer; /* Quan trọng: Hiển thị con trỏ tay */
+    cursor: pointer; 
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -217,22 +206,18 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
 }
 
 .semester-toggle {
-    transition: transform 0.3s ease; /* Hiệu ứng xoay icon mượt mà */
+    transition: transform 0.3s ease;
 }
 
-/* 2. LOGIC ẨN HIỆN (QUAN TRỌNG NHẤT) */
-
-/* Khi body có class .collapsed -> Ẩn đi */
 .semester-body.collapsed {
     display: none;
 }
 
-/* Khi header có class .collapsed -> Xoay mũi tên ngang */
+
 .semester-header.collapsed .semester-toggle {
     transform: rotate(-90deg);
 }
 
-/* Giữ khoảng cách khi body hiện */
 .semester-body {
     margin-bottom: 24px;
     animation: fadeIn 0.3s ease;

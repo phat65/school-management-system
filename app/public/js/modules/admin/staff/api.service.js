@@ -14,7 +14,6 @@ export const StaffService = {
     },
 
     createLecturer: async (data) => {
-        // Controller yêu cầu body: { userData, lecturerData }
         const res = await fetch(`${API_BASE}/lecturers`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -97,7 +96,6 @@ export const StaffService = {
             }
             
             const json = await res.json();
-            // Chuẩn hóa dữ liệu trả về thành mảng
             return Array.isArray(json) ? json : (json.data || []);
         } catch (error) {
             console.error('Failed to load departments', error);

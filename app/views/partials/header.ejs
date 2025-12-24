@@ -106,7 +106,7 @@
                 e.stopPropagation();
                 e.preventDefault();
 
-                // Toggle hiển thị menu
+                
                 if (menu.style.display === 'block') {
                     menu.style.display = 'none';
                     if(arrow) arrow.style.transform = 'rotate(0deg)';
@@ -116,7 +116,7 @@
                 }
             });
 
-            // Click ra ngoài thì đóng menu
+            
             document.addEventListener('click', function(e) {
                 if (menu.style.display === 'block' && !trigger.contains(e.target) && !menu.contains(e.target)) {
                     menu.style.display = 'none';

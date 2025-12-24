@@ -2,6 +2,54 @@ import { AcademicService } from './api.service.js';
 import * as Utils from './utils.js';
 import { ConfirmModal } from '/js/components/confirm-modal.js';
 
+const i18n = (window.i18nData && window.i18nData.classStudentsManager) || {
+    filter: { all: "Tất cả" },
+    table: {
+        noStudents: "Không có học sinh",
+        btnUpdate: "Cập nhật đăng ký",
+        btnRemove: "Xóa khỏi lớp"
+    },
+    available: {
+        loading: "Đang tải...",
+        noData: "Không có sinh viên khả dụng",
+        error: "Lỗi tải dữ liệu: "
+    },
+    badges: {
+        regular: "Thông thường",
+        retake: "Học lại",
+        improve: "Cải thiện",
+        enrolled: "Đang học",
+        dropped: "Đã rút",
+        completed: "Hoàn thành"
+    },
+    messages: {
+        selectOne: "Vui lòng chọn ít nhất 1 sinh viên!",
+        noValidId: "Không có ID học sinh hợp lệ để thêm!",
+        adding: "Đang thêm...",
+        addSuccess: "Đã thêm %s học sinh thành công",
+        addFailCount: ". Thất bại: %s",
+        addError: "Có lỗi xảy ra khi thêm sinh viên!",
+        systemError: "Lỗi hệ thống: ",
+        updating: "Đang cập nhật...",
+        updateSuccess: "Cập nhật thành công!",
+        updateFailed: "Cập nhật thất bại!",
+        invalidStudentId: "ID học sinh không hợp lệ",
+        deleteConfirm: "Bạn có chắc chắn muốn xóa học sinh khỏi lớp?",
+        deleteSuccess: "Đã xóa học sinh thành công",
+        deleteError: "Lỗi khi xóa học sinh",
+        networkError: "Lỗi mạng: ",
+        redirecting: "Không tìm thấy thông tin lớp học hợp lệ. Đang chuyển hướng...",
+        invalidClass: "Không tìm thấy thông tin lớp học hợp lệ"
+    },
+    modal: {
+        deleteTitle: "Xóa Học sinh",
+        btnDelete: "Xóa"
+    }
+};
+
+// Hàm format string
+const formatString = (str, ...args) => str.replace(/%s/g, () => args.shift() || "");
+
 const state = {
     page: 1,
     limit: 7,
@@ -103,17 +151,17 @@ async function loadClassStudents() {
                 renderStudentsTable(filteredData);
         } else {
             document.getElementById('studentsTableBody').innerHTML = 
-                '<tr><td colspan="9" class="text-center">Không có học sinh</td></tr>';
+                `<tr><td colspan="9" class="text-center">${i18n.table.noStudents}</td></tr>`;
         }
     } catch (err) {
         console.error('Error loading students:', err);
-        Utils.showError('studentsTableBody', err.message || 'Không thể tải danh sách', 9);
+        Utils.showError('studentsTableBody', err.message || i18n.available.error, 9);
     }
 }
 
 async function loadAvailableStudents() {
     const listContainer = document.getElementById('availableStudentsList');
-    listContainer.innerHTML = '<div class="empty-message"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</div>';
+    listContainer.innerHTML = `<div class="empty-message"><i class="fa-solid fa-spinner fa-spin"></i> ${i18n.available.loading}</div>`;
     
     try {
         const params = {
@@ -134,11 +182,11 @@ async function loadAvailableStudents() {
             state.filteredStudents = res.data;
             renderAvailableStudents(res.data);
         } else {
-            listContainer.innerHTML = '<div class="empty-message">Không có sinh viên khả dụng</div>';
+            listContainer.innerHTML = `<div class="empty-message">${i18n.available.noData}</div>`;
         }
     } catch (err) {
         console.error('Error loading available students:', err);
-        listContainer.innerHTML = '<div class="empty-message" style="color: red;">Lỗi tải dữ liệu: ' + 
+        listContainer.innerHTML = `<div class="empty-message" style="color: red;">${i18n.available.error}` + 
             Utils.escapeHtml(err.message || 'Unknown error') + '</div>';
     }
 }
@@ -149,7 +197,7 @@ async function loadMajorsForFilter() {
         
         if (res && res.data) {
             const select = document.getElementById('majorFilter');
-            select.innerHTML = '<option value="">Tất cả</option>' +
+            select.innerHTML = `<option value="">${i18n.filter.all}</option>` +
                 res.data.map(m => 
                     `<option value="${m.major_id}">${Utils.escapeHtml(m.major_name)}</option>`
                 ).join('');
@@ -167,7 +215,7 @@ async function loadAdmissionYears() {
     }
 
     const select = document.getElementById('admissionYearFilter');
-    select.innerHTML = '<option value="">Tất cả</option>' +
+    select.innerHTML = `<option value="">${i18n.filter.all}</option>` +
         years.map(y => `<option value="${y}">${y}</option>`).join('');
 }
 
@@ -175,7 +223,7 @@ async function loadAdmissionYears() {
 
 function renderStudentsTable(students) {
     if (!students || students.length === 0) {
-        return '<tr><td colspan="10" class="text-center">Không có học sinh</td></tr>';
+        return `<tr><td colspan="10" class="text-center">${i18n.table.noStudents}</td></tr>`;
     }
 
     return students.map((enrollment, index) => {
@@ -186,9 +234,9 @@ function renderStudentsTable(students) {
         const email = student.email || '';
         const major_name = student.major?.major_name || '';
         const admission_year = student.admission_year || '';
-        
+        const locale = window.i18nData?.locale || 'vi-VN';
         const enrollDate = enrollment.enrollment_date 
-            ? new Date(enrollment.enrollment_date).toLocaleDateString('vi-VN')
+            ? new Date(enrollment.enrollment_date).toLocaleDateString(locale)
             : '-';
         
         const enrollStatus = enrollment.enrollment_status || 'enrolled';
@@ -212,12 +260,12 @@ function renderStudentsTable(students) {
                     <div class="action-buttons">
                         <button type="button" class="btn-icon btn-update" 
                                 onclick="window.classStudentsManager.updateEnrollment(${enrollment.enrollment_id}, ${user_id}, '${safeEnrollType}', '${safeEnrollStatus}')" 
-                                title="Cập nhật đăng ký">
+                                title="${i18n.table.btnUpdate}">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
                         <button type="button" class="btn-icon btn-delete" 
                                 onclick="window.classStudentsManager.removeStudent(${enrollment.enrollment_id}, ${user_id})" 
-                                title="Xóa khỏi lớp">
+                                title="${i18n.table.btnRemove}">
                             <i class="fa-solid fa-user-minus"></i>
                         </button>
                     </div>
@@ -232,7 +280,7 @@ function renderAvailableStudents(students) {
     document.getElementById('availableCount').textContent = students.length;
 
     if (!students || students.length === 0) {
-        container.innerHTML = '<div class="empty-message">Không có sinh viên khả dụng</div>';
+        container.innerHTML = `<div class="empty-message">${i18n.available.noData}</div>`;
         return;
     }
 
@@ -283,18 +331,18 @@ function renderAvailableStudents(students) {
 
 function getEnrollmentTypeBadge(type) {
     const map = {
-        'regular': '<span class="enrollment-type-badge enrollment-type-regular">Thông thường</span>',
-        'retake': '<span class="enrollment-type-badge enrollment-type-retake">Học lại</span>',
-        'improve': '<span class="enrollment-type-badge enrollment-type-improve">Cải thiện</span>'
+        'regular': `<span class="enrollment-type-badge enrollment-type-regular">${i18n.badges.regular}</span>`,
+        'retake': `<span class="enrollment-type-badge enrollment-type-retake">${i18n.badges.retake}</span>`,
+        'improve': `<span class="enrollment-type-badge enrollment-type-improve">${i18n.badges.improve}</span>`
     };
     return map[type] || Utils.escapeHtml(type || 'regular');
 }
 
 function getEnrollmentStatusBadge(status) {
     const map = {
-        'enrolled': '<span class="enrollment-status-badge enrollment-status-enrolled">Đang học</span>',
-        'dropped': '<span class="enrollment-status-badge enrollment-status-dropped">Đã rút</span>',
-        'completed': '<span class="enrollment-status-badge enrollment-status-completed">Hoàn thành</span>'
+        'enrolled': `<span class="enrollment-status-badge enrollment-status-enrolled">${i18n.badges.enrolled}</span>`,
+        'dropped': `<span class="enrollment-status-badge enrollment-status-dropped">${i18n.badges.dropped}</span>`,
+        'completed': `<span class="enrollment-status-badge enrollment-status-completed">${i18n.badges.completed}</span>`
     };
     return map[status] || Utils.escapeHtml(status || 'enrolled');
 }
@@ -419,7 +467,7 @@ async function handleAddStudents(e) {
     e.preventDefault();
 
     if (state.selectedStudents.size === 0) {
-        window.showToast('error', 'Vui lòng chọn ít nhất 1 sinh viên!');
+        window.showToast('error', i18n.messages.selectOne);
         return;
     }
 
@@ -428,7 +476,7 @@ async function handleAddStudents(e) {
 
     const validIds = studentIds.filter(id => !isNaN(id) && id > 0);
     if (validIds.length === 0) {
-        window.showToast('error', 'Không có ID học sinh hợp lệ để thêm!');
+        window.showToast('error', i18n.messages.noValidId);
         return;
     }
 
@@ -438,7 +486,7 @@ async function handleAddStudents(e) {
     try {
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang thêm...';
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${i18n.messages.adding}`;
         }
 
         const res = await AcademicService.addStudentsToClass(state.classId, {
@@ -450,11 +498,11 @@ async function handleAddStudents(e) {
             const successCount = res.data?.success?.length || 0;
             const failCount = res.data?.failed?.length || 0;
             
-            let message = `Đã thêm ${successCount} học sinh thành công`;
+            let message = formatString(i18n.messages.addSuccess, successCount);
             let type = 'success';
 
             if (failCount > 0) {
-                message += `. Thất bại: ${failCount}`;
+                message += formatString(i18n.messages.addFailCount, failCount);
                 if(successCount === 0) type = 'error';
                 else type = 'warning';
             }
@@ -469,12 +517,12 @@ async function handleAddStudents(e) {
                 ]);
             }
         } else {
-            window.showToast('error', res.message || 'Có lỗi xảy ra khi thêm sinh viên!');
+            window.showToast('error', res.message || i18n.messages.addError);
         }
         
     } catch (err) {
         console.error('Error adding students:', err);
-        window.showToast('error', 'Lỗi hệ thống: ' + (err.message || err));
+        window.showToast('error', i18n.messages.systemError + (err.message || err));
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -495,7 +543,7 @@ async function handleUpdateEnrollment(e) {
     try {
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang cập nhật...';
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${i18n.messages.updating}`;
         }
 
         const payload = {
@@ -510,7 +558,7 @@ async function handleUpdateEnrollment(e) {
         );
 
         if (res && res.success) {
-            window.showToast('success', 'Cập nhật thành công!');
+            window.showToast('success', i18n.messages.updateSuccess);
             closeModal('updateEnrollment');
             
             await Promise.all([
@@ -518,12 +566,12 @@ async function handleUpdateEnrollment(e) {
                 loadClassStudents()
             ]);
         } else {
-            window.showToast('error', res.message || 'Cập nhật thất bại!');
+            window.showToast('error', res.message || i18n.messages.updateFailed);
         }
         
     } catch (err) {
         console.error('Error updating enrollment:', err);
-        window.showToast('error', 'Lỗi hệ thống: ' + (err.message || err));
+        window.showToast('error', i18n.messages.systemError + (err.message || err));
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -534,31 +582,31 @@ async function handleUpdateEnrollment(e) {
 
 function removeStudent(enrollmentId, studentId) {
     if (!studentId || isNaN(studentId)) {
-        window.showToast('error', 'ID học sinh không hợp lệ');
+        window.showToast('error', i18n.messages.invalidStudentId);
         return;
     }
     
     ConfirmModal.show(
-        'Bạn có chắc chắn muốn xóa học sinh khỏi lớp?',
+        i18n.messages.deleteConfirm,
         async () => {
             try {
                 const res = await AcademicService.removeStudentFromClass(state.classId, studentId);
                 
                 if (res && res.success) {
-                    window.showToast('success', 'Đã xóa học sinh thành công');
+                    window.showToast('success', i18n.messages.deleteSuccess);
                     await Promise.all([
                         loadClassInfo(),
                         loadClassStudents()
                     ]);
                 } else {
-                    window.showToast('error', res?.message || 'Lỗi khi xóa học sinh');
+                    window.showToast('error', res?.message || i18n.messages.deleteError);
                 }
             } catch (err) {
                 console.error('Error removing student:', err);
-                window.showToast('error', 'Lỗi mạng: ' + (err.message || 'Không thể kết nối server'));
+                window.showToast('error', i18n.messages.networkError + (err.message || 'Không thể kết nối server'));
             }
         },
-        'Xóa', 'Xóa Học sinh'
+        i18n.modal.btnDelete, i18n.modal.deleteTitle
     );
 }
 
@@ -641,12 +689,12 @@ function init() {
 
     if (!state.classId || isNaN(state.classId)) {
         if (window.showToast) {
-            window.showToast('error', 'Không tìm thấy thông tin lớp học hợp lệ. Đang chuyển hướng...');
+            window.showToast('error', i18n.messages.redirecting);
             setTimeout(() => {
                 window.location.href = '/assistant/course/semester/class';
             }, 2000);
         } else {
-            alert('Không tìm thấy thông tin lớp học hợp lệ');
+            alert(i18n.messages.invalidClass);
             window.location.href = '/assistant/course/semester/class';
         }
         return;

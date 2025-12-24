@@ -1,4 +1,3 @@
-// attendanceDev.js
 (function(){ 
     // 1. Parse Config
     let config = {};
@@ -14,45 +13,45 @@
     // Normalize user ID
     if (config.currentUserId) config.currentUserId = Number(config.currentUserId);
 
-    // 2. Helper: Toast Notification (Giống grades.js / studentmanage.js)
+    // 2. Helper: Toast Notification
     const notify = (type, msg) => {
         if (window.showToast) {
             window.showToast(type, msg);
         } else {
-            // Fallback nếu chưa load thư viện toast
+
             if (type === 'error') alert('Lỗi: ' + msg);
-            else if (type === 'success') console.log('Success:', msg); // Success ko cần alert gây phiền
+            else if (type === 'success') console.log('Success:', msg); 
             else alert(msg);
         }
     };
 
     // 3. Styling Logic
     const STYLE_MAP = {
-    'present': { bg: 'bg-green-50', text: 'text-green-700' }, // CSS mới đã override lại các class này để đẹp hơn
+    'present': { bg: 'bg-green-50', text: 'text-green-700' }, 
     'absent': { bg: 'bg-red-50', text: 'text-red-700' },
     'late': { bg: 'bg-orange-50', text: 'text-orange-700' },
     'excused': { bg: 'bg-blue-50', text: 'text-blue-700' }
 };
 
     function updateSelectStyle(sel) {
-    // Reset classes cũ
+
     const allClasses = [];
     Object.values(STYLE_MAP).forEach(s => allClasses.push(s.bg, s.text));
     sel.classList.remove(...allClasses);
     
-    // Add classes mới
+
     const val = sel.value;
     const style = STYLE_MAP[val] || STYLE_MAP['present'];
     sel.classList.add(style.bg, style.text);
 
-    // [New] Thêm animation nhỏ "pop"
+    
     sel.style.transform = 'scale(0.95)';
     setTimeout(() => {
         sel.style.transform = 'scale(1)';
     }, 100);
 }
 
-    // Đánh dấu có thay đổi chưa lưu
+    
     function markUnsaved() {
         const indicator = document.getElementById('unsaved-changes-indicator');
         if (indicator) indicator.classList.remove('hidden');
@@ -63,7 +62,7 @@
         const url = new URL(`${config.apiBaseUrl}/${config.classId}/students/attendance`, window.location.origin);
         if (sessionNumber) url.searchParams.set('sessionNumber', sessionNumber);
         
-        // UI Loading effect cho bảng
+        
         const tableContainer = document.querySelector('.table-container');
         if(tableContainer) tableContainer.style.opacity = '0.5';
 
@@ -79,13 +78,13 @@
                 const studentId = enrollment.student_id;
                 const recs = enrollment.attendance_all || enrollment.attendance_records || [];
                 
-                // Tìm record khớp sessionNumber
+                
                 let rec = null;
                 if (sessionNumber && recs.length) {
                     rec = recs.find(a => String(a.session_number) === String(sessionNumber));
                 }
 
-                // Tìm DOM elements tương ứng
+                
                 const sel = document.querySelector(`.status-select[data-student-id="${studentId}"]`);
                 if (sel) {
                     const row = sel.closest('tr');
@@ -97,7 +96,7 @@
                         sel.setAttribute('data-attendance-id', rec.attendance_id || '');
                         if(noteInput) noteInput.value = rec.notes || '';
                     } else {
-                        // Reset về mặc định nếu là buổi mới hoặc chưa có dữ liệu
+                        
                         sel.value = 'present';
                         sel.setAttribute('data-attendance-id', '');
                         if(noteInput) noteInput.value = '';
@@ -117,7 +116,7 @@
 
     // 5. Main Event Listeners
     document.addEventListener('DOMContentLoaded', function(){
-        // Init styles cho tất cả select box
+        
         const selects = document.querySelectorAll('.status-select');
         selects.forEach(s => {
             updateSelectStyle(s);

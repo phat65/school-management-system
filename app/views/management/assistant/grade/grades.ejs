@@ -49,7 +49,7 @@
             class="upload-wrapper">
         <input type="file" name="file" accept=".xlsx" required class="file-input" id="fileInput">
         <button type="submit" class="btn-primary-custom">
-          <i class="bi bi-cloud-upload"></i> Upload
+          <i class="bi bi-cloud-upload"></i> <%= __('btn_upload') %>
         </button>
       </form>
     </div>
@@ -64,11 +64,11 @@
             <th class="text-center"><%= __('grade_grades_table_dob') %></th>
             <th class="text-center"><%= __('grade_grades_table_attendance') %></th>
             
-            <% if (gradeWeights.mini_test > 0) { %> <th class="text-center">Mini Test</th> <% } %>
-            <% if (gradeWeights.assignment > 0) { %> <th class="text-center">Assignment</th> <% } %>
-            <% if (gradeWeights.lab_work > 0) { %> <th class="text-center">Lab Work</th> <% } %>
-            <% if (gradeWeights.midterm > 0) { %> <th class="text-center"><%= __('grade_grades_table_midterm') %></th> <% } %>
-            <% if (gradeWeights.final > 0) { %> <th class="text-center"><%= __('grade_grades_table_final') %></th> <% } %>
+            <% if (gradeWeights.mini_test > 0) { %> <th class="text-center"><%= __('grade_comp_mini_test') %></th> <% } %>
+            <% if (gradeWeights.assignment > 0) { %> <th class="text-center"><%= __('grade_comp_assignment') %></th> <% } %>
+            <% if (gradeWeights.lab_work > 0) { %> <th class="text-center"><%= __('grade_comp_lab_work') %></th> <% } %>
+            <% if (gradeWeights.midterm > 0) { %> <th class="text-center"><%= __('grade_comp_midterm') %></th> <% } %>
+            <% if (gradeWeights.final > 0) { %> <th class="text-center"><%= __('grade_comp_final') %></th> <% } %>
             
             <th class="text-center col-result"><%= __('grade_grades_table_average') %></th>
             <th class="text-center col-result"><%= __('grade_grades_table_letter') %></th>
@@ -146,7 +146,7 @@
   <div class="modal-card">
     
     <div class="modal-header">
-      <div class="modal-title">Cấu hình trọng số</div>
+      <div class="modal-title"><%= __('grade_weight_modal_title') %></div>
       <button type="button" class="btn-close" onclick="closeWeightModal()"></button>
     </div>
     
@@ -154,14 +154,51 @@
       <table class="clean-list-table">
         <thead>
             <tr>
-              <th>Thành phần điểm</th>
-              <th>Trọng số (%)</th>
+              <th><%= __('grade_weight_col_component') %></th>
+              <th><%= __('grade_weight_col_weight') %></th>
             </tr>
         </thead>
         <tbody>
             <% gradeComponents.forEach(c => { %>
               <tr>
-                <td><%= c.component_name %></td>
+                <td>
+                    <% 
+                       // 1. Change to lower text
+                       let rawType = (c.component_type || '').toLowerCase().trim();
+                       let rawName = (c.component_name || '').toLowerCase().trim();
+                       let keySuffix = rawType; // Mặc định dùng type
+
+                       // 2. Name and Type
+                       // (Midterm)
+                       if (rawType.includes('mid') || rawName.includes('giữa') || rawName.includes('mid')) {
+                           keySuffix = 'midterm';
+                       }
+                       // (Final)
+                       else if (rawType.includes('final') || rawName.includes('cuối') || rawName.includes('final')) {
+                           keySuffix = 'final';
+                       }
+                       // (Mini Test)
+                       else if (rawType.includes('mini') || rawName.includes('nhỏ') || rawName.includes('mini')) {
+                           keySuffix = 'mini_test';
+                       }
+                       // (Lab)
+                       else if (rawType.includes('lab') || rawName.includes('thực hành') || rawName.includes('lab')) {
+                           keySuffix = 'lab_work';
+                       }
+                       // (Assignment)
+                       else if (rawType.includes('assign') || rawName.includes('bài tập')) {
+                           keySuffix = 'assignment';
+                       }
+                       // (Attendance)
+                       else if (rawType.includes('attend') || rawName.includes('chuyên cần')) {
+                           keySuffix = 'attendance';
+                       }
+                       
+                       const compKey = 'grade_comp_' + keySuffix;
+                    %>
+                    
+                    <%= __(compKey) !== compKey ? __(compKey) : c.component_name %>
+                </td>
                 <td>
                   <input type="number" step="1" min="0" max="100"
                          value="<%= c.weight * 100 %>"
@@ -173,7 +210,7 @@
             <% }) %>
             
             <tr class="row-total">
-              <td>Tổng cộng:</td>
+              <td><%= __('grade_weight_total') %>:</td>
               <td>
                 <span id="totalWeight">100</span>%
               </td>
@@ -189,5 +226,26 @@
 
   </div>
 </div>
-
+<script>
+    window.i18nData = Object.assign(window.i18nData || {}, {
+        gradeManager: {
+            validation: {
+                range: "<%= __('grade_validation_range') %>",
+                noChanges: "<%= __('grade_validation_no_changes') %>",
+                confirmSave: "<%= __('grade_validation_confirm_save') %>",
+                invalidId: "<%= __('grade_validation_invalid_id') %>",
+                invalidScore: "<%= __('grade_validation_invalid_score') %>",
+                weightSum: "<%= __('grade_validation_weight_sum') %>",
+                confirmWeight: "<%= __('grade_validation_confirm_weight') %>"
+            },
+            messages: {
+                saveSuccess: "<%= __('grade_msg_save_success') %>",
+                saveError: "<%= __('grade_msg_save_error') %>",
+                weightSuccess: "<%= __('grade_msg_weight_success') %>",
+                weightError: "<%= __('grade_msg_weight_error') %>",
+                updateFailed: "<%= __('grade_msg_update_failed') %>"
+            }
+        }
+    });
+</script>
 <script type="module" src="/js/modules/assistant/grades.js"></script>

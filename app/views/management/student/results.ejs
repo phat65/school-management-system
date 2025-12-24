@@ -71,4 +71,47 @@
 <script>
     window.currentStudentId = "<%= user.user_id %>"; 
 </script>
+
+<script>
+    window.i18nData = {
+        utils: {
+            enrollmentTypes: {
+                regular: "<%= __('badge_regular') %>",
+                retake: "<%= __('badge_retake') %>",
+                improvement: "<%= __('badge_improve') %>"
+            }
+        },
+        results: {
+            messages: {
+                empty: "<%= __('msg_no_data') %>",
+                missingId: "<%= __('msg_missing_student_id') %>",
+                errorLoad: "<%= __('msg_error_load_data') %>"
+            },
+            headers: {
+                code: "<%= __('col_course_code') %>",
+                name: "<%= __('col_course_name') %>",
+                credits: "<%= __('col_credits') %>",
+                lecturer: "<%= __('col_lecturer') %>",
+                type: "<%= __('col_enroll_type') %>",
+                attendance: "<%= __('col_attendance') %>",
+                midterm: "<%= __('col_midterm') %>",
+                final: "<%= __('col_final') %>",
+                total: "<%= __('col_total') %>",
+                letter: "<%= __('col_letter') %>",
+                gpa: "GPA",
+                result: "<%= __('col_result') %>"
+            },
+            ranking: {
+                excellent: "<%= __('rank_excellent') %>",
+                veryGood: "<%= __('rank_very_good') %>",
+                good: "<%= __('rank_good') %>",
+                average: "<%= __('rank_average') %>"
+            },
+            status: {
+                pass: "<%= __('status_pass') %>",
+                fail: "<%= __('status_fail') %>"
+            }
+        }
+    };
+</script>
 <script type="module" src="/js/modules/student/results/main.js"></script>

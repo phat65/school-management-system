@@ -1,24 +1,39 @@
-// public/js/modules/student/results/ui.renderer.js
-
 import * as Utils from './utils.js';
 
+const getI18n = () => (window.i18nData && window.i18nData.results) || {
+    messages: { empty: "Chưa có dữ liệu" },
+    headers: {
+        code: "Mã môn", name: "Tên môn", credits: "TC", lecturer: "Giảng viên",
+        type: "Loại", attendance: "Điểm danh", midterm: "Giữa kì",
+        final: "Cuối kì", total: "Tổng kết", letter: "Chữ",
+        gpa: "GPA", result: "Kết quả"
+    },
+    ranking: {
+        excellent: "Xuất sắc", veryGood: "Giỏi", good: "Khá", average: "TB"
+    },
+    status: { pass: "Đậu", fail: "Trượt" }
+};
+
 export const ResultsUI = {
-    renderEmptyState: (container, message = 'Chưa có dữ liệu', icon = 'fa-file-alt') => {
-        container.innerHTML = `<div class="empty-state"><i class="fas ${icon}"></i><p>${message}</p></div>`;
+    renderEmptyState: (container, message = null, icon = 'fa-file-alt') => {
+        const i18n = getI18n();
+        const msg = message || i18n.messages.empty;
+        container.innerHTML = `<div class="empty-state"><i class="fas ${icon}"></i><p>${msg}</p></div>`;
     },
 
     renderSemesterGroup: (code, group) => {
+        const i18n = getI18n();
         const rows = group.courses.map(item => {
             const { course: c = {}, lecturer: l = {}, grades: g = {}, attendance: a = {} } = item;
 
-            // --- XỬ LÝ THANH TIẾN ĐỘ ĐIỂM DANH ---
-            // Lấy giá trị phần trăm (nếu không có thì = 0)
             const attendanceVal = a.rate ? parseInt(a.rate) : 0;
-            
-            // Xác định màu sắc dựa trên mức độ chuyên cần
-            let progressClass = 'progress-low'; // Mặc định là thấp (Đỏ)
-            if (attendanceVal >= 80) progressClass = 'progress-high'; // Cao (Xanh lá)
-            else if (attendanceVal >= 50) progressClass = 'progress-medium'; // Trung bình (Vàng)
+            let progressClass = 'progress-low';
+            if (attendanceVal >= 80) progressClass = 'progress-high';
+            else if (attendanceVal >= 50) progressClass = 'progress-medium';
+
+            const passBadge = g.passed === true 
+                ? `<span class="badge bg-success">${i18n.status.pass}</span>` 
+                : (g.passed === false ? `<span class="badge bg-danger">${i18n.status.fail}</span>` : '-');
 
             return `
                 <tr>
@@ -30,7 +45,7 @@ export const ResultsUI = {
                     
                     <td>
                         <div class="attendance-cell">
-                            <div class="progress-track" title="Chuyên cần: ${attendanceVal}%">
+                            <div class="progress-track" title="Rate: ${attendanceVal}%">
                                 <div class="progress-fill ${progressClass}" style="width: ${attendanceVal}%"></div>
                             </div>
                             <span class="attendance-text">${attendanceVal}%</span>
@@ -42,14 +57,14 @@ export const ResultsUI = {
                     <td>${Utils.formatNum(g.total)}</td>
                     <td class="${Utils.getGradeClass(g.letter)}">${g.letter || '-'}</td>
                     <td>${Utils.formatNum(g.gpa)}</td>
-                    <td>${g.passed === true ? '<span class="badge bg-success">Đậu</span>' : (g.passed === false ? '<span class="badge bg-danger">Trượt</span>' : '-')}</td>
+                    <td>${passBadge}</td>
                 </tr>`;
         }).join('');
 
         return `
             <div class="semester-group">
                 <div class="semester-header" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('collapsed');">
-                    <h5>${group.info.semester_name || 'Học kỳ'}</h5>
+                    <h5>${group.info.semester_name || code}</h5>
                     <i class="fas fa-chevron-down semester-toggle"></i>
                 </div>
                 <div class="semester-body">
@@ -57,17 +72,18 @@ export const ResultsUI = {
                         <table class="table table-hover grades-table">
                             <thead>
                                 <tr>
-                                    <th style="width: 8%">Mã môn</th>
-                                    <th style="width: 20%">Tên môn</th> 
-                                    <th style="width: 5%">TC</th>
-                                    <th style="width: 12%">Giảng viên</th>
-                                    <th style="width: 9%">Loại</th>
-                                    <th style="width: 12%">Điểm danh</th> <th style="width: 5%">Giữa kì</th>
-                                    <th style="width: 5%">Cuối kì</th>
-                                    <th style="width: 5%">Tổng kết</th>
-                                    <th style="width: 5%">Chữ</th>
-                                    <th style="width: 5%">GPA</th>
-                                    <th style="width: 8%">Kết quả</th>           
+                                    <th style="width: 8%">${i18n.headers.code}</th>
+                                    <th style="width: 20%">${i18n.headers.name}</th> 
+                                    <th style="width: 5%">${i18n.headers.credits}</th>
+                                    <th style="width: 12%">${i18n.headers.lecturer}</th>
+                                    <th style="width: 9%">${i18n.headers.type}</th>
+                                    <th style="width: 12%">${i18n.headers.attendance}</th> 
+                                    <th style="width: 5%">${i18n.headers.midterm}</th>
+                                    <th style="width: 5%">${i18n.headers.final}</th>
+                                    <th style="width: 5%">${i18n.headers.total}</th>
+                                    <th style="width: 5%">${i18n.headers.letter}</th>
+                                    <th style="width: 5%">${i18n.headers.gpa}</th>
+                                    <th style="width: 8%">${i18n.headers.result}</th>           
                                 </tr>
                             </thead>
                             <tbody>${rows}</tbody>
@@ -80,12 +96,12 @@ export const ResultsUI = {
     renderStats: (data, summaryEl) => {
         if (!summaryEl) return;
         summaryEl.style.display = 'flex';
+        const i18n = getI18n();
 
         const stats = Utils.calculateStats(data);
         const avgGPA = stats.gpaCount ? (stats.gpaSum / stats.gpaCount) : 0;
         const passRate = stats.resultCount ? (stats.passed / stats.resultCount * 100) : 0;
 
-        // Cập nhật DOM
         const setText = (id, val) => {
             const el = document.getElementById(id);
             if(el) el.textContent = val;
@@ -98,13 +114,17 @@ export const ResultsUI = {
         
         const elRanking = document.getElementById('rankingLevel');
         if(elRanking) {
-            elRanking.textContent = avgGPA >= 3.6 ? 'Xuất sắc' : (avgGPA >= 3.2 ? 'Giỏi' : (avgGPA >= 2.5 ? 'Khá' : 'TB'));
+            let rankText = i18n.ranking.average;
+            if (avgGPA >= 3.6) rankText = i18n.ranking.excellent;
+            else if (avgGPA >= 3.2) rankText = i18n.ranking.veryGood;
+            else if (avgGPA >= 2.5) rankText = i18n.ranking.good;
+            
+            elRanking.textContent = rankText;
         }
     },
 
     populateFilter: (filterEl, data) => {
         if (!filterEl || filterEl.options.length > 1) return;
-        
         const semesters = new Map();
         data.forEach(d => d.semester && semesters.set(d.semester.semester_id, d.semester));
         
