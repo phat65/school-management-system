@@ -80,10 +80,10 @@ class AuthController {
       pushToast(req, { type: 'success', message: 'Login successfully.' });
 
       // Redirect based on roles (priority)
-      if (roles.includes('admin')) return res.redirect('/admin');
-      if (roles.includes('assistant')) return res.redirect('/assistant');
-      if (roles.includes('lecturer')) return res.redirect('/lecturer');
-      if (roles.includes('student')) return res.redirect('/student');
+      if (roles.includes('admin')) return res.redirect('/admin/home');
+      if (roles.includes('assistant')) return res.redirect('/assistant/home');
+      if (roles.includes('lecturer')) return res.redirect('/lecturer/home');
+      if (roles.includes('student')) return res.redirect('/student/home');
 
       return res.redirect('/');
     } catch (error) {

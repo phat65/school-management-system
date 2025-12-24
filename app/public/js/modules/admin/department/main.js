@@ -266,6 +266,48 @@ function deleteMajor(majorId) {
     );
 }
 
+async function restoreDepartment(deptId) {
+    ConfirmModal.show(
+        'Bạn có chắc chắn muốn khôi phục khoa này?',
+        async () => {
+            try {
+                const res = await DepartmentService.restoreDepartment(deptId);
+                if (res && res.success) {
+                    window.showToast('success', 'Đã khôi phục khoa!');
+                    loadDepartments();
+                } else {
+                    window.showToast('error', res.message || 'Khôi phục thất bại!');
+                }
+            } catch (e) {
+                window.showToast('error', 'Lỗi Server: ' + e.message);
+            }
+        },
+        'Khôi phục',
+        'Khôi phục Khoa'
+    );
+}
+
+async function restoreMajor(majorId) {
+    ConfirmModal.show(
+        'Bạn có chắc chắn muốn khôi phục chuyên ngành này?',
+        async () => {
+            try {
+                const res = await DepartmentService.restoreMajor(majorId);
+                if (res && res.success) {
+                    window.showToast('success', 'Đã khôi phục chuyên ngành!');
+                    loadMajors();
+                } else {
+                    window.showToast('error', res.message || 'Khôi phục thất bại!');
+                }
+            } catch (e) {
+                window.showToast('error', 'Lỗi Server: ' + e.message);
+            }
+        },
+        'Khôi phục',
+        'Khôi phục Chuyên ngành'
+    );
+}
+
 async function handleFormSubmit(e, type) {
     e.preventDefault();
     const form = e.target;
@@ -371,8 +413,10 @@ const PublicAPI = {
     selectDepartment,
     editDepartment,
     deleteDepartment,
+    restoreDepartment,
     editMajor,
     deleteMajor,
+    restoreMajor,
     goTo: (type, page) => {
         if (page < 1) return;
         state[type].page = page;

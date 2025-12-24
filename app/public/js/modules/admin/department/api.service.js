@@ -36,6 +36,11 @@ export const DepartmentService = {
         return res.json();
     },
 
+    restoreDepartment: async (id) => {
+        const res = await fetch(`${API_BASE}/departments/${id}/restore`, { method: 'POST' });
+        return res.json();
+    },
+
     // === MAJORS ===
     getMajors: async (params) => {
         const query = new URLSearchParams(params).toString();
@@ -68,6 +73,11 @@ export const DepartmentService = {
 
     deleteMajor: async (id) => {
         const res = await fetch(`${API_BASE}/majors/${id}`, { method: 'DELETE' });
+        return res.json();
+    },
+
+    restoreMajor: async (id) => {
+        const res = await fetch(`${API_BASE}/majors/${id}/restore`, { method: 'POST' });
         return res.json();
     },
 

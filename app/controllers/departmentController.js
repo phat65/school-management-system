@@ -201,6 +201,45 @@ class DepartmentController {
         }
     }
 
+    restoreDepartment = async (req, res) => {
+        try {
+            const departmentId = parseInt(req.params.departmentId);
+
+            if (!departmentId || isNaN(departmentId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid department ID'
+                });
+            }
+
+            const result = await this.departmentService.restoreDepartment(departmentId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreDepartment:', error);
+            const errorMessage = parseErrorMessage(error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            if (error.message.includes('already active')) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: errorMessage
+            });
+        }
+    }
+
     getDepartmentsSimple = async (req, res) => {
         try {
             const { is_active } = req.query;
@@ -415,6 +454,44 @@ class DepartmentController {
             }
 
             if (error.message.includes('Cannot delete')) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: errorMessage
+            });
+        }
+    }
+    restoreMajor = async (req, res) => {
+        try {
+            const majorId = parseInt(req.params.majorId);
+
+            if (!majorId || isNaN(majorId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid major ID'
+                });
+            }
+
+            const result = await this.majorService.restoreMajor(majorId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreMajor:', error);
+            const errorMessage = parseErrorMessage(error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            if (error.message.includes('already active')) {
                 return res.status(400).json({
                     success: false,
                     message: errorMessage

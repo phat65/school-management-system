@@ -72,7 +72,10 @@ class DepartmentRepository {
                 },
                 limit,
                 offset,
-                order: [['department_name', 'ASC']],
+                order: [
+                    ['is_active', 'DESC'],
+                    ['department_name', 'ASC']
+                ],
                 distinct: true
             });
 
@@ -325,6 +328,29 @@ class DepartmentRepository {
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - deleteDepartment: ${error.message}`);
+        }
+    }
+
+    async restoreDepartment(departmentId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const department = await Departments.findByPk(departmentId, { transaction });
+
+            if (!department) {
+                throw new Error('Department not found');
+            }
+
+            if (department.is_active) {
+                throw new Error('Department is already active');
+            }
+
+            await department.update({ is_active: true }, { transaction });
+
+            await transaction.commit();
+            return await this.getDepartmentById(departmentId);
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - restoreDepartment: ${error.message}`);
         }
     }
 

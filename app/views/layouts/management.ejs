@@ -59,12 +59,7 @@
     <script src="/js/components/autoRefresh.js"></script>
     <script src="/js/components/fa-eye.js"></script>
     <script type="module" src="/js/components/logout.js"></script>
-    
-    <% if (locals.role) { %>
-        <script src="/js/components/role_layouts.js"></script>
-        
-        <% } %>
-
+    <script src="/js/components/role_layouts.js"></script>
     <% if (locals.additionalJS) { %>
         <% additionalJS.forEach(js => { %>
             <script src="<%= js %>"></script>

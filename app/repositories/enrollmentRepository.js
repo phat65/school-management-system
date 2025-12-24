@@ -214,7 +214,7 @@ class EnrollmentRepository {
                             { 
                                 model: Users, 
                                 as: "user", 
-                                attributes: ["full_name", "first_name", "last_name", "avatar_url"] 
+                                attributes: ["full_name", "first_name", "last_name", "avatar_url", "date_of_birth"] 
                             },
                             { 
                                 model: Majors, 

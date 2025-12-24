@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams({
         page: state.page,
         limit: state.limit,
-        all_depts: 'true'
       });
       if (state.search) params.set("search", state.search);
       if (state.major_code) params.set("major_code", state.major_code);
@@ -86,18 +85,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tbody.innerHTML = list.map((s, index) => {
       const stt = (state.page - 1) * state.limit + index + 1;
-      const id = s.student?.id || s.user_id || s.id; // Ưu tiên student_id
+      const id = s.user_id || s.id;
       const status = (s.student?.student_status || '').toLowerCase();
+      const isDeleted = s.is_deleted || false; // ← THÊM
       
       let badgeClass = 'status-inactive'; 
       let statusText = 'Ngừng hoạt động'; 
 
-      if (status === 'active') { badgeClass = 'status-active'; statusText = 'Hoạt động'; }
-      else if (status === 'suspended') { badgeClass = 'status-suspended'; statusText = 'Đình chỉ'; }
-      else if (status === 'graduated') { badgeClass = 'status-graduated'; statusText = 'Đã tốt nghiệp'; }
+      if (isDeleted) {
+        badgeClass = 'status-deleted';
+        statusText = 'Đã xóa';
+      } else if (status === 'active') {
+        badgeClass = 'status-active';
+        statusText = 'Hoạt động';
+      } else if (status === 'suspended') {
+        badgeClass = 'status-suspended';
+        statusText = 'Đình chỉ';
+      } else if (status === 'graduated') {
+        badgeClass = 'status-graduated';
+        statusText = 'Đã tốt nghiệp';
+      }
+      
+      // ← SỬA PHẦN NÚT ACTION
+      const actionButtons = isDeleted 
+        ? `<button class="action-btn restore-btn" title="Khôi phục"><i class="fa-solid fa-trash-arrow-up"></i></button>`
+        : `<button class="action-btn edit-btn" title="Sửa"><i class="fa-regular fa-pen-to-square"></i></button>
+           <button class="action-btn delete-btn" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>`;
       
       return `
-        <tr data-id="${id}">
+        <tr data-id="${id}" ${isDeleted ? 'class="row-deleted"' : ''}>
           <td class="text-center">${stt}</td>
           <td class="fw-bold" style="color: #1d4ed8;">${s.full_name || '—'}</td>
           <td style="font-weight: 600;">${s.student?.student_code || '—'}</td>
@@ -109,10 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td>${s.student?.admission_year || '—'}</td>
           <td>${s.student?.major_name || '—'}</td>
           <td class="text-center"><span class="status-badge ${badgeClass}">${statusText}</span></td>
-          <td class="text-center">
-             <button class="action-btn edit-btn" title="Sửa"><i class="fa-regular fa-pen-to-square"></i></button>
-             <button class="action-btn delete-btn" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>
-          </td>
+          <td class="text-center">${actionButtons}</td>
         </tr>
       `;
     }).join('');
@@ -239,14 +252,16 @@ document.addEventListener('DOMContentLoaded', () => {
   async function handleEdit(id) {
     state.editingId = id;
     const form = document.getElementById('edit-student-form');
+    
+    openModal('editStudentModal');
+    
     form.reset();
     
-    // Load options trước
+    // Load options
     const majorSelect = form.elements['major_name'];
     await loadMajors(majorSelect);
     setupMajorChange('edit-student-form');
 
-    // Load trạng thái options
     const statusSelect = form.elements['student_status'];
     statusSelect.innerHTML = '';
     ['active', 'suspended', 'graduated'].forEach(st => {
@@ -260,13 +275,19 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         const res = await fetch(`${API_BASE}/${id}`, { credentials: 'include' });
         const json = await res.json();
+        
         if (!json.success) throw new Error(json.message);
 
         const data = json.data;
         const stu = data.student || {};
 
         // Fill form
-        const setVal = (name, val) => { if (form.elements[name]) form.elements[name].value = val || ''; };
+        const setVal = (name, val) => { 
+          if (form.elements[name]) {
+            form.elements[name].value = val || '';
+          }
+        };
+        
         setVal('first_name', data.first_name);
         setVal('last_name', data.last_name);
         setVal('email', data.email);
@@ -275,23 +296,23 @@ document.addEventListener('DOMContentLoaded', () => {
         setVal('gender', (data.gender || '').toLowerCase());
         
         setVal('student_code', stu.student_code);
-        setVal('major_name', stu.major_id); // Select by Value
+        setVal('major_name', stu.major_id);
         setVal('admission_year', stu.admission_year);
         setVal('expected_graduation_year', stu.expected_graduation_year);
         setVal('Duration_year', stu.Duration_year || 4);
         setVal('student_status', stu.student_status);
 
-        // Update degree display manually trigger change or look up
+        // Update degree display
         const selectedOpt = majorSelect.querySelector(`option[value="${stu.major_id}"]`);
         if(selectedOpt && form.elements['degree_type']) {
             form.elements['degree_type'].value = selectedOpt.dataset.degree || '';
         }
 
-        openModal('editStudentModal');
 
     } catch (err) {
         console.error(err);
         notify('error', 'Không lấy được thông tin chi tiết');
+        closeModal('editStudentModal');
     }
   }
 
@@ -369,7 +390,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- 7. EVENT LISTENERS ---
+  // --- 7. RESTORE LOGIC --- ← THÊM MỚI
+  async function handleRestore(id) {
+    if (!confirm("Bạn có muốn khôi phục sinh viên này không?")) return;
+    try {
+        const res = await fetch(`/assistant/api/student/${id}/restore`, { 
+            method: 'POST', 
+            credentials: "include",
+            headers: { "Content-Type": "application/json" }
+        });
+        const result = await res.json();
+        if (result.success) {
+            notify('success', 'Khôi phục thành công!');
+            loadStudents();
+        } else {
+            notify('error', result.message || 'Khôi phục thất bại');
+        }
+    } catch (err) {
+        notify('error', "Lỗi kết nối");
+    }
+  }
+
+  // --- 8. EVENT LISTENERS --- ← SỬA SỐ
   if (tbody) {
     tbody.addEventListener("click", (e) => {
       const btn = e.target.closest(".action-btn");
@@ -381,6 +423,8 @@ document.addEventListener('DOMContentLoaded', () => {
         handleEdit(id);
       } else if (btn.classList.contains("delete-btn")) {
         handleDelete(id);
+      } else if (btn.classList.contains("restore-btn")) { // ← THÊM
+        handleRestore(id);
       }
     });
   }

@@ -115,6 +115,20 @@ class MajorService {
         }
     }
 
+    async restoreMajor(majorId) {
+        try {
+            const restored = await this.repository.restoreMajor(majorId);
+
+            return {
+                success: true,
+                message: 'Major restored successfully',
+                data: this.formatMajorData(restored)
+            };
+        } catch (error) {
+            throw new Error(`Service Error - restoreMajor: ${error.message}`);
+        }
+    }
+
     async getMajorsSimple(options = {}) {
         try {
             const majors = await this.repository.getMajorsSimple(options);

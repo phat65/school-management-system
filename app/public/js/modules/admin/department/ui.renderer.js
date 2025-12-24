@@ -9,14 +9,14 @@ export const DepartmentUI = {
             const stt = (page - 1) * limit + index + 1;
 
             return `
-            <tr class="department-row">
+            <tr id="dept-row-${dept.department_id}" class="department-row ${dept.is_active ? '' : 'inactive-row'}">
                 <td class="text-center">${stt}</td>        
                 <td><span class="code-badge">${escapeHtml(dept.department_code)}</span></td>
                 <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(dept.department_name)}</td>
                 <td>${dept.head_lecturer ? escapeHtml(dept.head_lecturer.name) : '-'}</td>
                 <td>
-                    ${dept.phone ? `<div class="contact-info"><i class="fa-solid fa-phone"></i>${escapeHtml(dept.phone)}</div>` : ''}
-                    ${dept.email ? `<div class="contact-info"><i class="fa-solid fa-envelope"></i>${escapeHtml(dept.email)}</div>` : ''}
+                    ${dept.phone ? `<div class="contact-info"><i class="fa-solid fa-phone"></i>&nbsp;${escapeHtml(dept.phone)}</div>` : ''}
+                    ${dept.email ? `<div class="contact-info"><i class="fa-solid fa-envelope"></i>&nbsp;${escapeHtml(dept.email)}</div>` : ''}
                     ${!dept.phone && !dept.email ? '-' : ''}
                 </td>
                 <td>${escapeHtml(dept.location) || '-'}</td>
@@ -26,15 +26,13 @@ export const DepartmentUI = {
                 <td>${getStatusBadge(dept.is_active)}</td>
                 <td class="text-center" onclick="event.stopPropagation()">
                     <div class="action-buttons">
-                        <button type="button" class="btn-icon btn-view" onclick="window.departmentManager.selectDepartment(${dept.department_id}, '${escapeHtml(dept.department_name)}')" title="Xem chuyên ngành">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                        <button type="button" class="btn-icon btn-edit" onclick="window.departmentManager.editDepartment(${dept.department_id})" title="Chỉnh sửa">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button type="button" class="btn-icon btn-delete" onclick="window.departmentManager.deleteDepartment(${dept.department_id})" title="Xóa">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                        ${dept.is_active ? `
+                          <button type="button" class="btn-icon btn-view" onclick="window.departmentManager.selectDepartment(${dept.department_id}, '${escapeHtml(dept.department_name)}')" title="Xem chuyên ngành"><i class="fa-solid fa-eye"></i></button>
+                          <button type="button" class="btn-icon btn-edit" onclick="window.departmentManager.editDepartment(${dept.department_id})" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>
+                          <button type="button" class="btn-icon btn-delete" onclick="window.departmentManager.deleteDepartment(${dept.department_id})" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                        ` : `
+                          <button type="button" class="btn-icon btn-restore" onclick="window.departmentManager.restoreDepartment(${dept.department_id})" title="Khôi phục"><i class="fa-solid fa-rotate-left"></i></button>
+                        `}
                     </div>
                 </td>
             </tr>
@@ -60,14 +58,14 @@ export const DepartmentUI = {
                 <td>${major.description ? (major.description.length > 50 ? escapeHtml(major.description.substring(0, 50)) + '...' : escapeHtml(major.description)) : '-'}</td>
                 <td>${getStatusBadge(major.is_active)}</td>
                 <td class="text-center">
-                    <div class="action-buttons">
-                        <button type="button" class="btn-icon btn-edit" onclick="window.departmentManager.editMajor(${major.major_id})" title="Chỉnh sửa">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button type="button" class="btn-icon btn-delete" onclick="window.departmentManager.deleteMajor(${major.major_id})" title="Xóa">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
+                  <div class="action-buttons">
+                    ${major.is_active ? `
+                      <button type="button" class="btn-icon btn-edit" onclick="window.departmentManager.editMajor(${major.major_id})" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></button>
+                      <button type="button" class="btn-icon btn-delete" onclick="window.departmentManager.deleteMajor(${major.major_id})" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                    ` : `
+                      <button type="button" class="btn-icon btn-restore" onclick="window.departmentManager.restoreMajor(${major.major_id})" title="Khôi phục"><i class="fa-solid fa-rotate-left"></i></button>
+                    `}
+                  </div>
                 </td>
             </tr>
         `}).join('');

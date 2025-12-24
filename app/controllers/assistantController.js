@@ -60,7 +60,8 @@ class AssistantController {
             navItems: navigation.assistant,
             pageCSS: '/css/modules/management/assistant/studentmanage.css',
             pageJS: '/js/modules/assistant/studentmanage.js',
-            user: req.user
+            user: req.user,
+            departmentId: req.user?.Assistant?.department_id || ''
         });
     }
 
@@ -459,14 +460,6 @@ class AssistantController {
                 return res.status(403).json({
                     success: false,
                     message: 'Department information not found'
-                });
-            }
-
-            const studentCheck = await this.studentService.getStudentById(userId, departmentId);
-            if (!studentCheck.success) {
-                return res.status(404).json({
-                    success: false,
-                    message: 'Student not found or does not belong to your department'
                 });
             }
 

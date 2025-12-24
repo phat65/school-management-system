@@ -5,8 +5,8 @@ import { ConfirmModal } from '/js/components/confirm-modal.js';
 
 // State Management
 const state = {
-    lecturer: { page: 1, limit: 8 },
-    assistant: { page: 1, limit: 8 },
+    lecturer: { page: 1, limit: 10 },
+    assistant: { page: 1, limit: 10 },
     activeTab: 'lecturer'
 };
 

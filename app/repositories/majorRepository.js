@@ -57,7 +57,10 @@ class MajorRepository {
                 },
                 limit,
                 offset,
-                order: [['major_name', 'ASC']],
+                order: [
+                    ['is_active', 'DESC'],
+                    ['major_name', 'ASC']
+                ],
                 distinct: true
             });
 
@@ -106,42 +109,42 @@ class MajorRepository {
     }
 
     async getMajorsByDepartment(departmentId, options = {}) {
-    try {
-        const { is_active = null } = options;
-        
-        const whereConditions = { department_id: departmentId };
-        
-        if (is_active !== null) {
-        whereConditions.is_active = is_active;
+        try {
+            const { is_active = null } = options;
+            
+            const whereConditions = { department_id: departmentId };
+            
+            if (is_active !== null) {
+            whereConditions.is_active = is_active;
+            }
+
+            const majors = await Majors.findAll({
+            where: whereConditions,
+            include: [{
+                model: Departments,
+                as: 'department',
+                attributes: ['department_id', 'department_code', 'department_name', 'is_active']
+            }],
+            attributes: {
+                include: [
+                [
+                    sequelize.literal(`(
+                    SELECT COUNT(*)
+                    FROM Students
+                    WHERE Students.major_id = Majors.major_id
+                    AND Students.student_status = 'active'
+                    )`),
+                    'student_count'
+                ]
+                ]
+            },
+            order: [['major_name', 'ASC']]
+            });
+
+            return majors;
+        } catch (error) {
+            throw new Error(`Repository Error - getMajorsByDepartment: ${error.message}`);
         }
-
-        const majors = await Majors.findAll({
-        where: whereConditions,
-        include: [{
-            model: Departments,
-            as: 'department',
-            attributes: ['department_id', 'department_code', 'department_name', 'is_active']
-        }],
-        attributes: {
-            include: [
-            [
-                sequelize.literal(`(
-                SELECT COUNT(*)
-                FROM Students
-                WHERE Students.major_id = Majors.major_id
-                AND Students.student_status = 'active'
-                )`),
-                'student_count'
-            ]
-            ]
-        },
-        order: [['major_name', 'ASC']]
-        });
-
-        return majors;
-    } catch (error) {
-        throw new Error(`Repository Error - getMajorsByDepartment: ${error.message}`);
-    }
     }
 
     async createMajor(majorData) {
@@ -155,21 +158,15 @@ class MajorRepository {
                 throw new Error('Major code already exists');
             }
 
-            // Validate major_name uniqueness
-            const nameExists = await Majors.count({
-                where: { major_name: majorData.major_name }
+            // Validate major_name uniqueness in department
+            const nameInDeptExists = await Majors.count({
+                where: { 
+                    major_name: majorData.major_name,
+                    department_id: majorData.department_id 
+                }
             });
-            if (nameExists > 0) {
-                throw new Error('Major name already exists');
-            }
-
-            // Validate department
-            const department = await Departments.findByPk(majorData.department_id);
-            if (!department) {
-                throw new Error('Department not found');
-            }
-            if (!department.is_active) {
-                throw new Error('Department is inactive');
+            if (nameInDeptExists > 0) {
+                throw new Error('Major name already exists in this Department');
             }
 
             const major = await Majors.create({
@@ -213,38 +210,23 @@ class MajorRepository {
                 }
             }
 
-            // Validate major_name if changed
-            if (majorData.major_name && majorData.major_name !== major.major_name) {
-                const nameExists = await Majors.count({
-                    where: { 
-                        major_name: majorData.major_name,
+            const targetName = majorData.major_name || major.major_name;
+            const targetDeptId = majorData.department_id || major.department_id;
+
+            const isNameChanged = majorData.major_name && majorData.major_name !== major.major_name;
+            const isDeptChanged = majorData.department_id && majorData.department_id !== major.department_id;
+
+            if (isNameChanged || isDeptChanged) {
+                const duplicateExists = await Majors.count({
+                    where: {
+                        major_name: targetName,
+                        department_id: targetDeptId,
                         major_id: { [Op.ne]: majorId }
                     }
                 });
-                if (nameExists > 0) {
-                    throw new Error('Major name already exists');
-                }
-            }
 
-            // Validate department if changed
-            if (majorData.department_id && majorData.department_id !== major.department_id) {
-                const department = await Departments.findByPk(majorData.department_id);
-                if (!department || !department.is_active) {
-                    throw new Error('Department not found or inactive');
-                }
-
-                // Check if there are active students in this major
-                const activeStudents = await Students.count({
-                    where: { 
-                        major_id: majorId,
-                        student_status: 'active'
-                    },
-                    transaction,
-                    lock: transaction.LOCK.UPDATE 
-                });
-                
-                if (activeStudents > 0) {
-                    throw new Error('Cannot change department of major with active students');
+                if (duplicateExists > 0) {
+                    throw new Error(`Major name already exists in the target department`);
                 }
             }
 
@@ -281,19 +263,6 @@ class MajorRepository {
                 throw new Error('Major not found');
             }
 
-            // Check if major has active students
-            const activeStudents = await Students.count({
-                where: { 
-                    major_id: majorId,
-                    student_status: 'active'
-                },
-                transaction
-            });
-            
-            if (activeStudents > 0) {
-                throw new Error('Cannot delete major with active students');
-            }
-
             // Soft delete by deactivating
             await major.update({ is_active: false }, { transaction });
 
@@ -302,6 +271,29 @@ class MajorRepository {
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - deleteMajor: ${error.message}`);
+        }
+    }
+
+    async restoreMajor(majorId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const major = await Majors.findByPk(majorId, { transaction });
+
+            if (!major) {
+                throw new Error('Major not found');
+            }
+
+            if (major.is_active) {
+                throw new Error('Major is already active');
+            }
+
+            await major.update({ is_active: true }, { transaction });
+
+            await transaction.commit();
+            return await this.getMajorById(majorId);
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - restoreMajor: ${error.message}`);
         }
     }
 

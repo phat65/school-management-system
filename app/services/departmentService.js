@@ -93,6 +93,20 @@ class DepartmentService {
         }
     }
 
+    async restoreDepartment(departmentId) {
+        try {
+            const restored = await this.repository.restoreDepartment(departmentId);
+
+            return {
+                success: true,
+                message: 'Department restored successfully',
+                data: this.formatDepartmentData(restored)
+            };
+        } catch (error) {
+            throw new Error(`Service Error - restoreDepartment: ${error.message}`);
+        }
+    }
+
     async getAllDepartmentsSimple(is_active = true) {
         try {
             const departments = await this.repository.getAllDepartmentsSimple(is_active);
