@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     limit: 10,
     search: "",
     major_code: "",
+    student_status: "",
     totalPages: 1,
     editingId: null,
     majorsLoaded: false
@@ -27,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchInput = root.querySelector('.search-keyword-input');
   const searchBtn = root.querySelector('.search-btn-main');
   const specializationSelect = root.querySelector('.specialization-select');
+  const statusSelect = root.querySelector('.status-select');
   const prevBtn = root.querySelector('#prevPage');
   const nextBtn = root.querySelector('#nextPage');
   const pageInfo = root.querySelector('#pageInfo');
@@ -62,6 +64,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       if (state.search) params.set("search", state.search);
       if (state.major_code) params.set("major_code", state.major_code);
+      if (state.student_status) {
+        // Send student_status param for backend filtering
+        params.set("student_status", state.student_status);
+        // For inactive status, include deleted students
+        params.set("show_deleted", state.student_status === "inactive" ? "true" : "false");
+      }
 
       const res = await fetch(`${API_BASE}?${params.toString()}`, { credentials: "include" });
       const loadErrorText = getI18nText('messages', 'loadError', 'Error loading data');
@@ -104,9 +112,10 @@ document.addEventListener('DOMContentLoaded', () => {
       let badgeClass = 'status-inactive'; 
       let statusText = getI18nText('status', 'inactive', 'Inactive'); 
 
+      // Deleted students are treated as inactive
       if (isDeleted) {
-        badgeClass = 'status-deleted';
-        statusText = getI18nText('status', 'deleted', 'Deleted');
+        badgeClass = 'status-inactive';
+        statusText = getI18nText('status', 'inactive', 'Inactive');
       } else if (status === 'active') {
         badgeClass = 'status-active';
         statusText = getI18nText('status', 'active', 'Active');
@@ -117,6 +126,9 @@ document.addEventListener('DOMContentLoaded', () => {
         badgeClass = 'status-graduated';
         statusText = getI18nText('status', 'graduated', 'Graduated');
       }
+      
+      const rowClass = isDeleted ? 'row-deleted' : '';
+      const opacity = isDeleted ? 'opacity: 0.5;' : '';
       
       let actionButtons;
       if (isDeleted) {
@@ -129,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       
       return `
-        <tr data-id="${id}" ${isDeleted ? 'class="row-deleted"' : ''}>
+        <tr data-id="${id}" class="${rowClass}" style="${opacity}">
           <td class="text-center">${stt}</td>
           <td class="fw-bold" style="color: #1d4ed8;">${s.full_name || '—'}</td>
           <td style="font-weight: 600;">${s.student?.student_code || '—'}</td>
@@ -458,11 +470,28 @@ document.addEventListener('DOMContentLoaded', () => {
       state.page = 1;
       state.search = searchInput ? searchInput.value.trim() : "";
       state.major_code = specializationSelect ? specializationSelect.value : "";
+      state.student_status = statusSelect ? statusSelect.value : "";
       loadStudents();
     });
   }
   if (searchInput) {
     searchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") searchBtn.click(); });
+  }
+  
+  // Auto-load on filter change
+  if (statusSelect) {
+    statusSelect.addEventListener("change", () => {
+      state.page = 1;
+      state.student_status = statusSelect.value;
+      loadStudents();
+    });
+  }
+  if (specializationSelect) {
+    specializationSelect.addEventListener("change", () => {
+      state.page = 1;
+      state.major_code = specializationSelect.value;
+      loadStudents();
+    });
   }
   if (prevBtn) prevBtn.onclick = () => { if (state.page > 1) { state.page--; loadStudents(); }};
   if (nextBtn) nextBtn.onclick = () => { if (state.page < state.totalPages) { state.page++; loadStudents(); }};

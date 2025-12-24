@@ -5,9 +5,11 @@ import { ConfirmModal } from '/js/components/confirm-modal.js';
 const i18n = (window.i18nData && window.i18nData.courseManager) || {
     table: {
         noData: "Không có dữ liệu",
+        statusDeleted: "Đã xóa",
         btnView: "Xem học kỳ",
         btnEdit: "Chỉnh sửa",
-        btnDelete: "Xóa"
+        btnDelete: "Xóa",
+        btnRestore: "Khôi phục"
     },
     pagination: { prev: "Trước", next: "Sau", pageInfo: "Trang %s / %s" },
     modal: {
@@ -23,11 +25,16 @@ const i18n = (window.i18nData && window.i18nData.courseManager) || {
         loadError: "Lỗi tải dữ liệu: ",
         deleteConfirm: "Bạn có chắc chắn muốn xóa khóa học này không?",
         deleteSuccess: "Xóa thành công!",
-        deleteFailed: "Xóa thất bại!"
+        deleteFailed: "Xóa thất bại!",
+        restoreConfirm: "Bạn có muốn khôi phục khóa học này không?",
+        restoreSuccess: "Đã khôi phục thành công!",
+        restoreFailed: "Khôi phục thất bại!"
     },
     confirm: {
         btnDelete: "Xóa",
-        titleDelete: "Xóa Khóa học"
+        titleDelete: "Xóa Khóa học",
+        btnRestore: "Khôi phục",
+        titleRestore: "Khôi phục Khóa học"
     }
 };
 
@@ -35,7 +42,7 @@ const formatString = (str, ...args) => str.replace(/%s/g, () => args.shift() || 
 
 const state = {
     page: 1,
-    limit: 9,
+    limit: 10,
     editingId: null,
 };
 
@@ -63,11 +70,11 @@ async function loadCourses() {
             document.getElementById('courseTableBody').innerHTML = renderCoursesTable(res.data);
             document.getElementById('pagination-course').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('courseTableBody').innerHTML = `<tr><td colspan="8" class="text-center">${i18n.table.noData}</td></tr>`;
+            document.getElementById('courseTableBody').innerHTML = `<tr><td colspan="9" class="text-center">${i18n.table.noData}</td></tr>`;
         }
     } catch (err) {
         console.error('loadCourses error', err);
-        Utils.showError('courseTableBody', err.message, 8);
+        Utils.showError('courseTableBody', err.message, 9);
     }
 }
 
@@ -80,9 +87,14 @@ function renderCoursesTable(data) {
     return data.map((course, index) => {
         const jsName = (course.course_name || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
         const stt = (state.page - 1) * state.limit + index + 1;
+        
+        // Check if inactive (not active means deleted/inactive)
+        const isInactive = course.is_active === false;
+        const rowClass = isInactive ? 'deleted-row' : '';
+        const opacity = isInactive ? 'opacity: 0.5;' : '';
 
         return `
-        <tr>
+        <tr class="${rowClass}" style="${opacity}">
             <td class="text-center">${stt}</td>
             <td><span class="code-badge">${Utils.escapeHtml(course.course_code)}</span></td>
             <td class="fw-bold" style="color: #1565c0">
@@ -92,24 +104,32 @@ function renderCoursesTable(data) {
             <td class="text-center">${course.credits || 0}</td>
             <td class="text-center">${course.theory_hours || 0}</td>
             <td class="text-center">${course.practice_hours || 0}</td>
-            <td>${Utils.getStatusBadge(course.is_active)}</td>
+            <td>${isInactive ? `<span class="status-badge status-deleted">${i18n.table.statusDeleted}</span>` : Utils.getStatusBadge(course.is_active)}</td>
             <td class="text-center">
                 <div class="action-buttons">
-                    <button type="button" class="btn-icon btn-view" 
-                            onclick="window.courseManager.goToSemester(${course.course_id}, '${jsName}')" 
-                            title="${i18n.table.btnView}">
-                        <i class="fa-solid fa-calendar-alt"></i>
-                    </button>
-                    <button type="button" class="btn-icon btn-edit" 
-                            onclick="window.courseManager.edit(${course.course_id})" 
-                            title="${i18n.table.btnEdit}">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
-                    <button type="button" class="btn-icon btn-delete" 
-                            onclick="window.courseManager.delete(${course.course_id})" 
-                            title="${i18n.table.btnDelete}">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
+                    ${isInactive ? `
+                        <button type="button" class="btn-icon btn-restore" 
+                                onclick="window.courseManager.restore(${course.course_id})" 
+                                title="${i18n.table.btnRestore}">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    ` : `
+                        <button type="button" class="btn-icon btn-view" 
+                                onclick="window.courseManager.goToSemester(${course.course_id}, '${jsName}')" 
+                                title="${i18n.table.btnView}">
+                            <i class="fa-solid fa-calendar-alt"></i>
+                        </button>
+                        <button type="button" class="btn-icon btn-edit" 
+                                onclick="window.courseManager.edit(${course.course_id})" 
+                                title="${i18n.table.btnEdit}">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" class="btn-icon btn-delete" 
+                                onclick="window.courseManager.delete(${course.course_id})" 
+                                title="${i18n.table.btnDelete}">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    `}
                 </div>
             </td>
         </tr>
@@ -156,7 +176,6 @@ function openModal(mode, data = null) {
         document.getElementById('credits').value = data.credits || '';
         document.getElementById('theory_hours').value = data.theory_hours || 0;
         document.getElementById('practice_hours').value = data.practice_hours || 0;
-        document.getElementById('course_is_active').value = data.is_active ? 'true' : 'false';
         document.getElementById('description').value = data.description || '';
         document.getElementById('learning_outcomes').value = data.learning_outcomes || '';
     }
@@ -202,6 +221,26 @@ function deleteCourse(id) {
     );
 }
 
+function restoreCourse(id) {
+    ConfirmModal.show(
+        i18n.messages.restoreConfirm,
+        async () => {
+            try {
+                const res = await AcademicService.restoreCourse(id);
+                if (res && res.success) {
+                    window.showToast('success', i18n.messages.restoreSuccess);
+                    loadCourses();
+                } else {
+                    window.showToast('error', res.message || i18n.messages.restoreFailed);
+                }
+            } catch (e) {
+                window.showToast('error', i18n.messages.systemError + (e.message || e));
+            }
+        },
+        i18n.confirm.btnRestore, i18n.confirm.titleRestore
+    );
+}
+
 async function handleFormSubmit(e) {
     e.preventDefault();
     const form = e.target;
@@ -221,7 +260,7 @@ async function handleFormSubmit(e) {
             practice_hours: parseInt(formData.get('practice_hours')) || 0,
             description: formData.get('description') || null,
             learning_outcomes: formData.get('learning_outcomes') || null,
-            is_active: formData.get('is_active') === 'true'
+            is_active: true  // Always set to true when creating/editing
         };
 
         let res;
@@ -262,7 +301,6 @@ function setupEventListeners() {
         if (e.target.classList?.contains('modal-overlay')) {
             const id = e.target.id;
             if (id === 'courseModal') closeModal();
-            if (id === 'confirmModal') closeConfirm();
         }
     });
 
@@ -270,7 +308,6 @@ function setupEventListeners() {
         btn.addEventListener('click', (e) => {
             const modal = e.target.getAttribute('data-modal');
             if (modal === 'course') closeModal();
-            if (modal === 'confirm') closeConfirm();
         });
     });
 }
@@ -280,6 +317,7 @@ function setupEventListeners() {
 const PublicAPI = {
     edit: editCourse,
     delete: deleteCourse,
+    restore: restoreCourse,
     goToSemester: (courseId, courseName = '') => {
         window.location.href = `/assistant/course/semester?courseId=${courseId}&courseName=${encodeURIComponent(courseName)}`;
     },

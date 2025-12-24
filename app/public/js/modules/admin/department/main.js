@@ -369,8 +369,7 @@ async function handleFormSubmit(e, type) {
                 phone: formData.get('phone') || null,
                 email: formData.get('email') || null,
                 location: formData.get('location') || null,
-                head_lecturer_id: formData.get('head_lecturer_id') ? parseInt(formData.get('head_lecturer_id')) : null,
-                is_active: formData.get('is_active') === 'true'
+                head_lecturer_id: formData.get('head_lecturer_id') ? parseInt(formData.get('head_lecturer_id')) : null
             };
         } else {
             body = {
@@ -380,7 +379,6 @@ async function handleFormSubmit(e, type) {
                 required_credits: parseInt(formData.get('required_credits')) || 0,
                 duration_years: parseFloat(formData.get('duration_years')) || 0,
                 description: formData.get('description') || null,
-                is_active: formData.get('is_active') === 'true',
                 department_id: state.selectedDepartmentId
             };
         }

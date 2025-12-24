@@ -147,6 +147,13 @@ async function loadClassStudents() {
                 );
             }
             
+            // Sort: dropped students at the bottom
+            filteredData.sort((a, b) => {
+                const aDropped = a.enrollment_status === 'dropped' ? 1 : 0;
+                const bDropped = b.enrollment_status === 'dropped' ? 1 : 0;
+                return aDropped - bDropped;
+            });
+            
             document.getElementById('studentsTableBody').innerHTML = 
                 renderStudentsTable(filteredData);
         } else {
@@ -245,8 +252,12 @@ function renderStudentsTable(students) {
         const safeEnrollStatus = enrollStatus.replace(/'/g, "\\'");
         const stt = (state.page - 1) * state.limit + index + 1;
         
+        const isDropped = enrollStatus === 'dropped';
+        const rowClass = isDropped ? 'deleted-row' : '';
+        const opacity = isDropped ? 'opacity: 0.5;' : '';
+        
         return `
-            <tr>
+            <tr class="${rowClass}" style="${opacity}">
                 <td class="text-center">${stt}</td>
                 <td><span class="code-badge">${Utils.escapeHtml(student_code)}</span></td>
                 <td class="fw-bold">${Utils.escapeHtml(full_name)}</td>

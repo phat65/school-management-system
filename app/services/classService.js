@@ -92,14 +92,45 @@ class ClassService {
 
     async deleteClass(classId, deleterDepartmentId = null) {
         try {
-            await this.repository.deleteClass(classId, deleterDepartmentId);
-
+            const result = await this.repository.deleteClass(classId, deleterDepartmentId);
+            
+            if (result.success) {
+                return {
+                    success: true,
+                    message: 'Class cancelled successfully',
+                    data: result.data
+                };
+            }
+            
             return {
-                success: true,
-                message: 'Class deleted successfully'
+                success: false,
+                message: result.message || 'Failed to cancel class'
             };
         } catch (error) {
-            throw new Error(`Service Error - deleteClass: ${error.message}`);
+            console.error('Service Error - deleteClass:', error);
+            throw new Error(`Service Error: ${error.message}`);
+        }
+    }
+
+    async restoreClass(classId, deleterDepartmentId = null, userId = null) {
+        try {
+            const result = await this.repository.restoreClass(classId, deleterDepartmentId);
+            
+            if (result.success) {
+                return {
+                    success: true,
+                    message: 'Class restored successfully',
+                    data: result.data
+                };
+            }
+            
+            return {
+                success: false,
+                message: result.message || 'Failed to restore class'
+            };
+        } catch (error) {
+            console.error('Service Error - restoreClass:', error);
+            throw new Error(`Service Error: ${error.message}`);
         }
     }
 
@@ -347,7 +378,7 @@ class ClassService {
         }
 
         if (classData.class_status) {
-            const validStatuses = ['planning', 'open', 'closed', 'in_progress', 'completed', 'cancelled'];
+            const validStatuses = ['planning', 'open', 'in_progress', 'completed', 'cancelled'];
             if (!validStatuses.includes(classData.class_status)) {
                 throw new Error('Invalid class_status');
             }
@@ -527,6 +558,65 @@ class ClassService {
             created_at: rawData.created_at,
             updated_at: rawData.updated_at
         };
+    }
+
+    async addLecturerToClass(classId, lecturerId, isPrimary, assignedBy, notes) {
+        try {
+            const result = await this.repository.addLecturerToClass(
+                classId,
+                lecturerId,
+                isPrimary,
+                assignedBy,
+                notes
+            );
+
+            if (!result.success) {
+                return result;
+            }
+
+            return {
+                success: true,
+                message: 'Lecturer added to class successfully',
+                data: result.data
+            };
+        } catch (error) {
+            throw new Error(`Service Error - addLecturerToClass: ${error.message}`);
+        }
+    }
+
+    async removeLecturerFromClass(classId, lecturerId) {
+        try {
+            const result = await this.repository.removeLecturerFromClass(classId, lecturerId);
+
+            if (!result.success) {
+                return result;
+            }
+
+            return {
+                success: true,
+                message: 'Lecturer removed from class successfully'
+            };
+        } catch (error) {
+            throw new Error(`Service Error - removeLecturerFromClass: ${error.message}`);
+        }
+    }
+
+    async updateClassLecturer(classId, lecturerId, updates) {
+        try {
+            const result = await this.repository.updateClassLecturer(classId, lecturerId, updates);
+
+            if (!result.success) {
+                return result;
+            }
+
+            return {
+                success: true,
+                message: 'Lecturer updated successfully',
+                data: result.data
+            };
+        } catch (error) {
+            throw new Error(`Service Error - updateClassLecturer: ${error.message}`);
+        }
     }
 }
 

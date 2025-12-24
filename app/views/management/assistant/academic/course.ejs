@@ -25,7 +25,7 @@
                 <label for="courseStatusFilter"><%= __('course_filter_status_label') %></label>
                 <select id="courseStatusFilter" class="form-control">
                     <option value=""><%= __('course_filter_all') %></option>
-                    <option value="true"><%= __('course_status_active') %></option>
+                    <option value="true" selected><%= __('course_status_active') %></option>
                     <option value="false"><%= __('course_status_inactive') %></option>
                 </select>
             </div>
@@ -115,13 +115,6 @@
                             <label><%= __('course_modal_label_practice') %></label>
                             <input type="number" name="practice_hours" id="practice_hours" class="form-control" min="0" value="0">
                         </div>
-                        <div class="form-group">
-                            <label><%= __('course_modal_label_status') %></label>
-                            <select name="is_active" id="course_is_active" class="form-control">
-                                <option value="true"><%= __('course_status_active') %></option>
-                                <option value="false"><%= __('course_status_inactive') %></option>
-                            </select>
-                        </div>
                     </div>
                 </div>
                 <div class="form-group">
@@ -145,9 +138,11 @@
         courseManager: {
             table: {
                 noData: "<%= __('course_table_no_data') %>",
+                statusDeleted: "Đã xóa",
                 btnView: "<%= __('course_btn_view_semester') %>",
                 btnEdit: "<%= __('course_btn_edit') %>",
-                btnDelete: "<%= __('course_btn_delete') %>"
+                btnDelete: "<%= __('course_btn_delete') %>",
+                btnRestore: "Khôi phục"
             },
             pagination: { 
                 prev: "<%= __('course_pagination_prev') %>", 
@@ -167,11 +162,16 @@
                 loadError: "<%= __('course_msg_load_error') %>",
                 deleteConfirm: "<%= __('course_msg_delete_confirm') %>",
                 deleteSuccess: "<%= __('course_msg_delete_success') %>",
-                deleteFailed: "<%= __('course_msg_delete_failed') %>"
+                deleteFailed: "<%= __('course_msg_delete_failed') %>",
+                restoreConfirm: "Bạn có muốn khôi phục khóa học này không?",
+                restoreSuccess: "Đã khôi phục thành công!",
+                restoreFailed: "Khôi phục thất bại!"
             },
             confirm: {
                 btnDelete: "<%= __('course_confirm_btn_delete') %>",
-                titleDelete: "<%= __('course_confirm_title_delete') %>"
+                titleDelete: "<%= __('course_confirm_title_delete') %>",
+                btnRestore: "Khôi phục",
+                titleRestore: "Khôi phục Khóa học"
             }
         }
     };

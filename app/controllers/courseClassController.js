@@ -419,6 +419,35 @@ class CourseClassController {
         }
     }
 
+
+    restoreSemester = async (req, res) => {
+        try {
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({ success: false, message: 'Only assistants can restore semesters' });
+            }
+
+            const semesterId = parseInt(req.params.semesterId);
+            if (!semesterId || isNaN(semesterId)) {
+                return res.status(400).json({ success: false, message: 'Invalid semester ID' });
+            }
+
+            const result = await this.semesterService.restoreSemester(semesterId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreSemester:', error);
+            const errorMessage = parseErrorMessage(error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({ success: false, message: errorMessage });
+            }
+            if (error.message.includes('already active')) {
+                return res.status(400).json({ success: false, message: errorMessage });
+            }
+
+            return res.status(500).json({ success: false, message: 'Internal server error', error: errorMessage });
+        }
+    }
+
     // --- COURSE API ---
     getCourses = async (req, res) => {
         try {
@@ -680,6 +709,34 @@ class CourseClassController {
                 message: 'Internal server error',
                 error: errorMessage
             });
+        }
+    }
+
+    restoreCourse = async (req, res) => {
+        try {
+            if (req.user.role !== 'assistant') {
+                return res.status(403).json({ success: false, message: 'Only assistants can restore courses' });
+            }
+
+            const courseId = parseInt(req.params.courseId);
+            if (!courseId || isNaN(courseId)) {
+                return res.status(400).json({ success: false, message: 'Invalid course ID' });
+            }
+
+            const result = await this.courseService.restoreCourse(courseId);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreCourse:', error);
+            const errorMessage = parseErrorMessage(error);
+
+            if (error.message.includes('not found')) {
+                return res.status(404).json({ success: false, message: errorMessage });
+            }
+            if (error.message.includes('already active')) {
+                return res.status(400).json({ success: false, message: errorMessage });
+            }
+
+            return res.status(500).json({ success: false, message: 'Internal server error', error: errorMessage });
         }
     }
 
@@ -960,17 +1017,45 @@ class CourseClassController {
                 });
             }
 
-            if (error.message.includes('Cannot delete')) {
-                return res.status(400).json({
-                    success: false,
-                    message: errorMessage
-                });
-            }
-
             return res.status(500).json({
                 success: false,
                 message: 'Internal server error',
                 error: errorMessage
+            });
+        }
+    }
+
+    /**
+     * Restore a cancelled class
+     */
+    restoreClass = async (req, res) => {
+        try {
+            const { classId } = req.params;
+            const { departmentId, userId } = this.getUserDepartmentInfo(req.user);
+
+            const result = await this.classService.restoreClass(
+                parseInt(classId),
+                departmentId,
+                userId
+            );
+
+            if (result.success) {
+                return res.status(200).json({
+                    success: true,
+                    message: 'Class restored successfully',
+                    data: result.data
+                });
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    message: result.message || 'Failed to restore class'
+                });
+            }
+        } catch (error) {
+            console.error('Error in restoreClass:', error);
+            return res.status(500).json({
+                success: false,
+                message: error.message || 'Internal server error'
             });
         }
     }
@@ -1232,14 +1317,8 @@ class CourseClassController {
         }
     }
 
-    // ========================================
-    // LECTURER MANAGEMENT APIs (ADD THESE)
-    // ========================================
+    // --- LECTURER MANAGEMENT APIs ---
 
-    /**
-     * Get available lecturers for a department
-     * Used when creating/editing classes to select lecturers
-     */
     getAvailableLecturers = async (req, res) => {
         try {
             const { search, is_active = 'true', department_id } = req.query;
@@ -1285,9 +1364,7 @@ class CourseClassController {
         }
     }
 
-    /**
-     * Get lecturers assigned to a specific class
-     */
+
     getClassLecturers = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
@@ -1348,10 +1425,7 @@ class CourseClassController {
         }
     }
 
-    /**
-     * Add lecturer to class (assistant lecturer)
-     * Primary lecturer is set during class creation/update
-     */
+
     addLecturerToClass = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
@@ -1404,52 +1478,20 @@ class CourseClassController {
                 });
             }
 
-            // Check if lecturer already assigned
-            const existingLecturers = classData.data.lecturers || [];
-            if (existingLecturers.find(l => l.lecturer_id === lecturer_id)) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Lecturer is already assigned to this class'
-                });
-            }
-
-            // If trying to add as primary, check if there's already a primary
-            if (is_primary) {
-                const hasPrimary = existingLecturers.some(l => l.is_primary);
-                if (hasPrimary) {
-                    return res.status(400).json({
-                        success: false,
-                        message: 'Class already has a primary lecturer. Remove or change the existing one first.'
-                    });
-                }
-            }
-
-            // Add new lecturer to the array
-            const updatedLecturers = [
-                ...existingLecturers.map(l => ({
-                    lecturer_id: l.lecturer_id,
-                    is_primary: l.is_primary,
-                    notes: l.notes
-                })),
-                {
-                    lecturer_id,
-                    is_primary,
-                    notes: notes || null
-                }
-            ];
-
-            // Update class with new lecturer list
-            const result = await this.classService.updateClass(
+            // Add lecturer using the new method
+            const result = await this.classService.addLecturerToClass(
                 classId,
-                { lecturers: updatedLecturers },
-                departmentId
+                lecturer_id,
+                is_primary,
+                userId,
+                notes
             );
 
-            return res.status(200).json({
-                success: true,
-                message: 'Lecturer added to class successfully',
-                data: result.data
-            });
+            if (!result.success) {
+                return res.status(400).json(result);
+            }
+
+            return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - addLecturerToClass:', error);
             
@@ -1470,9 +1512,7 @@ class CourseClassController {
         }
     }
 
-    /**
-     * Remove lecturer from class
-     */
+
     removeLecturerFromClass = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
@@ -1519,45 +1559,14 @@ class CourseClassController {
                 });
             }
 
-            const existingLecturers = classData.data.lecturers || [];
-            const lecturerToRemove = existingLecturers.find(l => l.lecturer_id === lecturerId);
+            // Remove lecturer using the new method
+            const result = await this.classService.removeLecturerFromClass(classId, lecturerId);
 
-            if (!lecturerToRemove) {
-                return res.status(404).json({
-                    success: false,
-                    message: 'Lecturer is not assigned to this class'
-                });
+            if (!result.success) {
+                return res.status(400).json(result);
             }
 
-            // Prevent removing primary lecturer if it's the only one
-            if (lecturerToRemove.is_primary && existingLecturers.length === 1) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Cannot remove the only primary lecturer. Assign another primary lecturer first.'
-                });
-            }
-
-            // Remove lecturer from the array
-            const updatedLecturers = existingLecturers
-                .filter(l => l.lecturer_id !== lecturerId)
-                .map(l => ({
-                    lecturer_id: l.lecturer_id,
-                    is_primary: l.is_primary,
-                    notes: l.notes
-                }));
-
-            // Update class with new lecturer list
-            const result = await this.classService.updateClass(
-                classId,
-                { lecturers: updatedLecturers },
-                departmentId
-            );
-
-            return res.status(200).json({
-                success: true,
-                message: 'Lecturer removed from class successfully',
-                data: result.data
-            });
+            return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - removeLecturerFromClass:', error);
             
@@ -1578,9 +1587,7 @@ class CourseClassController {
         }
     }
 
-    /**
-     * Update lecturer role in class (change primary/assistant or notes)
-     */
+
     updateClassLecturer = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
@@ -1627,43 +1634,20 @@ class CourseClassController {
                     message: 'Access denied. Class does not belong to your department'
                 });
             }
-            const existingLecturers = classData.data.lecturers || [];
-            const lecturerIndex = existingLecturers.findIndex(l => l.lecturer_id === lecturerId);
 
-            if (lecturerIndex === -1) {
-                return res.status(404).json({
-                    success: false,
-                    message: 'Lecturer is not assigned to this class'
-                });
+            // Build updates object
+            const updates = {};
+            if (is_primary !== undefined) updates.is_primary = is_primary;
+            if (notes !== undefined) updates.notes = notes;
+
+            // Update lecturer using the new method
+            const result = await this.classService.updateClassLecturer(classId, lecturerId, updates);
+
+            if (!result.success) {
+                return res.status(400).json(result);
             }
 
-            // If changing to primary, remove primary from others
-            const updatedLecturers = existingLecturers.map((l, idx) => ({
-                lecturer_id: l.lecturer_id,
-                is_primary: idx === lecturerIndex 
-                    ? (is_primary !== undefined ? is_primary : l.is_primary)
-                    : (is_primary === true ? false : l.is_primary), // If making this one primary, others become false
-                notes: idx === lecturerIndex && notes !== undefined ? notes : l.notes
-            }));
-
-            // Ensure at least one primary
-            const hasPrimary = updatedLecturers.some(l => l.is_primary);
-            if (!hasPrimary && updatedLecturers.length > 0) {
-                updatedLecturers[0].is_primary = true;
-            }
-
-            // Update class with new lecturer list
-            const result = await this.classService.updateClass(
-                classId,
-                { lecturers: updatedLecturers },
-                departmentId
-            );
-
-            return res.status(200).json({
-                success: true,
-                message: 'Lecturer updated successfully',
-                data: result.data
-            });
+            return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - updateClassLecturer:', error);
             

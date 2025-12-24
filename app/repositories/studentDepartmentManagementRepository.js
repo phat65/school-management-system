@@ -38,10 +38,21 @@ class StudentDepartmentManagementRepository {
                 whereConditions.is_active = is_active;
             }
 
+            if (student_status === 'inactive' && include_deleted) {
+                whereConditions[Op.or] = [
+                    { is_deleted: true },
+                    where(col('student.student_status'), '=', 'inactive')
+                ];
+            }
+
             const studentWhere = {};
             if (major_id)       studentWhere.major_id = major_id;
             if (admission_year) studentWhere.admission_year = admission_year;
-            if (student_status) studentWhere.student_status = student_status;
+            
+            // Handle student_status filter (skip if already handled by inactive OR condition)
+            if (student_status && !(student_status === 'inactive' && include_deleted)) {
+                studentWhere.student_status = student_status;
+            }
             
             const majorWhere = {};
             if (major_code) majorWhere.major_code = major_code;
@@ -101,19 +112,6 @@ class StudentDepartmentManagementRepository {
                     }
                 ]
             };
-
-            // Build student where conditions
-            // const studentWhere = {};
-            // if (major_id) studentWhere.major_id = major_id;
-            // if (admission_year) studentWhere.admission_year = admission_year;
-            // if (student_status) studentWhere.student_status = student_status;
-            
-            // const majorWhere = {};
-            // if (major_code) majorWhere.major_code = major_code; 
-
-            // if (Object.keys(studentWhere).length > 0) {
-            //     studentInclude.where = studentWhere;
-            // }
 
             const { count, rows } = await Users.findAndCountAll({
                 where: whereConditions,

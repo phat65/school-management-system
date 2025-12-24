@@ -60,6 +60,7 @@ router.get('/api/semesters/:semesterId', CourseClassController.getSemesterById);
 router.post('/api/semesters', CourseClassController.createSemester);
 router.put('/api/semesters/:semesterId', CourseClassController.updateSemester);
 router.delete('/api/semesters/:semesterId', CourseClassController.deleteSemester);
+router.post('/api/semesters/:semesterId/restore', CourseClassController.restoreSemester);
 
 // API - COURSE Management (Assistant only)
 router.get('/api/courses', CourseClassController.getCourses);
@@ -68,6 +69,7 @@ router.get('/api/courses/:courseId', CourseClassController.getCourseById);
 router.post('/api/courses', CourseClassController.createCourse);
 router.put('/api/courses/:courseId', CourseClassController.updateCourse);
 router.delete('/api/courses/:courseId', CourseClassController.deleteCourse);
+router.post('/api/courses/:courseId/restore', CourseClassController.restoreCourse);
 
 // API - CLASS Management (Assistant only)
 router.get('/api/classes', CourseClassController.getClasses);
@@ -76,6 +78,7 @@ router.get('/api/classes/:classId/students', CourseClassController.getClassStude
 router.post('/api/classes', CourseClassController.createClass);
 router.put('/api/classes/:classId', CourseClassController.updateClass);
 router.delete('/api/classes/:classId', CourseClassController.deleteClass);
+router.post('/api/classes/:classId/restore', CourseClassController.restoreClass);
 
 // API - ENROLLMENT Management (Assistant only)
 router.post('/api/classes/:classId/students', CourseClassController.addStudentsToClass);

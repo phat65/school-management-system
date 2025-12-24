@@ -94,6 +94,7 @@ class SemesterRepository {
                 limit,
                 offset,
                 order: [
+                    ['is_active', 'ASC'],
                     ['academic_year', 'DESC'],
                     ['semester_code', 'DESC']
                 ],
@@ -228,14 +229,35 @@ class SemesterRepository {
                 throw new Error('Cannot delete semester with existing classes');
             }
 
-            // Delete semester (hard delete as it has no dependent data)
-            await semester.destroy({ transaction });
-
+            await semester.update({ is_active: false }, { transaction });
             await transaction.commit();
             return true;
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - deleteSemester: ${error.message}`);
+        }
+    }
+
+    async restoreSemester(semesterId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const semester = await Semesters.findByPk(semesterId, { transaction });
+
+            if (!semester) {
+                throw new Error('Semester not found');
+            }
+
+            if (semester.is_active) {
+                throw new Error('Semester is already active');
+            }
+
+            await semester.update({ is_active: true }, { transaction });
+
+            await transaction.commit();
+            return await this.getSemesterById(semesterId);
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - restoreSemester: ${error.message}`);
         }
     }
 

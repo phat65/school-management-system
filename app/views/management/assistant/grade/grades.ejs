@@ -2,14 +2,6 @@
   
   <div class="page-header">
     <h2 class="page-title"><%= className %></h2>
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item">
-          <a href="/assistant/grade"><%= __('grade_grades_breadcrumb_list') %></a>
-        </li>
-        <li class="breadcrumb-item active"><%= __('grade_grades_breadcrumb_manage') %></li>
-      </ol>
-    </nav>
   </div>
 
   <% if (upload === 'success') { %>
@@ -163,37 +155,36 @@
               <tr>
                 <td>
                     <% 
-                       // 1. Change to lower text
+                       // Transfer to lower text
                        let rawType = (c.component_type || '').toLowerCase().trim();
                        let rawName = (c.component_name || '').toLowerCase().trim();
                        let keySuffix = rawType; // Mặc định dùng type
 
-                       // 2. Name and Type
-                       // (Midterm)
+                       // Find keyword by name and types
+                       // Ưu tiên bắt "Giữa kỳ" (Midterm)
                        if (rawType.includes('mid') || rawName.includes('giữa') || rawName.includes('mid')) {
                            keySuffix = 'midterm';
                        }
-                       // (Final)
+                       // Final
                        else if (rawType.includes('final') || rawName.includes('cuối') || rawName.includes('final')) {
                            keySuffix = 'final';
                        }
-                       // (Mini Test)
+                       // Mini Test
                        else if (rawType.includes('mini') || rawName.includes('nhỏ') || rawName.includes('mini')) {
                            keySuffix = 'mini_test';
                        }
-                       // (Lab)
+                       // Lab
                        else if (rawType.includes('lab') || rawName.includes('thực hành') || rawName.includes('lab')) {
                            keySuffix = 'lab_work';
                        }
-                       // (Assignment)
+                       // Assignment
                        else if (rawType.includes('assign') || rawName.includes('bài tập')) {
                            keySuffix = 'assignment';
                        }
-                       // (Attendance)
+                       // Attendance
                        else if (rawType.includes('attend') || rawName.includes('chuyên cần')) {
                            keySuffix = 'attendance';
                        }
-                       
                        const compKey = 'grade_comp_' + keySuffix;
                     %>
                     

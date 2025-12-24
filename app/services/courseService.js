@@ -98,6 +98,19 @@ class CourseService {
         }
     }
 
+    async restoreCourse(courseId) {
+        try {
+            const restored = await this.repository.restoreCourse(courseId);
+            return {
+                success: true,
+                message: 'Course restored successfully',
+                data: this.formatCourseData(restored)
+            };
+        } catch (error) {
+            throw new Error(`Service Error - restoreCourse: ${error.message}`);
+        }
+    }
+
     async getCoursesSimple(options = {}, userDepartmentId = null, lecturerId = null) {
         try {
             // If user has department, only show their department's courses by default

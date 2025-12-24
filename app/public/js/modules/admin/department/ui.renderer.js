@@ -8,7 +8,6 @@ const getI18n = () => (window.i18nData && window.i18nData.departmentManager) || 
 export const DepartmentUI = {
     renderDepartmentsTable: (data, page = 1, limit = 8) => {
         if (!data || !data.length) {
-            // [FIX] Dùng i18n
             return `<tr><td colspan="11" class="text-center">${getI18n().table.noData}</td></tr>`;
         }
         return data.map((dept, index) => {
@@ -80,7 +79,6 @@ export const DepartmentUI = {
 
     renderPagination: (type, totalPages, currentPage) => {
         if (!totalPages || totalPages <= 1) return '';
-        // [FIX] Có thể thêm dịch cho chữ Trang/Page nếu cần, hiện tại giữ nguyên format số
         return `
             <div class="pagination-controls">
                 <button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="window.departmentManager.goTo('${type}', ${currentPage - 1})">
@@ -118,7 +116,6 @@ export const DepartmentUI = {
             document.getElementById('email').value = data.email || '';
             document.getElementById('location').value = data.location || '';
             document.getElementById('head_lecturer_id').value = data.head_lecturer_id || '';
-            document.getElementById('is_active').value = data.is_active ? 'true' : 'false';
         } else {
             document.getElementById('major_code').value = data.major_code || '';
             document.getElementById('major_name').value = data.major_name || '';
@@ -126,7 +123,6 @@ export const DepartmentUI = {
             document.getElementById('required_credits').value = data.required_credits || '';
             document.getElementById('duration_years').value = data.duration_years || '';
             document.getElementById('major_description').value = data.description || '';
-            document.getElementById('major_is_active').value = data.is_active ? 'true' : 'false';
         }
     }
 };

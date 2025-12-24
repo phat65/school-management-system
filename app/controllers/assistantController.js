@@ -207,7 +207,8 @@ class AssistantController {
                 major_code,
                 admission_year, 
                 student_status,
-                is_active 
+                is_active,
+                show_deleted
             } = req.query;
 
             const options = {
@@ -219,7 +220,7 @@ class AssistantController {
                 admission_year: admission_year ? parseInt(admission_year) : null,
                 student_status: student_status || null,
                 is_active: is_active !== undefined ? is_active === 'true' : null,
-                include_deleted: true
+                include_deleted: show_deleted !== 'false'
             };
 
             const result = await this.studentService.getStudentsByDepartment(
@@ -562,7 +563,7 @@ class AssistantController {
             if (!classData) {
                 return res.status(404).render("errors/404", {
                     layout: "layouts/management",
-                    title: "Không tìm thấy lớp học",
+                    title: "Failed to find class",
                     role: "assistant",
                     navItems: navigation.assistant,
                     user: req.user
@@ -698,7 +699,7 @@ class AssistantController {
 
             return res.json({
                 success: true,
-                message: "Cập nhật trọng số và tính lại điểm thành công"
+                message: "Updated weight and calculated grade successfully"
             });
 
         } catch (error) {
@@ -730,7 +731,7 @@ class AssistantController {
             });
 
             if (!classData) {
-                return res.status(404).send("Không tìm thấy lớp học");
+                return res.status(404).send("Failed to find class");
             }
 
             if (classData.course?.department_id !== departmentId) {
@@ -741,7 +742,7 @@ class AssistantController {
             const data = result.data;
             
             if (!data || data.length === 0) {
-                return res.status(404).send("Không có dữ liệu sinh viên");
+                return res.status(404).send("Failed to find student data");
             }
 
             let className = classData.class_name || `class_${classId}`;
@@ -842,7 +843,7 @@ class AssistantController {
 
         } catch (err) {
             console.error("Export grades error:", err);
-            res.status(500).send(`Xuất file Excel thất bại: ${parseErrorMessage(err)}`);
+            res.status(500).send(`Export Excel file failed: ${parseErrorMessage(err)}`);
         }
     }
 
@@ -975,7 +976,7 @@ class AssistantController {
             if (!classId || !updates) {
                 return res.status(400).json({
                     success: false,
-                    message: "classId và updates là bắt buộc"
+                    message: "classId and updates are required"
                 });
             }
 
@@ -1006,7 +1007,7 @@ class AssistantController {
 
             res.json({
                 success: true,
-                message: "Cập nhật và tính lại điểm thành công"
+                message: "Updated and calculated grade successfully"
             });
 
         } catch (e) {

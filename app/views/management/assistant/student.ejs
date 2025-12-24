@@ -28,7 +28,18 @@
           <option value="CHEM">CHEM</option>
           <option value="ENG">ENG</option>
         </select>
-      </div> 
+      </div>
+      
+      <div class="search-group">
+        <label><%= __('student_label_status') || 'Trạng thái' %></label>
+        <select class="status-select">
+          <option value=""><%= __('student_option_all_status') || 'Tất cả' %></option>
+          <option value="active"><%= __('student_status_active') %></option>
+          <option value="suspended"><%= __('student_status_suspended') %></option>
+          <option value="graduated"><%= __('student_status_graduated') %></option>
+          <option value="inactive"><%= __('student_status_inactive') %></option>
+        </select>
+      </div>
       
       <button class="search-btn-main">
         <i class="fa-solid fa-search"></i> <%= __('student_btn_search') %>

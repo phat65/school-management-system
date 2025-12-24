@@ -172,8 +172,7 @@ async function handleFormSubmit(e, type) {
         phone: formData.get('phone'),
         address: formData.get('address'),
         gender: formData.get('gender'),
-        date_of_birth: formData.get('date_of_birth'),
-        is_active: formData.get('is_active') === 'true'
+        date_of_birth: formData.get('date_of_birth')
     };
 
     const pwd = formData.get('password');
@@ -193,8 +192,7 @@ async function handleFormSubmit(e, type) {
             degree: formData.get('degree'),
             office_room: formData.get('office_room'),
             office_hours: formData.get('office_hours'),
-            bio: formData.get('bio'),
-            is_active: formData.get('is_active') === 'true'
+            bio: formData.get('bio')
         };
     } else {
         payload.assistantData = {
@@ -204,8 +202,7 @@ async function handleFormSubmit(e, type) {
             degree: formData.get('degree'),
             office_room: formData.get('office_room'),
             office_hours: formData.get('office_hours'),
-            bio: formData.get('bio'),
-            is_active: formData.get('is_active') === 'true'
+            bio: formData.get('bio')
         };
     }
 

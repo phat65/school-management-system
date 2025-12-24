@@ -142,14 +142,6 @@
                             <label><%= __('dept_modal_label_desc') %></label>
                             <textarea name="description" id="description" class="form-control" rows="4" placeholder="<%= __('dept_modal_placeholder_desc') %>"></textarea>
                         </div>
-
-                        <div class="form-group">
-                            <label><%= __('dept_filter_status_label') %></label>
-                            <select name="is_active" id="is_active" class="form-control">
-                                <option value="true"><%= __('dept_status_active') %></option>
-                                <option value="false"><%= __('dept_status_inactive') %></option>
-                            </select>
-                        </div>
                     </div>
 
                     <div class="form-col">
@@ -237,14 +229,6 @@
                         <div class="form-group">
                             <label><%= __('major_modal_label_duration') %> <span class="text-red">*</span></label>
                             <input type="number" name="duration_years" id="duration_years" class="form-control" min="1" step="0.5" placeholder="VD: 4" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label><%= __('dept_filter_status_label') %></label>
-                            <select name="is_active" id="major_is_active" class="form-control">
-                                <option value="true"><%= __('dept_status_active') %></option>
-                                <option value="false"><%= __('dept_status_inactive') %></option>
-                            </select>
                         </div>
                     </div>
                 </div>

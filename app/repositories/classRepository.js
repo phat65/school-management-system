@@ -187,40 +187,7 @@ class ClassRepository {
                 created_by: creatorId
             }, { transaction });
 
-           const lecturersInput = Array.isArray(classData.lecturers) 
-                ? classData.lecturers
-                : [];
-
-            if (lecturersInput.length > 0) {
-                // Validate lecturers exist and active
-                const lecturerIds = lecturersInput.map(l => l.lecturer_id);
-                const validLecturers = await Lecturers.count({
-                    where: { user_id: { [Op.in]: lecturerIds }, is_active: true }
-                });
-                if (validLecturers !== lecturerIds.length) {
-                    throw new Error('One or more lecturers not found or inactive');
-                }
-
-                // Enforce single primary
-                const primaryCount = lecturersInput.filter(l => l.is_primary).length;
-                if (primaryCount > 1) {
-                    throw new Error('Only one primary lecturer allowed per class');
-                }
-                // If no primary specified, set first as primary
-                if (primaryCount === 0 && lecturersInput.length > 0) {
-                    lecturersInput[0].is_primary = true;
-                }
-
-                const records = lecturersInput.map(l => ({
-                    class_id: newClass.class_id,
-                    lecturer_id: l.lecturer_id,
-                    is_primary: !!l.is_primary,
-                    assigned_by: creatorId,
-                    notes: l.notes || null,
-                    is_active: true
-                }));
-                await ClassLecturers.bulkCreate(records, { transaction });
-            }
+            // Lecturers are managed separately - no longer created with class
 
             await transaction.commit();
             return await this.getClassById(newClass.class_id);
@@ -287,44 +254,7 @@ class ClassRepository {
                 await this._updateEnrollmentStatusByClassStatus(classId, oldStatus, newStatus, transaction);
             }
 
-            if (Array.isArray(classData.lecturers)) {
-                const lecturersInput = classData.lecturers;
-                
-                if (lecturersInput.length > 0) {
-                    const lecturerIds = lecturersInput.map(l => l.lecturer_id);
-                    const validLecturers = await Lecturers.count({
-                        where: { user_id: { [Op.in]: lecturerIds }, is_active: true },
-                        transaction
-                    });
-                    if (validLecturers !== lecturerIds.length) {
-                        throw new Error('One or more lecturers not found or inactive');
-                    }
-
-                    // Enforce single primary
-                    const primaryCount = lecturersInput.filter(l => l.is_primary).length;
-                    if (primaryCount > 1) {
-                        throw new Error('Only one primary lecturer allowed per class');
-                    }
-                    if (primaryCount === 0) {
-                        lecturersInput[0].is_primary = true;
-                    }
-                }
-
-                // Remove existing and recreate
-                await ClassLecturers.destroy({ where: { class_id: classId }, transaction });
-
-                if (lecturersInput.length > 0) {
-                    const records = lecturersInput.map(l => ({
-                        class_id: classId,
-                        lecturer_id: l.lecturer_id,
-                        is_primary: !!l.is_primary,
-                        assigned_by: updaterId || classData.updated_by || classRecord.created_by,
-                        notes: l.notes || null,
-                        is_active: typeof l.is_active === 'boolean' ? l.is_active : true
-                    }));
-                    await ClassLecturers.bulkCreate(records, { transaction });
-                }
-            }
+            // Lecturers are managed separately - no longer updated with class
 
             await transaction.commit();
             return await this.getClassById(classId);
@@ -392,28 +322,92 @@ class ClassRepository {
             });
 
             if (!classRecord) {
-                throw new Error('Class not found');
+                await transaction.rollback();
+                return { success: false, message: 'Class not found' };
             }
 
             if (deleterDepartmentId && classRecord.course.department_id !== deleterDepartmentId) {
-                throw new Error('You can only delete classes from your department');
+                await transaction.rollback();
+                return { success: false, message: 'Permission denied' };
             }
 
-            const enrollmentCount = await Enrollment.count({
-                where: { class_id: classId },
-                transaction
-            });
-            
-            if (enrollmentCount > 0) {
-                throw new Error('Cannot delete class with existing enrollments');
-            }
+            // Soft delete: set status to cancelled
+            await classRecord.update({
+                class_status: 'cancelled'
+            }, { transaction });
 
-            await classRecord.destroy({ transaction });
+            // Update all enrollments to dropped status
+            await Enrollment.update(
+                { enrollment_status: 'dropped' },
+                {
+                    where: { class_id: classId },
+                    transaction
+                }
+            );
+
             await transaction.commit();
-            return true;
+            return {
+                success: true,
+                message: 'Class cancelled successfully',
+                data: classRecord
+            };
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - deleteClass: ${error.message}`);
+        }
+    }
+
+    async restoreClass(classId, deleterDepartmentId = null) {
+        const transaction = await sequelize.transaction();
+        try {
+            const classData = await Classes.findOne({
+                where: { class_id: classId },
+                include: [{
+                    model: Courses,
+                    as: 'course',
+                    attributes: ['department_id']
+                }],
+                transaction
+            });
+            
+            if (!classData) {
+                await transaction.rollback();
+                return { success: false, message: 'Class not found' };
+            }
+
+            if (deleterDepartmentId && classData.course) {
+                if (classData.course.department_id !== deleterDepartmentId) {
+                    await transaction.rollback();
+                    return { success: false, message: 'Permission denied' };
+                }
+            }
+
+            // Restore class to planning status
+            await classData.update({
+                class_status: 'planning'
+            }, { transaction });
+
+            // Restore all enrollments to enrolled status
+            await Enrollment.update(
+                { enrollment_status: 'enrolled' },
+                {
+                    where: {
+                        class_id: classId,
+                        enrollment_status: 'dropped'
+                    },
+                    transaction
+                }
+            );
+
+            await transaction.commit();
+            return {
+                success: true,
+                message: 'Class restored successfully',
+                data: classData
+            };
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - restoreClass: ${error.message}`);
         }
     }
 
@@ -1020,6 +1014,147 @@ class ClassRepository {
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - updateEnrollmentType: ${error.message}`);
+        }
+    }
+
+    async addLecturerToClass(classId, lecturerId, isPrimary = false, assignedBy = null, notes = null) {
+        const transaction = await sequelize.transaction();
+        try {
+            // Check if lecturer exists
+            const lecturer = await Lecturers.findOne({
+                where: { user_id: lecturerId },
+                transaction
+            });
+
+            if (!lecturer) {
+                await transaction.rollback();
+                return { success: false, message: 'Lecturer not found' };
+            }
+
+            // Check if already assigned
+            const existing = await ClassLecturers.findOne({
+                where: {
+                    class_id: classId,
+                    lecturer_id: lecturerId
+                },
+                transaction
+            });
+
+            if (existing) {
+                await transaction.rollback();
+                return { success: false, message: 'Lecturer already assigned to this class' };
+            }
+
+            // If adding as primary, unset other primary lecturers
+            if (isPrimary) {
+                await ClassLecturers.update(
+                    { is_primary: false },
+                    {
+                        where: {
+                            class_id: classId,
+                            is_primary: true
+                        },
+                        transaction
+                    }
+                );
+            }
+
+            // Create new assignment
+            const classLecturer = await ClassLecturers.create({
+                class_id: classId,
+                lecturer_id: lecturerId,
+                is_primary: isPrimary,
+                is_active: true,
+                assigned_by: assignedBy,
+                notes: notes
+            }, { transaction });
+
+            await transaction.commit();
+            return {
+                success: true,
+                message: 'Lecturer added successfully',
+                data: classLecturer
+            };
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - addLecturerToClass: ${error.message}`);
+        }
+    }
+
+    async removeLecturerFromClass(classId, lecturerId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const classLecturer = await ClassLecturers.findOne({
+                where: {
+                    class_id: classId,
+                    lecturer_id: lecturerId
+                },
+                transaction
+            });
+
+            if (!classLecturer) {
+                await transaction.rollback();
+                return { success: false, message: 'Lecturer assignment not found' };
+            }
+
+            // Soft delete by setting is_active to false
+            await classLecturer.update({ is_active: false }, { transaction });
+
+            await transaction.commit();
+            return {
+                success: true,
+                message: 'Lecturer removed successfully'
+            };
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - removeLecturerFromClass: ${error.message}`);
+        }
+    }
+
+    async updateClassLecturer(classId, lecturerId, updates = {}) {
+        const transaction = await sequelize.transaction();
+        try {
+            const classLecturer = await ClassLecturers.findOne({
+                where: {
+                    class_id: classId,
+                    lecturer_id: lecturerId,
+                    is_active: true
+                },
+                transaction
+            });
+
+            if (!classLecturer) {
+                await transaction.rollback();
+                return { success: false, message: 'Lecturer assignment not found' };
+            }
+
+            // If setting as primary, unset other primary lecturers
+            if (updates.is_primary === true) {
+                await ClassLecturers.update(
+                    { is_primary: false },
+                    {
+                        where: {
+                            class_id: classId,
+                            is_primary: true,
+                            class_lecturer_id: { [Op.ne]: classLecturer.class_lecturer_id }
+                        },
+                        transaction
+                    }
+                );
+            }
+
+            // Update the lecturer
+            await classLecturer.update(updates, { transaction });
+
+            await transaction.commit();
+            return {
+                success: true,
+                message: 'Lecturer updated successfully',
+                data: classLecturer
+            };
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - updateClassLecturer: ${error.message}`);
         }
     }
 }

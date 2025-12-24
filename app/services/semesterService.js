@@ -85,6 +85,19 @@ class SemesterService {
         }
     }
 
+    async restoreSemester(semesterId) {
+        try {
+            const restored = await this.repository.restoreSemester(semesterId);
+            return {
+                success: true,
+                message: 'Semester restored successfully',
+                data: restored
+            };
+        } catch (error) {
+            throw new Error(`Service Error - restoreSemester: ${error.message}`);
+        }
+    }
+
     async getActiveSemester() {
         try {
             const semester = await this.repository.getActiveSemester();

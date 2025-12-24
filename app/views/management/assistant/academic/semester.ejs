@@ -24,7 +24,7 @@
                 <label for="semesterStatusFilter"><%= __('semester_filter_status_label') %></label>
                 <select id="semesterStatusFilter" class="form-control">
                     <option value=""><%= __('semester_filter_all') %></option>
-                    <option value="true"><%= __('semester_status_active') %></option>
+                    <option value="true" selected><%= __('semester_status_active') %></option>
                     <option value="false"><%= __('semester_status_inactive') %></option>
                 </select>
             </div>
@@ -84,13 +84,6 @@
                     <label><%= __('semester_modal_label_enroll_date') %> <span class="text-red">*</span></label>
                     <input type="date" name="enrollment_date" id="enrollment_date" class="form-control" required>
                 </div>
-                <div class="form-group">
-                    <label><%= __('semester_modal_label_status') %></label>
-                    <select name="is_active" id="semester_is_active" class="form-control">
-                        <option value="true"><%= __('semester_modal_option_active') %></option>
-                        <option value="false"><%= __('semester_modal_option_inactive') %></option>
-                    </select>
-                </div>
                 <div class="modal-actions-footer">
                     <button type="button" class="btn-cancel" data-modal="semester"><%= __('btn_cancel') %></button>
                     <button type="submit" class="btn-save"><i class="fa-solid fa-save"></i> <%= __('btn_save') %></button>
@@ -104,9 +97,11 @@
         semesterManager: {
             table: {
                 noData: "<%= __('semester_table_no_data') %>",
+                statusDeleted: "Đã xóa",
                 btnView: "<%= __('semester_btn_view_classes') %>",
                 btnEdit: "<%= __('semester_btn_edit') %>",
-                btnDelete: "<%= __('semester_btn_delete') %>"
+                btnDelete: "<%= __('semester_btn_delete') %>",
+                btnRestore: "Khôi phục"
             },
             pagination: { 
                 prev: "<%= __('semester_pagination_prev') %>", 
@@ -129,6 +124,9 @@
                 deleteConfirm: "<%= __('semester_msg_delete_confirm') %>",
                 deleteSuccess: "<%= __('semester_msg_delete_success') %>",
                 deleteFailed: "<%= __('semester_msg_delete_failed') %>",
+                restoreConfirm: "Bạn có muốn khôi phục học kỳ này không?",
+                restoreSuccess: "Đã khôi phục thành công!",
+                restoreFailed: "Khôi phục thất bại!",
                 networkError: "<%= __('semester_msg_network_error') %>"
             },
             breadcrumb: {
@@ -137,7 +135,9 @@
             },
             confirm: {
                 btnDelete: "<%= __('semester_confirm_btn_delete') %>",
-                titleDelete: "<%= __('semester_confirm_title_delete') %>"
+                titleDelete: "<%= __('semester_confirm_title_delete') %>",
+                btnRestore: "Khôi phục",
+                titleRestore: "Khôi phục Học kỳ"
             }
         }
     };

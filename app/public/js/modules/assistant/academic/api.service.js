@@ -36,6 +36,11 @@ export const AcademicService = {
         return res.json();
     },
 
+    restoreSemester: async (id) => {
+        const res = await fetch(`${API_BASE}/semesters/${id}/restore`, { method: 'POST' });
+        return res.json();
+    },
+
     // --- COURSES ---
     getCourses: async (params) => {
         const query = new URLSearchParams(params).toString();
@@ -68,6 +73,11 @@ export const AcademicService = {
 
     deleteCourse: async (id) => {
         const res = await fetch(`${API_BASE}/courses/${id}`, { method: 'DELETE' });
+        return res.json();
+    },
+
+    restoreCourse: async (id) => {
+        const res = await fetch(`${API_BASE}/courses/${id}/restore`, { method: 'POST' });
         return res.json();
     },
 
@@ -211,6 +221,13 @@ export const AcademicService = {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
+        });
+        return res.json();
+    },
+
+    restoreClass: async (id) => {
+        const res = await fetch(`${API_BASE}/classes/${id}/restore`, {
+            method: 'POST'
         });
         return res.json();
     }

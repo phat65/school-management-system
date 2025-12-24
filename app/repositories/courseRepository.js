@@ -89,7 +89,10 @@ class CourseRepository {
                 }],
                 limit,
                 offset,
-                order: [['course_code', 'ASC']],
+                order: [
+                    ['is_active', 'ASC'],
+                    ['course_code', 'ASC']
+                ],
                 distinct: true
             });
 
@@ -269,6 +272,29 @@ class CourseRepository {
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - deleteCourse: ${error.message}`);
+        }
+    }
+
+    async restoreCourse(courseId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const course = await Courses.findByPk(courseId, { transaction });
+
+            if (!course) {
+                throw new Error('Course not found');
+            }
+
+            if (course.is_active) {
+                throw new Error('Course is already active');
+            }
+
+            await course.update({ is_active: true }, { transaction });
+
+            await transaction.commit();
+            return await this.getCourseById(courseId);
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - restoreCourse: ${error.message}`);
         }
     }
 

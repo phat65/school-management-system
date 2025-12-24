@@ -1,55 +1,52 @@
-// document.addEventListener('DOMContentLoaded', () => {
-//     const container = document.getElementById('toast-container');
-//     if (!container || !window.__TOASTS__) return;
+document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
 
-//     window.__TOASTS__.forEach((t) => {
-//         const el = document.createElement('div');
-//         el.className = `toast toast-${t.type}`;
-//         el.textContent = t.message;
-//         container.appendChild(el);
+    // Constants
+    const ANIMATION_DELAY = 50;
+    const FADE_OUT_DURATION = 300;
+    const DEFAULT_TTL = 3000;
 
-//         setTimeout(() => el.classList.add('show'), 50);
-//         setTimeout(() => {
-//         el.classList.remove('show');
-//         setTimeout(() => el.remove(), 300);
-//         }, 5000);
-//     });
-//     });
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-
-        // SSR toasts
-        if (window.__TOASTS__) {
-            window.__TOASTS__.forEach((t) => {
-            const el = document.createElement('div');
-            el.className = `toast toast-${t.type}`;
-            el.textContent = t.message;
-            container.appendChild(el);
-
-            setTimeout(() => el.classList.add('show'), 50);
-            setTimeout(() => {
-                el.classList.remove('show');
-                setTimeout(() => el.remove(), 300);
-            }, 5000);
-            });
-
-        delete window.__TOASTS__;
-    }
-
-    // Client-side toast
-    window.showToast = function (type, message, ttl = 5000) {
+    // Helper function to create and show toast
+    const createToast = (type, message, ttl = DEFAULT_TTL) => {
         const el = document.createElement('div');
         el.className = `toast toast-${type}`;
         el.textContent = message;
         container.appendChild(el);
 
-        setTimeout(() => el.classList.add('show'), 50);
-        setTimeout(() => {
-        el.classList.remove('show');
-        setTimeout(() => el.remove(), 300);
+        requestAnimationFrame(() => {
+            setTimeout(() => el.classList.add('show'), ANIMATION_DELAY);
+        });
+
+        // Auto remove sau TTL
+        const timeoutId = setTimeout(() => {
+            el.classList.remove('show');
+            setTimeout(() => el.remove(), FADE_OUT_DURATION);
         }, ttl);
+
+        // Enable click toast to close
+        el.addEventListener('click', () => {
+            clearTimeout(timeoutId);
+            el.classList.remove('show');
+            setTimeout(() => el.remove(), FADE_OUT_DURATION);
+        });
+
+        return el;
+    };
+    
+    if (window.__TOASTS__?.length) {
+        window.__TOASTS__.forEach(({ type, message }) => {
+            createToast(type, message);
+        });
+        delete window.__TOASTS__;
+    }
+
+    // Expose global function
+    window.showToast = (type, message, ttl) => {
+        // Validate type (optional)
+        const validTypes = ['success', 'error', 'warning', 'info'];
+        const toastType = validTypes.includes(type) ? type : 'info';
+        
+        return createToast(toastType, message, ttl);
     };
 });
-

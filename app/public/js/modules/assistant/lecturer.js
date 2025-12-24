@@ -191,17 +191,11 @@
     }
 
     function updateTableInfo() {
-        const start = totalRecordsCount > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0;
-        const end = Math.min(currentPage * ITEMS_PER_PAGE, totalRecordsCount);
         const totalRecordsEl = document.getElementById('totalRecords');
-        const paginationInfoEl = document.getElementById('paginationInfo');
         const totalText = getI18nText('pagination', 'total', 'Tổng');
         const unitText = getI18nText('pagination', 'unit', 'giảng viên');
-        const showingText = getI18nText('pagination', 'showing', 'Hiển thị');
-        const ofText = getI18nText('pagination', 'of', 'của');
 
         if (totalRecordsEl) totalRecordsEl.textContent = `${totalText}: ${totalRecordsCount} ${unitText}`;
-        if (paginationInfoEl) paginationInfoEl.textContent = totalRecordsCount > 0 ? `${showingText} ${start}-${end} ${ofText} ${totalRecordsCount}` : '';
     }
 
     function performSearch() {

@@ -60,7 +60,7 @@
                         <th><%= __('class_table_name') %></th>
                         <th style="width: 120px;"><%= __('class_table_course') %></th>
                         <th style="width: 150px;"><%= __('class_table_semester') %></th>
-                        <th style="width: 150px;"><%= __('class_table_lecturer') %></th>
+                        <th style="width: 200px;"><%= __('class_table_lecturer') %></th>
                         <th style="width: 100px;"><%= __('class_table_capacity') %></th>
                         <th style="width: 120px;"><%= __('class_table_type') %></th>
                         <th style="width: 120px;"><%= __('class_table_status') %></th>
@@ -108,13 +108,6 @@
                                 <option value=""><%= __('class_select_default') %></option>
                             </select>
                         </div>
-                        
-                        <div class="form-group">
-                            <label><%= __('class_modal_label_lecturer') %> <span class="text-red">*</span></label>
-                            <select name="lecturer_id" id="lecturer_id" class="form-control" required>
-                                <option value=""><%= __('class_select_default') %></option>
-                            </select>
-                        </div>
                     </div>
 
                     <div class="form-col">
@@ -138,10 +131,8 @@
                             <label><%= __('class_modal_label_status') %></label>
                             <select name="class_status" id="class_status" class="form-control">
                                 <option value="planning"><%= __('class_status_planning') %></option>
-                                <option value="open"><%= __('class_status_open') %></option>
-                                <option value="in_progress"><%= __('class_status_in_progress') %></option>
-                                <option value="completed"><%= __('class_status_completed') %></option>
-                                <option value="cancelled"><%= __('class_status_cancelled') %></option>
+                                <option value="registration"><%= __('class_status_registration') %></option>
+                                <option value="ongoing"><%= __('class_status_ongoing') %></option>
                             </select>
                         </div>
                         

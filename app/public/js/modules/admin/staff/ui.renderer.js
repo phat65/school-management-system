@@ -179,8 +179,7 @@ export const StaffUI = {
             const dobEl = document.getElementById(`${prefix}date_of_birth`);
             if (dobEl) dobEl.value = data.date_of_birth.split('T')[0];
         }
-        const activeEl = document.getElementById(`${prefix}is_active`);
-        if (activeEl) activeEl.value = data.is_active ? 'true' : 'false';
+        
         const spec = type === 'lecturer' ? data.lecturer : data.assistant;
         if (spec) {
             const commonFields = ['department_id', 'academic_rank', 'degree', 'office_room', 'office_hours', 'bio'];

@@ -5,9 +5,11 @@ import { ConfirmModal } from '/js/components/confirm-modal.js';
 const i18n = (window.i18nData && window.i18nData.semesterManager) || {
     table: {
         noData: "Không có dữ liệu",
+        statusDeleted: "Đã xóa",
         btnView: "Xem lớp học",
         btnEdit: "Sửa thông tin học kỳ",
-        btnDelete: "Xóa học kỳ"
+        btnDelete: "Xóa học kỳ",
+        btnRestore: "Khôi phục"
     },
     pagination: { prev: "Trước", next: "Sau", pageInfo: "Trang %s / %s" },
     modal: {
@@ -26,6 +28,9 @@ const i18n = (window.i18nData && window.i18nData.semesterManager) || {
         deleteConfirm: "Bạn có chắc chắn muốn xóa học kỳ này không?",
         deleteSuccess: "Đã xóa thành công!",
         deleteFailed: "Xóa thất bại!",
+        restoreConfirm: "Bạn có muốn khôi phục học kỳ này không?",
+        restoreSuccess: "Đã khôi phục thành công!",
+        restoreFailed: "Khôi phục thất bại!",
         networkError: "Lỗi mạng: "
     },
     breadcrumb: {
@@ -34,7 +39,9 @@ const i18n = (window.i18nData && window.i18nData.semesterManager) || {
     },
     confirm: {
         btnDelete: "Xóa",
-        titleDelete: "Xóa Học kỳ"
+        titleDelete: "Xóa Học kỳ",
+        btnRestore: "Khôi phục",
+        titleRestore: "Khôi phục Học kỳ"
     }
 };
 
@@ -72,11 +79,11 @@ async function loadSemesters() {
             document.getElementById('semesterTableBody').innerHTML = renderSemestersTable(res.data);
             document.getElementById('pagination-semester').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('semesterTableBody').innerHTML = `<tr><td colspan="6" class="text-center">${i18n.table.noData}</td></tr>`;
+            document.getElementById('semesterTableBody').innerHTML = `<tr><td colspan="7" class="text-center">${i18n.table.noData}</td></tr>`;
         }
     } catch (err) {
         console.error('loadSemesters error', err);
-        Utils.showError('semesterTableBody', err.message, 6);
+        Utils.showError('semesterTableBody', err.message, 7);
     }
 }
 
@@ -93,31 +100,45 @@ function renderSemestersTable(data) {
             ? new Date(semester.enrollment_date).toLocaleDateString('vi-VN') 
             : '-';
         const stt = (state.page - 1) * state.limit + index + 1;
+        
+        // Check if inactive (not active means deleted/inactive)
+        const isInactive = semester.is_active === false;
+        const rowClass = isInactive ? 'deleted-row' : '';
+        const opacity = isInactive ? 'opacity: 0.5;' : '';
+        
         return `
-            <tr>
+            <tr class="${rowClass}" style="${opacity}">
                 <td class="text-center">${stt}</td>
                 <td><span class="code-badge">${Utils.escapeHtml(semester.semester_code)}</span></td>
                 <td class="fw-bold" style="color: #1565c0">${Utils.escapeHtml(semester.semester_name)}</td>
                 <td>${Utils.escapeHtml(semester.academic_year)}</td>
                 <td>${enrollDate}</td>
-                <td>${Utils.getStatusBadge(semester.is_active)}</td>
+                <td>${isInactive ? `<span class="status-badge status-deleted">${i18n.table.statusDeleted}</span>` : Utils.getStatusBadge(semester.is_active)}</td>
                 <td class="text-center">
                     <div class="action-buttons">
-                        <button type="button" class="btn-icon btn-view" 
-                            onclick="window.semesterManager.goToClass(${semester.semester_id}, '${jsName}')" 
-                            title="${i18n.table.btnView}">
-                            <i class="fa-solid fa-chalkboard-user"></i>
-                        </button>
-                        <button type="button" class="btn-icon btn-edit" 
-                            onclick="window.semesterManager.edit(${semester.semester_id})" 
-                            title="${i18n.table.btnEdit}">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button type="button" class="btn-icon btn-delete" 
-                            onclick="window.semesterManager.delete(${semester.semester_id})" 
-                            title="${i18n.table.btnDelete}">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                        ${isInactive ? `
+                            <button type="button" class="btn-icon btn-restore" 
+                                onclick="window.semesterManager.restore(${semester.semester_id})" 
+                                title="${i18n.table.btnRestore}">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        ` : `
+                            <button type="button" class="btn-icon btn-view" 
+                                onclick="window.semesterManager.goToClass(${semester.semester_id}, '${jsName}')" 
+                                title="${i18n.table.btnView}">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                            </button>
+                            <button type="button" class="btn-icon btn-edit" 
+                                onclick="window.semesterManager.edit(${semester.semester_id})" 
+                                title="${i18n.table.btnEdit}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="btn-icon btn-delete" 
+                                onclick="window.semesterManager.delete(${semester.semester_id})" 
+                                title="${i18n.table.btnDelete}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        `}
                     </div>
                 </td>
             </tr>
@@ -160,11 +181,9 @@ function openModal(mode, data = null) {
         if (data.enrollment_date) {
             document.getElementById('enrollment_date').value = new Date(data.enrollment_date).toISOString().split('T')[0];
         }
-        document.getElementById('semester_is_active').value = data.is_active ? 'true' : 'false';
     } else {
         state.editingId = null;
         title.textContent = i18n.modal.addTitle;
-        document.getElementById('semester_is_active').value = 'true';
     }
 
     modal.style.display = 'flex';
@@ -189,7 +208,7 @@ async function handleFormSubmit(e) {
             semester_name: formData.get('semester_name'),
             academic_year: formData.get('academic_year'),
             enrollment_date: formData.get('enrollment_date'),
-            is_active: formData.get('is_active') === 'true'
+            is_active: true  // Always set to true when creating/editing
         };
 
         let res;
@@ -253,6 +272,26 @@ function deleteSemester(id) {
     );
 }
 
+function restoreSemester(id) {
+    ConfirmModal.show(
+        i18n.messages.restoreConfirm,
+        async () => {
+            try {
+                const res = await AcademicService.restoreSemester(id);
+                if (res && res.success) {
+                    window.showToast('success', i18n.messages.restoreSuccess);
+                    loadSemesters();
+                } else {
+                    window.showToast('error', res.message || i18n.messages.restoreFailed);
+                }
+            } catch (e) {
+                window.showToast('error', i18n.messages.systemError + (e.message || e));
+            }
+        },
+        i18n.confirm.btnRestore, i18n.confirm.titleRestore
+    );
+}
+
 /* --- EVENTS --- */
 
 function setupEventListeners() {
@@ -277,7 +316,6 @@ function setupEventListeners() {
         btn.addEventListener('click', (e) => {
             const modal = e.target.getAttribute('data-modal');
             if (modal === 'semester') closeModal();
-            if (modal === 'confirm') closeConfirm();
         });
     });
 }
@@ -287,6 +325,7 @@ function setupEventListeners() {
 const PublicAPI = {
     edit: editSemester,
     delete: deleteSemester,
+    restore: restoreSemester,
     goToPage: (page) => {
         if (page < 1) return;
         state.page = page;

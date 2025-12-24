@@ -317,42 +317,43 @@ class EnrollmentService {
         add(scores.midterm, weights.exam_midterm);
         add(scores.final, weights.exam_final);
 
-        total = Math.min(Number(total.toFixed(2)), 10);
+        // Cap total at 20 (20-point scale)
+        total = Math.min(Number(total.toFixed(2)), 20);
 
-        let letter = "F", gpa = 0, notes = "Fail";
+        let letter = "F", gpa = 0.0, notes = "Fail";
         
-        // GPA scale (assuming 10-point scale)
-        if (total >= 9.0) { 
+        // GPA scale based on 20-point scale, converted to 4.0 scale
+        if (total >= 18.0) { 
             letter = "A+"; 
             gpa = 4.0; 
             notes = "Pass"; 
         }
-        else if (total >= 8.5) { 
+        else if (total >= 16.0) { 
             letter = "A"; 
             gpa = 3.7; 
             notes = "Pass"; 
         }
-        else if (total >= 8.0) { 
+        else if (total >= 14.0) { 
             letter = "B+"; 
             gpa = 3.5; 
             notes = "Pass"; 
         }
-        else if (total >= 7.0) { 
+        else if (total >= 12.0) { 
             letter = "B"; 
             gpa = 3.0; 
             notes = "Pass"; 
         }
-        else if (total >= 6.5) { 
+        else if (total >= 10.0) { 
             letter = "C+"; 
             gpa = 2.5; 
             notes = "Pass"; 
         }
-        else if (total >= 5.5) { 
+        else if (total >= 8.0) { 
             letter = "C"; 
             gpa = 2.0; 
             notes = "Pass"; 
         }
-        else if (total >= 5.0) { 
+        else if (total >= 6.0) { 
             letter = "D+"; 
             gpa = 1.5; 
             notes = "Pass"; 
@@ -362,7 +363,7 @@ class EnrollmentService {
             gpa = 1.0; 
             notes = "Pass"; 
         }
-        // Below 4.0 = F
+        // Below 4.0 = F (0.0)
 
         return { total, letter, gpa, notes };
     }

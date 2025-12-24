@@ -290,16 +290,13 @@
     console.log('=== Assistant Config ===');
     console.log('My Dept ID:', window.MY_DEPT_ID);
 
-    // Tạo biến toàn cục để file JS bên ngoài có thể đọc được ngôn ngữ hiện tại
     window.i18nData = {
-        locale: "<%= locale %>", // 'vi' hoặc 'en'
+        locale: "<%= locale %>",
         
-        // Dịch dropdown
         allCourses: "<%= __('timetable_filter_course_all') %>",
         allClasses: "<%= __('timetable_filter_class_all') %>",
         allLecturers: "<%= __('timetable_filter_lecturer_all') %>",
         
-        // Dịch ngày tháng cho lịch
         daysShort: [
             "<%= __('timetable_day_sun') %>",
             "<%= __('timetable_day_mon') %>",
@@ -324,7 +321,6 @@
             "<%= __('timetable_month_dec') %>"
         ],
         
-        // Text thông báo
         noSchedule: "<%= __('timetable_msg_no_schedule') %>",
         today: "<%= __('timetable_btn_today') %>"
     };

@@ -106,7 +106,14 @@ async function loadClasses() {
             const totalEl = document.getElementById('totalClasses');
             if (totalEl) totalEl.textContent = res.total || res.data.length || 0;
             
-            document.getElementById('classTableBody').innerHTML = renderClassesTable(res.data);
+            // Sort: cancelled classes at the bottom
+            const sortedData = [...res.data].sort((a, b) => {
+                const aCancelled = a.class_status === 'cancelled' ? 1 : 0;
+                const bCancelled = b.class_status === 'cancelled' ? 1 : 0;
+                return aCancelled - bCancelled;
+            });
+            
+            document.getElementById('classTableBody').innerHTML = renderClassesTable(sortedData);
             document.getElementById('pagination-class').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
             document.getElementById('classTableBody').innerHTML = `<tr><td colspan="9" class="text-center">${i18n.table.noData}</td></tr>`;
@@ -142,7 +149,7 @@ async function loadLecturersForFilter() {
 
 function renderClassesTable(data) {
     if (!data || !data.length) {
-        return `<tr><td colspan="9" class="text-center">${i18n.table.noData}</td></tr>`;
+        return `<tr><td colspan="10" class="text-center">${i18n.table.noData}</td></tr>`;
     }
 
     return data.map((cls, index) => {
@@ -155,8 +162,12 @@ function renderClassesTable(data) {
                            cls.lecturers?.[0]?.name || 
                            '-';
 
+        const isCancelled = cls.class_status === 'cancelled';
+        const rowClass = isCancelled ? 'deleted-row' : '';
+        const opacity = isCancelled ? 'opacity: 0.5;' : '';
+
         return `
-        <tr>
+        <tr class="${rowClass}" style="${opacity}">
             <td class="text-center">${stt}</td>
             <td><span class="code-badge">${Utils.escapeHtml(cls.class_code)}</span></td>
             <td class="fw-bold" style="color: var(--primary-color)">
@@ -167,12 +178,14 @@ function renderClassesTable(data) {
             <td>
                 <div style="display: flex; align-items: center; gap: 8px; justify-content: space-between;">
                     <span style="flex: 1;">${Utils.escapeHtml(lecturerName)}${cls.lecturers && cls.lecturers.length > 1 ? ` <span class="badge-secondary" style="font-size: 11px;">(+${cls.lecturers.length - 1})</span>` : ''}</span>
+                    ${!isCancelled ? `
                     <button class="btn-icon-sm" 
                             onclick="event.stopPropagation(); classManager.viewLecturers(${cls.class_id}, '${jsName}')" 
                             title="${i18n.table.btnLecturers}"
                             style="background: #1976d2; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
                         <i class="fa-solid fa-user-gear"></i>
                     </button>
+                    ` : ''}
                 </div>
             </td>
             <td class="text-center">
@@ -184,21 +197,29 @@ function renderClassesTable(data) {
             <td>${Utils.getClassStatusBadge(cls.class_status)}</td>
             <td class="text-center">
                 <div class="action-buttons">
-                    <button type="button" class="btn-icon btn-view" 
-                            onclick="window.classManager.viewStudents(${cls.class_id}, '${jsName}')" 
-                            title="${i18n.table.btnStudents}">
-                        <i class="fa-solid fa-users"></i>
-                    </button>
-                    <button type="button" class="btn-icon btn-edit" 
-                            onclick="window.classManager.edit(${cls.class_id})" 
-                            title="${i18n.table.btnEdit}">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
-                    <button type="button" class="btn-icon btn-delete" 
-                            onclick="window.classManager.delete(${cls.class_id})" 
-                            title="${i18n.table.btnDelete}">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
+                    ${isCancelled ? `
+                        <button type="button" class="btn-icon btn-restore" 
+                                onclick="window.classManager.restore(${cls.class_id})" 
+                                title="${i18n.table.btnRestore}">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    ` : `
+                        <button type="button" class="btn-icon btn-view" 
+                                onclick="window.classManager.viewStudents(${cls.class_id}, '${jsName}')" 
+                                title="${i18n.table.btnStudents}">
+                            <i class="fa-solid fa-users"></i>
+                        </button>
+                        <button type="button" class="btn-icon btn-edit" 
+                                onclick="window.classManager.edit(${cls.class_id})" 
+                                title="${i18n.table.btnEdit}">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" class="btn-icon btn-delete" 
+                                onclick="window.classManager.delete(${cls.class_id})" 
+                                title="${i18n.table.btnDelete}">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    `}
                 </div>
             </td>
         </tr>`;
@@ -235,27 +256,36 @@ async function openModal(mode, data = null) {
 
     const courseSelect = document.getElementById('class_course_id');
     const semesterSelect = document.getElementById('class_semester_id');
+    const statusSelect = document.getElementById('class_status');
     
     if(courseSelect) courseSelect.disabled = false;
     if(semesterSelect) semesterSelect.disabled = false;
 
-    // Load Dropdown Data
-    try {
-        const [lecturersRes, semestersRes, coursesRes] = await Promise.all([
-            AcademicService.getLecturersForSelect(),
-            AcademicService.getSemesters({ limit: 1000 }),
-            AcademicService.getCourses({ limit: 1000 })
-        ]);
+    // Set status options based on mode
+    if (statusSelect) {
+        if (mode === 'edit') {
+            // Edit mode: planning, open, in progress, completed
+            statusSelect.innerHTML = `
+                <option value="planning"><%= __('class_status_planning') %></option>
+                <option value="open"><%= __('class_status_open') %></option>
+                <option value="in_progress"><%= __('class_status_in_progress') %></option>
+                <option value="completed"><%= __('class_status_completed') %></option>
+            `;
+        } else {
+            // Add mode: planning, open only
+            statusSelect.innerHTML = `
+                <option value="planning"><%= __('class_status_planning') %></option>
+                <option value="open"><%= __('class_status_open') %></option>
+            `;
+        }
+    }
 
-        const lecturers = Array.isArray(lecturersRes) ? lecturersRes : (lecturersRes.data || []);
-        document.getElementById('lecturer_id').innerHTML = `<option value="">${i18n.modal.selectDefault}</option>` +
-            lecturers.map(l => {
-                const userId = l.user_id || l.id || '';
-                const code = l.lecturer_code || l.Lecturer?.lecturer_code || '';
-                const name = l.full_name || l.name || `${l.first_name || ''} ${l.last_name || ''}`.trim();
-                const label = code && name ? `${code} - ${name}` : (name || code);
-                return `<option value="${userId}">${Utils.escapeHtml(label)}</option>`;
-            }).join('');
+    // Load Dropdown Data - ONLY courses and semesters (lecturers managed separately)
+    try {
+        const [semestersRes, coursesRes] = await Promise.all([
+            AcademicService.getSemesters({ limit: 1000, is_active: true }),
+            AcademicService.getCourses({ limit: 1000, is_active: true })
+        ]);
 
         semesterSelect.innerHTML = `<option value="">${i18n.modal.selectDefault}</option>` +
             (semestersRes.data || []).map(s => 
@@ -280,13 +310,9 @@ async function openModal(mode, data = null) {
             
             const courseId = data.course?.course_id || data.course_id || '';
             const semesterId = data.semester?.semester_id || data.semester_id || '';
-            const lecturerId = data.primary_lecturer?.user_id || 
-                              data.lecturers?.[0]?.user_id || 
-                              data.lecturer_id || '';
 
             document.getElementById('class_course_id').value = courseId;
             document.getElementById('class_semester_id').value = semesterId;
-            document.getElementById('lecturer_id').value = lecturerId;
             
             if(courseSelect) courseSelect.disabled = true;
             if(semesterSelect) semesterSelect.disabled = true;
@@ -355,15 +381,11 @@ async function handleFormSubmit(e) {
             return (el && el.value) ? parseInt(el.value) : null;
         };
 
-        let lecturerVal = formData.get('lecturer_id');
-        if (!lecturerVal) lecturerVal = document.getElementById('lecturer_id')?.value;
-
         const body = {
             class_code: formData.get('class_code'),
             class_name: formData.get('class_name') || null,
             course_id: getInt('class_course_id'),
             semester_id: getInt('class_semester_id'),
-            lecturer_id: lecturerVal ? parseInt(lecturerVal) : null,
             max_capacity: parseInt(formData.get('max_capacity')) || 50,
             class_type: formData.get('class_type'),
             class_status: formData.get('class_status'),
@@ -375,7 +397,6 @@ async function handleFormSubmit(e) {
 
         if (!body.course_id) throw new Error(i18n.messages.reqCourse);
         if (!body.semester_id) throw new Error(i18n.messages.reqSemester);
-        if (!body.lecturer_id) throw new Error(i18n.messages.reqLecturer);
 
         let res;
         if (state.editingId) {
@@ -463,6 +484,28 @@ function deleteClass(id) {
     );
 }
 
+function restoreClass(id) {
+    ConfirmModal.show(
+        i18n.messages.restoreConfirm,
+        async () => {
+            try {
+                const res = await AcademicService.restoreClass(id);
+                if (res && res.success) {
+                    window.showToast('success', i18n.messages.restoreSuccess);
+                    loadClasses();
+                } else {
+                    window.showToast('error', res?.message || i18n.messages.restoreFailed);
+                }
+            } catch (e) {
+                console.error('Restore error:', e);
+                window.showToast('error', i18n.messages.networkError + e.message);
+            }
+        },
+        'Khôi phục',
+        'Khôi phục Lớp học'
+    );
+}
+
 function viewStudents(classId, className) {
     const params = new URLSearchParams();
     params.set('classId', classId);
@@ -473,8 +516,10 @@ function viewStudents(classId, className) {
 async function viewLecturers(classId, className) {
     try {
         const res = await AcademicService.getClassLecturers(classId);
+        
         if (res && res.success) {
-            openLecturerModal(classId, className, res.data.lecturers || []);
+            const lecturersArray = res.data?.lecturers || [];
+            openLecturerModal(classId, className, lecturersArray);
         } else {
             window.showToast('error', res?.message || i18n.messages.loadLecturersError);
         }
@@ -491,12 +536,10 @@ async function openLecturerModal(classId, className, lecturers) {
     
     // Load available lecturers for dropdown
     const availableLecturers = await AcademicService.getAvailableLecturers();
-    console.log('Available lecturers:', availableLecturers); // DEBUG
     
     const lecturerSelect = document.getElementById('add_lecturer_id');
     if (!availableLecturers || !availableLecturers.data || availableLecturers.data.length === 0) {
         lecturerSelect.innerHTML = `<option value="">${i18n.modal.noLecturersFound}</option>`;
-        console.error('No lecturers found');
     } else {
         lecturerSelect.innerHTML = `<option value="">${i18n.modal.selectLecturer}</option>` +
             availableLecturers.data.map(l => 
@@ -505,7 +548,6 @@ async function openLecturerModal(classId, className, lecturers) {
     }
     
     // Render current lecturers
-    console.log('Current lecturers:', lecturers); // DEBUG
     renderLecturersList(lecturers);
     
     modal.style.display = 'flex';
@@ -563,8 +605,10 @@ async function handleAddLecturer(e) {
             window.showToast('success', i18n.messages.addLecturerSuccess);
             // Reload lecturer list
             const lecturersRes = await AcademicService.getClassLecturers(classId);
-            if (lecturersRes.success) {
-                renderLecturersList(lecturersRes.data.lecturers || []);
+            
+            if (lecturersRes && lecturersRes.success) {
+                const lecturersArray = lecturersRes.data?.lecturers || [];
+                renderLecturersList(lecturersArray);
             }
             // Reset form
             document.getElementById('addLecturerForm').reset();
@@ -670,6 +714,7 @@ function setupEventListeners() {
 const PublicAPI = {
     edit: editClass,
     delete: deleteClass,
+    restore: restoreClass,
     viewStudents,
     viewLecturers,
     removeLecturer,

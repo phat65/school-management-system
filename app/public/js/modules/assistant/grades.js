@@ -28,7 +28,6 @@ const i18n = (window.i18nData && window.i18nData.gradeManager) || {
 const formatString = (str, ...args) => str.replace(/%s/g, () => args.shift() || "");
 
 document.addEventListener("DOMContentLoaded", function() {
-  // [FIX] Singleton Pattern to prevent double execution
   if (window.HAS_GRADE_SCRIPT_RUN) return;
   window.HAS_GRADE_SCRIPT_RUN = true;
 
@@ -36,7 +35,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
   const gradeTable = document.querySelector(".grade-table");
   if (gradeTable) {
-    gradeTable.removeEventListener("dblclick", handleCellEdit);
+    gradeTable.removeEventListener("dblclick", handleCellEdit); // Clean up old listeners
     gradeTable.addEventListener("dblclick", handleCellEdit);
   }
 

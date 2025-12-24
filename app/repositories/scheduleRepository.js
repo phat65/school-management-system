@@ -322,7 +322,7 @@ class ScheduleRepository {
     const classLecturersInclude = {
         model: db.ClassLecturers,
         as: 'class_lecturer',
-        where: { is_active: true },
+        where: lecturerId ? { is_active: true, lecturer_id: lecturerId } : { is_active: true },
         required: lecturerId ? true : false,
         include: [{
             model: db.Lecturers,
