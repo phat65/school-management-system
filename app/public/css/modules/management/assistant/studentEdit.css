@@ -69,7 +69,7 @@ label {
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
-  cursor: default; /* label không cần pointer */
+  cursor: default; 
 }
 
 /* Input */
@@ -84,7 +84,7 @@ textarea {
   background: #fff;
   font-size: 14px;
   width: 100%;
-  cursor: text; /* chuẩn UX */
+  cursor: text; 
 }
 
 /* Select & clickable inputs */

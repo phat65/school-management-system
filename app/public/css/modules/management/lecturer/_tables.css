@@ -1,4 +1,4 @@
-/* --- Style chung cho các bảng dữ liệu (Danh sách lớp, Điểm danh) --- */
+
 
 .page-title-header {
     padding-bottom: 20px;
@@ -26,7 +26,7 @@
 .data-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 600px; /* Đảm bảo bảng không bị co quá nhỏ */
+    min-width: 600px; 
 }
 
 .data-table thead th {
@@ -48,7 +48,7 @@
     background-color: #f9f9f9;
 }
 
-/* Badge trạng thái (Ví dụ: Có mặt/Vắng) */
+
 .status-badge {
     padding: 4px 10px;
     border-radius: 20px;
@@ -66,9 +66,9 @@
     color: #92400e;
 }
 
-/* CSS cho bảng danh sách sinh viên */
+
 .student-list-table th {
-    background-color: #f4f6f8; /* Màu nền header xám nhẹ giống ảnh */
+    background-color: #f4f6f8;
     font-size: 0.85rem;
     white-space: nowrap;
 }
@@ -82,13 +82,13 @@
     text-align: center;
 }
 
-/* Tô màu xanh cho điểm trung bình */
+
 .score-highlight {
     color: #0052cc;
     font-weight: 700;
 }
 
-/* Chỉnh lại input search trong toolbar */
+
 .toolbar-row .search-bar input {
     background-color: #fff;
     width: 100%;

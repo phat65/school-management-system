@@ -3,6 +3,35 @@ import { StaffUI } from './ui.renderer.js';
 import * as Utils from './utils.js';
 import { ConfirmModal } from '/js/components/confirm-modal.js';
 
+// [I18N CONFIG]
+const i18n = (window.i18nData && window.i18nData.staffManager) || {
+    lecturer: "Giảng viên",
+    assistant: "Trợ lý",
+    modal: {
+        updateTitle: "Cập nhật %s",
+        addTitle: "Thêm mới %s",
+    },
+    messages: {
+        loadError: "Không thể tải dữ liệu: ",
+        unknownError: "Lỗi không xác định",
+        passwordReq: "Phải nhập mật khẩu!",
+        success: "Thành công!",
+        failed: "Thất bại!",
+        systemError: "Lỗi hệ thống: ",
+        confirmDelete: "Bạn có chắc chắn muốn xóa %s này không?",
+        deleteSuccess: "Đã xóa thành công!",
+        deleteFail: "Đã xóa thất bại!",
+        confirmRestore: "Bạn có muốn khôi phục %s này không?",
+        restoreSuccess: "Đã khôi phục thành công!",
+        restoreFail: "Khôi phục thất bại!",
+        deleteTitle: "Xóa %s",
+        restoreTitle: "Khôi phục %s"
+    }
+};
+
+// Hàm format string
+const formatString = (str, ...args) => str.replace(/%s/g, () => args.shift() || "");
+
 // State Management
 const state = {
     lecturer: { page: 1, limit: 8 },
@@ -87,8 +116,10 @@ function openModal(type, mode, id = null) {
     const passwordReq = document.getElementById(`${prefix}passwordRequired`);
     const passwordInput = document.getElementById(`${prefix}password`);
 
+    const typeName = type === 'lecturer' ? i18n.lecturer : i18n.assistant;
+
     if (mode === 'edit') {
-        titleEl.textContent = `Cập nhật ${type === 'lecturer' ? 'Giảng viên' : 'Trợ lý'}`;
+        titleEl.textContent = formatString(i18n.modal.updateTitle, typeName);
         if (usernameInput) usernameInput.readOnly = false;
         if (passwordReq) passwordReq.style.display = 'none';
         passwordInput.removeAttribute('required');
@@ -102,15 +133,15 @@ function openModal(type, mode, id = null) {
                 if (res.success || res.data) {
                     StaffUI.fillForm(type, res.data || res);
                 } else {
-                    alert('Không thể tải dữ liệu: ' + (res.message || 'Lỗi không xác định'));
+                    alert(i18n.messages.loadError + (res.message || i18n.messages.unknownError));
                 }
             } catch (e) {
-                alert('Lỗi tải dữ liệu: ' + e.message);
+                alert(i18n.messages.loadError + e.message);
             }
         })();
 
     } else {
-        titleEl.textContent = `Thêm mới ${type === 'lecturer' ? 'Giảng viên' : 'Trợ lý'}`;
+        titleEl.textContent = formatString(i18n.modal.addTitle, typeName);
         if (usernameInput) {
             usernameInput.readOnly = false;
             usernameInput.classList.remove('bg-read-only');
@@ -150,7 +181,7 @@ async function handleFormSubmit(e, type) {
     const pwd = formData.get('password');
     if (pwd && pwd.trim()) userData.password = pwd.trim();
     else if (mode === 'add') {
-        window.showToast('warning', 'Phải nhập mật khẩu!');
+        window.showToast('warning', i18n.messages.passwordReq);
         return;
     }
 
@@ -193,15 +224,15 @@ async function handleFormSubmit(e, type) {
         }
 
         if (res.success || res.user_id) {
-            window.showToast('success', 'Thành công!');
+            window.showToast('success', i18n.messages.success);
             closeModal(type);
             loadData(type);
         } else {
-            window.showToast('error', res.message || 'Thất bại!');
+            window.showToast('error', res.message || i18n.messages.failed);
         }
     } catch (e) {
         console.error(e);
-        window.showToast('error', 'Lỗi hệ thống: ' + (e.message || e));
+        window.showToast('error', i18n.messages.systemError + (e.message || e));
     }
 }
 
@@ -242,8 +273,9 @@ const PublicAPI = {
     closeModal,
     
     deleteItem: (type, id) => {
-        const title = type === 'lecturer' ? 'Xóa Giảng viên' : 'Xóa Trợ lý';
-        const message = `Bạn có chắc chắn muốn xóa ${type === 'lecturer' ? 'giảng viên' : 'trợ lý'} này không?`;
+        const typeName = type === 'lecturer' ? i18n.lecturer : i18n.assistant;
+        const title = formatString(i18n.messages.deleteTitle, typeName);
+        const message = formatString(i18n.messages.confirmDelete, typeName.toLowerCase());
 
         ConfirmModal.show(
             message,
@@ -254,14 +286,14 @@ const PublicAPI = {
                         : await StaffService.deleteAssistant(id);
 
                     if (res.success || res.message === 'Deleted successfully') {
-                        window.showToast('success', 'Đã xóa thành công!');
+                        window.showToast('success', i18n.messages.deleteSuccess);
                         loadData(type);
                     } else {
-                        window.showToast('error', res.message || 'Đã xóa thất bại!');
+                        window.showToast('error', res.message || i18n.messages.deleteFail);
                     }
                 } catch (e) {
                     console.error(e);
-                    window.showToast('error', 'Lỗi hệ thống: ' + (e.message || e));
+                    window.showToast('error', i18n.messages.systemError + (e.message || e));
                 }
             },
             'Xóa',
@@ -270,8 +302,9 @@ const PublicAPI = {
     },
     
     restoreItem: (type, id) => {
-        const title = type === 'lecturer' ? 'Khôi phục Giảng viên' : 'Khôi phục Trợ lý';
-        const message = `Bạn có muốn khôi phục ${type === 'lecturer' ? 'giảng viên' : 'trợ lý'} này không?`;
+        const typeName = type === 'lecturer' ? i18n.lecturer : i18n.assistant;
+        const title = formatString(i18n.messages.restoreTitle, typeName);
+        const message = formatString(i18n.messages.confirmRestore, typeName.toLowerCase());
 
         ConfirmModal.show(
             message,
@@ -282,14 +315,14 @@ const PublicAPI = {
                         : await StaffService.restoreAssistant(id);
 
                     if (res.success) {
-                        window.showToast('success', 'Đã khôi phục thành công!');
+                        window.showToast('success', i18n.messages.restoreSuccess);
                         loadData(type);
                     } else {
-                        window.showToast('error', res.message || 'Khôi phục thất bại!');
+                        window.showToast('error', res.message || i18n.messages.restoreFail);
                     }
                 } catch (e) {
                     console.error(e);
-                    window.showToast('error', 'Lỗi hệ thống: ' + (e.message || e));
+                    window.showToast('error', i18n.messages.systemError + (e.message || e));
                 }
             },
             'Khôi phục',

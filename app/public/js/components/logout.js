@@ -1,5 +1,12 @@
 import { ConfirmModal } from '/js/components/confirm-modal.js';
 
+// [I18N CONFIG]
+const i18n = (window.i18nData && window.i18nData.logout) || {
+    confirmMessage: 'Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?',
+    btnLabel: 'Đăng xuất',
+    modalTitle: 'Xác nhận Đăng xuất'
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const logoutLinks = document.querySelectorAll('a[href="/auth/logout"]');
 
@@ -10,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const logoutUrl = btn.getAttribute('href');
 
             ConfirmModal.show(
-                'Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?',
+                i18n.confirmMessage, 
                 async () => {
                     try {
                         localStorage.removeItem('authToken');
@@ -21,8 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         console.error('Logout error:', error);
                     }
                 },
-                'Đăng xuất',
-                'Xác nhận Đăng xuất'
+                i18n.btnLabel,      
+                i18n.modalTitle     
             );
         });
     });

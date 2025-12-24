@@ -5,10 +5,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const API_BASE = '/assistant/api/students';
   const submitBtn = form.querySelector('button[type="submit"]');
 
-  // --- Helpers ---
+  // [MỚI] Hàm lấy text đa ngôn ngữ
+  function getI18nText(category, key, defaultText) {
+    if (window.i18nData && window.i18nData.studentManager && window.i18nData.studentManager[category]) {
+        return window.i18nData.studentManager[category][key] || defaultText;
+    }
+    return defaultText;
+  }
+
   const notify = (type, msg) => {
     if (window.showToast) window.showToast(type, msg);
-    else alert(type === 'error' ? `Lỗi: ${msg}` : msg);
+    else alert(type === 'error' ? `${getI18nText('messages', 'errorPrefix', 'Lỗi')}: ${msg}` : msg);
   };
 
   const normalizePhone = (raw) => {
@@ -39,7 +46,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const list = json.data || [];
-      majorSelect.innerHTML = '<option value="">-- Chọn chuyên ngành --</option>';
+      // [FIX] Text mặc định
+      const defaultOption = getI18nText('form', 'selectMajorDefault', '-- Chọn chuyên ngành --');
+      majorSelect.innerHTML = `<option value="">${defaultOption}</option>`;
 
       list.forEach(m => {
         const opt = document.createElement('option');
@@ -70,7 +79,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const email = form.elements['email'].value.trim();
     if (!email.endsWith('.edu.vn')) {
-      notify('error', 'Email phải kết thúc bằng .edu.vn');
+      // [FIX] Validate email
+      notify('error', getI18nText('validation', 'emailDomain', 'Email phải kết thúc bằng .edu.vn'));
       return false;
     }
 
@@ -78,12 +88,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const gradYear = Number(form.elements['expected_graduation_year']?.value);
 
     if (adYear && gradYear && gradYear < adYear) {
-      notify('error', 'Năm tốt nghiệp dự kiến phải lớn hơn hoặc bằng năm nhập học');
+      // [FIX] Validate năm
+      notify('error', getI18nText('validation', 'gradYear', 'Năm tốt nghiệp dự kiến phải lớn hơn hoặc bằng năm nhập học'));
       return false;
     }
 
     if (!form.elements['major_id']?.value && !form.elements['major_name']?.value) {
-      notify('error', 'Vui lòng chọn chuyên ngành');
+      // [FIX] Validate chọn ngành
+      notify('error', getI18nText('validation', 'reqMajor', 'Vui lòng chọn chuyên ngành'));
       return false;
     }
 
@@ -98,7 +110,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // UI Loading
     const originalText = submitBtn.innerHTML;
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang tạo...';
+    // [FIX] Text đang tạo
+    const creatingText = getI18nText('form', 'creating', 'Đang tạo...');
+    submitBtn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> ${creatingText}`;
 
     // Build Payload
     const fd = new FormData(form);
@@ -133,16 +147,18 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await res.json();
 
       if (result.success) {
-        notify('success', 'Tạo sinh viên thành công!');
+        // [FIX] Text thành công
+        notify('success', getI18nText('messages', 'createSuccess', 'Tạo sinh viên thành công!'));
         setTimeout(() => window.location.reload(), 1000);
       } else {
         console.error("Server Error:", result);
-        notify('error', result.message || 'Tạo thất bại do lỗi dữ liệu');
+        // [FIX] Text thất bại
+        notify('error', result.message || getI18nText('messages', 'createFailed', 'Tạo thất bại do lỗi dữ liệu'));
       }
 
     } catch (err) {
       console.error(err);
-      notify('error', 'Lỗi kết nối đến máy chủ');
+      notify('error', getI18nText('messages', 'connectionError', 'Lỗi kết nối đến máy chủ'));
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalText;

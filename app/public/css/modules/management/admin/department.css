@@ -1,3 +1,7 @@
+/* ========================================
+   DEPARTMENT MANAGEMENT - FINAL ADJUSTMENT
+   ======================================== */
+
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
@@ -26,6 +30,14 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
 }
 
+
+.department-page, .assistant-student-page { 
+    width: 100%; 
+    
+    padding: 30px 40px 40px 40px; 
+    box-sizing: border-box;
+}
+
 /* --- PAGE HEADER --- */
 .page-header-block {
     display: flex; justify-content: space-between; align-items: center;
@@ -42,6 +54,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     border-radius: 8px; font-weight: 500; cursor: pointer;
     transition: all 0.2s; display: flex; align-items: center; gap: 8px;
     font-size: 14px; white-space: nowrap;
+    margin-left: 2px;
 }
 .btn-primary-add:hover { background-color: var(--primary-strong); transform: translateY(-1px); }
 
@@ -177,7 +190,7 @@ textarea.form-control {
 
 /* 5. Contact (Dept) / CREDITS (Major) */
 .custom-table th:nth-child(5), .custom-table td:nth-child(5) { 
-    text-align: center !important; /* [QUAN TRỌNG] Căn giữa */
+    text-align: center !important;
 }
 
 #tab-department .custom-table th:nth-child(5),

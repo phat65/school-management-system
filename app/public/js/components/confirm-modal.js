@@ -1,3 +1,10 @@
+// [I18N CONFIG]
+const i18n = (window.i18nData && window.i18nData.confirmModal) || {
+    processing: 'Xử lý...',
+    defaultDelete: 'Xóa',
+    defaultTitle: 'Xác nhận'
+};
+
 let confirmCallback = null;
 
 const modal = document.getElementById('globalConfirmModal');
@@ -15,7 +22,8 @@ if (okBtn) {
     okBtn.addEventListener('click', async () => {
         if (confirmCallback) {
             const oldText = okBtn.innerHTML;
-            okBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Xử lý...';
+
+            okBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + i18n.processing;
             okBtn.disabled = true;
 
             try {
@@ -44,7 +52,8 @@ if (modal) {
 }
 
 export const ConfirmModal = {
-    show: (message, onConfirm, confirmText = 'Xóa', title = 'Xác nhận') => {
+
+    show: (message, onConfirm, confirmText = i18n.defaultDelete, title = i18n.defaultTitle) => {
         if (!modal) {
             console.error('Confirm Modal HTML not found in DOM');
             return;
@@ -54,13 +63,10 @@ export const ConfirmModal = {
         if (titleEl) titleEl.textContent = title;
         if (okBtn) {
             okBtn.textContent = confirmText;
-            if (confirmText === 'Xóa' || confirmText === 'Delete') {
-                okBtn.className = 'btn-save btn-danger';
-            } else {
-                okBtn.className = 'btn-save';
-            }
-
-            const dangerKeywords = ['Xóa', 'Delete', 'Đăng xuất', 'Logout'];
+            
+            
+            const dangerKeywords = ['Xóa', 'Delete', 'Đăng xuất', 'Log out', 'Huỷ', 'Cancel'];
+            
             if (dangerKeywords.includes(confirmText)) {
                 okBtn.className = 'btn-save btn-danger';
             } else {
@@ -69,7 +75,6 @@ export const ConfirmModal = {
         }
 
         confirmCallback = onConfirm;
-
         modal.style.display = 'flex';
     },
 

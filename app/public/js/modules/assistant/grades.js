@@ -1,6 +1,30 @@
 const edited = {};
 const READ_ONLY_FIELDS = ["total_grade", "letter_grade", "gpa_value"];
 
+// [I18N CONFIG]
+// Lấy dữ liệu từ EJS truyền xuống, hoặc dùng fallback nếu chưa load kịp
+const i18n = (window.i18nData && window.i18nData.gradeManager) || {
+    validation: {
+        range: "Điểm phải nằm trong khoảng 0 đến 20",
+        noChanges: "Không có thay đổi nào để lưu",
+        confirmSave: "Bạn có chắc muốn lưu %s thay đổi?",
+        invalidId: "Không tìm thấy classId",
+        invalidScore: "Có giá trị điểm không hợp lệ (phải trong khoảng 0-20). Vui lòng kiểm tra lại.",
+        weightSum: "Tổng trọng số phải bằng 100%",
+        confirmWeight: "Bạn có chắc muốn lưu cấu hình trọng số điểm?"
+    },
+    messages: {
+        saveSuccess: "Lưu & tính lại điểm thành công!",
+        saveError: "Đã xảy ra lỗi khi lưu điểm",
+        weightSuccess: "Lưu trọng số & tính lại điểm thành công!",
+        weightError: "Đã xảy ra lỗi khi lưu trọng số",
+        updateFailed: "Cập nhật thất bại"
+    }
+};
+
+// Hàm format string
+const formatString = (str, ...args) => str.replace(/%s/g, () => args.shift() || "");
+
 document.addEventListener("DOMContentLoaded", function() {
   console.log("Grade management script loaded");
   
@@ -64,8 +88,8 @@ function handleCellEdit(e) {
     if (!isNotes && value !== '') {
       const n = parseFloat(value);
       if (!Number.isFinite(n) || n < 0 || n > 20) {
-        if (window.showToast) window.showToast('error', 'Điểm phải nằm trong khoảng 0 đến 20');
-        else alert("Điểm phải nằm trong khoảng 0 đến 20");
+        if (window.showToast) window.showToast('error', i18n.validation.range);
+        else alert(i18n.validation.range);
         cell.innerText = currentValue;
         return;
       }
@@ -103,11 +127,14 @@ function handleCellEdit(e) {
 
 async function saveAll() {
   if (Object.keys(edited).length === 0) {
-    alert("Không có thay đổi nào để lưu");
+    // [FIX] Dùng i18n
+    if (window.showToast) window.showToast('info', i18n.validation.noChanges);
+    else alert(i18n.validation.noChanges);
     return;
   }
 
-  if (!confirm(`Bạn có chắc muốn lưu ${Object.keys(edited).length} thay đổi?`)) {
+  // [FIX] Dùng i18n formatString
+  if (!confirm(formatString(i18n.validation.confirmSave, Object.keys(edited).length))) {
     return;
   }
 
@@ -115,7 +142,8 @@ async function saveAll() {
   const classId = pathParts[pathParts.indexOf('grade') + 1];
 
   if (!classId) {
-    alert("Không tìm thấy classId");
+    // [FIX] Dùng i18n
+    alert(i18n.validation.invalidId);
     return;
   }
 
@@ -131,9 +159,9 @@ async function saveAll() {
         const n = Number(v);
         if (!Number.isFinite(n) || n < 0 || n > 20) {
           if (window.showToast) {
-            window.showToast('error', 'Có giá trị điểm không hợp lệ (phải trong khoảng 0-20). Vui lòng kiểm tra lại.');
+            window.showToast('error', i18n.validation.invalidScore);
           } else {
-            alert("Có giá trị điểm không hợp lệ (phải trong khoảng 0-20). Vui lòng kiểm tra lại.");
+            alert(i18n.validation.invalidScore);
           }
           return;
         }
@@ -153,18 +181,20 @@ async function saveAll() {
 
     if (result.success) {
       if (window.showToast) {
-        window.showToast('success', 'Lưu & tính lại điểm thành công!');
+        window.showToast('success', i18n.messages.saveSuccess);
       } else {
-        alert("Lưu & tính lại điểm thành công!");
-        location.reload();
+        alert(i18n.messages.saveSuccess);
       }
+      // Reload sau 1s để người dùng đọc thông báo
+      setTimeout(() => location.reload(), 1000);
     } else {
-        window.showToast('success', 'Lưu & tính lại điểm thành công!');
+        if (window.showToast) window.showToast('error', result.message || i18n.messages.saveError);
+        else alert(result.message || i18n.messages.saveError);
     }
   } catch (error) {
     console.error("Error saving grades:", error);
-    if (window.showToast) window.showToast('error', 'Đã xảy ra lỗi khi lưu điểm');
-    else alert("Đã xảy ra lỗi khi lưu điểm");
+    if (window.showToast) window.showToast('error', i18n.messages.saveError);
+    else alert(i18n.messages.saveError);
   }
 }
 
@@ -214,7 +244,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function confirmSaveWeights() {
-  if (!confirm("Bạn có chắc muốn lưu cấu hình trọng số điểm?")) {
+  // [FIX] Dùng i18n
+  if (!confirm(i18n.validation.confirmWeight)) {
     return;
   }
   saveWeights();
@@ -239,7 +270,9 @@ async function saveWeights() {
   });
 
   if (Math.abs(sum - 1) > 0.01) {
-    alert("Tổng trọng số phải bằng 100%");
+    // [FIX] Dùng i18n
+    if (window.showToast) window.showToast('error', i18n.validation.weightSum);
+    else alert(i18n.validation.weightSum);
     return;
   }
 
@@ -247,7 +280,7 @@ async function saveWeights() {
   const classId = pathParts[pathParts.indexOf('grade') + 1];
 
   if (!classId) {
-    alert("Không tìm thấy classId");
+    alert(i18n.validation.invalidId);
     return;
   }
 
@@ -267,18 +300,18 @@ async function saveWeights() {
     const result = await response.json();
 
     if (result.success) {
-      if (window.showToast) window.showToast('success', 'Lưu trọng số & tính lại điểm thành công!');
-      else alert("Lưu trọng số & tính lại điểm thành công!");
+      if (window.showToast) window.showToast('success', i18n.messages.weightSuccess);
+      else alert(i18n.messages.weightSuccess);
       closeWeightModal();
       location.reload();
     } else {
-      if (window.showToast) window.showToast('error', result.message || "Cập nhật thất bại");
-      else alert(result.message || "Cập nhật thất bại");
+      if (window.showToast) window.showToast('error', result.message || i18n.messages.updateFailed);
+      else alert(result.message || i18n.messages.updateFailed);
     }
   } catch (error) {
     console.error("Error saving weights:", error);
-    if (window.showToast) window.showToast('error', 'Đã xảy ra lỗi khi lưu trọng số');
-    else alert("Đã xảy ra lỗi khi lưu trọng số");
+    if (window.showToast) window.showToast('error', i18n.messages.weightError);
+    else alert(i18n.messages.weightError);
   }
 }
 
@@ -294,5 +327,11 @@ document.addEventListener("keydown", (e) => {
     closeWeightModal();
   }
 });
+
+// [QUAN TRỌNG] Gán các hàm vào window để HTML onclick có thể gọi được
+window.openWeightModal = openWeightModal;
+window.closeWeightModal = closeWeightModal;
+window.saveAll = saveAll;
+window.confirmSaveWeights = confirmSaveWeights;
 
 console.log("Grade management script initialized");

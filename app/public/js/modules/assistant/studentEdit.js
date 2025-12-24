@@ -2,6 +2,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('edit-student-form');
   if (!form) return;
 
+  // [MỚI] Hàm lấy text đa ngôn ngữ
+  function getI18nText(category, key, defaultText) {
+    if (window.i18nData && window.i18nData.studentManager && window.i18nData.studentManager[category]) {
+        return window.i18nData.studentManager[category][key] || defaultText;
+    }
+    return defaultText;
+  }
+
   const API_BASE = '/assistant/api/students';
   const pathParts = window.location.pathname.split('/');
   const userId = pathParts[pathParts.length - 2];
@@ -12,10 +20,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!selectEl) return;
     const cur = String(current || '').toLowerCase();
     selectEl.innerHTML = '';
+    
+    // [FIX] Text trạng thái đa ngôn ngữ
+    const statusMap = {
+        'active': getI18nText('status', 'active', 'Hoạt động'),
+        'suspended': getI18nText('status', 'suspended', 'Đình chỉ'),
+        'graduated': getI18nText('status', 'graduated', 'Tốt nghiệp')
+    };
+
     STATUSES.forEach(st => {
       const opt = document.createElement('option');
       opt.value = st;
-      opt.textContent = st.charAt(0).toUpperCase() + st.slice(1);
+      opt.textContent = statusMap[st] || (st.charAt(0).toUpperCase() + st.slice(1));
       if (st === cur) opt.selected = true;
       selectEl.appendChild(opt);
     });
@@ -24,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Helpers ---
   const notify = (type, msg) => {
     if (window.showToast) window.showToast(type, msg);
-    else alert(type === 'error' ? `Lỗi: ${msg}` : msg);
+    else alert(type === 'error' ? `${getI18nText('messages', 'errorPrefix', 'Lỗi')}: ${msg}` : msg);
   };
 
   const normalizePhone = (raw) => {
@@ -41,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const jsonUser = await resUser.json();
       
       if (!jsonUser.success && !jsonUser.data) {
-        notify('error', 'Không tìm thấy dữ liệu sinh viên');
+        notify('error', getI18nText('messages', 'notFound', 'Không tìm thấy dữ liệu sinh viên'));
         return;
       }
 
@@ -57,7 +73,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const resMajor = await fetch(`/assistant/api/department/${deptId}/majors`);
         const jsonMajor = await resMajor.json();
         
-        majorSelect.innerHTML = '<option value="">-- Chọn ngành --</option>';
+        const defaultOption = getI18nText('form', 'selectMajorDefault', '-- Chọn ngành --');
+        majorSelect.innerHTML = `<option value="">${defaultOption}</option>`;
+        
         (jsonMajor.data || []).forEach(m => {
           const opt = document.createElement('option');
           opt.value = m.major_id;
@@ -94,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     } catch (err) {
       console.error(err);
-      notify('error', 'Lỗi khi tải dữ liệu ban đầu');
+      notify('error', getI18nText('messages', 'loadDetailError', 'Lỗi khi tải dữ liệu ban đầu'));
     }
   }
 
@@ -107,12 +125,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!form.checkValidity()) { form.reportValidity(); return; }
     
     const email = form.elements['email'].value;
-    if (!email.includes('@')) { notify('error', 'Email không hợp lệ'); return; }
+    if (!email.includes('@')) { 
+        notify('error', getI18nText('validation', 'emailInvalid', 'Email không hợp lệ')); 
+        return; 
+    }
 
     const submitBtn = form.querySelector('button[type="submit"]');
     const oldText = submitBtn.innerHTML;
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang lưu...';
+    const savingText = getI18nText('form', 'saving', 'Đang lưu...');
+    submitBtn.innerHTML = `<i class="fa fa-spinner fa-spin"></i> ${savingText}`;
 
     const fd = new FormData(form);
     
@@ -145,15 +167,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await res.json();
 
       if (result.success) {
-        notify('success', 'Cập nhật thành công!');
+        notify('success', getI18nText('messages', 'updateSuccess', 'Cập nhật thành công!'));
         setTimeout(() => window.location.href = '/assistant/student', 1000);
       } else {
         console.error("Update failed:", result);
-        notify('error', result.message || 'Cập nhật thất bại. Vui lòng kiểm tra lại dữ liệu.');
+        notify('error', result.message || getI18nText('messages', 'updateFailed', 'Cập nhật thất bại. Vui lòng kiểm tra lại dữ liệu.'));
       }
     } catch (err) {
       console.error(err);
-      notify('error', 'Lỗi kết nối hệ thống');
+      notify('error', getI18nText('messages', 'connectionError', 'Lỗi kết nối hệ thống'));
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = oldText;

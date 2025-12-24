@@ -73,24 +73,34 @@
     return sch.is_active ? !isException : isException;
   }
 
-  // [FIX] Thêm tham số userRole vào hàm này để đảm bảo logic đúng
+  
   function _showToast(countToday, countTomorrow, dateStrToday, dateStrTomorrow, navigateDateKey, userRole) {
+ 
+    const i18n = (window.i18nData && window.i18nData.announcement) || {
+        prefix: 'You have ',
+        today: ' classes Today',
+        and: ' and ',
+        tomorrow: ' classes Tomorrow',
+        click: '. Click to view.'
+    };
+
     const toast = document.createElement('div');
     toast.className = 'announcement-toast';
     
-    let messageHtml = 'You have ';
+    
+    let messageHtml = i18n.prefix;
     if (countToday > 0) {
-        messageHtml += `<strong>${countToday} classes Today</strong>`;
+        messageHtml += `<strong>${countToday}${i18n.today}</strong>`;
     }
     
     if (countToday > 0 && countTomorrow > 0) {
-        messageHtml += ' and ';
+        messageHtml += i18n.and;
     }
     
     if (countTomorrow > 0) {
-        messageHtml += `<strong>${countTomorrow} classes Tomorrow</strong>`;
+        messageHtml += `<strong>${countTomorrow}${i18n.tomorrow}</strong>`;
     }
-    messageHtml += '. Click to view.';
+    messageHtml += i18n.click;
 
     toast.style.cssText = `
       position: fixed; top: 80px; right: 20px;

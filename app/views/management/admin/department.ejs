@@ -261,4 +261,56 @@
         </div>
     </div>
 </div>
+
+<script>
+    window.i18nData = Object.assign(window.i18nData || {}, {
+        
+        utils: {
+            status: { 
+                active: "<%= __('utils_status_active') %>", 
+                inactive: "<%= __('utils_status_inactive') %>" 
+            },
+            loading: "<%= __('utils_loading') %>",
+            errorPrefix: "<%= __('utils_error_prefix') %>",
+            degree: {
+                bachelor: "<%= __('utils_degree_bachelor') %>",
+                master: "<%= __('utils_degree_master') %>",
+                phd: "<%= __('utils_degree_phd') %>",
+                doctoral: "<%= __('utils_degree_doctoral') %>"
+            }
+        },
+        
+        departmentManager: {
+            department: "<%= __('dept_type_department') %>",
+            major: "<%= __('dept_type_major') %>",
+            table: {
+                noData: "<%= __('dept_table_no_data') %>",
+                selectMajor: "<%= __('dept_table_select_major') %>"
+            },
+            modal: {
+                updateTitle: "<%= __('dept_modal_update_title') %>",
+                addTitle: "<%= __('dept_modal_add_title') %>",
+                selectHead: "<%= __('dept_modal_select_head') %>"
+            },
+            messages: {
+                loadError: "<%= __('dept_msg_load_error') %>",
+                serverError: "<%= __('dept_msg_server_error') %>",
+                confirmDeleteDept: "<%= __('dept_msg_confirm_delete_dept') %>",
+                deleteDeptSuccess: "<%= __('dept_msg_delete_dept_success') %>",
+                deleteDeptFail: "<%= __('dept_msg_delete_dept_fail') %>",
+                confirmDeleteMajor: "<%= __('dept_msg_confirm_delete_major') %>",
+                deleteMajorSuccess: "<%= __('dept_msg_delete_major_success') %>",
+                deleteMajorFail: "<%= __('dept_msg_delete_major_fail') %>",
+                success: "<%= __('dept_msg_success') %>",
+                failed: "<%= __('dept_msg_failed') %>",
+                systemError: "<%= __('dept_msg_system_error') %>",
+                loading: "<%= __('dept_msg_loading') %>"
+            },
+            buttons: {
+                delete: "<%= __('dept_btn_delete') %>",
+                deleteTitle: "<%= __('dept_btn_delete_title') %>"
+            }
+        }
+    });
+</script>
 <script type="module" src="/js/modules/admin/department/main.js"></script>

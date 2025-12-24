@@ -8,6 +8,14 @@ const state = {
     isHeadLecturer: false
 };
 
+// [I18N CONFIG]
+const i18n = (window.i18nData && window.i18nData.courseManager) || {
+    table: { noData: "Không có dữ liệu" },
+    msg: {
+        headLecturerInfo: "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả khóa học trong khoa"
+    }
+};
+
 /* --- API SERVICE --- */
 const AcademicService = {
     getCourses: async (params) => {
@@ -50,7 +58,8 @@ async function loadCourses() {
             document.getElementById('courseTableBody').innerHTML = renderCoursesTable(res.data);
             document.getElementById('pagination-course').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('courseTableBody').innerHTML = '<tr><td colspan="8" class="text-center">Không có dữ liệu</td></tr>';
+            // [FIX] Dùng i18n
+            document.getElementById('courseTableBody').innerHTML = `<tr><td colspan="9" class="text-center">${i18n.table.noData}</td></tr>`;
         }
     } catch (err) {
         console.error('loadCourses error', err);
@@ -61,7 +70,8 @@ async function loadCourses() {
 /* --- RENDER TABLE --- */
 function renderCoursesTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
+        // [FIX] Dùng i18n
+        return `<tr><td colspan="9" class="text-center">${i18n.table.noData}</td></tr>`;
     }
     return data.map((course, index) => {
         const jsName = (course.course_name || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
@@ -160,10 +170,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         infoDiv.style.cssText = 'margin-bottom: 15px;';
         
         if (state.isHeadLecturer) {
+            // [FIX] Dùng i18n
             infoDiv.innerHTML = `
                 <div style="padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px;">
                     <i class="fa-solid fa-info-circle"></i> 
-                    <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả khóa học trong khoa
+                    ${i18n.msg.headLecturerInfo}
                 </div>
             `;
         }

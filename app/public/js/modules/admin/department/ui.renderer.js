@@ -1,15 +1,22 @@
 import { escapeHtml, getStatusBadge, DEGREE_MAP } from './utils.js';
 
+// [I18N CONFIG] - Lấy từ window.i18nData
+const getI18n = () => (window.i18nData && window.i18nData.departmentManager) || {
+    table: { noData: "Không có dữ liệu" },
+    modal: { selectHead: "-- Chọn trưởng khoa --" }
+};
+
 export const DepartmentUI = {
     renderDepartmentsTable: (data, page = 1, limit = 8) => {
         if (!data || !data.length) {
-            return '<tr><td colspan="11" class="text-center">Không có dữ liệu</td></tr>';
+            // [FIX] Dùng i18n
+            return `<tr><td colspan="11" class="text-center">${getI18n().table.noData}</td></tr>`;
         }
         return data.map((dept, index) => {
             const stt = (page - 1) * limit + index + 1;
 
             return `
-            <tr class="department-row">
+            <tr class="department-row" id="dept-row-${dept.department_id}">
                 <td class="text-center">${stt}</td>        
                 <td><span class="code-badge">${escapeHtml(dept.department_code)}</span></td>
                 <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(dept.department_name)}</td>
@@ -43,7 +50,8 @@ export const DepartmentUI = {
 
     renderMajorsTable: (data, page = 1, limit = 8) => {
         if (!data || !data.length) {
-            return '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
+            // [FIX] Dùng i18n
+            return `<tr><td colspan="9" class="text-center">${getI18n().table.noData}</td></tr>`;
         }
         return data.map((major, index) => {
             const stt = (page - 1) * limit + index + 1;
@@ -75,12 +83,13 @@ export const DepartmentUI = {
 
     renderPagination: (type, totalPages, currentPage) => {
         if (!totalPages || totalPages <= 1) return '';
+        // [FIX] Có thể thêm dịch cho chữ Trang/Page nếu cần, hiện tại giữ nguyên format số
         return `
             <div class="pagination-controls">
                 <button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="window.departmentManager.goTo('${type}', ${currentPage - 1})">
                     <i class="fa-solid fa-chevron-left"></i>
                 </button>
-                <span class="page-info">Trang ${currentPage} / ${totalPages}</span>
+                <span class="page-info">${currentPage} / ${totalPages}</span>
                 <button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="window.departmentManager.goTo('${type}', ${currentPage + 1})">
                     <i class="fa-solid fa-chevron-right"></i>
                 </button>
@@ -89,7 +98,8 @@ export const DepartmentUI = {
     },
 
     renderLecturerOptions: (lecturers) => {
-        let html = '<option value="">-- Chọn trưởng khoa --</option>';
+        // [FIX] Dùng i18n cho option mặc định
+        let html = `<option value="">${getI18n().modal.selectHead}</option>`;
         if (Array.isArray(lecturers) && lecturers.length) {
             html += lecturers.map(l => {
                 const value = l.user_id ?? l.id ?? '';

@@ -76,3 +76,29 @@
 
   </div>
 </div>
+
+<script>
+    window.i18nData = Object.assign(window.i18nData || {}, {
+        lecturerManager: {
+            table: {
+                loading: "<%= __('lecturer_table_loading') %>",
+                noData: "<%= __('lecturer_table_no_data') %>"
+            },
+            messages: {
+                noAccess: "<%= __('lecturer_msg_no_access') %>",
+                httpError: "<%= __('lecturer_msg_http_error') %>",
+                loadError: "<%= __('lecturer_msg_load_error') %>"
+            },
+            status: {
+                active: "<%= __('staff_status_active') %>",
+                inactive: "<%= __('staff_status_inactive') %>"
+            },
+            pagination: {
+                total: "<%= __('pagination_total') %>",
+                unit: "<%= __('staff_role_lecturer') %>",
+                showing: "<%= __('pagination_showing') %>",
+                of: "<%= __('pagination_of') %>"
+            }
+        }
+    });
+</script>

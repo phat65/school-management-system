@@ -6,6 +6,14 @@ document.addEventListener('DOMContentLoaded', function() {
     checkMobileView();
 });
 
+// --- I18N CONFIG ---
+// Lấy từ điển từ Server, fallback sang tiếng Anh nếu chưa có
+const i18n = window.i18nData || {
+    sending: "Sending...",
+    errorPrefix: "Error: ",
+    errorConnection: "Cannot connect to Server!"
+};
+
 // --- SIDEBAR & PERSISTENCE ---
 function initializeSidebar() {
     const toggleBtn = document.getElementById('sidebar-toggle-btn');
@@ -142,7 +150,8 @@ window.submitComplaint = async function(event) {
     const btn = document.getElementById('btn-submit-complaint');
     const originalText = btn.innerText;
     
-    btn.innerText = "Sending...";
+    // SỬA: Dùng text từ i18n
+    btn.innerText = i18n.sending;
     btn.disabled = true;
     
     const formData = {
@@ -163,11 +172,13 @@ window.submitComplaint = async function(event) {
             document.getElementById('thank-you-message').style.display = 'block';
             form.reset();
         } else {
-            alert("Error: " + result.message);
+            // SỬA: Dùng text từ i18n
+            alert(i18n.errorPrefix + result.message);
         }
     } catch (error) {
         console.error(error);
-        alert("Cannot connect to Server!");
+        // SỬA: Dùng text từ i18n
+        alert(i18n.errorConnection);
     } finally {
         btn.innerText = originalText;
         btn.disabled = false;

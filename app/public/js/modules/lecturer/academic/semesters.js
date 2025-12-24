@@ -10,6 +10,15 @@ const state = {
     isHeadLecturer: false
 };
 
+// [I18N CONFIG]
+const i18n = (window.i18nData && window.i18nData.semesterManager) || {
+    table: { noData: "Không có dữ liệu" },
+    breadcrumb: { course: "Khóa học", semester: "Học kỳ" },
+    msg: {
+        headLecturerInfo: "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả học kỳ và lớp học trong khoa"
+    }
+};
+
 /* --- API SERVICE --- */
 const AcademicService = {
     getSemesters: async (params) => {
@@ -63,7 +72,8 @@ async function loadSemesters() {
             document.getElementById('semesterTableBody').innerHTML = renderSemestersTable(res.data);
             document.getElementById('pagination-semester').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('semesterTableBody').innerHTML = '<tr><td colspan="6" class="text-center">Không có dữ liệu</td></tr>';
+            // [FIX] Dùng i18n
+            document.getElementById('semesterTableBody').innerHTML = `<tr><td colspan="6" class="text-center">${i18n.table.noData}</td></tr>`;
         }
     } catch (err) {
         console.error('loadSemesters error', err);
@@ -75,9 +85,10 @@ function updateBreadcrumb() {
     const breadcrumb = document.querySelector('.breadcrumb-nav');
     if (!breadcrumb) return;
 
+    // [FIX] Dùng i18n
     let html = `
         <span class="breadcrumb-item">
-            <i class="fa-solid fa-book"></i> Khóa học
+            <i class="fa-solid fa-book"></i> ${i18n.breadcrumb.course}
         </span>
     `;
 
@@ -94,7 +105,7 @@ function updateBreadcrumb() {
     html += `
         <i class="fa-solid fa-chevron-right"></i>
         <span class="breadcrumb-item active">
-            <i class="fa-solid fa-calendar-alt"></i> Học kỳ
+            <i class="fa-solid fa-calendar-alt"></i> ${i18n.breadcrumb.semester}
         </span>
     `;
 
@@ -104,7 +115,8 @@ function updateBreadcrumb() {
 /* --- RENDER TABLE --- */
 function renderSemestersTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="7" class="text-center">Không có dữ liệu</td></tr>';
+        // [FIX] Dùng i18n
+        return `<tr><td colspan="7" class="text-center">${i18n.table.noData}</td></tr>`;
     }
     
     return data.map((semester, index) => {
@@ -226,10 +238,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         infoDiv.style.cssText = 'margin-bottom: 15px;';
         
         if (state.isHeadLecturer) {
+            // [FIX] Dùng i18n
             infoDiv.innerHTML = `
                 <div style="padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px;">
                     <i class="fa-solid fa-info-circle"></i> 
-                    <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả học kỳ và lớp học trong khoa
+                    ${i18n.msg.headLecturerInfo}
                 </div>
             `;
         }

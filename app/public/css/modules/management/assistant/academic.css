@@ -6,12 +6,12 @@
 :root {
   --bg: #f6f8fc;
   --card: #ffffff;
-  --text: #0f172a; /* Màu đen chuẩn */
+  --text: #0f172a; 
   --muted: #64748b;
   --border: #cbd5e1;
   --primary: #4A90E2;
   --primary-weak: #e9f0ff;
-  --primary-strong: #1d4ed8; /* Màu xanh đậm cho text */
+  --primary-strong: #1d4ed8; 
   --danger: #ef4444;
   --danger-weak: #fef2f2;
   --row-hover: #f9fbff;
@@ -58,7 +58,7 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
 
 .filter-item, .search-group { display: flex; flex-direction: column; gap: 6px; }
 
-/* Thanh tìm kiếm gọn gàng */
+
 .filter-item.flex-grow-1, .search-group:first-child { 
     flex-grow: 0 !important;      
     width: 300px !important;      
@@ -73,18 +73,18 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
   font-size: 14px; min-width: 180px; outline: none;
   background-color: #fff;
   box-sizing: border-box;
-  width: 100%; /* Đảm bảo input chiếm hết ô chứa */
+  width: 100%; 
 }
 .form-control:focus { border-color: var(--primary); }
 
-/* --- [FIX] TEXTAREA CỐ ĐỊNH (Description, Notes...) --- */
+/* --- (Description, Notes...) --- */
 textarea.form-control {
-    height: auto !important; /* Ghi đè height 40px của class chung */
-    min-height: 100px;       /* Độ cao mặc định hợp lý */
-    resize: none;            /* [QUAN TRỌNG] Khóa không cho kéo giãn */
+    height: auto !important; 
+    min-height: 100px;      
+    resize: none;            
     font-family: inherit;
     line-height: 1.5;
-    padding: 10px;           /* Thêm padding cho dễ nhìn */
+    padding: 10px;           
 }
 
 /* --- BUTTONS --- */
@@ -128,7 +128,7 @@ textarea.form-control {
     min-width: 1300px; 
 }
 
-/* Căn giữa toàn bộ bảng */
+
 .custom-table th, .custom-table td, 
 .student-table th, .student-table td {
     padding: 12px 16px;
@@ -157,18 +157,17 @@ textarea.form-control {
 }
 .custom-table tbody tr:hover, .student-table tbody tr:hover { background: var(--row-hover); }
 
-/* --- CẤU HÌNH CỘT --- */
-/* Cột 1: STT */
+
 .custom-table th:nth-child(1), .custom-table td:nth-child(1),
 .student-table th:nth-child(1), .student-table td:nth-child(1) { width: 60px; }
 
-/* Cột 2: MÃ */
+
 .custom-table th:nth-child(2), .custom-table td:nth-child(2),
 .student-table th:nth-child(2), .student-table td:nth-child(2) { 
     width: 150px; font-weight: 600; color: var(--text) !important;
 }
 
-/* Cột 3: TÊN */
+
 .custom-table th:nth-child(3), .custom-table td:nth-child(3),
 .student-table th:nth-child(3), .student-table td:nth-child(3) { 
     width: 300px; 

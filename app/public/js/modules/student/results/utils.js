@@ -1,7 +1,16 @@
-export const ENROLLMENT_TYPES = {
-    'regular': { text: 'Học lần đầu', class: 'badge-normal' }, 
-    'retake': { text: 'Học lại', class: 'badge-retake' },     
-    'improvement': { text: 'Cải thiện', class: 'badge-improve' }
+// [I18N CONFIG]
+const getI18n = () => (window.i18nData && window.i18nData.utils) || {
+    enrollmentTypes: {
+        regular: "Học lần đầu",
+        retake: "Học lại",
+        improvement: "Cải thiện"
+    }
+};
+
+export const ENROLLMENT_CLASSES = {
+    'regular': 'badge-normal',
+    'retake': 'badge-retake',
+    'improvement': 'badge-improve'
 };
 
 export function formatNum(num) {
@@ -9,13 +18,16 @@ export function formatNum(num) {
 }
 
 export function getBadge(type) {
-    const config = ENROLLMENT_TYPES[type] || ENROLLMENT_TYPES['regular'];
-    return `<span class="enrollment-badge ${config.class}">${config.text}</span>`;
+    const i18n = getI18n();
+    // Lấy text từ cấu hình, fallback về regular nếu không tìm thấy
+    const text = i18n.enrollmentTypes[type] || i18n.enrollmentTypes['regular'];
+    const className = ENROLLMENT_CLASSES[type] || ENROLLMENT_CLASSES['regular'];
+    
+    return `<span class="enrollment-badge ${className}">${text}</span>`;
 }
 
 export function getGradeClass(letter) {
     if (!letter) return '';
-    // Convert A+ -> grade-A-plus for CSS mapping
     return `grade-${letter.replace('+', '-plus')}`;
 }
 

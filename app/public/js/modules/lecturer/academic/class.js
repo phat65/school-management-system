@@ -12,6 +12,16 @@ const state = {
     isHeadLecturer: false
 };
 
+// [I18N CONFIG]
+const i18n = (window.i18nData && window.i18nData.classManager) || {
+    filter: { allLecturers: "Tất cả giảng viên" },
+    table: { noData: "Không có dữ liệu" },
+    breadcrumb: { course: "Khóa học", class: "Lớp học" },
+    msg: {
+        headLecturerInfo: "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả lớp học trong khoa"
+    }
+};
+
 /* --- API SERVICE --- */
 const AcademicService = {
     getClasses: async (params) => {
@@ -93,9 +103,6 @@ async function loadClasses() {
             }
         });
 
-        // Backend sẽ tự động filter:
-        // - Regular lecturer: chỉ thấy lớp của mình
-        // - Head lecturer: thấy tất cả lớp trong khoa
         const res = await AcademicService.getClasses(params);
 
         if (res && res.data) {
@@ -105,7 +112,8 @@ async function loadClasses() {
             document.getElementById('classTableBody').innerHTML = renderClassesTable(res.data);
             document.getElementById('pagination-class').innerHTML = renderPagination(res.total_pages, res.current_page);
         } else {
-            document.getElementById('classTableBody').innerHTML = '<tr><td colspan="9" class="text-center">Không có dữ liệu</td></tr>';
+            // [FIX] Dùng i18n
+            document.getElementById('classTableBody').innerHTML = `<tr><td colspan="9" class="text-center">${i18n.table.noData}</td></tr>`;
         }
     } catch (err) {
         console.error('loadClasses error', err);
@@ -114,7 +122,6 @@ async function loadClasses() {
 }
 
 async function loadLecturersForFilter() {
-    // Chỉ hiện lecturer filter cho head-lecturers
     const filterItem = document.querySelector('.lecturer-filter-item');
     
     if (!state.isHeadLecturer) {
@@ -130,7 +137,8 @@ async function loadLecturersForFilter() {
         
         const filterSelect = document.getElementById('lecturerFilter');
         if (filterSelect) {
-            filterSelect.innerHTML = '<option value="">Tất cả giảng viên</option>' +
+            // [FIX] Dùng i18n cho option default
+            filterSelect.innerHTML = `<option value="">${i18n.filter.allLecturers}</option>` +
                 lecturers.map(l => {
                     const userId = l.user_id || l.id || '';
                     const code = l.lecturer_code || l.Lecturer?.lecturer_code || '';
@@ -148,9 +156,10 @@ function updateBreadcrumb() {
     const breadcrumb = document.querySelector('.breadcrumb-nav');
     if (!breadcrumb) return;
 
+    // [FIX] Dùng i18n
     let html = `
         <span class="breadcrumb-item">
-            <i class="fa-solid fa-book"></i> Khóa học
+            <i class="fa-solid fa-book"></i> ${i18n.breadcrumb.course}
         </span>
     `;
 
@@ -176,7 +185,7 @@ function updateBreadcrumb() {
 
     html += `
         <i class="fa-solid fa-chevron-right"></i>
-        <span class="breadcrumb-item active">Lớp học</span>
+        <span class="breadcrumb-item active">${i18n.breadcrumb.class}</span>
     `;
 
     breadcrumb.innerHTML = html;
@@ -215,7 +224,8 @@ function updateContextInfo() {
 /* --- RENDER TABLE --- */
 function renderClassesTable(data) {
     if (!data || !data.length) {
-        return '<tr><td colspan="10" class="text-center">Không có dữ liệu</td></tr>';
+        // [FIX] Dùng i18n
+        return `<tr><td colspan="10" class="text-center">${i18n.table.noData}</td></tr>`;
     }
 
     return data.map((cls, index) => {
@@ -349,10 +359,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (infoDiv) {
         infoDiv.style.display = 'block';
         if (state.isHeadLecturer) {
+            // [FIX] Dùng i18n
             infoDiv.innerHTML = `
                 <div style="padding: 12px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px; margin-bottom: 15px;">
                     <i class="fa-solid fa-info-circle"></i> 
-                    <strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả lớp học trong khoa
+                    ${i18n.msg.headLecturerInfo}
                 </div>
             `;
         }
