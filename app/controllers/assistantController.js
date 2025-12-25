@@ -28,18 +28,6 @@ class AssistantController {
         });
     }
 
-    getSchedule = (req, res) => {
-        res.render('management/assistant/timetable', {
-            layout: 'layouts/management',
-            pageJS: '/js/modules/common/timetable.js', 
-            pageCSS: '/css/modules/management/common/_timetable.css',
-            title: 'Schedule Manage',
-            role: 'assistant',
-            navItems: navigation.assistant,
-            user: req.user
-        });
-    }
-
     getLecturerPage = (req, res) => {
         res.render('management/assistant/lecturer', {
             layout: 'layouts/management',

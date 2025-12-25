@@ -41,15 +41,21 @@
         }
     }
 
-    // Periodic background check (Keep session alive for active users)
+    // Periodic background check (Keep session alive even when idle)
     async function periodicCheck() {
         const now = Date.now();
         const tokenAge = now - lastRefreshTime;
         const idleTime = now - lastActivityTime;
 
-        // Refresh if token is old AND user is NOT idle
-        if (tokenAge > effectiveRefreshThreshold && idleTime < IDLE_TIMEOUT) {
+        // Refresh if token is old (regardless of idle state)
+        // This prevents token expiration when user returns after being idle
+        if (tokenAge > effectiveRefreshThreshold) {
             await refreshToken();
+        }
+        
+        // Check if user has been idle too long (for security)
+        if (idleTime > IDLE_TIMEOUT) {
+            autoLogout();
         }
     }
 

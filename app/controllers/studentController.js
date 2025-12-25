@@ -34,23 +34,6 @@ class StudentController {
         }
     };
 
-    getTimetable = (req, res) => {
-        try {
-            res.render('management/student/timetable', {
-                layout: 'layouts/management',
-                pageJS: '/js/modules/common/timetable.js',
-                pageCSS: '/css/modules/management/common/_timetable.css',
-                title: 'My Timetable',
-                role: 'student',
-                navItems: navigation.student,
-                user: req.user
-            });
-        } catch (error) {
-            console.error('Controller Error - getTimetable:', error);
-            res.status(500).send(parseErrorMessage(error));
-        }
-    };
-
     getResults = (req, res) => {
         try {
             res.render('management/student/results', {

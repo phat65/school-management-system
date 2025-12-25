@@ -17,7 +17,7 @@ class ScheduleController {
       
       res.render('management/assistant/timetable', {
         layout: 'layouts/management',
-        pageJS: '/js/modules/common/timetable.js',
+        pageJS: '/js/modules/common/timetable/main.js',
         pageCSS: '/css/modules/management/common/_timetable.css',
         title: 'Timetable Management - Assistant',
         role: 'assistant',
@@ -60,7 +60,7 @@ class ScheduleController {
 
       res.render('management/lecturer/timetable', {
         layout: 'layouts/management',
-        pageJS: '/js/modules/common/timetable.js',
+        pageJS: '/js/modules/common/timetable/main.js',
         pageCSS: '/css/modules/management/common/_timetable.css',
         title: 'My Timetable - Lecturer',
         role: 'lecturer',
@@ -82,7 +82,7 @@ class ScheduleController {
     try {
       res.render('management/student/timetable', {
         layout: 'layouts/management',
-        pageJS: '/js/modules/common/timetable.js',
+        pageJS: '/js/modules/common/timetable/main.js',
         pageCSS: '/css/modules/management/common/_timetable.css',
         title: 'My Timetable - Student',
         role: 'student',

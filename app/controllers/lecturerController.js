@@ -173,19 +173,7 @@ class LecturerController {
       });
     }
   }
-
-  getSchedule = (req, res) => {
-    res.render('management/lecturer/timetable', {
-      layout: 'layouts/management',
-      pageJS: '/js/modules/common/timetable.js',
-      pageCSS: '/css/modules/management/common/_timetable.css',
-      title: 'Schedule Management',
-      role: 'lecturer',
-      navItems: navigation.lecturer,
-      user: req.user
-    });
-  }
-
+  
   getChangePassword = (req, res) => {
     res.render('components/change_password', {
       layout: 'layouts/management',
