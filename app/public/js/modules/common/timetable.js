@@ -771,10 +771,10 @@ const handleClassChange = async () => {
     }
     
     // Load lecturers from the selected class
+    // This function will auto-select primary lecturer
     await loadClassLecturers(selectedClassId);
     
-    // Reset lecturer selection
-    lecturerSelect.value = "";
+    // Enable lecturer select (primary is already selected by loadClassLecturers)
     lecturerSelect.disabled = false;
 };
 
@@ -1038,6 +1038,7 @@ const buildPayloadFromForm = () => {
   
   let finalLecturerId = lecturerSelect.value;
 
+  // If empty or disabled, keep null (but this should not happen with new default logic)
   if (finalLecturerId === "" || lecturerSelect.disabled) {
       finalLecturerId = null; 
   }
@@ -1681,9 +1682,6 @@ const loadClassLecturers = async (classId) => {
         
         const lecturers = payload.data.lecturers;
         
-        // Build options - Primary lecturer first
-        let optionsHTML = '<option value="">-- Default (Primary Lecturer) --</option>';
-        
         // Sort: Primary first, then assistants
         const sortedLecturers = lecturers.sort((a, b) => {
             if (a.is_primary && !b.is_primary) return -1;
@@ -1691,12 +1689,24 @@ const loadClassLecturers = async (classId) => {
             return 0;
         });
         
+        // Find primary lecturer
+        const primaryLecturer = sortedLecturers.find(lec => lec.is_primary);
+        
+        // Build options - Auto-select primary lecturer by adding 'selected' attribute
+        let optionsHTML = '';
+        
         sortedLecturers.forEach(lec => {
             const role = lec.is_primary ? 'Primary Lecturer' : 'Lecturer';
-            optionsHTML += `<option value="${lec.user_id}">${lec.name} (${lec.lecturer_code}) - ${role}</option>`;
+            const selected = lec.is_primary ? 'selected' : '';
+            optionsHTML += `<option value="${lec.user_id}" ${selected}>${lec.name} (${lec.lecturer_code}) - ${role}</option>`;
         });
         
         lecturerSelect.innerHTML = optionsHTML;
+        
+        // Force set value to ensure it displays
+        if (primaryLecturer) {
+            lecturerSelect.value = primaryLecturer.user_id;
+        }
         
     } catch (error) {
         console.error('Error loading class lecturers:', error);

@@ -96,8 +96,18 @@ function displayClassInfo(classData) {
     document.getElementById('classInfoSemester').textContent = 
         classData.semester?.semester_name || '';
     
-    document.getElementById('classInfoLecturer').textContent = 
-        classData.primary_lecturer?.name || classData.primary_lecturer?.user?.full_name || '';
+    // Display all lecturers
+    const lecturers = classData.lecturers || [];
+    if (lecturers.length > 0) {
+        const lecturerNames = lecturers.map(lec => {
+            const name = lec.name || '';
+            const isPrimary = lec.is_primary;
+            return isPrimary ? `<strong>${Utils.escapeHtml(name)}</strong> (Chủ nhiệm)` : Utils.escapeHtml(name);
+        }).join(', ');
+        document.getElementById('classInfoLecturer').innerHTML = lecturerNames;
+    } else {
+        document.getElementById('classInfoLecturer').textContent = '';
+    }
     
     document.getElementById('currentEnrollment').textContent = 
         classData.enrollment?.current || 0;

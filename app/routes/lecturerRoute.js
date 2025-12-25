@@ -39,6 +39,7 @@ router.get('/course/semester/class/students', CourseClassController.getClassStud
 
 // Attendance
 router.post('/attendance/bulk-update', LecturerController.bulkUpdateAttendanceApi);
+router.post('/attendance/recalculate/:classId', LecturerController.recalculateAttendanceRates);
 
 // Lecturer Management
 router.get('/api/lecturer/classes', LecturerController.getLecturerClasses);

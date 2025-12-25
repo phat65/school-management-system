@@ -56,6 +56,9 @@ module.exports = {
       completion_date: {
         type: Sequelize.DATE,
       },
+      attendance_grade: {
+        type: Sequelize.DECIMAL(4, 2)
+      },
       mini_test_grade: {
         type: Sequelize.DECIMAL(4, 2)
       },

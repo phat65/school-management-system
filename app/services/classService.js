@@ -430,6 +430,7 @@ class ClassService {
             drop_date: enrollmentData.drop_date || null,
             
             attendance_rate: enrollmentData.attendance_rate || 0,
+            attendance_grade: enrollmentData.attendance_grade || null,
             
             grades: {
                 mini: enrollmentData.mini_test_grade || enrollmentData.grades?.mini || null,

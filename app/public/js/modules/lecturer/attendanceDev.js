@@ -184,6 +184,7 @@
                 const payload = {
                     classId: parseInt(config.classId),
                     scheduleId: config.scheduleId ? Number(config.scheduleId) : null,
+                    attendanceDate: config.attendanceDate || null,
                     sessionNumber: config.sessionNumber || null, 
                     attendanceUpdates: attendanceUpdates
                 };
@@ -218,14 +219,12 @@
 
                         // Reload logic
                         setTimeout(() => {
-                            if (!config.sessionNumber && data.session_number) {
-                                // Nếu vừa tạo buổi mới (sessionNumber cũ là null), reload kèm session mới
-                                const url = new URL(window.location.href);
+                            // Reload với scheduleId và date để giữ trạng thái
+                            const url = new URL(window.location.href);
+                            if (data.session_number && data.session_number !== config.sessionNumber) {
                                 url.searchParams.set('sessionNumber', data.session_number);
-                                window.location.href = url.toString();
-                            } else {
-                                window.location.reload();
                             }
+                            window.location.href = url.toString();
                         }, 1000);
                     } else {
                         throw new Error(data.message || 'Lỗi không xác định từ server');

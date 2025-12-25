@@ -26,16 +26,11 @@
     <div class="toolbar-card">
         <div class="session-control">
             <label for="sessionSelect" style="font-weight: 600;"><%= __('lecturer_attendance_label_session') %>:</label>
-            <select id="sessionSelect" class="form-select">
-                <option value=""><%= __('lecturer_attendance_option_new_session') %></option>
-                <% if (typeof sessionOptions !== 'undefined' && Array.isArray(sessionOptions)) { %>
-                    <% sessionOptions.forEach(function(s) { %>
-                        <option value="<%= s %>" <%= (typeof sessionNumber !== 'undefined' && String(sessionNumber) === String(s)) ? 'selected' : '' %>>
-                            <%= __('lecturer_attendance_session_prefix') %> <%= s %>
-                        </option>
-                    <% }) %>
-                <% } %>
-            </select>
+            <% if (typeof sessionNumber !== 'undefined' && sessionNumber) { %>
+                <strong style="font-size: 16px; color: #4A90E2;">Buổi <%= sessionNumber %></strong>
+            <% } else { %>
+                <strong style="font-size: 16px; color: #94a3b8;">Buổi mới</strong>
+            <% } %>
         </div>
 
         <button type="button" id="saveAttendanceBtn" class="btn-save">
@@ -75,17 +70,9 @@
                                 const fullName = ((user.first_name || '') + ' ' + (user.last_name || '')).trim() || 'N/A';
                                 const studentCode = student.student_code || 'N/A';
 
-                                // Logic tìm record cũ
-                                const recs = enrollment.attendance_all || enrollment.attendance_records || [];
-                                let matched = null;
-                                const requestedSession = (typeof sessionNumber !== 'undefined' && sessionNumber) ? String(sessionNumber) : null;
-                                if (requestedSession) {
-                                    matched = recs.find(a => {
-                                        if(!a) return false;
-                                        const aSess = a.session_number != null ? String(a.session_number) : null;
-                                        return aSess === requestedSession;
-                                    });
-                                }
+                                // Sử dụng current_status từ repository (already filtered by date and schedule)
+                                const currentStatus = enrollment.current_status || 'present';
+                                const currentNotes = enrollment.current_notes || '';
                             %>
                             <tr class="student-row" data-id="<%= enrollment.student_id %>">
                                 <td class="col-stt"><%= idx + 1 %></td>
@@ -102,8 +89,8 @@
                                                    class="status-radio"
                                                    value="present"
                                                    data-enrollment-id="<%= enrollment.enrollment_id %>"
-                                                   data-attendance-id="<%= matched ? matched.attendance_id : '' %>"
-                                                   <%= (!matched || matched.status === 'present') ? 'checked' : '' %>>
+                                                   data-attendance-id="<%= enrollment.attendance_id || '' %>"
+                                                   <%= currentStatus === 'present' ? 'checked' : '' %>>
                                             <%= __('lecturer_attendance_status_present') %>
                                         </label>
 
@@ -113,8 +100,8 @@
                                                    class="status-radio"
                                                    value="absent"
                                                    data-enrollment-id="<%= enrollment.enrollment_id %>"
-                                                   data-attendance-id="<%= matched ? matched.attendance_id : '' %>"
-                                                   <%= (matched && matched.status === 'absent') ? 'checked' : '' %>>
+                                                   data-attendance-id="<%= enrollment.attendance_id || '' %>"
+                                                   <%= currentStatus === 'absent' ? 'checked' : '' %>>
                                             <%= __('lecturer_attendance_status_absent') %>
                                         </label>
 
@@ -124,19 +111,19 @@
                                                    class="status-radio"
                                                    value="late"
                                                    data-enrollment-id="<%= enrollment.enrollment_id %>"
-                                                   data-attendance-id="<%= matched ? matched.attendance_id : '' %>"
-                                                   <%= (matched && matched.status === 'late') ? 'checked' : '' %>>
+                                                   data-attendance-id="<%= enrollment.attendance_id || '' %>"
+                                                   <%= currentStatus === 'late' ? 'checked' : '' %>>
                                             <%= __('lecturer_attendance_status_late') %>
                                         </label>
                                         
                                         <select class="status-select" style="display:none;" 
                                                 data-student-id="<%= enrollment.student_id %>"
                                                 data-enrollment-id="<%= enrollment.enrollment_id %>"
-                                                data-attendance-id="<%= matched ? matched.attendance_id : '' %>">
-                                            <option value="present" <%= (!matched || matched.status === 'present') ? 'selected' : '' %>>Present</option>
-                                            <option value="absent" <%= (matched && matched.status === 'absent') ? 'selected' : '' %>>Absent</option>
-                                            <option value="late" <%= (matched && matched.status === 'late') ? 'selected' : '' %>>Late</option>
-                                            <option value="excused" <%= (matched && matched.status === 'excused') ? 'selected' : '' %>>Excused</option>
+                                                data-attendance-id="<%= enrollment.attendance_id || '' %>">
+                                            <option value="present" <%= currentStatus === 'present' ? 'selected' : '' %>>Present</option>
+                                            <option value="absent" <%= currentStatus === 'absent' ? 'selected' : '' %>>Absent</option>
+                                            <option value="late" <%= currentStatus === 'late' ? 'selected' : '' %>>Late</option>
+                                            <option value="excused" <%= currentStatus === 'excused' ? 'selected' : '' %>>Excused</option>
                                         </select>
                                     </div>
                                 </td>
@@ -145,7 +132,7 @@
                                     <input type="text" 
                                            class="note-input"
                                            placeholder="<%= __('lecturer_attendance_placeholder_note') %>"
-                                           value="<%= matched ? (matched.notes || '') : '' %>">
+                                           value="<%= currentNotes %>">
                                 </td>
                             </tr>
                             <% }) %>
@@ -173,6 +160,7 @@
     classId: (typeof classId !== 'undefined' ? classId : (typeof classInfo !== 'undefined' ? (classInfo.class_id || classInfo.id) : '')),
     scheduleId: (typeof scheduleId !== 'undefined' ? scheduleId : ''),
     sessionNumber: (typeof sessionNumber !== 'undefined' ? sessionNumber : ''),
+    attendanceDate: (typeof attendanceDate !== 'undefined' ? attendanceDate : ''),
     currentUserId: (typeof currentUserId !== 'undefined' && currentUserId !== null ? String(currentUserId) : ''),
     apiBaseUrl: '/classes'
 }) %>

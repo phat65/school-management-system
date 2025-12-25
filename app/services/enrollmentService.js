@@ -143,7 +143,9 @@ class EnrollmentService {
             },
             notes: e.notes ?? "",
             attendance_rate: e.attendance_rate ?? null,
-            attendance_display: e.attendance_rate ? Number(e.attendance_rate) * 0.2 : 0
+            // attendance_grade: Convert attendance_rate (0-100%) to 20-point scale
+            // Weight will be applied in calculateTotalAndGPA
+            attendance_grade: e.attendance_rate ? (Number(e.attendance_rate) / 100) * 20 : null
         }));
 
         return { success: true, data, count: data.length };
@@ -159,8 +161,12 @@ class EnrollmentService {
                 const enrollment = await this.repository.getEnrollmentByStudentAndClass(classId, u.studentId, transaction);
                 if (!enrollment) continue;
 
+                // Use existing attendance_grade (already calculated from attendance system)
+                // Excel should NOT update attendance_grade - it's auto-calculated
+                const attendanceGrade = enrollment.attendance_grade ?? null;
+
                 const scores = {
-                    attendance_rate: enrollment.attendance_rate,
+                    attendance: attendanceGrade,
                     mini_test: u.mini_test ?? null,
                     assignment: u.assignment ?? null,
                     lab_work: u.lab_work ?? null,
@@ -168,9 +174,10 @@ class EnrollmentService {
                     final: u.final ?? null
                 };
 
-                const { total, letter, gpa } = this.calculateTotalAndGPA(scores, weights);
+                const { total, letter, gpa, is_passed } = this.calculateTotalAndGPA(scores, weights);
 
                 await this.repository.updateEnrollment(enrollment.enrollment_id, {
+                    // attendance_grade NOT updated from Excel - keep existing value
                     mini_test_grade: scores.mini_test,
                     assignment_grade: scores.assignment,
                     lab_work_grade: scores.lab_work,
@@ -179,7 +186,8 @@ class EnrollmentService {
                     total_grade: total,
                     letter_grade: letter,
                     gpa_value: gpa,
-                    notes: u.notes ?? null
+                    is_passed: is_passed,
+                    notes: u.notes ?? enrollment.notes
                 }, transaction);
             }
             await transaction.commit();
@@ -195,6 +203,21 @@ class EnrollmentService {
         const transaction = await sequelize.transaction();
 
         try {
+            // Validate all grade values first
+            for (const enrollmentId of Object.keys(updates)) {
+                const row = updates[enrollmentId];
+                const gradeFields = ['attendance_grade', 'assignment_grade', 'mini_test_grade', 'lab_work_grade', 'midterm_grade', 'final_grade'];
+                
+                for (const field of gradeFields) {
+                    if (row[field] !== null && row[field] !== undefined && row[field] !== '') {
+                        const value = Number(row[field]);
+                        if (!Number.isFinite(value) || value < 0 || value > 20) {
+                            throw new Error(`Invalid grade value for ${field}: ${row[field]}. Must be between 0 and 20.`);
+                        }
+                    }
+                }
+            }
+
             for (const enrollmentId of Object.keys(updates)) {
                 const enrollment = await this.repository.getEnrollmentById(enrollmentId, transaction);
                 if (!enrollment) continue;
@@ -202,8 +225,12 @@ class EnrollmentService {
                 const weights = await this.getGradeWeights(enrollment.class_id, transaction);
                 const row = updates[enrollmentId];
 
+                // Calculate attendance_grade from attendance_rate if not provided
+                const attendanceGrade = enrollment.attendance_rate ? 
+                    (Number(enrollment.attendance_rate) / 100) * 20 : null;
+
                 const scores = {
-                    attendance_rate: enrollment.attendance_rate,
+                    attendance: normalize(row.attendance_grade ?? attendanceGrade),
                     assignment: normalize(row.assignment_grade ?? enrollment.assignment_grade),
                     mini_test: normalize(row.mini_test_grade ?? enrollment.mini_test_grade),
                     lab_work: normalize(row.lab_work_grade ?? enrollment.lab_work_grade),
@@ -211,9 +238,10 @@ class EnrollmentService {
                     final: normalize(row.final_grade ?? enrollment.final_grade)
                 };
 
-                const { total, letter, gpa } = this.calculateTotalAndGPA(scores, weights);
+                const { total, letter, gpa, is_passed } = this.calculateTotalAndGPA(scores, weights);
 
                 await this.repository.updateEnrollment(enrollmentId, {
+                    attendance_grade: scores.attendance,
                     assignment_grade: scores.assignment,
                     mini_test_grade: scores.mini_test,
                     lab_work_grade: scores.lab_work,
@@ -222,6 +250,7 @@ class EnrollmentService {
                     total_grade: total,
                     letter_grade: letter,
                     gpa_value: gpa,
+                    is_passed: is_passed,
                     notes: row.notes ?? enrollment.notes
                 }, transaction);
             }
@@ -270,14 +299,18 @@ class EnrollmentService {
             const enrollments = await this.repository.getEnrollmentsByClassId(classId, transaction);
 
             for (const e of enrollments) {
-                const hasAnyScore = e.attendance_rate != null || e.assignment_grade != null || 
+                // Calculate attendance_grade from attendance_rate
+                const attendanceGrade = e.attendance_rate ? 
+                    (Number(e.attendance_rate) / 100) * 20 : null;
+
+                const hasAnyScore = attendanceGrade != null || e.assignment_grade != null || 
                     e.mini_test_grade != null || e.lab_work_grade != null || 
                     e.midterm_grade != null || e.final_grade != null;
 
                 if (!hasAnyScore) continue;
 
                 const scores = {
-                    attendance_rate: e.attendance_rate,
+                    attendance: attendanceGrade,
                     assignment: e.assignment_grade,
                     mini_test: e.mini_test_grade,
                     lab_work: e.lab_work_grade,
@@ -285,11 +318,13 @@ class EnrollmentService {
                     final: e.final_grade
                 };
 
-                const { total, letter, gpa } = this.calculateTotalAndGPA(scores, weights);
+                const { total, letter, gpa, is_passed } = this.calculateTotalAndGPA(scores, weights);
                 await this.repository.updateEnrollment(e.enrollment_id, {
+                    attendance_grade: attendanceGrade,
                     total_grade: total, 
                     letter_grade: letter, 
-                    gpa_value: gpa
+                    gpa_value: gpa,
+                    is_passed: is_passed
                 }, transaction);
             }
             await transaction.commit();
@@ -307,10 +342,8 @@ class EnrollmentService {
             total += Number(value) * Number(weight);
         };
 
-        if (scores.attendance_rate != null && weights.attendance) {
-            const attendance20 = (Number(scores.attendance_rate) / 100) * 20;
-            add(attendance20, weights.attendance);
-        }
+        // All scores are on 20-point scale, just apply weights
+        add(scores.attendance, weights.attendance);
         add(scores.assignment, weights.assignment);
         add(scores.mini_test, weights.mini_test);
         add(scores.lab_work, weights.lab_work);
@@ -320,52 +353,52 @@ class EnrollmentService {
         // Cap total at 20 (20-point scale)
         total = Math.min(Number(total.toFixed(2)), 20);
 
-        let letter = "F", gpa = 0.0, notes = "Fail";
+        let letter = "F", gpa = 0.0, is_passed = false;
         
         // GPA scale based on 20-point scale, converted to 4.0 scale
         if (total >= 18.0) { 
             letter = "A+"; 
             gpa = 4.0; 
-            notes = "Pass"; 
+            is_passed = true; 
         }
         else if (total >= 16.0) { 
             letter = "A"; 
             gpa = 3.7; 
-            notes = "Pass"; 
+            is_passed = true; 
         }
         else if (total >= 14.0) { 
             letter = "B+"; 
             gpa = 3.5; 
-            notes = "Pass"; 
+            is_passed = true; 
         }
         else if (total >= 12.0) { 
             letter = "B"; 
             gpa = 3.0; 
-            notes = "Pass"; 
+            is_passed = true; 
         }
         else if (total >= 10.0) { 
             letter = "C+"; 
             gpa = 2.5; 
-            notes = "Pass"; 
+            is_passed = true; 
         }
         else if (total >= 8.0) { 
             letter = "C"; 
             gpa = 2.0; 
-            notes = "Pass"; 
+            is_passed = true; 
         }
         else if (total >= 6.0) { 
             letter = "D+"; 
             gpa = 1.5; 
-            notes = "Pass"; 
+            is_passed = true; 
         }
         else if (total >= 4.0) { 
             letter = "D"; 
             gpa = 1.0; 
-            notes = "Pass"; 
+            is_passed = true; 
         }
-        // Below 4.0 = F (0.0)
+        // Below 4.0 = F (0.0, fail)
 
-        return { total, letter, gpa, notes };
+        return { total, letter, gpa, is_passed };
     }
 }
 

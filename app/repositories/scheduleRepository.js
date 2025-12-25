@@ -69,7 +69,11 @@ class ScheduleRepository {
       }
       
       return await db.Classes.findAll({
-        where: {},
+        where: {
+          class_status: {
+            [db.Sequelize.Op.notIn]: ['cancelled']
+          }
+        },
         attributes: ['class_id', 'class_code', 'class_name', 'course_id'],
         include: includeOptions,
         order: [['class_code', 'ASC']]
@@ -167,6 +171,7 @@ class ScheduleRepository {
         courseWhere = {},
         studentId = null,
         lecturerId = null,
+        scheduleLecturerId = null,
         departmentId = null,
         order = [['day_of_week', 'ASC'], ['start_time', 'ASC']]
       } = filters;
@@ -178,9 +183,6 @@ class ScheduleRepository {
         departmentId,
         lecturerId
       });
-
-      if (lecturerId) {
-      }
 
       return await db.Schedules.findAll({
         where: scheduleWhere,
@@ -216,6 +218,12 @@ class ScheduleRepository {
   // Delete schedule
   async delete(scheduleId) {
     try {
+      // First, delete all attendance records associated with this schedule
+      await db.Attendance.destroy({
+        where: { schedule_id: scheduleId }
+      });
+      
+      // Then delete the schedule
       return await db.Schedules.destroy({ 
         where: { schedule_id: scheduleId } 
       });
@@ -250,11 +258,12 @@ class ScheduleRepository {
 
   async updateEnrollmentTotalSessions(classId, totalSessions) {
     try {
-      await db.Enrollment.update(
+      const result = await db.Enrollment.update(
         { total_sessions: totalSessions },
         { where: { class_id: classId } }
       );
-      return true;
+      
+      return result;
     } catch (error) {
       throw new Error(`Repository Error - updateEnrollmentTotalSessions: ${error.message}`);
     }

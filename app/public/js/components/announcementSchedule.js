@@ -46,7 +46,15 @@
 
   function _filterForLecturer(data, role, id) {
     if (role !== 'lecturer' || !id) return data;
-    return data.filter(sch => String(sch.lecturer_id) === String(id));
+    
+    // Filter schedules where the lecturer is actually teaching
+    return data.filter(sch => {
+      // Get the actual teaching lecturer ID
+      // Priority: If lecturer_id is set (substitute), use it; otherwise use primary_lecturer_id from class
+      const teachingLecturerId = sch.lecturer_id || sch.primary_lecturer_id;
+      
+      return String(teachingLecturerId) === String(id);
+    });
   }
 
   function _matchScheduleForDay(sch, targetKey) {

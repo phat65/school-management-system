@@ -17,7 +17,7 @@ const i18n = (window.i18nData && window.i18nData.classManager) || {
     table: { noData: "Không có dữ liệu" },
     breadcrumb: { course: "Khóa học", class: "Lớp học" },
     msg: {
-        headLecturerInfo: "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả lớp học trong khoa"
+        headLecturerInfo: "Bạn là Trưởng khoa - Có thể xem tất cả lớp học trong khoa"
     }
 };
 
@@ -234,7 +234,7 @@ function renderClassesTable(data) {
             </td>
             <td>${Utils.escapeHtml(cls.course?.course_code || '-')}</td>
             <td>${Utils.escapeHtml(cls.semester?.semester_name || '-')}</td>
-            <td>${Utils.escapeHtml(cls.lecturer?.name || '-')}</td>
+            <td>${Utils.escapeHtml(cls.primary_lecturer?.name || cls.lecturers?.[0]?.name || '-')}</td>
             <td class="text-center">
                 <span class="enrollment-badge">
                     ${cls.enrollment?.current || 0}/${cls.enrollment?.max || 0}

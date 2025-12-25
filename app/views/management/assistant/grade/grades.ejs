@@ -54,7 +54,7 @@
             <th style="min-width: 180px;"><%= __('grade_grades_table_fullname') %></th>
             <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
             <th class="text-center"><%= __('grade_grades_table_dob') %></th>
-            <th class="text-center"><%= __('grade_grades_table_attendance') %></th>
+            <% if (gradeWeights.attendance > 0) { %> <th class="text-center"><%= __('grade_grades_table_attendance') %></th> <% } %>
             
             <% if (gradeWeights.mini_test > 0) { %> <th class="text-center"><%= __('grade_comp_mini_test') %></th> <% } %>
             <% if (gradeWeights.assignment > 0) { %> <th class="text-center"><%= __('grade_comp_assignment') %></th> <% } %>
@@ -78,7 +78,11 @@
                 <td class="fw-bold"><%= fullName %></td>
                 <td class="text-center text-primary"><%= s.student?.student_code || "-" %></td>
                 <td class="text-center text-muted small"><%= s.student?.user?.date_of_birth || "-" %></td>
-                <td class="text-center"><%= (s.attendance_display ?? 0).toFixed(0) %>%</td>
+                <% if (gradeWeights.attendance > 0) { %>
+                  <td class="text-center col-result">
+                    <%= (s.attendance_grade !== null && s.attendance_grade !== "") ? Number(s.attendance_grade).toFixed(2) : "-" %>
+                  </td>
+                <% } %>
 
                 <% if (gradeWeights.mini_test > 0) { %> 
                   <td class="editable text-center" data-field="mini_test_grade" data-id="<%= s.enrollment_id %>">

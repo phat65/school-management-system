@@ -169,8 +169,18 @@ function displayClassInfo(classData) {
     document.getElementById('classInfoSemester').textContent = 
         classData.semester?.semester_name || '';
     
-    document.getElementById('classInfoLecturer').textContent = 
-        classData.lecturer?.name || classData.lecturer?.user?.full_name || '';
+    // Display all lecturers
+    const lecturers = classData.lecturers || [];
+    if (lecturers.length > 0) {
+        const lecturerNames = lecturers.map(lec => {
+            const name = lec.name || '';
+            const isPrimary = lec.is_primary;
+            return isPrimary ? `<strong>${Utils.escapeHtml(name)}</strong> (Chủ nhiệm)` : Utils.escapeHtml(name);
+        }).join(', ');
+        document.getElementById('classInfoLecturer').innerHTML = lecturerNames;
+    } else {
+        document.getElementById('classInfoLecturer').textContent = '';
+    }
     
     document.getElementById('currentEnrollment').textContent = 
         classData.enrollment?.current || 0;
@@ -332,10 +342,7 @@ function renderStudentsTable(students) {
 
         const grades = enrollment.grades || {};
 
-        const attendanceRate = enrollment.attendance_rate || 0;
-        const attendanceScore = weights.attendance > 0 
-            ? (attendanceRate * weights.attendance / 100).toFixed(2) 
-            : '0.00';
+        const attendanceGrade = enrollment.attendance_grade;
 
         const stt = index + 1;
 
@@ -350,7 +357,7 @@ function renderStudentsTable(students) {
         `;
         
         if (weights.attendance > 0) {
-            html += `<td class="text-center">${attendanceScore}</td>`;
+            html += `<td class="text-center">${formatGrade(attendanceGrade)}</td>`;
         }
         
         if (weights.mini > 0) {

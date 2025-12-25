@@ -17,26 +17,18 @@ class AttendanceClassRepository {
       }
       
       const targetISO = targetDateStr || dateObj.toLocaleDateString('en-CA');
-      const dayMap = [7, 1, 2, 3, 4, 5, 6];
-      const currentDayOfWeek = dayMap[dateObj.getDay()];
+      // Day mapping: JS getDay() returns 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat
+      // DB stores: 1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat,7=Sun
+      const jsDay = dateObj.getDay();
+      const currentDayOfWeek = jsDay === 0 ? 7 : jsDay;
 
       const classes = await Classes.findAll({
         where: {
           class_status: { 
-            [Op.in]: ['open', 'in_progress', 'completed'] 
+            [Op.in]: ['planning', 'open', 'in_progress', 'completed'] 
           }
         },
         include: [
-          {
-            model: ClassLecturers,
-            as: 'class_lecturer',
-            where: {
-              lecturer_id: lecturerId,
-              is_active: true
-            },
-            required: true,
-            attributes: ['class_lecturer_id', 'is_primary']
-          },
           {
             model: Courses,
             as: 'course',
@@ -46,7 +38,7 @@ class AttendanceClassRepository {
             model: Schedules,
             as: 'schedule',
             where: {
-              is_active: true,
+              lecturer_id: lecturerId,
               day_of_week: currentDayOfWeek,
               [Op.and]: [
                 sequelize.where(
@@ -107,11 +99,7 @@ class AttendanceClassRepository {
           });
         };
 
-        if (isDateExcluded(cancelledArr)) {
-          return false;
-        }
-        
-        if (isDateExcluded(deletedArr)) {
+        if (isDateExcluded(cancelledArr) || isDateExcluded(deletedArr)) {
           return false;
         }
 
@@ -176,7 +164,7 @@ class AttendanceClassRepository {
     }
   }
 
-  async getStudentsByClassWithAttendance(classId) {
+  async getStudentsByClassWithAttendance(classId, scheduleId, attendanceDate) {
     try {
       const enrollments = await Enrollment.findAll({
         where: {
@@ -208,17 +196,27 @@ class AttendanceClassRepository {
 
       const studentIds = enrollments.map(e => e.student_id);
 
+      // Only get attendance for this specific date and schedule
+      const attendanceWhere = {
+        class_id: classId,
+        student_id: { [Op.in]: studentIds }
+      };
+      
+      if (scheduleId) {
+        attendanceWhere.schedule_id = scheduleId;
+      }
+      
+      if (attendanceDate) {
+        attendanceWhere.attendance_date = attendanceDate;
+      }
+
       const attendanceRecords = await Attendance.findAll({
-        where: {
-          class_id: classId,
-          student_id: { [Op.in]: studentIds }
-        },
+        where: attendanceWhere,
         attributes: [
           'attendance_id', 'student_id', 'attendance_date', 
           'session_number', 'schedule_id', 'status', 
           'check_in_time', 'notes'
-        ],
-        order: [['attendance_date', 'DESC']]
+        ]
       });
 
       const result = enrollments.map(enrollment => {
@@ -234,11 +232,15 @@ class AttendanceClassRepository {
           att => att.student_id === enrollment.student_id
         );
 
+        // Get current attendance status for this date
+        const currentAttendance = studentAttendance[0] || null;
+
         return {
           ...enrollmentData,
-          attendance_all: studentAttendance,
-          attendance_records: studentAttendance,
-          attendance_history: studentAttendance
+          current_status: currentAttendance?.status || 'present',
+          current_notes: currentAttendance?.notes || '',
+          current_check_in_time: currentAttendance?.check_in_time || null,
+          attendance_id: currentAttendance?.attendance_id || null
         };
       });
 
@@ -263,16 +265,18 @@ class AttendanceClassRepository {
     }
   }
 
-  async bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, sessionNumber, recordedBy) {
+  async bulkUpdateAttendance(classId, scheduleId, attendanceDate, attendanceUpdates, sessionNumber, recordedBy) {
     const transaction = await sequelize.transaction();
     try {
-      const today = new Date();
+      // Ensure we're working with the specific date for this session
+      const targetDate = attendanceDate || new Date().toISOString().split('T')[0];
       
       await Promise.all(attendanceUpdates.map(async (update) => {
         const whereClause = {
           class_id: classId,
           student_id: update.student_id,
-          session_number: Number(sessionNumber)
+          schedule_id: Number(scheduleId),
+          attendance_date: targetDate
         };
 
         const existingRecord = await Attendance.findOne({
@@ -295,7 +299,7 @@ class AttendanceClassRepository {
             student_id: update.student_id,
             session_number: Number(sessionNumber),
             schedule_id: Number(scheduleId),
-            attendance_date: today,
+            attendance_date: targetDate,
             status: update.status,
             notes: update.notes || null,
             check_in_time: (update.status === 'present') ? new Date() : null,
@@ -323,6 +327,32 @@ class AttendanceClassRepository {
       return (maxSession && !isNaN(maxSession)) ? Number(maxSession) : 0;
     } catch (error) {
       return 0; 
+    }
+  }
+
+  async getOrCreateAttendanceSession(classId, scheduleId, attendanceDate) {
+    try {
+      // Find existing session for this specific date and schedule
+      const existing = await Attendance.findOne({
+        where: {
+          class_id: classId,
+          schedule_id: scheduleId,
+          attendance_date: attendanceDate
+        },
+        attributes: ['session_number'],
+        order: [['session_number', 'DESC']]
+      });
+
+      if (existing) {
+        return existing.session_number;
+      }
+
+      // Create new session number
+      const maxSession = await this.getMaxSessionNumber(classId);
+      return maxSession + 1;
+    } catch (error) {
+      console.error('Error getOrCreateAttendanceSession:', error);
+      throw error;
     }
   }
 

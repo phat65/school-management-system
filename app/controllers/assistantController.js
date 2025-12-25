@@ -913,6 +913,16 @@ class AssistantController {
                 return isNaN(n) ? null : n;
             };
 
+            const validateGrade = (v, fieldName) => {
+                if (v === null || v === undefined || v === "") return null;
+                const n = Number(v);
+                if (isNaN(n)) return null;
+                if (n < 0 || n > 20) {
+                    throw new Error(`Invalid grade value for ${fieldName}: ${n}. Must be between 0 and 20.`);
+                }
+                return n;
+            };
+
             const updates = [];
 
             sheet.eachRow((row, idx) => {
@@ -928,19 +938,19 @@ class AssistantController {
                 const update = { studentId };
 
                 if (headerMap["mini test"])
-                    update.mini_test = cleanNumber(row.getCell(headerMap["mini test"]).value);
+                    update.mini_test = validateGrade(row.getCell(headerMap["mini test"]).value, "Mini Test");
 
                 if (headerMap["assignment"])
-                    update.assignment = cleanNumber(row.getCell(headerMap["assignment"]).value);
+                    update.assignment = validateGrade(row.getCell(headerMap["assignment"]).value, "Assignment");
 
                 if (headerMap["lab work"])
-                    update.lab_work = cleanNumber(row.getCell(headerMap["lab work"]).value);
+                    update.lab_work = validateGrade(row.getCell(headerMap["lab work"]).value, "Lab Work");
 
                 if (headerMap["giữa kỳ"])
-                    update.midterm = cleanNumber(row.getCell(headerMap["giữa kỳ"]).value);
+                    update.midterm = validateGrade(row.getCell(headerMap["giữa kỳ"]).value, "Midterm");
 
                 if (headerMap["cuối kỳ"])
-                    update.final = cleanNumber(row.getCell(headerMap["cuối kỳ"]).value);
+                    update.final = validateGrade(row.getCell(headerMap["cuối kỳ"]).value, "Final");
 
                 if (headerMap["ghi chú"])
                     update.notes = row.getCell(headerMap["ghi chú"]).value

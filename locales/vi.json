@@ -874,7 +874,7 @@
   "grade_validation_confirm_weight": "Bạn có chắc muốn lưu cấu hình trọng số điểm?",
   "grade_msg_save_success": "Cập nhật điểm thành công!",
   "grade_msg_save_error": "Đã xảy ra lỗi khi lưu điểm",
-  "grade_msg_weight_success": "Lưu trọng số & tính lại điểm thành công!",
+  "grade_msg_weight_success": "Lưu trọng số, tính lại điểm thành công!",
   "grade_msg_weight_error": "Đã xảy ra lỗi khi lưu trọng số",
   "grade_msg_update_failed": "Cập nhật thất bại",
   

@@ -2,7 +2,7 @@ import { ConfirmModal } from '../../components/confirm-modal.js';
 
 // --- Global State ---
 const edited = {};
-const READ_ONLY_FIELDS = ["total_grade", "letter_grade", "gpa_value"];
+const READ_ONLY_FIELDS = ["attendance_grade", "total_grade", "letter_grade", "gpa_value"];
 let isEditingCell = false; // Prevent double edit triggers
 
 // --- I18N Config ---
@@ -27,11 +27,56 @@ const i18n = (window.i18nData && window.i18nData.gradeManager) || {
 
 const formatString = (str, ...args) => str.replace(/%s/g, () => args.shift() || "");
 
+// --- Check URL params for Excel upload status ---
+function checkUploadStatus() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const uploadStatus = urlParams.get('upload');
+  
+  if (uploadStatus) {
+    let message = '';
+    let type = 'info';
+    
+    switch(uploadStatus) {
+      case 'success':
+        message = 'Import điểm từ Excel thành công!';
+        type = 'success';
+        break;
+      case 'error':
+        message = 'Đã xảy ra lỗi khi import điểm từ Excel. Vui lòng kiểm tra lại file.';
+        type = 'error';
+        break;
+      case 'invalid_file':
+        message = 'File Excel không hợp lệ. Vui lòng tải file mẫu và nhập đúng định dạng.';
+        type = 'error';
+        break;
+      case 'wrong_class':
+        message = 'File Excel không khớp với lớp học này. Vui lòng kiểm tra lại CLASS_ID trong file.';
+        type = 'error';
+        break;
+      default:
+        return;
+    }
+    
+    if (window.showToast) {
+      window.showToast(type, message);
+    } else {
+      alert(message);
+    }
+    
+    // Clean URL by removing query params
+    const cleanUrl = window.location.pathname;
+    window.history.replaceState({}, document.title, cleanUrl);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function() {
   if (window.HAS_GRADE_SCRIPT_RUN) return;
   window.HAS_GRADE_SCRIPT_RUN = true;
 
   console.log("Grade management script initialized");
+  
+  // Check upload status from URL params
+  checkUploadStatus();
 
   const gradeTable = document.querySelector(".grade-table");
   if (gradeTable) {

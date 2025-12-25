@@ -20,7 +20,7 @@ class ScheduleService {
    */
   async getSchedules(filters = {}) {
     try {
-      const { month, year, classCode, classId, courseCode, semesterId, includeInactive, studentId, lecturerId, departmentId } = filters;
+      const { month, year, classCode, classId, courseCode, semesterId, includeInactive, studentId, lecturerId, scheduleLecturerId, departmentId } = filters;
 
       const scheduleWhere = {};
       const classWhere = {};
@@ -29,6 +29,11 @@ class ScheduleService {
       // Include inactive filter
       if (includeInactive !== 'true') {
         scheduleWhere.is_active = true;
+      }
+
+      // Filter by schedule.lecturer_id (who teaches this specific schedule)
+      if (scheduleLecturerId) {
+        scheduleWhere.lecturer_id = scheduleLecturerId;
       }
 
       // Month/Year filter
@@ -50,6 +55,7 @@ class ScheduleService {
           includeInactive: includeInactive === 'true',
           studentId: studentId,
           lecturerId: lecturerId,
+          scheduleLecturerId: scheduleLecturerId,
           departmentId: departmentId
         });
 
@@ -107,6 +113,7 @@ class ScheduleService {
         courseWhere,
         studentId,
         lecturerId,
+        scheduleLecturerId,
         departmentId
       });
 
@@ -223,6 +230,7 @@ class ScheduleService {
   
       await this._validateConflict(payload);
       const created = await this.repository.create(payload);
+      
       if (created.class_id) {
           await this._syncClassSessions(created.class_id);
       }
@@ -294,9 +302,19 @@ class ScheduleService {
       // deletion
       await this.repository.delete(Number(scheduleId));
       
+      console.log(`[deleteSchedule] Deleted schedule ${scheduleId} from class ${classId}`);
+      
       // call Enrollment sync func
       if (classId) {
+          console.log(`[deleteSchedule] Syncing total_sessions for class ${classId}`);
           await this._syncClassSessions(classId);
+          
+          // Recalculate attendance rates for all students in this class
+          // This will update attended_sessions and attendance_rate after schedule deletion
+          console.log(`[deleteSchedule] Recalculating attendance for class ${classId}`);
+          const attendanceService = require('./attendanceClassService');
+          await attendanceService.recalculateClassAttendanceRates(classId);
+          console.log(`[deleteSchedule] Completed recalculation for class ${classId}`);
       }
 
       return {
@@ -660,6 +678,7 @@ class ScheduleService {
       is_online: schedule.is_online,
       online_meeting_url: schedule.online_meeting_url,
       lecturer_id: finalLecturer.user_id || null,
+      primary_lecturer_id: mainLecturer.user_id || null, // Add primary lecturer ID for notification filtering
       lecturer_rank: finalLecturer.academic_rank || '',
       lecturer_degree: finalLecturer.degree || '',
       lecturer_email: finalUser.email || '',
@@ -720,15 +739,20 @@ class ScheduleService {
       for (const sch of schedules) {
 
         if (sch.schedule_type === 'exam' || sch.schedule_type === 'review') continue;
+        
+        // Convert Date objects to strings for comparison
+        const effectiveFromStr = this._formatDate(sch.effective_from);
+        const effectiveToStr = this._formatDate(sch.effective_to);
+        
         // if Single Day schedule
-        if (sch.is_single_day || (sch.effective_from === sch.effective_to)) {
+        if (sch.is_single_day || (effectiveFromStr === effectiveToStr)) {
              totalSessions += 1;
         } 
         // if Recurring schedule
         else {
              const occurrences = this._calculateOccurrences(
-                 sch.effective_from, 
-                 sch.effective_to, 
+                 effectiveFromStr, 
+                 effectiveToStr, 
                  sch.day_of_week
              );
 
@@ -741,21 +765,12 @@ class ScheduleService {
              // Merge cancelled and deleted dates
              const excludedDates = new Set([...cancelled, ...deleted]);
              
-             // Only deduct days actually within occurrences
-             // (Avoid garbage data: cancelled dates outside effective range)
-             let validExclusions = 0;
-             excludedDates.forEach(dateStr => {
-                 // Could check if dateStr is in effective range
-                 // But simply deducting is fine as FE/BE validates on add
-                 validExclusions++;
-             });
-             
-             totalSessions += Math.max(0, occurrences - excludedDates.size);
+             const sessionCount = Math.max(0, occurrences - excludedDates.size);
+             totalSessions += sessionCount;
         }
       }
 
       // update to db
-      // console.log(`[Sync] Updating Class ${classId} Total Sessions to: ${totalSessions}`);
       await this.repository.updateEnrollmentTotalSessions(classId, totalSessions);
 
     } catch (error) {
@@ -781,6 +796,7 @@ class ScheduleService {
       }
       current.setUTCDate(current.getUTCDate() + 1);
     }
+    
     return count;
   }
 

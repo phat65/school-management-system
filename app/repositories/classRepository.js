@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
 const { Classes, Courses, Semesters, Lecturers, Users, Departments, Enrollment, Students, Majors, ClassLecturers, sequelize } = require('../models');
+const ScheduleService = require('../services/scheduleService');
 
 class ClassRepository {
     async getAllClasses(options = {}) {
@@ -687,6 +688,17 @@ class ClassRepository {
             }
 
             await transaction.commit();
+            
+            // Sync total_sessions cho các enrollment vừa tạo
+            // Điều này đảm bảo enrollment mới có total_sessions chính xác từ các schedule hiện có
+            if (results.success.length > 0) {
+                try {
+                    await ScheduleService._syncClassSessions(classId);
+                } catch (syncErr) {
+                    console.error(`[Sync Warning] Failed to update total_sessions for class ${classId}:`, syncErr.message);
+                }
+            }
+            
             return results;
         } catch (error) {
             await transaction.rollback();
@@ -809,6 +821,7 @@ class ClassRepository {
                 'enrollment_date',
                 'drop_date',
                 'attendance_rate',
+                'attendance_grade',
                 'mini_test_grade',
                 'assignment_grade',
                 'lab_work_grade',

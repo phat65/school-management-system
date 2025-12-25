@@ -45,38 +45,43 @@ class AttendanceClassService {
     }
   }
 
-  async getClassAttendanceDetail(classId, scheduleIdParam, sessionNumberParam) {
+  async getClassByIdWithSchedules(classId) {
+    return await this.repository.getClassByIdWithSchedules(classId);
+  }
+
+  async getClassAttendanceDetail(classId, scheduleId, attendanceDate, lecturerId) {
     try {
       const classInfo = await this.repository.getClassByIdWithSchedules(classId);
-      let students = await this.repository.getStudentsByClassWithAttendance(classId);
-
-      const availableDates = this._generateAvailableDates(classInfo);
-
-      let currentScheduleId = scheduleIdParam;
-      if (!currentScheduleId && availableDates.length > 0) {
-        currentScheduleId = availableDates[0].scheduleId;
+      
+      // Validate that this lecturer is assigned to this schedule
+      const targetSchedule = (classInfo?.schedule || []).find(s => s.schedule_id == scheduleId);
+      if (!targetSchedule) {
+        throw new Error('Schedule not found');
+      }
+      
+      if (targetSchedule.lecturer_id != lecturerId) {
+        throw new Error('Access denied: You are not assigned to this schedule');
       }
 
-      const sessionOptions = this._extractSessionOptions(students);
+      // Use current date if not provided
+      const targetDate = attendanceDate || new Date().toISOString().split('T')[0];
+      
+      // Get or create session for this specific date
+      const sessionNumber = await this.repository.getOrCreateAttendanceSession(
+        classId,
+        scheduleId,
+        targetDate
+      );
 
-      let sessionNumber = sessionNumberParam;
-      if (sessionNumber === '' || !sessionNumber) {
-        sessionNumber = sessionOptions.length > 0 
-          ? sessionOptions[sessionOptions.length - 1] 
-          : 1;
-      }
-
-      if (sessionNumber) {
-        students = this._filterStudentsBySession(students, Number(sessionNumber));
-      }
+      // Get students with only attendance for this specific date
+      let students = await this.repository.getStudentsByClassWithAttendance(classId, scheduleId, targetDate);
 
       return {
         classInfo,
         students,
-        sessionOptions,
         sessionNumber,
-        scheduleId: currentScheduleId,
-        availableDates
+        scheduleId,
+        attendanceDate: targetDate
       };
     } catch (error) {
       console.error('Service Error - getClassAttendanceDetail:', error);
@@ -84,7 +89,7 @@ class AttendanceClassService {
     }
   }
 
-  async bulkUpdateAttendance(classId, scheduleId, attendanceUpdates, sessionNumber, recordedBy) {
+  async bulkUpdateAttendance(classId, scheduleId, attendanceDate, attendanceUpdates, sessionNumber, recordedBy) {
     try {
       if (!classId || !scheduleId) {
         throw new Error('Class ID/Schedule ID required');
@@ -93,17 +98,19 @@ class AttendanceClassService {
         throw new Error('No updates provided');
       }
 
-      let targetSession = sessionNumber;
-      if (!targetSession || targetSession == 'null') {
-        const currentMax = await this.repository.getMaxSessionNumber(classId);
-        targetSession = currentMax + 1;
-      } else {
-        targetSession = Number(targetSession);
-      }
+      const targetDate = attendanceDate || new Date().toISOString().split('T')[0];
+
+      // Get or create session number for this specific date and schedule
+      let targetSession = await this.repository.getOrCreateAttendanceSession(
+        classId,
+        scheduleId,
+        targetDate
+      );
 
       await this.repository.bulkUpdateAttendance(
         classId,
         scheduleId,
+        targetDate,
         attendanceUpdates,
         targetSession,
         recordedBy
@@ -131,7 +138,22 @@ class AttendanceClassService {
         student_id: studentId
       });
 
-      if (!enrollment || !enrollment.total_sessions || enrollment.total_sessions === 0) {
+      if (!enrollment) {
+        return;
+      }
+
+      // If total_sessions is 0, reset everything to 0
+      if (!enrollment.total_sessions || enrollment.total_sessions === 0) {
+        let note = enrollment.notes || '';
+        note = note.replace(' [BAN: >4 Excused]', '').replace(' [BAN: <70% Rate]', '').trim();
+        
+        await this.enrollmentRepository.update(enrollment.enrollment_id, {
+          attendance_rate: 0,
+          attendance_grade: 0,
+          attended_sessions: 0,
+          is_passed: true,
+          notes: note
+        });
         return;
       }
 
@@ -140,16 +162,56 @@ class AttendanceClassService {
         studentId
       );
 
-      let weightedScore = 0;
+      // If no attendance records exist, set everything to 0
+      if (!attendanceRecords || attendanceRecords.length === 0) {
+        let note = enrollment.notes || '';
+        note = note.replace(' [BAN: >4 Excused]', '').replace(' [BAN: <70% Rate]', '').trim();
+        
+        await this.enrollmentRepository.update(enrollment.enrollment_id, {
+          attendance_rate: 0,
+          attendance_grade: 0,
+          attended_sessions: 0,
+          is_passed: true,
+          notes: note
+        });
+        return;
+      }
+
+      // Group by attendance_date + session_number to avoid duplicate counting
+      // (multiple schedules on same day should count as 1 session)
+      const sessionMap = new Map();
       let excusedCount = 0;
 
       attendanceRecords.forEach(record => {
+        const key = `${record.attendance_date}_${record.session_number}`;
+        
+        // Keep the "best" status for each unique session (date + session_number)
+        if (!sessionMap.has(key)) {
+          sessionMap.set(key, record);
+          if (record.status === 'excused') excusedCount++;
+        } else {
+          const existing = sessionMap.get(key);
+          // Priority: present > late > excused > absent
+          const priority = { present: 4, late: 3, excused: 2, absent: 1 };
+          const existingPriority = priority[existing.status] || 0;
+          const newPriority = priority[record.status] || 0;
+          
+          if (newPriority > existingPriority) {
+            if (existing.status === 'excused') excusedCount--;
+            if (record.status === 'excused') excusedCount++;
+            sessionMap.set(key, record);
+          }
+        }
+      });
+
+      // Calculate weighted score from unique sessions
+      let weightedScore = 0;
+      sessionMap.forEach(record => {
         const status = record.status;
         if (status === 'present') {
           weightedScore += 1;
         } else if (status === 'excused') {
           weightedScore += 1;
-          excusedCount += 1;
         } else if (status === 'late') {
           weightedScore += 0.5;
         }
@@ -159,22 +221,32 @@ class AttendanceClassService {
       rate = Math.round(rate * 100) / 100;
       if (rate > 100) rate = 100;
 
-      let isPassed = true;
-      let note = enrollment.notes || '';
+      // Calculate attendance_grade on 20-point scale
+      const attendanceGrade = (rate / 100) * 20;
 
+      // Clean up notes first - remove all existing ban markers
+      let note = enrollment.notes || '';
+      note = note.replace(/\[BAN:\s*>4\s*Excused\]/gi, '');
+      note = note.replace(/\[BAN:\s*<70%\s*Rate\]/gi, '');
+      note = note.trim();
+
+      let isPassed = true;
+
+      // Check excused count condition and add note if needed
       if (excusedCount > 4) {
         isPassed = false;
-        if (!note.includes('[BAN: >4 Excused]')) note += ' [BAN: >4 Excused]';
-      } else if (rate < 70) {
+        note = note ? `${note} [BAN: >4 Excused]` : '[BAN: >4 Excused]';
+      }
+
+      // Check attendance rate condition and add note if needed
+      if (rate < 70) {
         isPassed = false;
-        if (!note.includes('[BAN: <70% Rate]')) note += ' [BAN: <70% Rate]';
-      } else {
-        isPassed = true;
-        note = note.replace(' [BAN: >4 Excused]', '').replace(' [BAN: <70% Rate]', '');
+        note = note ? `${note} [BAN: <70% Rate]` : '[BAN: <70% Rate]';
       }
 
       await this.enrollmentRepository.update(enrollment.enrollment_id, {
         attendance_rate: rate,
+        attendance_grade: attendanceGrade,
         attended_sessions: weightedScore,
         is_passed: isPassed,
         notes: note.trim()
@@ -182,6 +254,35 @@ class AttendanceClassService {
 
     } catch (error) {
       console.error('Service Error - _updateEnrollmentAttendanceRate:', error);
+    }
+  }
+
+  // Recalculate all attendance rates for a class
+  async recalculateClassAttendanceRates(classId) {
+    try {
+      const { Enrollment } = require('../models');
+      
+      const enrollments = await Enrollment.findAll({
+        where: { class_id: classId },
+        attributes: ['student_id']
+      });
+
+      console.log(`[Recalculate] Found ${enrollments.length} enrollments for class ${classId}`);
+      
+      for (const enrollment of enrollments) {
+        await this._updateEnrollmentAttendanceRate(classId, enrollment.student_id);
+      }
+
+      console.log(`[Recalculate] Completed recalculation for class ${classId}`);
+      
+      return {
+        success: true,
+        message: `Recalculated attendance rates for ${enrollments.length} students`,
+        count: enrollments.length
+      };
+    } catch (error) {
+      console.error('Service Error - recalculateClassAttendanceRates:', error);
+      throw error;
     }
   }
 

@@ -872,7 +872,7 @@
   "grade_validation_confirm_weight": "Are you sure you want to save weight configuration?",
   "grade_msg_save_success": "Updated grade successfully!",
   "grade_msg_save_error": "Error occurred while saving grades",
-  "grade_msg_weight_success": "Weights saved & Grades recalculated successfully!",
+  "grade_msg_weight_success": "Weights saved, grades recalculated successfully!",
   "grade_msg_weight_error": "Error occurred while saving weights",
   "grade_msg_update_failed": "Update failed",
 

@@ -99,17 +99,42 @@ class LecturerController {
   getCheckAttendance = async (req, res) => {
     try {
       const classId = req.params.classId;
-      const scheduleIdParam = req.query.scheduleId || '';
-      const sessionNumberParam = req.query.sessionNumber || '';
+      let scheduleId = req.query.scheduleId;
+      const attendanceDate = req.query.date || new Date().toISOString().split('T')[0];
+      const lecturerId = req.user?.user_id;
       
       if (!classId) {
         return res.status(400).send('Class ID is required');
       }
+
+      if (!lecturerId) {
+        return res.status(403).send('Access denied: Lecturer ID not found');
+      }
+
+      // If no scheduleId provided, try to get the appropriate schedule for today
+      if (!scheduleId || scheduleId === 'undefined' || scheduleId === 'null') {
+        const classInfo = await this.attendanceClassService.getClassByIdWithSchedules(classId);
+        const targetDate = new Date(attendanceDate);
+        const jsDay = targetDate.getDay();
+        const dayOfWeek = jsDay === 0 ? 7 : jsDay;
+        
+        // Find schedule for this day assigned to this lecturer
+        const matchingSchedule = (classInfo?.schedule || []).find(s => 
+          s.day_of_week === dayOfWeek && s.lecturer_id == lecturerId
+        );
+        
+        if (!matchingSchedule) {
+          return res.status(400).send(`No schedule found for this date or you are not assigned to teach this class on this day`);
+        }
+        
+        scheduleId = matchingSchedule.schedule_id;
+      }
       
       const result = await this.attendanceClassService.getClassAttendanceDetail(
         classId,
-        scheduleIdParam,
-        sessionNumberParam
+        scheduleId,
+        attendanceDate,
+        lecturerId
       );
 
       res.render('management/lecturer/attendance', {
@@ -123,10 +148,9 @@ class LecturerController {
         classInfo: result.classInfo,
         classId,
         students: result.students,
-        sessionOptions: result.sessionOptions,
         sessionNumber: result.sessionNumber,
         scheduleId: result.scheduleId,
-        availableDates: result.availableDates
+        attendanceDate: result.attendanceDate
       });
     } catch (error) {
       console.error('Controller Error - getCheckAttendance:', error);
@@ -142,10 +166,9 @@ class LecturerController {
         classInfo: null,
         classId: req.params.classId,
         students: [],
-        sessionOptions: [],
         sessionNumber: null,
         scheduleId: null,
-        availableDates: [],
+        attendanceDate: null,
         errorMessage: parseErrorMessage(error)
       });
     }
@@ -241,7 +264,7 @@ class LecturerController {
   bulkUpdateAttendanceApi = async (req, res) => {
     try {
       const recordedBy = req.user?.user_id || req.user?.sub || null;
-      const { classId, scheduleId, attendanceUpdates, sessionNumber } = req.body;
+      const { classId, scheduleId, attendanceDate, attendanceUpdates, sessionNumber } = req.body;
       
       if (!classId || !scheduleId || !attendanceUpdates) {
         return res.status(400).json({
@@ -258,10 +281,12 @@ class LecturerController {
       }
 
       const currentSession = sessionNumber ? Number(sessionNumber) : null;
+      const targetDate = attendanceDate || new Date().toISOString().split('T')[0];
       
       const result = await this.attendanceClassService.bulkUpdateAttendance(
         classId,
         scheduleId,
+        targetDate,
         attendanceUpdates,
         currentSession,
         recordedBy
@@ -270,6 +295,30 @@ class LecturerController {
       return res.status(200).json(result);
     } catch (error) {
       console.error('Controller Error - bulkUpdateAttendanceApi:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Internal server error',
+        error: parseErrorMessage(error)
+      });
+    }
+  }
+
+  recalculateAttendanceRates = async (req, res) => {
+    try {
+      const classId = parseInt(req.params.classId);
+      
+      if (!classId || isNaN(classId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid class ID'
+        });
+      }
+
+      const result = await this.attendanceClassService.recalculateClassAttendanceRates(classId);
+      
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error('Controller Error - recalculateAttendanceRates:', error);
       return res.status(500).json({
         success: false,
         message: 'Internal server error',

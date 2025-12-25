@@ -142,12 +142,12 @@ class ScheduleController {
             
             // Head Lecturer can filter by other lecturers
             if (req.query.lecturerId) {
-              filters.lecturerId = req.query.lecturerId;
+              filters.scheduleLecturerId = req.query.lecturerId;
             }
           } else {
-            // Standard Lecturer - only see own schedules
+            // Standard Lecturer - only see schedules assigned to them (via schedule.lecturer_id)
             currentUserInfo.isHead = false;
-            filters.lecturerId = userId;
+            filters.scheduleLecturerId = userId;
           }
         }
       } else {

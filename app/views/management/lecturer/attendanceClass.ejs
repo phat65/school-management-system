@@ -36,9 +36,9 @@
             <% classes.forEach(cls => { %>
                 <% 
                     let linkUrl = `/lecturer/attendance/classes/${cls.class_id}`;
-                    // Logic ghép link nếu có scheduleId
-                    if (cls.schedules && cls.schedules.length > 0) {
-                        linkUrl += `?scheduleId=${cls.schedules[0].schedule_id}`;
+                    // Truyền scheduleId và date - data đã được flatten
+                    if (cls.schedule_id) {
+                        linkUrl += `?scheduleId=${cls.schedule_id}&date=${currentDate}`;
                     }
                 %>
                 

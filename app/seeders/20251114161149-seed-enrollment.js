@@ -56,9 +56,7 @@ module.exports = {
             else { letterGrade = 'F'; gpaValue = 0.0; }
           }
           
-          const totalSessions = 45;
-          const attendedSessions = Math.floor(Math.random() * 10) + 35; // 35-45
-          const attendanceRate = ((attendedSessions / totalSessions) * 100).toFixed(2);
+          
           
           enrollments.push({
             student_id: studentId,
@@ -77,11 +75,6 @@ module.exports = {
             letter_grade: letterGrade,
             gpa_value: gpaValue,
             is_passed: isPassed,
-            
-            // Attendance
-            total_sessions: totalSessions,
-            attended_sessions: attendedSessions,
-            attendance_rate: attendanceRate,
             
             created_at: new Date(),
             updated_at: new Date()
