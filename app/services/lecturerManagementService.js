@@ -352,6 +352,7 @@ class LecturerManagementService {
       role: userData.user_role?.role?.role_name || 'lecturer',
       is_active: userData.is_active,
       is_deleted: userData.is_deleted,
+      is_head_lecturer: userData.is_head_lecturer || false,
       created_at: userData.created_at,
       updated_at: userData.updated_at
     };

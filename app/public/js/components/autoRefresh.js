@@ -1,14 +1,16 @@
 (function() {
     // --- Configuration ---
+    // Refresh token lifetime: 2 days in database
+    // Auto logout after 60 minutes idle for security
 
-    //Test 20s
-    // const IDLE_TIMEOUT = 20 * 1000;          // 20s not interact with web -> Logout
-    // const REFRESH_THRESHOLD_BASE = 5 * 1000; // 5s -> Refresh
-    // const CHECK_INTERVAL = 2 * 1000;       // 2ms: check frequency
+    // Test configuration (commented out)
+    // const IDLE_TIMEOUT = 20 * 1000;          // 20 seconds
+    // const REFRESH_THRESHOLD_BASE = 5 * 1000; // 5 seconds
+    // const CHECK_INTERVAL = 2 * 1000;         // 2 seconds
     
-    const IDLE_TIMEOUT = 60 * 60 * 1000;        // 60m: Logout if inactive
-    const REFRESH_THRESHOLD_BASE = 50 * 60 * 1000; // 50m: Refresh window starts
-    const CHECK_INTERVAL = 1 * 60 * 1000;   // 1m: check frequency
+    const IDLE_TIMEOUT = 60 * 60 * 1000;        // 60 minutes logout
+    const REFRESH_THRESHOLD_BASE = 50 * 60 * 1000; // 50 minutes refresh window
+    const CHECK_INTERVAL = 1 * 60 * 1000;   // 1 minute check frequency
 
     // API Endpoints
     const API_REFRESH = '/auth/refresh';

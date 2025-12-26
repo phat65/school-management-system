@@ -9,6 +9,7 @@ const sessionMiddleware = require('./app/middlewares/sessionMiddleware');
 
 const langRoute = require('./app/routes/langRoute'); 
 const i18n = require('./app/config/i18n');
+const { setupTokenCleanupJobs } = require('./app/config/cronJobs');
 // -----------------------------------------------
 
 const app = express();
@@ -73,6 +74,8 @@ app.use((req, res, next) => {
         console.log("Connecting to MySQL...");
         await sequelize.authenticate();
         console.log("Successfully connected to the database.");
+        
+        setupTokenCleanupJobs();
     } catch (err) {
         console.error(`Error Database: `, err.message);
     }

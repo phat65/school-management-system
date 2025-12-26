@@ -44,7 +44,8 @@ class CourseRepository {
                 const lecturerClasses = await ClassLecturers.findAll({
                     where: { 
                         lecturer_id: lecturerId,
-                        is_active: true
+                        is_active: true,
+                        is_primary: true
                     },
                     attributes: [],
                     include: [{
@@ -64,7 +65,7 @@ class CourseRepository {
                 )];
                 
                 if (courseIds.length === 0) {
-                    // Lecturer teaches no courses
+                    // Lecturer teaches no courses as primary
                     return {
                         total: 0,
                         total_pages: 0,

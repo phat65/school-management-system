@@ -818,10 +818,12 @@ class CourseClassController {
             if (isLecturer) {
                 userDepartmentId = departmentId;
                 if (!isHeadLecturer) {
-                    // Regular lecturer: only their classes
+                    // Regular lecturer: only their classes where they are primary
                     filterByLecturer = true;
                     // Override lecturer_id filter to ensure they only see their own
                     options.lecturer_id = userId;
+                    // Only show classes where they are primary lecturer
+                    options.is_primary = true;
                 }
             }
             

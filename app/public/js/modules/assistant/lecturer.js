@@ -141,11 +141,16 @@
             const gender = item.gender || '';
             const statusHtml = getStatusBadge(item.is_active);
             const stt = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
+            
+            // Add red color for head lecturer name
+            const isHeadLecturer = item.is_head_lecturer === true;
+            const nameClass = isHeadLecturer ? 'head-lecturer-name' : '';
+            const fullName = escapeHtml(item.full_name || (item.last_name + ' ' + item.first_name) || '');
 
             return `
                 <tr>
                     <td class="text-center">${stt}</td>
-                    <td class="fw-bold">${escapeHtml(item.full_name || (item.last_name + ' ' + item.first_name) || '')}</td>
+                    <td class="fw-bold ${nameClass}">${fullName}</td>
                     <td><span class="code-badge">${escapeHtml(lec.lecturer_code || '')}</span></td>
                     <td>${escapeHtml(item.email || '')}</td>
                     <td>${escapeHtml(item.date_of_birth ? (item.date_of_birth.split('T')[0]) : '')}</td>

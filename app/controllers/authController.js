@@ -65,7 +65,7 @@ class AuthController {
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
         path: '/auth',
-        maxAge: 14 * 24 * 60 * 60 * 1000,
+        maxAge: 2 * 24 * 60 * 60 * 1000, // 2 days (match with DB token lifetime)
       });
 
       res.cookie('access_token', accessToken, {
@@ -222,7 +222,7 @@ class AuthController {
       res.cookie('refresh_token', newRefreshToken, {
         ...cookieOptions,
         path: '/auth',
-        maxAge: 14 * 24 * 60 * 60 * 1000, // 14 days
+        maxAge: 2 * 24 * 60 * 60 * 1000, // 2 days (match with DB token lifetime)
       });
 
       res.cookie('access_token', accessToken, {

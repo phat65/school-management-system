@@ -40,7 +40,8 @@ class SemesterRepository {
                     const classLecturerRows = await ClassLecturers.findAll({
                         where: { 
                             lecturer_id: lecturerId,
-                            is_active: true
+                            is_active: true,
+                            is_primary: true
                         },
                         attributes: ['class_id'],
                         raw: true
@@ -131,20 +132,12 @@ class SemesterRepository {
                 throw new Error('Semester code already exists');
             }
 
-            // If setting as active, deactivate other semesters
-            if (semesterData.is_active) {
-                await Semesters.update(
-                    { is_active: false },
-                    { where: { is_active: true }, transaction }
-                );
-            }
-
             const semester = await Semesters.create({
                 semester_code: semesterData.semester_code,
                 semester_name: semesterData.semester_name,
                 academic_year: semesterData.academic_year,
                 enrollment_date: semesterData.enrollment_date,
-                is_active: semesterData.is_active !== undefined ? semesterData.is_active : false
+                is_active: semesterData.is_active !== undefined ? semesterData.is_active : true
             }, { transaction });
 
             await transaction.commit();
@@ -176,14 +169,6 @@ class SemesterRepository {
                 if (codeExists > 0) {
                     throw new Error('Semester code already exists');
                 }
-            }
-
-            // If setting as active, deactivate other semesters
-            if (semesterData.is_active === true && !semester.is_active) {
-                await Semesters.update(
-                    { is_active: false },
-                    { where: { is_active: true, semester_id: { [Op.ne]: semesterId } }, transaction }
-                );
             }
 
             const updateFields = {};

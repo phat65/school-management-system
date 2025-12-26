@@ -103,12 +103,13 @@ class AuthService {
             const transaction = await this.sequelize.transaction();
             try {
                 // Create Refresh Token Record
+                // Refresh token lifetime: 2 days (aligns with 60-minute auto logout)
                 const tokenData = {
                     user_id: user.user_id,
                     refresh_token_hash: sha256(refreshToken),
                     user_agent: ua || 'Unknown',
                     ip: ip || 'Unknown',
-                    refresh_expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days
+                    refresh_expires_at: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // 2 days
                     is_revoked: false,
                     last_used_at: new Date(),
                 };
@@ -233,13 +234,13 @@ class AuthService {
                     sub: payload.sub 
                 });
 
-                // Save new refresh token
+                // Save new refresh token (2 days lifetime)
                 const newTokenData = {
                     user_id: payload.sub,
                     refresh_token_hash: sha256(newRefreshToken),
                     user_agent: ua || storedToken.user_agent,
                     ip: ip || storedToken.ip,
-                    refresh_expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+                    refresh_expires_at: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // 2 days
                     is_revoked: false,
                     last_used_at: new Date(),
                 };
@@ -335,7 +336,7 @@ class AuthService {
         }
     }
 
-    // Logout from current device (revoke single refresh token)
+    // Logout from current device (hard delete token for cleanup)
     async logout(refreshToken) {
         try {
             if (!refreshToken) {
@@ -346,7 +347,8 @@ class AuthService {
             const storedToken = await this.authRepository.findValidTokenByHash(tokenHash);
 
             if (storedToken && !storedToken.is_revoked) {
-                await this.authRepository.revokeTokenById(storedToken.user_token_id);
+                // Hard delete for normal logout - cleanup immediately
+                await this.authRepository.deleteTokenById(storedToken.user_token_id);
             }
 
             return { success: true, message: 'Logged out successfully' };

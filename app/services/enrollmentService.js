@@ -151,6 +151,57 @@ class EnrollmentService {
         return { success: true, data, count: data.length };
     }
 
+    /**
+     * Auto-recalculate all grades for a class based on current attendance_rate and weights
+     * Called when assistant views the grade page to ensure data is fresh
+     */
+    async autoRecalculateGradesForClass(classId) {
+        if (!classId) throw new Error("Class ID is required");
+
+        const transaction = await sequelize.transaction();
+        try {
+            const weights = await this.getGradeWeights(classId, transaction);
+            const enrollments = await this.repository.getEnrollmentsByClassId(classId, transaction);
+
+            for (const e of enrollments) {
+                // Calculate fresh attendance_grade from attendance_rate
+                const attendanceGrade = e.attendance_rate ? 
+                    (Number(e.attendance_rate) / 100) * 20 : null;
+
+                const hasAnyScore = attendanceGrade != null || e.assignment_grade != null || 
+                    e.mini_test_grade != null || e.lab_work_grade != null || 
+                    e.midterm_grade != null || e.final_grade != null;
+
+                if (!hasAnyScore) continue;
+
+                const scores = {
+                    attendance: attendanceGrade,
+                    assignment: e.assignment_grade,
+                    mini_test: e.mini_test_grade,
+                    lab_work: e.lab_work_grade,
+                    midterm: e.midterm_grade,
+                    final: e.final_grade
+                };
+
+                const { total, letter, gpa, is_passed } = this.calculateTotalAndGPA(scores, weights);
+                
+                await this.repository.updateEnrollment(e.enrollment_id, {
+                    attendance_grade: attendanceGrade,
+                    total_grade: total, 
+                    letter_grade: letter, 
+                    gpa_value: gpa,
+                    is_passed: is_passed
+                }, transaction);
+            }
+
+            await transaction.commit();
+            return true;
+        } catch (err) {
+            await transaction.rollback();
+            throw new Error("Auto-recalculate grades failed: " + err.message);
+        }
+    }
+
     async updateStudentGradesFromExcel(classId, updates) {
         if (!classId) throw new Error("Class ID is required");
         const transaction = await sequelize.transaction();

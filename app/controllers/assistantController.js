@@ -569,6 +569,15 @@ class AssistantController {
                 });
             }
 
+            // AUTO-RECALCULATE GRADES before fetching data
+            // This ensures attendance_grade and total_grade are up-to-date with latest attendance_rate
+            try {
+                await this.enrollmentService.autoRecalculateGradesForClass(classId);
+            } catch (recalcError) {
+                console.warn("Auto-recalculate grades warning:", recalcError.message);
+                // Continue even if recalculation fails - show existing data
+            }
+
             const result = await this.enrollmentService.getStudentsByClassWithGrades(classId);
 
             const gradeComponents = await db.GradeComponents.findAll({
@@ -591,7 +600,7 @@ class AssistantController {
 
             gradeComponents.forEach(c => {
                 const name = c.component_name.toLowerCase();
-                const weight = Number(c.weight);
+                const weight = Number(c.weight) * 100;
 
                 if (name.includes("chuyên cần")) gradeWeights.attendance = weight;
                 else if (name.includes("mini")) gradeWeights.mini_test = weight;

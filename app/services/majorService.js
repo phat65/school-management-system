@@ -79,8 +79,8 @@ class MajorService {
     async updateMajor(majorId, majorData) {
         try {
             if (majorData.required_credits !== undefined) {
-                if (majorData.required_credits < 0 || majorData.required_credits > 200) {
-                    throw new Error('Required credits must be between 0 and 200');
+                if (majorData.required_credits < 1 || majorData.required_credits > 200) {
+                    throw new Error('Required credits must be between 1 and 200');
                 }
             }
 
@@ -159,8 +159,8 @@ class MajorService {
         }
 
         if (majorData.required_credits !== undefined) {
-            if (majorData.required_credits < 0 || majorData.required_credits > 200) {
-                throw new Error('Required credits must be between 0 and 200');
+            if (majorData.required_credits < 1 || majorData.required_credits > 200) {
+                throw new Error('Required credits must be between 1 and 10');
             }
         }
 

@@ -14,7 +14,8 @@ class ClassRepository {
                 lecturer_id = null,
                 department_id = null,
                 class_status = null,
-                class_type = null
+                class_type = null,
+                is_primary = null
             } = options;
             
             const offset = (page - 1) * limit;
@@ -31,6 +32,12 @@ class ClassRepository {
             if (semester_id) whereConditions.semester_id = semester_id;
             if (class_status) whereConditions.class_status = class_status;
             if (class_type) whereConditions.class_type = class_type;
+
+            const classLecturerWhere = {
+                is_active: true,
+                ...(lecturer_id && { lecturer_id }),
+                ...(is_primary !== null && { is_primary })
+            };
 
             const includeOptions = [
                 {
@@ -52,10 +59,7 @@ class ClassRepository {
                     model: ClassLecturers,
                     as: 'class_lecturer',
                     required: !!lecturer_id,
-                     where: {
-                        is_active: true,
-                        ...(lecturer_id && { lecturer_id })
-                    },
+                    where: classLecturerWhere,
                     include: [{
                         model: Lecturers,
                         as: 'lecturer',
@@ -414,17 +418,24 @@ class ClassRepository {
 
     async getClassesByLecturer(lecturerId, options = {}) {
         try {
-            const { semester_id = null, class_status = null } = options;
+            const { semester_id = null, class_status = null, is_primary = null } = options;
 
             const classWhere = {};
             if (semester_id) classWhere.semester_id = semester_id;
             if (class_status) classWhere.class_status = class_status;
 
+            const classLecturerWhere = {
+                lecturer_id: lecturerId,
+                is_active: true
+            };
+            
+            // Filter by is_primary if specified
+            if (is_primary !== null) {
+                classLecturerWhere.is_primary = is_primary;
+            }
+
             return await ClassLecturers.findAll({
-                where: { 
-                    lecturer_id: lecturerId,
-                    is_active: true
-                },
+                where: classLecturerWhere,
                 include: [{
                     model: Classes,
                     as: 'class',
@@ -689,8 +700,6 @@ class ClassRepository {
 
             await transaction.commit();
             
-            // Sync total_sessions cho các enrollment vừa tạo
-            // Điều này đảm bảo enrollment mới có total_sessions chính xác từ các schedule hiện có
             if (results.success.length > 0) {
                 try {
                     await ScheduleService._syncClassSessions(classId);

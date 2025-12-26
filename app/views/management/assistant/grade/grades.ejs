@@ -54,13 +54,48 @@
             <th style="min-width: 180px;"><%= __('grade_grades_table_fullname') %></th>
             <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
             <th class="text-center"><%= __('grade_grades_table_dob') %></th>
-            <% if (gradeWeights.attendance > 0) { %> <th class="text-center"><%= __('grade_grades_table_attendance') %></th> <% } %>
             
-            <% if (gradeWeights.mini_test > 0) { %> <th class="text-center"><%= __('grade_comp_mini_test') %></th> <% } %>
-            <% if (gradeWeights.assignment > 0) { %> <th class="text-center"><%= __('grade_comp_assignment') %></th> <% } %>
-            <% if (gradeWeights.lab_work > 0) { %> <th class="text-center"><%= __('grade_comp_lab_work') %></th> <% } %>
-            <% if (gradeWeights.midterm > 0) { %> <th class="text-center"><%= __('grade_comp_midterm') %></th> <% } %>
-            <% if (gradeWeights.final > 0) { %> <th class="text-center"><%= __('grade_comp_final') %></th> <% } %>
+            <% if (gradeWeights.attendance > 0) { %>
+              <th class="text-center" style="min-width: 100px;">
+                <%= __('grade_comp_attendance') %><br>
+                <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.attendance.toFixed(0) %>%)</span>
+              </th>
+            <% } %>
+            
+            <% if (gradeWeights.mini_test > 0) { %>
+              <th class="text-center" style="min-width: 100px;">
+                <%= __('grade_comp_mini_test') %><br>
+                <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.mini_test.toFixed(0) %>%)</span>
+              </th>
+            <% } %>
+            
+            <% if (gradeWeights.assignment > 0) { %>
+              <th class="text-center" style="min-width: 100px;">
+                <%= __('grade_comp_assignment') %><br>
+                <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.assignment.toFixed(0) %>%)</span>
+              </th>
+            <% } %>
+            
+            <% if (gradeWeights.lab_work > 0) { %>
+              <th class="text-center" style="min-width: 100px;">
+                <%= __('grade_comp_lab_work') %><br>
+                <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.lab_work.toFixed(0) %>%)</span>
+              </th>
+            <% } %>
+            
+            <% if (gradeWeights.midterm > 0) { %>
+              <th class="text-center" style="min-width: 100px;">
+                <%= __('grade_comp_midterm') %><br>
+                <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.midterm.toFixed(0) %>%)</span>
+              </th>
+            <% } %>
+            
+            <% if (gradeWeights.final > 0) { %>
+              <th class="text-center" style="min-width: 100px;">
+                <%= __('grade_comp_final') %><br>
+                <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.final.toFixed(0) %>%)</span>
+              </th>
+            <% } %>
             
             <th class="text-center col-result"><%= __('grade_grades_table_average') %></th>
             <th class="text-center col-result"><%= __('grade_grades_table_letter') %></th>

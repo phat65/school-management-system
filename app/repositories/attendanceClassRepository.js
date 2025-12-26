@@ -237,10 +237,10 @@ class AttendanceClassRepository {
 
         return {
           ...enrollmentData,
-          current_status: currentAttendance?.status || 'present',
-          current_notes: currentAttendance?.notes || '',
-          current_check_in_time: currentAttendance?.check_in_time || null,
-          attendance_id: currentAttendance?.attendance_id || null
+          current_status: currentAttendance ? currentAttendance.status : 'present',
+          current_notes: currentAttendance ? (currentAttendance.notes || '') : '',
+          current_check_in_time: currentAttendance ? currentAttendance.check_in_time : null,
+          attendance_id: currentAttendance ? currentAttendance.attendance_id : null
         };
       });
 

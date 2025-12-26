@@ -333,6 +333,26 @@ class LecturerController {
         class_status: class_status || null
       };
 
+      // Check if the lecturer is a head lecturer
+      const { Departments } = require('../models');
+      const departmentId = req.user?.Lecturer?.department_id;
+      let isHeadLecturer = false;
+      
+      if (departmentId) {
+        const department = await Departments.findOne({
+          where: { 
+            department_id: departmentId,
+            head_lecturer_id: lecturerId
+          }
+        });
+        isHeadLecturer = !!department;
+      }
+
+      // If not head lecturer, only show classes where they are primary lecturer
+      if (!isHeadLecturer) {
+        options.is_primary = true;
+      }
+
       const result = await this.classService.getClassesByLecturer(lecturerId, options);
       
       return res.status(200).json(result);

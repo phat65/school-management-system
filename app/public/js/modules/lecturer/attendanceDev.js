@@ -102,6 +102,10 @@
                         if(noteInput) noteInput.value = '';
                     }
                     updateSelectStyle(sel);
+                    
+                    // Sync hidden select value back to radio buttons
+                    const radioBtn = row.querySelector(`input[name="status_${studentId}"][value="${sel.value}"]`);
+                    if (radioBtn) radioBtn.checked = true;
                 }
             });
         })
@@ -160,15 +164,21 @@
 
                 // Collect Data
                 const attendanceUpdates = [];
-                const domSelects = document.querySelectorAll('.status-select');
+                const rows = document.querySelectorAll('.student-row');
                 
-                domSelects.forEach(function(sel) {
-                    const row = sel.closest('tr');
-                    const noteInput = row ? row.querySelector('.note-input') : null;
+                rows.forEach(function(row) {
+                    const studentId = row.getAttribute('data-id');
+                    if (!studentId) return;
+                    
+                    // Get checked radio button for this student
+                    const checkedRadio = row.querySelector(`input[name="status_${studentId}"]:checked`);
+                    if (!checkedRadio) return;
+                    
+                    const noteInput = row.querySelector('.note-input');
                     
                     attendanceUpdates.push({
-                        student_id: parseInt(sel.getAttribute('data-student-id')),
-                        status: sel.value,
+                        student_id: parseInt(studentId),
+                        status: checkedRadio.value,
                         notes: noteInput ? noteInput.value.trim() : ''
                     });
                 });

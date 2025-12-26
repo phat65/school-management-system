@@ -115,6 +115,17 @@
                                                    <%= currentStatus === 'late' ? 'checked' : '' %>>
                                             <%= __('lecturer_attendance_status_late') %>
                                         </label>
+
+                                        <label class="radio-label">
+                                            <input type="radio" 
+                                                   name="status_<%= enrollment.student_id %>" 
+                                                   class="status-radio"
+                                                   value="excused"
+                                                   data-enrollment-id="<%= enrollment.enrollment_id %>"
+                                                   data-attendance-id="<%= enrollment.attendance_id || '' %>"
+                                                   <%= currentStatus === 'excused' ? 'checked' : '' %>>
+                                            Nghỉ có phép
+                                        </label>
                                         
                                         <select class="status-select" style="display:none;" 
                                                 data-student-id="<%= enrollment.student_id %>"

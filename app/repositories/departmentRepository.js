@@ -292,33 +292,7 @@ class DepartmentRepository {
             
             if (activeMajors > 0) {
                 throw new Error('Cannot delete department with active majors');
-            }
-
-            // Check if department has active lecturers
-            const activeLecturers = await Lecturers.count({
-                where: { 
-                    department_id: departmentId,
-                    is_active: true
-                },
-                transaction
-            });
-            
-            if (activeLecturers > 0) {
-                throw new Error('Cannot delete department with active lecturers');
-            }
-
-            // Check if department has active assistants
-            const activeAssistants = await Assistants.count({
-                where: { 
-                    department_id: departmentId,
-                    is_active: true
-                },
-                transaction
-            });
-            
-            if (activeAssistants > 0) {
-                throw new Error('Cannot delete department with active assistants');
-            }
+            }   
 
             // Soft delete by deactivating
             await department.update({ is_active: false }, { transaction });

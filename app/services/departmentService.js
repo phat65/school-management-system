@@ -42,6 +42,13 @@ class DepartmentService {
 
     async createDepartment(departmentData) {
         try {
+            if (departmentData.email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(departmentData.email)) {
+                    throw new Error('Invalid email format');
+                }
+            }
+            
             this.validateDepartmentData(departmentData);
 
             const newDepartment = await this.repository.createDepartment(departmentData);

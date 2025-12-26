@@ -125,11 +125,39 @@ class LecturerManagementRepository {
         distinct: true
       });
 
+      // Check if any lecturer is head of their department
+      const lecturerIds = rows.map(r => r.user_id);
+      const headDepartments = await Departments.findAll({
+        where: {
+          head_lecturer_id: { [Op.in]: lecturerIds }
+        },
+        attributes: ['department_id', 'head_lecturer_id']
+      });
+
+      const headLecturerMap = new Map();
+      headDepartments.forEach(dept => {
+        headLecturerMap.set(dept.head_lecturer_id, true);
+      });
+
+      // Add is_head_lecturer flag to each row
+      const dataWithHeadInfo = rows.map(row => {
+        const plainRow = row.get({ plain: true });
+        plainRow.is_head_lecturer = headLecturerMap.has(row.user_id) || false;
+        return plainRow;
+      });
+
+      // Sort: head lecturers first
+      dataWithHeadInfo.sort((a, b) => {
+        if (a.is_head_lecturer && !b.is_head_lecturer) return -1;
+        if (!a.is_head_lecturer && b.is_head_lecturer) return 1;
+        return 0;
+      });
+
       return {
         total: count,
         total_pages: Math.ceil(count / limit),
         current_page: page,
-        data: rows
+        data: dataWithHeadInfo
       };
     } catch (error) {
       throw new Error(`Repository Error - getAllLecturers: ${error.message}`);

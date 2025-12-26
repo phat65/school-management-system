@@ -13,6 +13,7 @@ npm install express-useragent
 npm install connect-ensure-login
 npm install cookie-parser
 npm install express-session
+npm install node-cron
 
 //Run
 npm start

@@ -57,6 +57,22 @@ class AuthRepository {
     }
   }
 
+  // Hard delete token for normal logout
+  async deleteTokenById(userTokenId, transaction = null) {
+    try {
+      const options = {
+        where: { user_token_id: userTokenId }
+      };
+      if (transaction) {
+        options.transaction = transaction;
+      }
+
+      return await UserTokens.destroy(options);
+    } catch (error) {
+      throw new Error(`Repository Error - deleteTokenById: ${error.message}`);
+    }
+  }
+
   // For change password / Security breach
   async revokeAllTokensByUser(userId, transaction = null) {
     try {

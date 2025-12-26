@@ -145,7 +145,7 @@ class AttendanceClassService {
       // If total_sessions is 0, reset everything to 0
       if (!enrollment.total_sessions || enrollment.total_sessions === 0) {
         let note = enrollment.notes || '';
-        note = note.replace(' [BAN: >4 Excused]', '').replace(' [BAN: <70% Rate]', '').trim();
+        note = note.replace(/\s*\[BAN:\s*>4\s*Excused\]/gi, '').replace(/\s*\[BAN:\s*<70%\s*Rate\]/gi, '').trim();
         
         await this.enrollmentRepository.update(enrollment.enrollment_id, {
           attendance_rate: 0,
@@ -165,7 +165,7 @@ class AttendanceClassService {
       // If no attendance records exist, set everything to 0
       if (!attendanceRecords || attendanceRecords.length === 0) {
         let note = enrollment.notes || '';
-        note = note.replace(' [BAN: >4 Excused]', '').replace(' [BAN: <70% Rate]', '').trim();
+        note = note.replace(/\s*\[BAN:\s*>4\s*Excused\]/gi, '').replace(/\s*\[BAN:\s*<70%\s*Rate\]/gi, '').trim();
         
         await this.enrollmentRepository.update(enrollment.enrollment_id, {
           attendance_rate: 0,
@@ -224,24 +224,33 @@ class AttendanceClassService {
       // Calculate attendance_grade on 20-point scale
       const attendanceGrade = (rate / 100) * 20;
 
+      // Calculate actual attended sessions count
+      const actualSessionsHeld = sessionMap.size;
+      const semesterProgress = (actualSessionsHeld / enrollment.total_sessions) * 100;
+
       // Clean up notes first - remove all existing ban markers
       let note = enrollment.notes || '';
-      note = note.replace(/\[BAN:\s*>4\s*Excused\]/gi, '');
-      note = note.replace(/\[BAN:\s*<70%\s*Rate\]/gi, '');
-      note = note.trim();
+      note = note.replace(/\s*\[BAN:\s*>4\s*Excused\]/gi, '').replace(/\s*\[BAN:\s*<70%\s*Rate\]/gi, '').trim();
 
       let isPassed = true;
 
-      // Check excused count condition and add note if needed
-      if (excusedCount > 4) {
-        isPassed = false;
-        note = note ? `${note} [BAN: >4 Excused]` : '[BAN: >4 Excused]';
-      }
+      // Only apply BAN rules if:
+      // 1. At least 50% of total sessions have been held, OR
+      // 2. At least 5 sessions have been held (whichever comes first)
+      const shouldApplyBanRules = actualSessionsHeld >= 5 || semesterProgress >= 50;
 
-      // Check attendance rate condition and add note if needed
-      if (rate < 70) {
-        isPassed = false;
-        note = note ? `${note} [BAN: <70% Rate]` : '[BAN: <70% Rate]';
+      if (shouldApplyBanRules) {
+        // Check excused count condition and add note if needed
+        if (excusedCount > 4) {
+          isPassed = false;
+          note = note ? `${note} [BAN: >4 Excused]` : '[BAN: >4 Excused]';
+        }
+
+        // Check attendance rate condition and add note if needed
+        if (rate < 70) {
+          isPassed = false;
+          note = note ? `${note} [BAN: <70% Rate]` : '[BAN: <70% Rate]';
+        }
       }
 
       await this.enrollmentRepository.update(enrollment.enrollment_id, {
