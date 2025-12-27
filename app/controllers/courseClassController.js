@@ -1324,24 +1324,26 @@ class CourseClassController {
     getAvailableLecturers = async (req, res) => {
         try {
             const { search, is_active = 'true', department_id } = req.query;
-            
             // Import LecturerManagementService
             const LecturerManagementService = require('../services/lecturerManagementService');
-            
+
+            // Prefer explicit department_id query, otherwise use the requesting user's department (if assistant/lecturer)
+            const deptId = department_id ? parseInt(department_id) : (req.user?.Assistant?.department_id || req.user?.Lecturer?.department_id || null);
+
             const options = {
                 page: 1,
                 limit: 1000, // Get all for dropdown
                 search: search || null,
                 is_active: is_active === 'true',
-                department_id: department_id ? parseInt(department_id) : null, // Allow filtering by department if needed
+                department_id: deptId,
                 include_deleted: false
             };
 
-            // Get ALL lecturers (not filtered by user's department)
-            const result = await LecturerManagementService.getAllLecturers(options);
+            // Get lecturers filtered by department
+            const result = await LecturerManagementService.getLecturersByDepartment(deptId, options);
 
             // Simplify the response for dropdown/selection
-            const lecturers = result.data.map(lecturer => ({
+            const lecturers = (result.data || []).map(lecturer => ({
                 lecturer_id: lecturer.user_id,
                 lecturer_code: lecturer.lecturer.lecturer_code,
                 name: lecturer.full_name,

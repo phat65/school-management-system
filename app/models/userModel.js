@@ -123,12 +123,6 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
-        Users.hasMany(models.Grades, {
-            foreignKey: 'graded_by',
-            as: 'grade',
-            onDelete: 'SET NULL',
-            onUpdate: 'CASCADE'
-        });
         Users.hasMany(models.Classes, {
             foreignKey: 'created_by',
             as: 'class',

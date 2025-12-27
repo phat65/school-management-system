@@ -1,6 +1,5 @@
 "use strict";
 const navigation = require('../config/navigation');
-const StudentClassService = require('../services/studentClassService');
 const AttendanceClassService = require('../services/attendanceClassService');
 const ClassService = require('../services/classService');
 const LecturerService = require('../services/lecturerManagementService');
@@ -8,7 +7,6 @@ const { parseErrorMessage } = require('../utils/errorHelper');
 
 class LecturerController {
   constructor() {
-    this.studentClassService = StudentClassService;
     this.attendanceClassService = AttendanceClassService;
     this.classService = ClassService;
     this.lecturerService = LecturerService;

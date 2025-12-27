@@ -67,12 +67,6 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
-        GradeComponents.hasMany(models.Grades, {
-            foreignKey: 'component_id',
-            as: 'grade',
-            onDelete: 'RESTRICT',
-            onUpdate: 'CASCADE'
-        });
     }
     return GradeComponents;
 }

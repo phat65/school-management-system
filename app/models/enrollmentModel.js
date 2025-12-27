@@ -95,12 +95,6 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'RESTRICT',
             onUpdate: 'CASCADE'
         });
-        Enrollment.hasMany(models.Grades, {
-            foreignKey: 'enrollment_id',
-            as: 'grade',
-            onDelete: 'CASCADE',
-            onUpdate: 'CASCADE'
-        });
     }
     return Enrollment;
 }

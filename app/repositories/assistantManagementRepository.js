@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Users, Assistants, Departments, Roles, UserRoles, Enrollment, Students, Majors, Classes, Grades, sequelize } = require('../models');
+const { Users, Assistants, Departments, Roles, UserRoles, sequelize } = require('../models');
 const bcrypt = require('bcryptjs');
 
 class AssistantManagementRepository {

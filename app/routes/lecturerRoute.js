@@ -2,7 +2,6 @@
 const express = require('express');
 const router = express.Router();
 const LecturerController = require('../controllers/lecturerController');
-const studentClassRoute = require('./studentClassRoute');
 const ScheduleController = require('../controllers/scheduleController');
 const CourseClassController = require('../controllers/courseClassController');
 const AuthMiddleware = require('../middlewares/authMiddleware');
@@ -63,8 +62,5 @@ router.get('/api/semesters', CourseClassController.getSemesters);
 router.get('/api/semesters/simple', CourseClassController.getSemestersSimple);
 router.get('/api/semesters/active', CourseClassController.getActiveSemester);
 router.get('/api/semesters/:semesterId', CourseClassController.getSemesterById);
-
-// Mount class 
-router.use('/classes', studentClassRoute);
 
 module.exports = router;

@@ -9,7 +9,6 @@ const {
   Classes,
   Students,
   Enrollment,
-  Grades,
   Majors,
   Courses,
   Semesters,

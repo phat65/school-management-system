@@ -741,13 +741,12 @@ class ClassRepository {
                 return true;
             }
 
-            const { Grades } = require('../models');
-            const hasGrades = await Grades.count({
-                where: { enrollment_id: enrollment.enrollment_id },
+            const hasGPA = await Enrollments.count({
+                where: { gpa_value: Enrollments.gpa_value },
                 transaction
             });
 
-            if (hasGrades > 0) {
+            if (hasGPA > 0) {
                 await enrollment.update({
                     enrollment_status: 'dropped',
                     enrollment_type: 'dropped',
@@ -858,7 +857,7 @@ class ClassRepository {
                 const enrollment = e.toJSON();
                 return {
                     ...enrollment,
-                    grades: {
+                    grades: {   
                         mini: enrollment.mini_test_grade,
                         assignment: enrollment.assignment_grade,
                         lab: enrollment.lab_work_grade,

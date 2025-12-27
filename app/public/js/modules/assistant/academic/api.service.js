@@ -156,7 +156,7 @@ export const AcademicService = {
     // --- LECTURERS ---
     getLecturersForSelect: async () => {
         try {
-            const res = await fetch(`${API_BASE}/lecturers?limit=1000&is_active=true`);
+            const res = await fetch(`${API_BASE}/lecturers/available?limit=1000&is_active=true`);
             return res.json();
         } catch (e) {
             console.error('Error fetching lecturers:', e);
