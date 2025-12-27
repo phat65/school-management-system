@@ -20,6 +20,10 @@ A simple university management system (classes, lecturers, assistants, students,
 This project uses several npm packages.
 
 - `express`, `ejs`, `express-ejs-layouts` — web framework and EJS templating/layouts.
+- `nodemon` — dev environment.
+- `exceljs` — import grades to local format excel file.
+- `multer` — upload file.
+- `i18n` — translate English/Vietnamese.
 - `dotenv` — load environment variables from `.env`.
 - `mysql2` — MySQL driver for Sequelize.
 - `bootstrap` — frontend UI framework.
@@ -30,12 +34,33 @@ This project uses several npm packages.
 - `connect-ensure-login` — middleware to protect routes (login-required helpers).
 - `cookie-parser` — parse cookies.
 - `express-session` — session middleware for server-side sessions.
-- `node-cron` — scheduler for cron jobs (server-side recurring tasks).
+- `node-cron` — automatic delete exprired tokens.
 
 Install them together with:
 
 ```bash
-npm install express ejs express-ejs-layouts dotenv mysql2 bootstrap sequelize sequelize-cli jsonwebtoken bcryptjs express-useragent connect-ensure-login cookie-parser express-session node-cron
+npm init -y
+```
+Replace in package.json
+```bash
+"scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+
+to
+
+"scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  }
+```
+
+```bash
+npm install express ejs express-ejs-layouts nodemon exceljs multer i18n dotenv mysql2 bootstrap sequelize sequelize-cli jsonwebtoken bcryptjs express-useragent connect-ensure-login cookie-parser express-session node-cron
+```
+If you want to setup dev environment
+```bash
+npm install -D nodemon
 ```
 
 ## Quick Setup
