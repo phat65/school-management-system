@@ -19,11 +19,6 @@ module.exports = {
       { type: queryInterface.sequelize.QueryTypes.SELECT }
     );
 
-    if (classes.length === 0) {
-      console.log('No classes found. Skipping enrollment seed.');
-      return;
-    }
-
     const enrollments = [];
     const enrollmentCount = {}; // Track enrollment per class
     
@@ -142,7 +137,6 @@ module.exports = {
     
     if (enrollments.length > 0) {
       await queryInterface.bulkInsert('Enrollment', enrollments, {});
-      console.log(`✓ Seeded ${enrollments.length} enrollment records`);
 
       // Update current_enrollment for all classes
       await queryInterface.sequelize.query(`
@@ -156,26 +150,6 @@ module.exports = {
         updated_at = NOW();
       `);
       
-      console.log('✓ Updated current_enrollment for all classes');
-      
-      // Show enrollment statistics by semester
-      const stats = await queryInterface.sequelize.query(`
-        SELECT 
-          s.semester_name,
-          s.semester_code,
-          c.class_status,
-          COUNT(DISTINCT c.class_id) as total_classes,
-          SUM(c.current_enrollment) as total_enrollments,
-          ROUND(AVG(c.current_enrollment), 2) as avg_per_class,
-          ROUND(AVG(c.current_enrollment / c.max_capacity * 100), 2) as avg_fill_rate
-        FROM Semesters s
-        JOIN Classes c ON s.semester_id = c.semester_id
-        GROUP BY s.semester_id, c.class_status
-        ORDER BY s.semester_id, c.class_status;
-      `, { type: queryInterface.sequelize.QueryTypes.SELECT });
-      
-      console.log('\n📊 Enrollment statistics by semester:');
-      console.table(stats);
     }
   },
 

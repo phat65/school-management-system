@@ -90,7 +90,6 @@ module.exports = {
     });
     
     await queryInterface.bulkInsert('Classes', classes, {});
-    console.log(`✓ Seeded ${classes.length} classes across 3 semesters`);
   },
   async down (queryInterface, Sequelize) {
     /**

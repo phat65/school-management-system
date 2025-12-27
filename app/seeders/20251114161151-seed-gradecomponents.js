@@ -17,11 +17,6 @@ module.exports = {
       { type: queryInterface.sequelize.QueryTypes.SELECT }
     );
 
-    if (classes.length === 0) {
-      console.log('No classes found. Skipping GradeComponents seed.');
-      return;
-    }
-
     const gradeComponents = [];
     
     // Create grade components for each class
@@ -101,7 +96,6 @@ module.exports = {
     
     if (gradeComponents.length > 0) {
       await queryInterface.bulkInsert('GradeComponents', gradeComponents, {});
-      console.log(`Seeded ${gradeComponents.length} grade component records for ${classes.length} classes`);
     }
   },
 
