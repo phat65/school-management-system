@@ -70,10 +70,12 @@ class UserRepository {
       });
     }
 
+    const excludeAttrs = options.includePassword ? [] : ['password_hash'];
+    
     return await Users.findByPk(id, {
       include: include.length > 0 ? include : undefined,
       attributes: {
-        exclude: ['password_hash']
+        exclude: excludeAttrs
       }
     });
   }

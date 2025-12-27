@@ -279,10 +279,15 @@ class AuthService {
                 throw new ValidationError('New password must be at least 8 characters');
             }
 
-            // Get user
-            const user = await this.userRepository.findById(userId);
+            // Get user with password_hash
+            const user = await this.userRepository.findById(userId, { includePassword: true });
             if (!user) {
                 throw new NotFoundError('User not found');
+            }
+
+            // Validate password_hash exists
+            if (!user.password_hash) {
+                throw new Error('User password hash not found in database');
             }
 
             // Verify email
