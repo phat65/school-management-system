@@ -12,17 +12,27 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
     */
-   const gradeComponents = [];
-    let componentId = 1;
+   const classes = await queryInterface.sequelize.query(
+      `SELECT class_id FROM Classes ORDER BY class_id;`,
+      { type: queryInterface.sequelize.QueryTypes.SELECT }
+    );
+
+    if (classes.length === 0) {
+      console.log('No classes found. Skipping GradeComponents seed.');
+      return;
+    }
+
+    const gradeComponents = [];
     
-    // Create grade components for each class (classes 1-30)
-    for (let classId = 1; classId <= 30; classId++) {
-      // Standard grade structure: Attendance (10%), Assignments (20%), Midterm (30%), Final (40%)
+    // Create grade components for each class
+    for (const cls of classes) {
+      const classId = cls.class_id;
+      
+      // Standard grade structure
       gradeComponents.push(
         {
-          component_id: componentId++,
           class_id: classId,
-          component_name: 'Chuyên cần',
+          component_name: 'Attendance',
           component_type: 'attendance',
           weight: 0.10,
           max_score: 20,
@@ -32,66 +42,56 @@ module.exports = {
           updated_at: new Date()
         },
         {
-          component_id: componentId++,
+          class_id: classId,
+          component_name: 'Mini Test',
+          component_type: 'mini_test',
+          weight: 0.10,
+          max_score: 20,
+          order_index: 2,
+          is_active: true,
+          created_at: new Date(),
+          updated_at: new Date()
+        },
+        {
           class_id: classId,
           component_name: 'Assignment',
           component_type: 'assignment',
-          weight: 0.20,
+          weight: 0.10,
           max_score: 20,
-          due_date: new Date('2024-11-15'),
-          order_index: 2,
-          is_active: true,
-          created_at: new Date(),
-          updated_at: new Date()
-        },
-        {
-          component_id: componentId++,
-          class_id: classId,
-          component_name: 'Mini test',
-          component_type: 'mini_test',
-          weight: 0.0,
-          max_score: 20,
-          due_date: new Date('2024-11-15'),
-          order_index: 2,
-          is_active: true,
-          created_at: new Date(),
-          updated_at: new Date()
-        },
-        {
-          component_id: componentId++,
-          class_id: classId,
-          component_name: 'Lab work',
-          component_type: 'lab_work',
-          weight: 0.0,
-          max_score: 20,
-          due_date: new Date('2024-11-15'),
-          order_index: 2,
-          is_active: true,
-          created_at: new Date(),
-          updated_at: new Date()
-        },
-        {
-          component_id: componentId++,
-          class_id: classId,
-          component_name: 'Giữa kỳ',
-          component_type: 'exam_midterm',
-          weight: 0.30,
-          max_score: 20,
-          exam_date: new Date('2024-11-01'),
           order_index: 3,
           is_active: true,
           created_at: new Date(),
           updated_at: new Date()
         },
         {
-          component_id: componentId++,
           class_id: classId,
-          component_name: 'Cuối kỳ',
-          component_type: 'exam_final',
-          weight: 0.40,
+          component_name: 'Lab Work',
+          component_type: 'lab_work',
+          weight: 0.10,
           max_score: 20,
-          exam_date: new Date('2024-12-20'),
           order_index: 4,
+          is_active: true,
+          created_at: new Date(),
+          updated_at: new Date()
+        },
+        {
+          class_id: classId,
+          component_name: 'Midterm Exam',
+          component_type: 'exam_midterm',
+          weight: 0.30,
+          max_score: 20,
+          order_index: 5,
+          is_active: true,
+          created_at: new Date(),
+          updated_at: new Date()
+        },
+        {
+          class_id: classId,
+          component_name: 'Final Exam',
+          component_type: 'exam_final',
+          weight: 0.30,
+          max_score: 20,
+          order_index: 6,
           is_active: true,
           created_at: new Date(),
           updated_at: new Date()
@@ -99,7 +99,10 @@ module.exports = {
       );
     }
     
-    await queryInterface.bulkInsert('GradeComponents', gradeComponents, {});
+    if (gradeComponents.length > 0) {
+      await queryInterface.bulkInsert('GradeComponents', gradeComponents, {});
+      console.log(`Seeded ${gradeComponents.length} grade component records for ${classes.length} classes`);
+    }
   },
 
   async down (queryInterface, Sequelize) {

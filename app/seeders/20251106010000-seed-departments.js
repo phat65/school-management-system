@@ -16,11 +16,11 @@ module.exports = {
       {
         department_id: 1,
         department_code: 'IT',
-        department_name: 'Công nghệ thông tin',
-        description: 'Khoa Công nghệ thông tin',
+        department_name: 'Information Technology',
+        description: 'Department of Information Technology',
         phone: '024-1234-5601',
         email: 'it@university.edu.vn',
-        location: 'Tòa A',
+        location: 'Building A',
         is_active: true,
         created_at: new Date(),
         updated_at: new Date()
@@ -28,11 +28,11 @@ module.exports = {
       {
         department_id: 2,
         department_code: 'MATH',
-        department_name: 'Toán học',
-        description: 'Khoa Toán học',
+        department_name: 'Mathematics',
+        description: 'Department of Mathematics',
         phone: '024-1234-5602',
         email: 'math@university.edu.vn',
-        location: 'Tòa B',
+        location: 'Building B',
         is_active: true,
         created_at: new Date(),
         updated_at: new Date()
@@ -40,11 +40,11 @@ module.exports = {
       {
         department_id: 3,
         department_code: 'PHY',
-        department_name: 'Vật lý',
-        description: 'Khoa Vật lý',
+        department_name: 'Physics',
+        description: 'Department of Physics',
         phone: '024-1234-5603',
         email: 'phy@university.edu.vn',
-        location: 'Tòa C',
+        location: 'Building C',
         is_active: true,
         created_at: new Date(),
         updated_at: new Date()
@@ -52,11 +52,11 @@ module.exports = {
       {
         department_id: 4,
         department_code: 'CHEM',
-        department_name: 'Hóa học',
-        description: 'Khoa Hóa học',
+        department_name: 'Chemistry',
+        description: 'Department of Chemistry',
         phone: '024-1234-5604',
         email: 'chem@university.edu.vn',
-        location: 'Tòa D',
+        location: 'Building D',
         is_active: true,
         created_at: new Date(),
         updated_at: new Date()
@@ -64,11 +64,11 @@ module.exports = {
       {
         department_id: 5,
         department_code: 'ENG',
-        department_name: 'Ngoại ngữ',
-        description: 'Khoa Ngoại ngữ',
+        department_name: 'Languages',
+        description: 'Department of Languages',
         phone: '024-1234-5605',
         email: 'eng@university.edu.vn',
-        location: 'Tòa E',
+        location: 'Building E',
         is_active: true,
         created_at: new Date(),
         updated_at: new Date()

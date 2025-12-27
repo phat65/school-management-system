@@ -599,15 +599,39 @@ class AssistantController {
             };
 
             gradeComponents.forEach(c => {
-                const name = c.component_name.toLowerCase();
+                const name = (c.component_name || '').toLowerCase();
+                const type = (c.component_type || '').toLowerCase();
                 const weight = Number(c.weight) * 100;
 
-                if (name.includes("chuyên cần")) gradeWeights.attendance = weight;
-                else if (name.includes("mini")) gradeWeights.mini_test = weight;
-                else if (name.includes("assignment")) gradeWeights.assignment = weight;
-                else if (name.includes("lab")) gradeWeights.lab_work = weight;
-                else if (name.includes("giữa")) gradeWeights.midterm = weight;
-                else if (name.includes("cuối")) gradeWeights.final = weight;
+                // Attendance
+                if (type.includes('attend') || name.includes('chuyên cần') || name.includes('attendance')) {
+                    gradeWeights.attendance = weight;
+                }
+
+                // Mini test
+                else if (type.includes('mini') || name.includes('mini') || name.includes('nhỏ') || name.includes('mini test')) {
+                    gradeWeights.mini_test = weight;
+                }
+
+                // Assignment
+                else if (type.includes('assign') || name.includes('assignment') || name.includes('bài tập')) {
+                    gradeWeights.assignment = weight;
+                }
+
+                // Lab work
+                else if (type.includes('lab') || name.includes('lab') || name.includes('thực hành')) {
+                    gradeWeights.lab_work = weight;
+                }
+
+                // Midterm (support 'midterm', 'exam_midterm', 'giữa')
+                else if (type.includes('mid') || type.includes('exam_midterm') || name.includes('mid') || name.includes('giữa') || name.includes('midterm')) {
+                    gradeWeights.midterm = weight;
+                }
+
+                // Final (support 'final', 'exam_final', 'cuối')
+                else if (type.includes('final') || type.includes('exam_final') || name.includes('cuối') || name.includes('final') || name.includes('final exam')) {
+                    gradeWeights.final = weight;
+                }
             });
 
             res.render("management/assistant/grade/grades", {

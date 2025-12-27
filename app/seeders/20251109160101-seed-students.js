@@ -16,11 +16,14 @@ module.exports = {
     
     for (let i = 0; i < 100; i++) {
       const year = 2021 + (i % 4);
-      const majorId = (i % 9) + 1;
-      const advisorId = 7 + (i % 20);
-      
+      // distribute majors across all sample majors (1..20)
+      const majorId = (i % 20) + 1;
+      // advisors should map to lecturer user_ids (7..34)
+      const advisorId = 7 + (i % 28);
+
       students.push({
-        user_id: 27 + i,
+        // users start at 1 (admin) +5 assistants +28 lecturers => first student user_id = 35
+        user_id: 35 + i,
         student_code: `${year}${String(i + 1).padStart(4, '0')}`,
         major_id: majorId,
         admission_year: year,

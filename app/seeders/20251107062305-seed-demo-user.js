@@ -75,23 +75,31 @@ module.exports = {
       { first: 'I', last: 'Dang Van', dept: 'IT' },
       { first: 'J', last: 'Ngo Thi', dept: 'IT' },
       
-      // MATH (4)
+      // MATH (6)
       { first: 'K', last: 'Nguyen Van', dept: 'MATH' },
       { first: 'L', last: 'Tran Thi', dept: 'MATH' },
       { first: 'M', last: 'Le Van', dept: 'MATH' },
       { first: 'N', last: 'Pham Thi', dept: 'MATH' },
+      { first: 'U', last: 'Pham Van', dept: 'MATH' },
+      { first: 'V', last: 'Bui Thi', dept: 'MATH' },
       
-      // PHY (2)
+      // PHY (4)
       { first: 'O', last: 'Hoang Van', dept: 'PHY' },
       { first: 'P', last: 'Vu Thi', dept: 'PHY' },
+      { first: 'W', last: 'Le Thi', dept: 'PHY' },
+      { first: 'X', last: 'Tran Van', dept: 'PHY' },
       
-      // CHEM (2)
+      // CHEM (4)
       { first: 'Q', last: 'Do Van', dept: 'CHEM' },
       { first: 'R', last: 'Bui Thi', dept: 'CHEM' },
+      { first: 'Y', last: 'Hoang Minh', dept: 'CHEM' },
+      { first: 'Z', last: 'Nguyen An', dept: 'CHEM' },
       
-      // ENG (2)
+      // ENG (4)
       { first: 'S', last: 'Dang Van', dept: 'ENG' },
-      { first: 'T', last: 'Ngo Thi', dept: 'ENG' }
+      { first: 'T', last: 'Ngo Thi', dept: 'ENG' },
+      { first: 'AA', last: 'Le Thi', dept: 'ENG' },
+      { first: 'BB', last: 'Pham Van', dept: 'ENG' }
     ];
 
     lecturerNames.forEach((l, idx) => {

@@ -13,11 +13,11 @@ module.exports = {
      * }], {});
     */
     const lecturers = [];
-    const deptMapping = [1,1,1,1,1,1,1,1,1,1, 2,2,2,2, 3,3, 4,4, 5,5];
+    const deptMapping = [1,1,1,1,1,1,1,1,1,1, 2,2,2,2,2,2, 3,3,3,3, 4,4,4,4, 5,5,5,5];
     const ranks = ['Lecturer', 'Senior Lecturer', 'Associate Professor', 'Professor'];
     const degrees = ['Master', 'PhD', 'PhD'];
     
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 28; i++) {
       lecturers.push({
         user_id: 7 + i,
         lecturer_code: `LEC${String(i + 1).padStart(3, '0')}`,

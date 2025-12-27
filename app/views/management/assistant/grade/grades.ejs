@@ -24,7 +24,27 @@
   <% } %>
 
   <div class="grade-container">
-    
+    <% 
+      // Helper to detect if a component type/name exists in gradeComponents
+      const hasComponent = (key) => {
+        if (!gradeComponents || gradeComponents.length === 0) return false;
+        return gradeComponents.some(c => {
+          // Require component to be active with non-zero weight
+          const weight = Number(c.weight || 0);
+          if (weight <= 0) return false;
+
+          const rawType = (c.component_type || '').toLowerCase();
+          const rawName = (c.component_name || '').toLowerCase();
+          if (key === 'attendance') return rawType.includes('attend') || rawName.includes('chuyên cần') || rawName.includes('attendance');
+          if (key === 'mini_test') return rawType.includes('mini') || rawName.includes('nhỏ') || rawName.includes('mini');
+          if (key === 'assignment') return rawType.includes('assign') || rawName.includes('bài tập') || rawName.includes('assignment');
+          if (key === 'lab_work') return rawType.includes('lab') || rawName.includes('thực hành') || rawName.includes('lab');
+          if (key === 'midterm') return rawType.includes('mid') || rawType.includes('exam_midterm') || rawName.includes('giữa') || rawName.includes('mid') || rawName.includes('midterm');
+          if (key === 'final') return rawType.includes('final') || rawType.includes('exam_final') || rawName.includes('cuối') || rawName.includes('final') || rawName.includes('final exam');
+          return false;
+        });
+      };
+    %>
     <div class="action-row">
       <button class="btn-secondary-custom" onclick="openWeightModal()">
         <i class="bi bi-sliders"></i> <%= __('grade_grades_btn_config_weights') %>
@@ -55,42 +75,42 @@
             <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
             <th class="text-center"><%= __('grade_grades_table_dob') %></th>
             
-            <% if (gradeWeights.attendance > 0) { %>
+            <% if (gradeWeights.attendance > 0 || hasComponent('attendance')) { %>
               <th class="text-center" style="min-width: 100px;">
                 <%= __('grade_comp_attendance') %><br>
                 <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.attendance.toFixed(0) %>%)</span>
               </th>
             <% } %>
             
-            <% if (gradeWeights.mini_test > 0) { %>
+            <% if (gradeWeights.mini_test > 0 || hasComponent('mini_test')) { %>
               <th class="text-center" style="min-width: 100px;">
                 <%= __('grade_comp_mini_test') %><br>
                 <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.mini_test.toFixed(0) %>%)</span>
               </th>
             <% } %>
             
-            <% if (gradeWeights.assignment > 0) { %>
+            <% if (gradeWeights.assignment > 0 || hasComponent('assignment')) { %>
               <th class="text-center" style="min-width: 100px;">
                 <%= __('grade_comp_assignment') %><br>
                 <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.assignment.toFixed(0) %>%)</span>
               </th>
             <% } %>
             
-            <% if (gradeWeights.lab_work > 0) { %>
+            <% if (gradeWeights.lab_work > 0 || hasComponent('lab_work')) { %>
               <th class="text-center" style="min-width: 100px;">
                 <%= __('grade_comp_lab_work') %><br>
                 <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.lab_work.toFixed(0) %>%)</span>
               </th>
             <% } %>
             
-            <% if (gradeWeights.midterm > 0) { %>
+            <% if (gradeWeights.midterm > 0 || hasComponent('midterm')) { %>
               <th class="text-center" style="min-width: 100px;">
                 <%= __('grade_comp_midterm') %><br>
                 <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.midterm.toFixed(0) %>%)</span>
               </th>
             <% } %>
             
-            <% if (gradeWeights.final > 0) { %>
+            <% if (gradeWeights.final > 0 || hasComponent('final')) { %>
               <th class="text-center" style="min-width: 100px;">
                 <%= __('grade_comp_final') %><br>
                 <span style="font-size: 0.85em; font-weight: normal; color: #6c757d;">(<%= gradeWeights.final.toFixed(0) %>%)</span>
@@ -113,33 +133,33 @@
                 <td class="fw-bold"><%= fullName %></td>
                 <td class="text-center text-primary"><%= s.student?.student_code || "-" %></td>
                 <td class="text-center text-muted small"><%= s.student?.user?.date_of_birth || "-" %></td>
-                <% if (gradeWeights.attendance > 0) { %>
+                <% if (gradeWeights.attendance > 0 || hasComponent('attendance')) { %>
                   <td class="text-center col-result">
                     <%= (s.attendance_grade !== null && s.attendance_grade !== "") ? Number(s.attendance_grade).toFixed(2) : "-" %>
                   </td>
                 <% } %>
 
-                <% if (gradeWeights.mini_test > 0) { %> 
+                <% if (gradeWeights.mini_test > 0 || hasComponent('mini_test')) { %> 
                   <td class="editable text-center" data-field="mini_test_grade" data-id="<%= s.enrollment_id %>">
                     <%= (s.mini_test_grade !== null && s.mini_test_grade !== "") ? s.mini_test_grade : "-" %>
                   </td> 
                 <% } %>
-                <% if (gradeWeights.assignment > 0) { %> 
+                <% if (gradeWeights.assignment > 0 || hasComponent('assignment')) { %> 
                   <td class="editable text-center" data-field="assignment_grade" data-id="<%= s.enrollment_id %>">
                     <%= (s.assignment_grade !== null && s.assignment_grade !== "") ? s.assignment_grade : "-" %>
                   </td> 
                 <% } %>
-                <% if (gradeWeights.lab_work > 0) { %> 
+                <% if (gradeWeights.lab_work > 0 || hasComponent('lab_work')) { %> 
                  <td class="editable text-center" data-field="lab_work_grade" data-id="<%= s.enrollment_id %>">
                       <%= (s.lab_work_grade !== null && s.lab_work_grade !== "") ? s.lab_work_grade : "-" %>
                     </td>
                 <% } %>
-                <% if (gradeWeights.midterm > 0) { %> 
+                <% if (gradeWeights.midterm > 0 || hasComponent('midterm')) { %> 
                     <td class="editable text-center" data-field="midterm_grade" data-id="<%= s.enrollment_id %>">
                       <%= (s.grades_summary?.midterm !== null && s.grades_summary?.midterm !== undefined && s.grades_summary?.midterm !== "") ? s.grades_summary.midterm : "-" %>
                     </td>
                 <% } %>
-                <% if (gradeWeights.final > 0) { %> 
+                <% if (gradeWeights.final > 0 || hasComponent('final')) { %> 
                   <td class="editable text-center" data-field="final_grade" data-id="<%= s.enrollment_id %>">
                     <%= (s.grades_summary?.final !== null && s.grades_summary?.final !== undefined && s.grades_summary?.final !== "") ? s.grades_summary.final : "-" %>
                   </td>
