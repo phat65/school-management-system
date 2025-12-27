@@ -72,10 +72,9 @@ export const renderMonthCalendar = (currentDate, schedules, selectedDate) => {
 export const renderWeekView = (currentDate, allSchedules, cachedClasses, userRole, myDeptId) => {
     const i18n = Utils.getI18n();
     const startOfWeek = Utils.getWeekStartDate(currentDate);
-    const endOfWeek = new Date(startOfWeek);
-    endOfWeek.setDate(startOfWeek.getDate() + 6);
     
     const weekDates = Utils.getWeekDates(startOfWeek);
+    const endOfWeek = new Date(weekDates[6]); //weekend = sunday
 
     // Build header
     let headerHTML = `<div class="week-day-cell empty-corner" style="border-bottom: 1px solid #e0e0e0; background: #f8f9fa;"></div>`;
@@ -125,9 +124,42 @@ export const renderWeekView = (currentDate, allSchedules, cachedClasses, userRol
 
     // Build grid HTML
     let gridHTML = '';
+    const START_HOUR = 5; // Week view starts at 5 AM
     
     schedulesByDayCol.forEach((daySchedules, colIndex) => {
         const uniqueSchedules = Utils.removeDuplicateSchedules(daySchedules);
+        uniqueSchedules.sort((a, b) => {
+            if (a.startMinutes !== b.startMinutes) return a.startMinutes - b.startMinutes;
+            return (b.endMinutes - b.startMinutes) - (a.endMinutes - a.startMinutes);
+        });
+        const columns = [];
+        
+        uniqueSchedules.forEach(ev => {
+            let placed = false;
+            // try to put in existing columns
+            for(let i = 0; i < columns.length; i++) {
+                const colEvents = columns[i];
+                // check if this event overlaps with any other event in this column
+                const hasOverlap = colEvents.some(existing => 
+                    (ev.startMinutes < existing.endMinutes && ev.endMinutes > existing.startMinutes)
+                );
+                
+                if(!hasOverlap) {
+                    colEvents.push(ev);
+                    ev.colIndex = i;
+                    placed = true;
+                    break;
+                }
+            }
+            // if cant put in any column -> create new column
+            if(!placed) {
+                columns.push([ev]);
+                ev.colIndex = columns.length - 1;
+            }
+        });
+
+        const totalColumns = columns.length > 0 ? columns.length : 1;
+        const colWidthPercent = 100 / totalColumns; // width % for event
         let colHTML = '';
 
         uniqueSchedules.forEach(sch => {
@@ -135,6 +167,9 @@ export const renderWeekView = (currentDate, allSchedules, cachedClasses, userRol
             
             const top = (sch.startMinutes - (START_HOUR * 60));
             const height = sch.endMinutes - sch.startMinutes;
+            const leftPos = sch.colIndex * colWidthPercent;
+            const widthStyle = `calc(${colWidthPercent}% - 4px)`; 
+            const leftStyle = `calc(${leftPos}% + 2px)`;
 
             if (top >= 0) {
                 const typeDisplay = sch.schedule_type 
@@ -147,15 +182,35 @@ export const renderWeekView = (currentDate, allSchedules, cachedClasses, userRol
                 
                 const eventHTML = `
                     <div class="event-block ${isConflict ? 'conflict' : ''}" 
-                         style="top: ${top}px; height: ${height}px;"
+                         style="
+                            top: ${top}px; 
+                            height: ${height}px; 
+                            width: ${widthStyle}; 
+                            left: ${leftStyle};
+                            transition: z-index 0.1s, transform 0.1s;
+                            ${totalColumns > 1 ? 'border: 1px solid rgba(0,0,0,0.1);' : ''}
+                         "
+                         onmouseenter="this.style.zIndex = '100'; this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';"
+                         onmouseleave="this.style.zIndex = ''; this.style.boxShadow = '';"
                          data-schedule-id="${sch.schedule_id}"
                          data-date-key="${Utils.getDateKey(weekDates[colIndex])}"
                          data-is-recurring="${sch.effective_from !== sch.effective_to}">
-                        <strong>${sch.class_code || ''} - ${sch.course_name}</strong>
+                        
+                        <div style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                            <strong>${sch.class_code || ''} - ${sch.course_name}</strong>
+                        </div>
+                        
                         <span style="font-weight: 700; font-size: 0.65rem; text-transform: uppercase; color: var(--primary-color); display:block; margin-bottom: 2px;">${typeDisplay}</span>
-                        <span><i class="fa-regular fa-clock"></i> ${timeStr}</span>
-                        <span><i class="fa-solid fa-location-dot"></i> ${locationStr}</span>
-                        <span style="margin-top:auto;"><i class="fa-solid fa-user"></i> ${instructorName}</span>
+                        
+                        <div style="font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <span><i class="fa-regular fa-clock"></i> ${timeStr}</span>
+                        </div>
+                        <div style="font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <span><i class="fa-solid fa-location-dot"></i> ${locationStr}</span>
+                        </div>
+                        <div style="margin-top:auto; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <i class="fa-solid fa-user"></i> ${instructorName}
+                        </div>
                     </div>
                 `;
                 

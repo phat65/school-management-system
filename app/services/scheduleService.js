@@ -40,6 +40,7 @@ class ScheduleService {
       if (month && year) {
         const numericMonth = Number(month);
         const numericYear = Number(year);
+        const targetLecturerId = scheduleLecturerId || lecturerId;
 
         if (
           !Number.isInteger(numericMonth) ||
@@ -54,13 +55,20 @@ class ScheduleService {
         const schedules = await this.repository.findByMonthYear(numericMonth, numericYear, { 
           includeInactive: includeInactive === 'true',
           studentId: studentId,
-          lecturerId: lecturerId,
+          lecturerId: null,
           scheduleLecturerId: scheduleLecturerId,
           departmentId: departmentId
         });
 
         // Apply additional filters
         let filtered = schedules;
+
+        if (targetLecturerId) {
+            filtered = filtered.filter(s => {
+                const formatted = this._formatScheduleRecord(s);
+                return String(formatted.lecturer_id) === String(targetLecturerId);
+            });
+        }
 
         if (classCode) {
           filtered = filtered.filter(s => s.class?.class_code === classCode);

@@ -422,32 +422,27 @@ class EnrollmentService {
             gpa = 3.5; 
             is_passed = true; 
         }
-        else if (total >= 12.0) { 
+        else if (total >= 13.0) { 
             letter = "B"; 
             gpa = 3.0; 
             is_passed = true; 
         }
-        else if (total >= 10.0) { 
+        else if (total >= 12.0) { 
             letter = "C+"; 
             gpa = 2.5; 
             is_passed = true; 
         }
-        else if (total >= 8.0) { 
+        else if (total >= 11.0) { 
             letter = "C"; 
             gpa = 2.0; 
             is_passed = true; 
         }
-        else if (total >= 6.0) { 
+        else if (total >= 10.0) { 
             letter = "D+"; 
             gpa = 1.5; 
             is_passed = true; 
         }
-        else if (total >= 4.0) { 
-            letter = "D"; 
-            gpa = 1.0; 
-            is_passed = true; 
-        }
-        // Below 4.0 = F (0.0, fail)
+        // Below 10.0 = F (0.0, fail)
 
         return { total, letter, gpa, is_passed };
     }
