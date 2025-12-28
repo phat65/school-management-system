@@ -393,22 +393,44 @@ function renderStudentsTable(students) {
     }).join('');
 }
 
+
+
+
 function getEnrollmentTypeBadge(type) {
-    const map = {
-        'regular': `<span class="enrollment-type-badge enrollment-type-regular">${i18n.badges.regular}</span>`,
-        'retake': `<span class="enrollment-type-badge enrollment-type-retake">${i18n.badges.retake}</span>`,
-        'improve': `<span class="enrollment-type-badge enrollment-type-improve">${i18n.badges.improve}</span>`
+    
+    const safeType = (type || 'regular').toLowerCase();
+    
+    
+    const labelMap = {
+        'regular': 'Thông thường',
+        'retake': 'Học lại',
+        'improve': 'Cải thiện'
     };
-    return map[type] || Utils.escapeHtml(type || 'regular');
+    
+    const label = labelMap[safeType] || safeType;
+    
+    
+    const className = `status-badge badge-${safeType}`;
+    
+    return `<span class="${className}">${label}</span>`;
 }
 
+
 function getEnrollmentStatusBadge(status) {
-    const map = {
-        'enrolled': `<span class="enrollment-status-badge enrollment-status-enrolled">${i18n.badges.enrolled}</span>`,
-        'dropped': `<span class="enrollment-status-badge enrollment-status-dropped">${i18n.badges.dropped}</span>`,
-        'completed': `<span class="enrollment-status-badge enrollment-status-completed">${i18n.badges.completed}</span>`
+    const safeStatus = (status || 'enrolled').toLowerCase();
+    
+    const labelMap = {
+        'enrolled': 'Đang học',
+        'dropped': 'Đã rút',
+        'completed': 'Hoàn thành'
     };
-    return map[status] || Utils.escapeHtml(status || 'enrolled');
+    
+    const label = labelMap[safeStatus] || safeStatus;
+    
+    
+    const className = `status-badge badge-${safeStatus}`;
+    
+    return `<span class="${className}">${label}</span>`;
 }
 
 /* --- SEARCH & FILTER --- */

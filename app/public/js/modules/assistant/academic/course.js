@@ -80,27 +80,43 @@ async function loadCourses() {
 
 /* --- RENDER TABLE --- */
 
+
+
 function renderCoursesTable(data) {
     if (!data || !data.length) {
         return `<tr><td colspan="9" class="text-center">${i18n.table.noData}</td></tr>`;
     }
+
+    const typeMapping = {
+        'mandatory': { label: 'Bắt buộc', className: 'type-mandatory' },
+        'elective':  { label: 'Tự chọn', className: 'type-elective' },
+        'general':   { label: 'Đại cương', className: 'type-general' }
+    };
+
     return data.map((course, index) => {
         const jsName = (course.course_name || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
         const stt = (state.page - 1) * state.limit + index + 1;
         
-        // Check if inactive (not active means deleted/inactive)
+        // Check if inactive
         const isInactive = course.is_active === false;
         const rowClass = isInactive ? 'deleted-row' : '';
         const opacity = isInactive ? 'opacity: 0.5;' : '';
+
+       
+        const typeInfo = typeMapping[course.course_type] || { label: course.course_type, className: '' };
+        const typeBadgeHtml = `<span class="${typeInfo.className}">${typeInfo.label}</span>`;
 
         return `
         <tr class="${rowClass}" style="${opacity}">
             <td class="text-center">${stt}</td>
             <td><span class="code-badge">${Utils.escapeHtml(course.course_code)}</span></td>
-            <td class="fw-bold" style="color: #1565c0">
+            
+            <td class="fw-bold">
                 ${Utils.escapeHtml(course.course_name)}
             </td>
-            <td>${Utils.getCourseTypeBadge(course.course_type)}</td>
+
+            <td>${typeBadgeHtml}</td>
+
             <td class="text-center">${course.credits || 0}</td>
             <td class="text-center">${course.theory_hours || 0}</td>
             <td class="text-center">${course.practice_hours || 0}</td>

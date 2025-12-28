@@ -238,54 +238,89 @@ async function loadAdmissionYears() {
 
 /* --- RENDER --- */
 
-function renderStudentsTable(students) {
-    if (!students || students.length === 0) {
+
+
+function renderStudentsTable(data) {
+    if (!data || !data.length) {
         return `<tr><td colspan="10" class="text-center">${i18n.table.noStudents}</td></tr>`;
     }
 
-    return students.map((enrollment, index) => {
-        const student = enrollment.student || {};
-        const user_id = student.user_id || enrollment.student_id;
+
+    const typeMap = {
+        'regular': { label: 'Thông thường',   class: 'type-regular' },
+        'retake':  { label: 'Học lại',        class: 'type-retake' },
+        'improve': { label: 'Cải thiện điểm', class: 'type-improve' }
+    };
+
+
+    const statusMap = {
+        'enrolled':  { label: 'Đang học',   class: 'status-enrolled' },
+        'dropped':   { label: 'Đã rút',     class: 'status-dropped' },
+        'completed': { label: 'Hoàn thành', class: 'status-completed' }
+    };
+
+    return data.map((item, index) => {
+
+        const student = item.student || item.Student || {};
+        const user_id = student.user_id || item.student_id;
         const student_code = student.student_code || '';
         const full_name = student.full_name || student.name || '';
         const email = student.email || '';
         const major_name = student.major?.major_name || '';
         const admission_year = student.admission_year || '';
+        
+
         const locale = window.i18nData?.locale || 'vi-VN';
-        const enrollDate = enrollment.enrollment_date 
-            ? new Date(enrollment.enrollment_date).toLocaleDateString(locale)
+        const enrollDate = item.enrollment_date 
+            ? new Date(item.enrollment_date).toLocaleDateString(locale)
             : '-';
         
-        const enrollStatus = enrollment.enrollment_status || 'enrolled';
-        const enrollType = enrollment.enrollment_type || 'regular';
+        const enrollStatus = item.enrollment_status || 'enrolled';
+        const enrollType = item.enrollment_type || 'regular';
+        
+
         const safeEnrollType = enrollType.replace(/'/g, "\\'");
         const safeEnrollStatus = enrollStatus.replace(/'/g, "\\'");
+        
+    
         const stt = (state.page - 1) * state.limit + index + 1;
         
+      
         const isDropped = enrollStatus === 'dropped';
         const rowClass = isDropped ? 'deleted-row' : '';
         const opacity = isDropped ? 'opacity: 0.5;' : '';
+
+
+        const typeInfo = typeMap[enrollType] || { label: enrollType, class: '' };
+        const statusInfo = statusMap[enrollStatus] || { label: enrollStatus, class: '' };
         
         return `
             <tr class="${rowClass}" style="${opacity}">
                 <td class="text-center">${stt}</td>
                 <td><span class="code-badge">${Utils.escapeHtml(student_code)}</span></td>
-                <td class="fw-bold">${Utils.escapeHtml(full_name)}</td>
+                
+                <td class="fw-bold">
+                    ${Utils.escapeHtml(full_name)}
+                </td>
+
                 <td>${Utils.escapeHtml(email)}</td>
-                <td>${Utils.escapeHtml(major_name)}</td>
+                <td class="text-center">${Utils.escapeHtml(major_name)}</td>
                 <td class="text-center">${admission_year || '-'}</td>
-                <td>${getEnrollmentTypeBadge(enrollType)}</td>
-                <td>${getEnrollmentStatusBadge(enrollStatus)}</td>
-                <td>${enrollDate}</td>
+                
+                <td><span class="std-badge ${typeInfo.class}">${typeInfo.label}</span></td>
+                
+                <td><span class="std-badge ${statusInfo.class}">${statusInfo.label}</span></td>
+                
+                <td class="text-center">${enrollDate}</td>
                 <td class="text-center">
                     <div class="action-buttons">
                         <button type="button" class="btn-icon btn-update" 
-                                onclick="window.classStudentsManager.updateEnrollment(${enrollment.enrollment_id}, ${user_id}, '${safeEnrollType}', '${safeEnrollStatus}')" 
+                                onclick="window.classStudentsManager.updateEnrollment(${item.enrollment_id}, ${user_id}, '${safeEnrollType}', '${safeEnrollStatus}')" 
                                 title="${i18n.table.btnUpdate}">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
                         <button type="button" class="btn-icon btn-delete" 
-                                onclick="window.classStudentsManager.removeStudent(${enrollment.enrollment_id}, ${user_id})" 
+                                onclick="window.classStudentsManager.removeStudent(${item.enrollment_id}, ${user_id})" 
                                 title="${i18n.table.btnRemove}">
                             <i class="fa-solid fa-user-minus"></i>
                         </button>

@@ -244,7 +244,25 @@
 </div>
 
 <script>
-    const i18n = {
+   
+    window.i18nData = {
+      
+        utils: {
+            status: {
+                planning: "<%= __('class_status_planning') %>",
+                open: "<%= __('class_status_open') %>",
+                in_progress: "<%= __('class_status_in_progress') %>",
+                completed: "<%= __('class_status_completed') %>",
+                cancelled: "<%= __('class_status_cancelled') %>"
+            },
+            classType: {
+                regular: "<%= __('class_type_regular') %>",
+                online: "<%= __('class_type_online') %>",
+                hybrid: "<%= __('class_type_hybrid') %>"
+            }
+        },
+
+        
         classManager: {
             filter: { allLecturers: "<%= __('class_mgr_filter_all_lecturers') %>" },
             table: {
@@ -253,6 +271,7 @@
                 btnStudents: "<%= __('class_mgr_btn_students') %>",
                 btnEdit: "<%= __('class_mgr_btn_edit') %>",
                 btnDelete: "<%= __('class_mgr_btn_delete') %>",
+                btnRestore: "<%= __('btn_restore') %>", 
                 manageLecturersTitle: "<%= __('class_mgr_title_manage_lecturers') %>",
                 noLecturersList: "<%= __('class_mgr_msg_no_lecturers_list') %>",
                 primaryLecturer: "<%= __('class_mgr_label_primary_lecturer') %>",
@@ -289,6 +308,9 @@
                 deleteConfirm: "<%= __('class_mgr_msg_delete_confirm') %>",
                 deleteSuccess: "<%= __('class_mgr_msg_delete_success') %>",
                 deleteFailed: "<%= __('class_mgr_msg_delete_failed') %>",
+                restoreConfirm: "<%= __('class_mgr_msg_restore_confirm') %>",
+                restoreSuccess: "<%= __('class_mgr_msg_restore_success') %>", 
+                restoreFailed: "<%= __('class_mgr_msg_restore_failed') %>", 
                 networkError: "<%= __('class_mgr_msg_network_error') %>",
                 loadLecturersError: "<%= __('class_mgr_msg_load_lecturers_error') %>",
                 loadLecturersException: "<%= __('class_mgr_msg_load_lecturers_exception') %>",
@@ -308,6 +330,7 @@
                 course: "<%= __('breadcrumb_course') %>",
                 class: "<%= __('breadcrumb_class') %>"
             }
-        }}
+        }
+    };
 </script>  
 <script type="module" src="/js/modules/assistant/academic/class.js"></script>

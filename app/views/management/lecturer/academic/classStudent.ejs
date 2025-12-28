@@ -1,4 +1,32 @@
 <div class="assistant-student-page">
+    <style>
+        /* Base Badge Style */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 12px;
+            border-radius: 50px; /* Hình viên thuốc */
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            min-width: 90px;
+        }
+
+        /* 1. Loại Đăng Ký */
+        .badge-regular { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; } /* Xanh dương (Học mới) */
+        .badge-retake  { background-color: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; } /* Cam (Học lại) */
+        .badge-improve { background-color: #fefce8; color: #a16207; border: 1px solid #fef9c3; } /* Vàng (Học cải thiện) */
+
+        /* 2. Trạng Thái */
+        .badge-enrolled  { background-color: #ecfdf5; color: #047857; border: 1px solid #d1fae5; } /* Xanh lá (Đang học) */
+        .badge-dropped   { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fee2e2; } /* Đỏ (Thôi học/Hủy) */
+        .badge-completed { background-color: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; } /* Xám (Hoàn thành) */
+        
+        /* Căn chỉnh cột trong bảng */
+        .student-table td { vertical-align: middle; }
+    </style>
+
     <div style="margin-bottom: 20px; color: #64748b; font-size: 14px;">
         <span class="breadcrumb-item"><i class="fa-solid fa-book"></i> <%= __('breadcrumb_course') %></span>
         <i class="fa-solid fa-chevron-right" style="font-size: 10px; margin: 0 5px;"></i>
@@ -25,7 +53,7 @@
                 <div style="font-size: 2.2rem; font-weight: 700;">
                     <span id="currentEnrollment">0</span>/<span id="maxCapacity">0</span>
                 </div>
-                <div style="font-size: 0.9rem; opacity: 0.9;"><%= __('lecturer_class_std_label_capacity') %></div>
+                
             </div>
         </div>
     </div>
@@ -34,8 +62,7 @@
         <div class="search-filter-row">
             <div class="search-group" style="flex-grow: 1;">
                 <label for="studentSearch"><%= __('lecturer_class_std_filter_search_label') %></label>
-                <input type="text" id="studentSearch" class="search-keyword-input" 
-                       placeholder="<%= __('lecturer_class_std_filter_search_placeholder') %>" style="width: 100%;">
+                <input type="text" id="studentSearch" class="search-keyword-input" placeholder="<%= __('lecturer_class_std_filter_search_placeholder') %>" style="width: 100%;">
             </div>
 
             <div class="search-group">
@@ -74,8 +101,10 @@
                         <th><%= __('lecturer_class_std_table_major') %></th>
                         <th class="text-center"><%= __('lecturer_class_std_table_admission') %></th>
                         <th class="text-center"><%= __('lecturer_class_std_table_attendance') %></th>
-                        <th class="text-center"><%= __('lecturer_class_std_table_type') %></th>
-                        <th class="text-center"><%= __('lecturer_class_std_table_status') %></th>
+                        
+                        <th class="text-center" style="width: 140px;"><%= __('lecturer_class_std_table_type') %></th>
+                        
+                        <th class="text-center" style="width: 140px;"><%= __('lecturer_class_std_table_status') %></th>
                     </tr>
                 </thead>
                 <tbody id="studentsTableBody">
@@ -85,11 +114,14 @@
         </div>
     </div>
 </div>
+
 <script>
     window.i18nData = {
-        
         utils: {
-            status: { active: "<%= __('utils_status_active') %>", inactive: "<%= __('utils_status_inactive') %>" },
+            status: { 
+                active: "<%= __('utils_status_active') %>", 
+                inactive: "<%= __('utils_status_inactive') %>" 
+            },
             courseType: { 
                 mandatory: "<%= __('utils_type_mandatory') %>", 
                 elective: "<%= __('utils_type_elective') %>", 
@@ -116,6 +148,7 @@
             errorPrefix: "<%= __('utils_error_prefix') %>"
         },
         
+        
         headers: {
             stt: "<%= __('col_stt') %>",
             studentCode: "<%= __('col_student_code') %>",
@@ -136,6 +169,7 @@
             status: "<%= __('col_status') %>",
             gradeComponent: "<%= __('col_grade_components') %>"
         },
+        
         badges: {
             regular: "<%= __('badge_regular') %>",
             retake: "<%= __('badge_retake') %>",
@@ -144,6 +178,7 @@
             dropped: "<%= __('badge_dropped') %>",
             completed: "<%= __('badge_completed') %>"
         },
+
         messages: {
             noStudents: "<%= __('msg_no_students') %>",
             errorLoad: "<%= __('msg_error_load') %>",
@@ -152,5 +187,4 @@
         }
     };
 </script>
-
 <script type="module" src="/js/modules/lecturer/academic/classStudent.js"></script>

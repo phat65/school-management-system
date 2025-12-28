@@ -1,0 +1,269 @@
+/* --- classStudent.css --- */
+/* Đảm bảo đã import academic-common.css */
+
+/* --- 1. ĐỊNH DẠNG CỘT --- */
+
+/* STT và Mã sinh viên */
+.custom-table th:nth-child(1), .custom-table td:nth-child(1) { width: 60px; } /* STT */
+.custom-table th:nth-child(2), .custom-table td:nth-child(2) { width: 120px; font-weight: 600; } /* MSSV */
+
+/* CỘT HỌ VÀ TÊN (Cột số 3) */
+.custom-table th:nth-child(3) {
+    width: 220px !important;       /* Thu nhỏ độ rộng */
+    color: var(--text) !important; /* Tiêu đề màu đen */
+    text-align: center !important; /* Căn giữa tiêu đề */
+}
+
+.custom-table td:nth-child(3) {
+    color: var(--primary-strong) !important; /* Nội dung màu xanh */
+    font-weight: 600;
+    white-space: normal !important; /* Cho phép xuống dòng nếu tên dài */
+    line-height: 1.4;
+    padding: 8px;
+    /* Tên người nên để căn trái cho tự nhiên, nhưng nếu bạn thích căn giữa đồng bộ thì thêm dòng dưới: */
+    /* text-align: center !important; */ 
+}
+
+/* Các cột khác */
+.custom-table th:nth-child(4), .custom-table td:nth-child(4) { width: 200px; } /* Email */
+.custom-table th:nth-child(5), .custom-table td:nth-child(5) { width: 150px; } /* Chuyên ngành */
+.custom-table th:nth-child(6), .custom-table td:nth-child(6) { width: 120px; } /* Năm nhập học */
+.custom-table th:nth-child(7), .custom-table td:nth-child(7) { width: 140px; } /* Loại đăng ký */
+.custom-table th:nth-child(8), .custom-table td:nth-child(8) { width: 140px; } /* Trạng thái */
+.custom-table th:nth-child(9), .custom-table td:nth-child(9) { width: 140px; } /* Ngày đăng ký */
+.custom-table th:nth-child(10),.custom-table td:nth-child(10){ width: 100px; } /* Hành động */
+
+/* --- 2. STYLE BADGE (Dùng chung cho Loại và Trạng thái) --- */
+.std-badge {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    min-width: 100px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+/* --- 3. MÀU SẮC LOẠI ĐĂNG KÝ (Enrollment Type) --- */
+
+/* Thông thường: Xám xanh (Neutral) */
+.type-regular { 
+    background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; 
+}
+/* Học lại: Cam/Đỏ nhạt (Warning) */
+.type-retake { 
+    background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; 
+}
+/* Cải thiện: Xanh dương nhạt (Info) */
+.type-improve { 
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; 
+}
+
+
+/* --- 4. MÀU SẮC TRẠNG THÁI (Status) --- */
+
+/* Đang học: Xanh lá (Active) */
+.status-enrolled { 
+    background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; 
+}
+/* Đã rút: Đỏ (Danger) */
+.status-dropped { 
+    background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; 
+}
+/* Hoàn thành: Xanh dương đậm hoặc Tím (Completed) */
+.status-completed { 
+    background: #faf5ff; color: #6b21a8; border: 1px solid #e9d5ff; 
+}
+
+
+.available-students-list {
+    max-height: 400px; /* Giới hạn chiều cao */
+    overflow-y: auto;  /* Tự động hiện thanh cuộn nếu danh sách dài */
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px;
+    margin-bottom: 16px;
+    background-color: #fff;
+}
+
+/* Từng dòng sinh viên */
+.student-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.2s;
+    border-radius: 6px;
+}
+
+.student-item:last-child { 
+    border-bottom: none; 
+}
+
+.student-item:hover { 
+    background: #f8fafc; /* Hiệu ứng hover nhẹ */
+}
+
+/* Checkbox và Layout thông tin */
+.student-checkbox {
+    display: flex; 
+    align-items: flex-start; /* Căn lề trên để đẹp hơn nếu tên dài */
+    gap: 12px; 
+    cursor: pointer; 
+    margin: 0;
+    width: 100%;
+}
+
+.student-checkbox input[type="checkbox"] {
+    width: 18px; 
+    height: 18px; 
+    cursor: pointer; 
+    flex-shrink: 0; 
+    accent-color: var(--primary); /* Màu xanh đồng bộ */
+    margin-top: 3px;
+}
+
+/* Thông tin chi tiết sinh viên */
+.student-info { 
+    flex: 1; 
+    min-width: 0; 
+}
+
+.student-name { 
+    font-weight: 600; 
+    color: var(--text); 
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.student-details { 
+    display: flex; 
+    gap: 10px; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    font-size: 12px; 
+}
+
+/* Badge Chuyên ngành & Năm học trong list */
+.student-major, .student-year {
+    padding: 2px 8px; 
+    border-radius: 4px; 
+    font-weight: 600; 
+    font-size: 11px;
+    display: inline-block;
+}
+
+.student-major { 
+    background: #e0f2fe; 
+    color: #0369a1; 
+}
+
+.student-year { 
+    background: #f3e8ff; 
+    color: #7e22ce; 
+}
+
+.student-detail-item { 
+    color: var(--muted); 
+    display: flex; 
+    align-items: center; 
+    gap: 4px; 
+}
+
+/* Thông báo khi không có dữ liệu */
+.empty-message { 
+    text-align: center; 
+    padding: 40px; 
+    color: var(--muted);
+    font-style: italic;
+}
+
+.class-header-banner {
+    /* Màu xanh chủ đạo, dùng gradient để giống ảnh mẫu hiện đại */
+    background: linear-gradient(to right, #3b82f6, #1d4ed8); 
+    background-color: #1d4ed8; /* Fallback color */
+    color: #ffffff;
+    
+    padding: 24px 30px;
+    border-radius: 12px; /* Bo góc */
+    margin-bottom: 24px;
+    
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Phần bên trái: Tiêu đề và thông tin chi tiết */
+.banner-info-group h2 {
+    color: #ffffff !important;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.banner-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.95;
+}
+
+.banner-details span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.banner-details i {
+    opacity: 0.8; 
+}
+
+
+.banner-capacity {
+    text-align: right;
+    min-width: 100px;
+}
+
+.capacity-number {
+    font-size: 30.2px;
+    font-weight: 600; 
+    line-height: 1.2;
+    margin-bottom: 0px;
+    color: #ffffff;
+}
+
+.capacity-label {
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+
+@media (max-width: 768px) {
+    .class-header-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    
+    .banner-capacity {
+        width: 100%;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .capacity-number {
+        font-size: 32px;
+    }
+}

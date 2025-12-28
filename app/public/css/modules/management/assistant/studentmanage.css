@@ -49,10 +49,23 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
 .search-group { display: flex; flex-direction: column; gap: 6px; }
 .search-group label { font-size: 13px; font-weight: 600; color: var(--text); }
 
-.search-keyword-input, .specialization-select {
-  height: 40px; padding: 0 12px;
-  border: 1px solid var(--border); border-radius: 8px;
-  font-size: 14px; min-width: 240px; outline: none;
+.search-keyword-input, 
+.specialization-select, 
+.status-select {  
+  height: 40px; 
+  padding: 0 12px;
+  border: 1px solid var(--border); 
+  border-radius: 8px;
+  font-size: 14px; 
+  min-width: 240px; 
+  outline: none;
+  background-color: #fff;
+  box-sizing: border-box;
+}
+.search-keyword-input:focus, 
+.specialization-select:focus,
+.status-select:focus { 
+    border-color: var(--primary); 
 }
 .search-btn-main {
   height: 40px; padding: 0 20px;
@@ -206,7 +219,6 @@ button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, 
 .btn-save { background: var(--primary); color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; }
 .btn-cancel { font-weight: 600; border-radius: 8px; background: white; border: 1px solid var(--border); padding: 10px 20px; cursor: pointer; color: var(--muted); }
 
-/* Trạng thái đã xóa */
 .row-deleted {
     opacity: 0.6;
 }

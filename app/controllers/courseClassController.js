@@ -48,22 +48,28 @@ class CourseClassController {
     }
 
     // --- VIEWS ---
-    getCoursePage = (req, res) => {
-        res.render('management/assistant/academic/course', {
-            layout: 'layouts/management',
-            pageCSS: '/css/modules/management/assistant/academic.css',
-            pageJS: '/js/modules/assistant/academic/course.js',
-            title: 'Quản lý Khóa học',
-            role: req.user.role,
-            navItems: navigation[req.user.role],
-            user: req.user
-        });
-    }
+   getCoursePage = (req, res) => {
+    res.render('management/assistant/academic/course', {
+        layout: 'layouts/management',
+        pageCSS: [
+            '/css/modules/management/assistant/academic/common.css', 
+            '/css/modules/management/assistant/academic/course.css'
+        ],
+        pageJS: '/js/modules/assistant/academic/course.js',
+        title: 'Quản lý Khóa học',
+        role: req.user.role,
+        navItems: navigation[req.user.role],
+        user: req.user
+    });
+}
 
     getSemesterPage = (req, res) => {
         res.render('management/assistant/academic/semester', {
             layout: 'layouts/management',
-            pageCSS: '/css/modules/management/assistant/academic.css',
+            pageCSS: [
+            '/css/modules/management/assistant/academic/common.css', 
+            '/css/modules/management/assistant/academic/semester.css'
+        ],
             pageJS: '/js/modules/assistant/academic/semester.js',
             title: 'Quản lý Học kỳ',
             role: req.user.role,
@@ -75,7 +81,10 @@ class CourseClassController {
     getClassPage = (req, res) => {
         res.render('management/assistant/academic/class', {
             layout: 'layouts/management',
-            pageCSS: '/css/modules/management/assistant/academic.css',
+            pageCSS: [
+            '/css/modules/management/assistant/academic/common.css', 
+            '/css/modules/management/assistant/academic/class.css'
+        ],
             pageJS: '/js/modules/assistant/academic/class.js',
             title: 'Quản lý Lớp học',
             role: req.user.role,
@@ -87,7 +96,10 @@ class CourseClassController {
     getClassStudentsPage = (req, res) => {
         res.render('management/assistant/academic/classStudent', {
             layout: 'layouts/management',
-            pageCSS: '/css/modules/management/assistant/academic.css',
+            pageCSS: [
+                '/css/modules/management/assistant/academic/classStudent.css',
+                '/css/modules/management/assistant/academic/common.css'
+            ],
             pageJS: '/js/modules/assistant/academic/classStudents.js',
             title: 'Quản lý Học sinh trong Lớp',
             role: req.user.role,
@@ -100,7 +112,10 @@ class CourseClassController {
     getCoursesPageLecturer = (req, res) => {
         res.render('management/lecturer/academic/course', {
             layout: 'layouts/management',
-            pageCSS: '/css/modules/management/lecturer/academic.css',
+            pageCSS: [
+                '/css/modules/management/lecturer/academic/course.css',
+                '/css/modules/management/lecturer/academic/common.css'
+            ],
             pageJS: '/js/modules/lecturer/courses.js',
             title: 'Khóa học - Giảng viên',
             role: 'lecturer',
@@ -112,7 +127,10 @@ class CourseClassController {
     getSemestersPageLecturer = (req, res) => {
         res.render('management/lecturer/academic/semester', {
             layout: 'layouts/management',
-            pageCSS: '/css/modules/management/lecturer/academic.css',
+           pageCSS: [
+                '/css/modules/management/lecturer/academic/semester.css',
+                '/css/modules/management/lecturer/academic/common.css'
+            ],
             pageJS: '/js/modules/lecturer/semesters.js',
             title: 'Học kỳ - Giảng viên',
             role: 'lecturer',
@@ -124,7 +142,10 @@ class CourseClassController {
     getClassesPageLecturer = (req, res) => {
         res.render('management/lecturer/academic/class', {
             layout: 'layouts/management',
-            pageCSS: '/css/modules/management/lecturer/academic.css',
+            pageCSS: [
+                '/css/modules/management/lecturer/academic/class.css',
+                '/css/modules/management/lecturer/academic/common.css'
+            ],
             pageJS: '/js/modules/lecturer/classes.js',
             title: 'Lớp học - Giảng viên',
             role: 'lecturer',
@@ -136,7 +157,10 @@ class CourseClassController {
     getClassStudentsPageLecturer = (req, res) => {
         res.render('management/lecturer/academic/classStudent', {
             layout: 'layouts/management',
-            pageCSS: '/css/modules/management/lecturer/academic.css',
+            pageCSS: [
+                '/css/modules/management/lecturer/academic/classStudent.css',
+                '/css/modules/management/lecturer/academic/common.css'
+            ],
             pageJS: '/js/modules/lecturer/classStudents.js',
             title: 'Học sinh trong lớp - Giảng viên',
             role: 'lecturer',

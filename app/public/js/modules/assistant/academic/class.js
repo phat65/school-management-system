@@ -152,6 +152,24 @@ function renderClassesTable(data) {
         return `<tr><td colspan="10" class="text-center">${i18n.table.noData}</td></tr>`;
     }
 
+    // 1. Định nghĩa Map cho Loại lớp (Type) khớp với CSS đã tạo
+    const typeMap = {
+        'regular': { label: 'Lý thuyết', class: 'type-regular' },
+        'online':  { label: 'Trực tuyến', class: 'type-online' },
+        'hybrid':  { label: 'Kết hợp',    class: 'type-hybrid' }
+    };
+
+    // 2. Định nghĩa Map cho Trạng thái (Status) khớp với CSS đã tạo
+    const statusMap = {
+        'planning':     { label: 'Lên kế hoạch', class: 'status-planning' },
+        'open':         { label: 'Mở đăng ký',   class: 'status-registration' },
+        'registration': { label: 'Mở đăng ký',   class: 'status-registration' },
+        'in_progress':  { label: 'Đang học',     class: 'status-ongoing' },
+        'ongoing':      { label: 'Đang học',     class: 'status-ongoing' },
+        'completed':    { label: 'Hoàn thành',   class: 'status-completed' },
+        'cancelled':    { label: 'Đã hủy',       class: 'status-cancelled' }
+    };
+
     return data.map((cls, index) => {
         const jsName = (cls.class_name || cls.class_code || '')
             .replace(/'/g, "\\'")
@@ -166,15 +184,23 @@ function renderClassesTable(data) {
         const rowClass = isCancelled ? 'deleted-row' : '';
         const opacity = isCancelled ? 'opacity: 0.5;' : '';
 
+        // Lấy thông tin hiển thị Badge (có fallback nếu dữ liệu lạ)
+        const typeInfo = typeMap[cls.class_type] || { label: cls.class_type, class: '' };
+        const statusInfo = statusMap[cls.class_status] || { label: cls.class_status, class: '' };
+
         return `
         <tr class="${rowClass}" style="${opacity}">
             <td class="text-center">${stt}</td>
+            
             <td><span class="code-badge">${Utils.escapeHtml(cls.class_code)}</span></td>
-            <td class="fw-bold" style="color: var(--primary-color)">
+            
+            <td class="fw-bold">
                 ${Utils.escapeHtml(cls.class_name || cls.class_code)}
             </td>
+            
             <td>${Utils.escapeHtml(cls.course?.course_code || '-')}</td>
             <td>${Utils.escapeHtml(cls.semester?.semester_name || '-')}</td>
+            
             <td>
                 <div style="display: flex; align-items: center; gap: 8px; justify-content: space-between;">
                     <span style="flex: 1;">${Utils.escapeHtml(lecturerName)}${cls.lecturers && cls.lecturers.length > 1 ? ` <span class="badge-secondary" style="font-size: 11px;">(+${cls.lecturers.length - 1})</span>` : ''}</span>
@@ -188,13 +214,17 @@ function renderClassesTable(data) {
                     ` : ''}
                 </div>
             </td>
+            
             <td class="text-center">
                 <span class="enrollment-badge">
                     ${cls.enrollment?.current || 0}/${cls.enrollment?.max || 0}
                 </span>
             </td>
-            <td>${Utils.getClassTypeBadge(cls.class_type)}</td>
-            <td>${Utils.getClassStatusBadge(cls.class_status)}</td>
+
+            <td><span class="class-type-badge ${typeInfo.class}">${typeInfo.label}</span></td>
+            
+            <td><span class="class-status-badge ${statusInfo.class}">${statusInfo.label}</span></td>
+            
             <td class="text-center">
                 <div class="action-buttons">
                     ${isCancelled ? `
@@ -262,20 +292,23 @@ async function openModal(mode, data = null) {
     if(semesterSelect) semesterSelect.disabled = false;
 
     // Set status options based on mode
+    const statusText = window.i18nData.utils.status;
+
     if (statusSelect) {
         if (mode === 'edit') {
-            // Edit mode: planning, open, in progress, completed
+            // Edit mode: Hiện đủ các trạng thái
             statusSelect.innerHTML = `
-                <option value="planning"><%= __('class_status_planning') %></option>
-                <option value="open"><%= __('class_status_open') %></option>
-                <option value="in_progress"><%= __('class_status_in_progress') %></option>
-                <option value="completed"><%= __('class_status_completed') %></option>
+                <option value="planning">${statusText.planning}</option>
+                <option value="open">${statusText.open}</option>
+                <option value="in_progress">${statusText.in_progress}</option>
+                <option value="completed">${statusText.completed}</option>
+                <option value="cancelled">${statusText.cancelled}</option>
             `;
         } else {
-            // Add mode: planning, open only
+            // Add mode: Chỉ hiện Lên kế hoạch & Mở đăng ký
             statusSelect.innerHTML = `
-                <option value="planning"><%= __('class_status_planning') %></option>
-                <option value="open"><%= __('class_status_open') %></option>
+                <option value="planning">${statusText.planning}</option>
+                <option value="open">${statusText.open}</option>
             `;
         }
     }

@@ -1,0 +1,149 @@
+/* --- academic-lecturer-common.css --- */
+:root {
+  --bg: #f6f8fc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --primary: #4A90E2;
+  --primary-weak: #e9f0ff;
+  --primary-strong: #1d4ed8;
+  
+  /* Semantic Colors */
+  --success-bg: #dcfce7; --success-text: #166534; --success-border: #bbf7d0;
+  --danger-bg: #fee2e2;  --danger-text: #991b1b;  --danger-border: #fecaca;
+  --warning-bg: #fef9c3; --warning-text: #854d0e; --warning-border: #fde047;
+  --info-bg: #e0f2fe;    --info-text: #075985;    --info-border: #bae6fd;
+  --purple-bg: #f3e8ff;  --purple-text: #6b21a8;  --purple-border: #d8b4fe;
+  --orange-bg: #fff7ed;  --orange-text: #9a3412;  --orange-border: #ffedd5;
+
+  --row-hover: #f9fbff;
+  --radius: 12px;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif;
+}
+
+/* Force Font Family */
+button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, h5, h6, a, div, strong, b {
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
+}
+
+/* --- LAYOUT --- */
+.academic-page, .assistant-student-page { 
+    width: 100%; padding: 30px 40px; box-sizing: border-box;
+}
+
+.breadcrumb-wrapper { margin-bottom: 16px; }
+.breadcrumb-nav { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.breadcrumb-item { color: var(--muted); text-decoration: none; }
+.breadcrumb-item.active { color: var(--primary); font-weight: 600; }
+.breadcrumb-nav i { font-size: 10px; color: #cbd5e1; margin: 0 4px; }
+
+/* --- FILTERS --- */
+.filter-card, .student-index-container {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
+  padding: 24px; margin-bottom: 24px;
+}
+
+.search-filter-row { 
+    display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 0;
+}
+
+.search-group { display: flex; flex-direction: column; gap: 6px; }
+.search-group label { font-size: 13px; font-weight: 600; color: var(--text); }
+
+.search-keyword-input, .specialization-select, .form-control {
+  height: 40px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: 14px; min-width: 180px; outline: none; background: #fff;
+}
+.search-keyword-input:focus, .specialization-select:focus { 
+    border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-weak);
+}
+
+.search-btn-main {
+  height: 40px; padding: 0 20px;
+  background: var(--primary-weak); color: var(--primary-strong);
+  border-radius: 8px; border: 1px solid transparent;
+  font-weight: 600; cursor: pointer; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.search-btn-main:hover { background: var(--primary); color: white; }
+
+/* --- TABLES --- */
+.table-responsive { 
+    width: 100%; overflow-x: auto; 
+    border: 1px solid var(--border); border-radius: 12px;
+    margin-top: 24px;
+}
+
+.student-table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+
+.student-table th, .student-table td {
+    padding: 10px 12px; 
+    border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+    font-size: 13px; vertical-align: middle; text-align: center !important;
+}
+
+.student-table thead th {
+  background: #e0f2fe; color: #0f172a; font-weight: 600; text-transform: uppercase; height: 40px;
+}
+.student-table tbody td { color: var(--text); height: 45px; }
+.student-table tbody tr:hover { background: var(--row-hover); }
+
+/* --- BADGES (Unified System) --- */
+.status-badge, .type-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 4px 10px; border-radius: 6px;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+
+/* Active/Positive */
+.status-active, .class-status-open, .class-status-in_progress, .status-enrolled, .course-status-true, .semester-status-true {
+  background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border);
+}
+
+/* Inactive/Negative */
+.status-inactive, .class-status-cancelled, .status-dropped, .course-status-false, .semester-status-false, .type-mandatory {
+  background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border);
+}
+
+/* Neutral/Info */
+.class-status-completed, .status-completed, .type-regular, .type-elective, .type-general {
+  background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info-border);
+}
+
+/* Warning/Special */
+.type-retake { background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); }
+.type-improve { background: var(--purple-bg); color: var(--purple-text); border: 1px solid --purple-border; }
+.class-status-planning { background: var(--orange-bg); color: var(--orange-text); border: 1px solid --orange-border; }
+
+/* --- PAGINATION --- */
+.table-footer {
+    display: flex; justify-content: center; align-items: center;
+    gap: 20px; padding: 20px; border-top: 1px solid var(--border);
+}
+.total-info { font-size: 14px; color: var(--muted); }
+.total-info strong { color: var(--primary-strong); }
+
+.pagination button {
+  border: 1px solid var(--border); background: #fff; padding: 6px 12px;
+  border-radius: 6px; font-weight: 600; cursor: pointer; color: var(--text); margin: 0 4px;
+}
+.pagination button:hover:not(:disabled) {
+  background: var(--primary-weak); color: var(--primary); border-color: var(--primary);
+}
+
+/* --- ACTION BUTTONS --- */
+.action-buttons { display: flex; gap: 6px; justify-content: center; }
+.btn-icon, .btn-icon-sm {
+  width: 32px; height: 32px; border: 1px solid var(--border); background: #fff;
+  border-radius: 6px; cursor: pointer; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-icon:hover { background-color: var(--primary-weak); color: var(--primary); border-color: var(--primary); }

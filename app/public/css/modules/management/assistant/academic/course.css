@@ -1,0 +1,59 @@
+/* --- course.css --- */
+
+
+.custom-table td:nth-child(3) { 
+  
+    color: var(--primary-strong) !important; 
+    
+  
+    text-align: center !important; 
+    white-space: normal !important;
+    line-height: 1.4;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-weight: 600; 
+}
+
+
+.custom-table th:nth-child(3) {
+    width: 220px !important;
+    text-align: center !important;
+    color: var(--text) !important; 
+}
+
+/* 2.  BADGE  */
+
+.type-mandatory,
+.type-elective,
+.type-general {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600; 
+    white-space: nowrap;
+    min-width: 100px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05); 
+}
+
+.type-mandatory { 
+    background: #fff1f2; 
+    color: #be123c;    
+    border: 1px solid #fda4af; 
+}
+
+
+.type-elective { 
+    background: #f0f9ff;
+    color: #0369a1;   
+    border: 1px solid #bae6fd; 
+}
+
+
+.type-general { 
+    background: #f8fafc;
+    color: #475569;     
+    border: 1px solid #cbd5e1;
+}

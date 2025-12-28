@@ -1,0 +1,65 @@
+/* --- lecturer-class.css --- */
+
+
+
+/* STT */
+.student-table th:nth-child(1), .student-table td:nth-child(1) { width: 50px; }
+
+.student-table th:nth-child(2), .student-table td:nth-child(2) { width: 150px; font-weight: 600; }
+
+.student-table th:nth-child(3) { text-align: center !important; }
+.student-table td:nth-child(3) { 
+    text-align: center !important; 
+    color: var(--primary-strong); 
+    font-weight: 600;
+    white-space: normal !important;
+}
+
+
+.student-table th:nth-child(4), .student-table td:nth-child(4) { width: 120px; } 
+.student-table th:nth-child(5), .student-table td:nth-child(5) { width: 150px; } 
+.student-table th:nth-child(6), .student-table td:nth-child(6) { width: 150px; text-align: left !important; } 
+.student-table th:nth-child(7), .student-table td:nth-child(7) { width: 100px; } 
+
+
+
+.student-table th:nth-child(8), .student-table td:nth-child(8), 
+.student-table th:nth-child(9), .student-table td:nth-child(9)  
+{ 
+    width: 130px; 
+    text-align: center !important; 
+}
+
+.student-table th:nth-child(10),.student-table td:nth-child(10){ width: 100px; } 
+
+
+/* --- 3. STYLE CHO BADGE  --- */
+.class-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    min-width: 100px;
+    line-height: 1.4;
+}
+
+/* ---  (TYPE) --- */
+.type-regular { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; } 
+.type-online  { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; } 
+.type-hybrid  { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; } 
+
+/*  (STATUS) --- */
+
+.status-planning    { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+.status-open        { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+.status-in_progress { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+
+.status-completed   { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+
+.status-cancelled   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }

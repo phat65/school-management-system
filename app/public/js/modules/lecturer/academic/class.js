@@ -215,38 +215,73 @@ function updateContextInfo() {
 /* --- RENDER TABLE --- */
 function renderClassesTable(data) {
     if (!data || !data.length) {
-        // [FIX] Dùng i18n
-        return `<tr><td colspan="10" class="text-center">${i18n.table.noData}</td></tr>`;
+        
+        const noDataText = (typeof i18n !== 'undefined' && i18n.table) ? i18n.table.noData : "Không có dữ liệu";
+        return `<tr><td colspan="10" class="text-center">${noDataText}</td></tr>`;
     }
 
+    
+    const typeMap = {
+        'regular': { label: 'Lý thuyết', class: 'type-regular' },
+        'online':  { label: 'Trực tuyến', class: 'type-online' },
+        'hybrid':  { label: 'Kết hợp',    class: 'type-hybrid' }
+    };
+
+    const statusMap = {
+        'planning':    { label: 'Lên kế hoạch', class: 'status-planning' },
+        'open':        { label: 'Mở đăng ký',   class: 'status-open' },
+        'in_progress': { label: 'Đang học',     class: 'status-in_progress' },
+        'completed':   { label: 'Hoàn thành',   class: 'status-completed' },
+        'cancelled':   { label: 'Đã hủy',       class: 'status-cancelled' }
+    };
+
     return data.map((cls, index) => {
+        
         const jsName = (cls.class_name || cls.class_code || '')
             .replace(/'/g, "\\'")
             .replace(/"/g, '&quot;');
 
         const stt = (state.page - 1) * state.limit + index + 1;
+        
+        
+        const lecturerName = cls.primary_lecturer?.name || cls.lecturers?.[0]?.name || '-';
+
+        
+        const typeInfo = typeMap[cls.class_type] || { label: cls.class_type, class: '' };
+        const statusInfo = statusMap[cls.class_status] || { label: cls.class_status, class: '' };
+
         return `
         <tr>
             <td class="text-center">${stt}</td>
             <td><span class="code-badge">${Utils.escapeHtml(cls.class_code)}</span></td>
-            <td class="fw-bold" style="color: var(--primary-color)">
+            
+            <td class="fw-bold">
                 ${Utils.escapeHtml(cls.class_name || cls.class_code)}
             </td>
+            
             <td>${Utils.escapeHtml(cls.course?.course_code || '-')}</td>
             <td>${Utils.escapeHtml(cls.semester?.semester_name || '-')}</td>
-            <td>${Utils.escapeHtml(cls.primary_lecturer?.name || cls.lecturers?.[0]?.name || '-')}</td>
+            <td class="text-start">${Utils.escapeHtml(lecturerName)}</td>
+            
             <td class="text-center">
                 <span class="enrollment-badge">
                     ${cls.enrollment?.current || 0}/${cls.enrollment?.max || 0}
                 </span>
             </td>
-            <td>${Utils.getClassTypeBadge(cls.class_type)}</td>
-            <td>${Utils.getClassStatusBadge(cls.class_status)}</td>
+
+            <td class="text-center">
+                <span class="class-badge ${typeInfo.class}">${typeInfo.label}</span>
+            </td>
+            
+            <td class="text-center">
+                <span class="class-badge ${statusInfo.class}">${statusInfo.label}</span>
+            </td>
+            
             <td class="text-center">
                 <div class="action-buttons">
                     <button type="button" class="btn-icon btn-view" 
                             onclick="window.lecturerClassManager.viewStudents(${cls.class_id}, '${jsName}')" 
-                            title="Xem học sinh">
+                            title="Xem danh sách sinh viên">
                         <i class="fa-solid fa-users"></i>
                     </button>
                 </div>
