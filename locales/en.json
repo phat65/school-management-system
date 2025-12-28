@@ -907,7 +907,7 @@
   "student_status_active": "Active",
   "student_status_suspended": "Suspended",
   "student_status_graduated": "Graduated",
-  
+  "student_status_inactive": "Inactive",
   
   
   "msg_error_prefix": "Error",

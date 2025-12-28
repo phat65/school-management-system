@@ -106,8 +106,19 @@
     border-color: #cbd5e1;
 }
 
+
 #globalConfirmModal .btn-save {
+    background-color: #3b82f6; 
     color: white;
+    border: 1px solid #3b82f6;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+#globalConfirmModal .btn-save:hover {
+    background-color: #2563eb; 
+    border-color: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
 }
 
 #globalConfirmModal .btn-danger {

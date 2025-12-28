@@ -38,7 +38,15 @@
     <% } %>
 
     <% if(typeof pageCSS !== 'undefined' && pageCSS){ %>
-        <link rel="stylesheet" href="<%= pageCSS %>">
+        <% if (Array.isArray(pageCSS)) { %>
+            <% /* Trường hợp pageCSS là mảng (nhiều file) */ %>
+            <% pageCSS.forEach(function(cssUrl) { %>
+                <link rel="stylesheet" href="<%= cssUrl %>">
+            <% }); %>
+        <% } else { %>
+            <% /* Trường hợp pageCSS là chuỗi (1 file duy nhất) */ %>
+            <link rel="stylesheet" href="<%= pageCSS %>">
+        <% } %>
     <% } %>
 </head>
 

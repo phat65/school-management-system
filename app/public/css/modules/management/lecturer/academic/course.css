@@ -1,0 +1,24 @@
+
+.student-table th:nth-child(1), .student-table td:nth-child(1) { width: 50px; }
+
+
+.student-table th:nth-child(2), .student-table td:nth-child(2) { 
+    width: 150px; font-weight: 600; 
+}
+
+
+.student-table th:nth-child(3) { text-align: center !important; }
+.student-table td:nth-child(3) { 
+    text-align: center !important; 
+    color: var(--primary-strong); 
+    font-weight: 600; 
+    white-space: normal !important;
+}
+
+
+.student-table th:nth-child(4), .student-table td:nth-child(4) { width: 120px; }
+.student-table th:nth-child(5), .student-table td:nth-child(5) { width: 80px; } 
+.student-table th:nth-child(6), .student-table td:nth-child(6) { width: 80px; }  
+.student-table th:nth-child(7), .student-table td:nth-child(7) { width: 80px; } 
+.student-table th:nth-child(8), .student-table td:nth-child(8) { width: 120px; }
+.student-table th:nth-child(9), .student-table td:nth-child(9) { width: 100px; } 

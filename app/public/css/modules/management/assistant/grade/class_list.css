@@ -121,7 +121,7 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 /* 6. Lecturer */
 .class-table th:nth-child(6), .class-table td:nth-child(6) { 
     width: 180px; 
-    padding-left: 0 !important; /* Xóa padding cũ */
+    padding-left: 0 !important; 
     font-weight: 500;
 }
 

@@ -227,3 +227,68 @@ h1, h2, h3, h4, h5, h6, p, div, span, strong, b, a {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+#gradesContent table th:nth-child(1),
+#gradesContent table td:nth-child(1) {
+    min-width: 100px;
+    width: 100px;
+}
+
+
+#gradesContent table th:nth-child(2),
+#gradesContent table td:nth-child(2) {
+    min-width: 250px;
+    width: 250px;
+    white-space: normal !important; 
+}
+
+
+#gradesContent table th:nth-child(3),
+#gradesContent table td:nth-child(3) {
+    min-width: 50px;
+}
+
+
+#gradesContent table th:nth-child(4),
+#gradesContent table td:nth-child(4) {
+    min-width: 180px;
+    white-space: normal !important; 
+}
+
+
+#gradesContent table th:nth-child(n+5),
+#gradesContent table td:nth-child(n+5) {
+    min-width: 80px; 
+}
+
+
+#gradesContent table th:nth-child(5),
+#gradesContent table td:nth-child(5) {
+    min-width: 100px;
+}
+
+
+#gradesContent table th:nth-child(6),
+#gradesContent table td:nth-child(6) {
+    min-width: 140px;
+}
+
+#gradesContent {
+    overflow-x: auto !important; 
+    width: 100%;
+    padding-bottom: 20px; 
+}
+
+
+.semester-group {
+    min-width: fit-content; 
+    width: 100%;         
+}
+
+.semester-body .table-responsive {
+    overflow-x: visible !important; 
+}
+
+.semester-header {
+    width: 100%;
+}

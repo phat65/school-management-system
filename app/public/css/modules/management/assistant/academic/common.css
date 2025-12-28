@@ -1,0 +1,145 @@
+/* --- academic-common.css --- */
+:root {
+  --bg: #f6f8fc;
+  --card: #ffffff;
+  --text: #0f172a; 
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --primary: #4A90E2;
+  --primary-weak: #e9f0ff;
+  --primary-strong: #1d4ed8; 
+  --danger: #ef4444;
+  --danger-weak: #fef2f2;
+  --row-hover: #f9fbff;
+  --radius: 12px;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif;
+  font-weight: 400;
+}
+
+button, input, select, textarea, table, th, td, label, span, p, h1, h2, h3, h4, h5, h6, a, div, strong, b {
+  font-family: 'svn-poppins', 'Poppins', 'Segoe UI', sans-serif !important;
+}
+
+/* --- LAYOUT & HEADER --- */
+.academic-page, .assistant-student-page { 
+    width: 100%; 
+    padding: 30px 40px 40px 40px; 
+    box-sizing: border-box;
+}
+
+.page-header-block { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.page-title { font-size: 24px; font-weight: 600; color: #1a1a1a; margin: 0; }
+
+.breadcrumb-wrapper { margin-bottom: 16px; }
+.breadcrumb-nav { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.breadcrumb-item { color: var(--muted); text-decoration: none; }
+.breadcrumb-item.active { color: var(--primary); font-weight: 600; }
+.breadcrumb-nav i { font-size: 10px; color: #cbd5e1; margin: 0 4px; }
+
+/* --- FILTER CARD --- */
+.filter-card, .student-index-container {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
+  padding: 24px; margin-bottom: 24px;
+}
+
+.filter-row, .search-filter-row { 
+    display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; 
+}
+
+.filter-item, .search-group { display: flex; flex-direction: column; gap: 6px; }
+.filter-item.flex-grow-1, .search-group:first-child { flex-grow: 0 !important; width: 300px !important; max-width: 100%; }
+.filter-item label, .search-group label { font-size: 13px; font-weight: 600; color: var(--text); }
+
+.form-control, .search-keyword-input, .specialization-select {
+  height: 40px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: 14px; min-width: 180px; outline: none;
+  background-color: #fff; box-sizing: border-box; width: 100%; 
+}
+.form-control:focus { border-color: var(--primary); }
+textarea.form-control { height: auto !important; min-height: 100px; resize: none; padding: 10px; line-height: 1.5; }
+
+/* --- BUTTONS --- */
+.btn-primary-add, .create-new-btn {
+  background: var(--primary); color: #fff; border: 0;
+  border-radius: 8px; padding: 8px 16px; height: 40px;
+  font-weight: 500; cursor: pointer; text-decoration: none; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 8px; margin-left: 2px;
+}
+.btn-primary-add:hover { background: var(--primary-strong); }
+
+.btn-search, .search-btn-main {
+  height: 40px; padding: 0 20px;
+  background: var(--primary-weak); color: var(--primary-strong);
+  border-radius: 8px; border: 1px solid transparent;
+  font-weight: 600; cursor: pointer; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-search:hover { background: var(--primary); color: white; }
+
+/* --- TABLE STYLES --- */
+.main-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
+  padding: 0; overflow: hidden;
+}
+.table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 12px; }
+.custom-table, .student-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1300px; }
+.custom-table th, .custom-table td, .student-table th, .student-table td {
+    padding: 12px 16px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+    font-size: 14px; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center !important; 
+}
+.custom-table thead th, .student-table thead th {
+  background: #e0f2fe; color: #0f172a; font-size: 13px; font-weight: 600; text-transform: uppercase; height: 45px;
+}
+.custom-table tbody td, .student-table tbody td { color: var(--text); height: 50px; }
+.custom-table tbody tr:hover, .student-table tbody tr:hover { background: var(--row-hover); }
+
+/* --- ACTION BUTTONS --- */
+.action-buttons { display: flex; gap: 6px; justify-content: center; white-space: nowrap; }
+.action-btn, .btn-icon {
+  width: 32px; height: 32px; border: 1px solid var(--border); background: #fff;
+  border-radius: 6px; margin: 0 4px; cursor: pointer; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease-in-out;
+}
+.action-btn.delete-btn:hover, .btn-icon:last-child:hover { background-color: #ef4444; color: #ffffff !important; border-color: #ef4444; box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3); transform: translateY(-2px); }
+.action-btn.delete-btn:hover i, .btn-icon:last-child:hover i { color: #ffffff !important; }
+.action-btn.edit-btn:hover, .btn-icon:nth-last-child(2):hover { background-color: #3b82f6; color: #ffffff !important; border-color: #3b82f6; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3); transform: translateY(-2px); }
+.action-btn.edit-btn:hover i, .btn-icon:nth-last-child(2):hover i { color: #ffffff !important; }
+.action-btn.view-btn:hover, .btn-icon:nth-last-child(3):hover { background-color: #10b981; color: #ffffff !important; border-color: #10b981; }
+.action-btn.view-btn:hover i, .btn-icon:nth-last-child(3):hover i { color: #ffffff !important; }
+
+/* --- BADGES (Base) --- */
+.status-badge, .type-badge { display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.status-active { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.status-inactive { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* --- PAGINATION --- */
+.pagination-wrapper { display: flex; justify-content: center; align-items: center; gap: 20px; padding: 20px; border-top: 1px solid var(--border); }
+.pagination-wrapper button { border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; color: var(--text); }
+.pagination-wrapper button:hover:not(:disabled) { background: var(--primary-weak); color: var(--primary); border-color: var(--primary); }
+
+/* --- MODALS --- */
+.modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); z-index: 9999; display: none; justify-content: center; align-items: center; }
+.modal-content { background: white; width: 600px; max-width: 95%; max-height: 90vh; border-radius: 12px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); overflow-y: auto; }
+.modal-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #1e293b; }
+.close-modal-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+.modal-actions-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.btn-cancel { background: white; border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-save { background: var(--primary); color: white; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+/* Helper classes missing in original CSS but used in EJS */
+.text-red { color: var(--danger); }
+.text-center { text-align: center !important; }
+
+/* Layout Grid for Forms (Used in Course & Class) */
+.form-grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.form-col { display: flex; flex-direction: column; gap: 16px; }
+.form-col h4 { margin-bottom: 12px; font-size: 15px; color: var(--primary-strong); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+@media (max-width: 768px) { .form-grid-layout { grid-template-columns: 1fr; } }

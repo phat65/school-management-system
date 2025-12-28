@@ -1042,9 +1042,9 @@
   "msg_error_load": "Không thể tải danh sách",
   "msg_error_invalid_class": "Không tìm thấy thông tin lớp học hợp lệ",
   "msg_permission_denied": "Bạn không có quyền xem danh sách sinh viên của lớp này",
-  "msg_head_lecturer_info_class": "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả lớp học trong khoa",
-  "msg_head_lecturer_info_semester": "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả học kỳ trong khoa",
-  "msg_head_lecturer_info_course": "<strong>Bạn là Trưởng khoa</strong> - Có thể xem tất cả khóa học trong khoa",
+  "msg_head_lecturer_info_class": "Bạn là Trưởng khoa - Có thể xem tất cả lớp học trong khoa",
+  "msg_head_lecturer_info_semester": "Bạn là Trưởng khoa - Có thể xem tất cả học kỳ trong khoa",
+  "msg_head_lecturer_info_course": "Bạn là Trưởng khoa - Có thể xem tất cả khóa học trong khoa",
   "table_no_data": "Không có dữ liệu",
   "filter_all_lecturers": "Tất cả giảng viên",
 

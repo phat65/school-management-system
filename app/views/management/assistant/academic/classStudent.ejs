@@ -11,31 +11,38 @@
         </div>
     </div>
 
-    <div class="info-card-gradient">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.3rem;">
-                    <i class="fa-solid fa-chalkboard"></i> <span id="classInfoName">...</span>
-                </h3>
-                <div style="display: flex; gap: 20px; font-size: 0.95rem;">
-                    <span><i class="fa-solid fa-book"></i> <span id="classInfoCourse">...</span></span>
-                    <span><i class="fa-solid fa-calendar-alt"></i> <span id="classInfoSemester">...</span></span>
-                    <span><i class="fa-solid fa-chalkboard-user"></i> <span id="classInfoLecturer">...</span></span>
-                </div>
+    <div class="class-header-banner">
+        <div class="banner-info-group">
+            <h2>
+                <i class="fa-solid fa-laptop"></i> 
+                <span id="classInfoName">...</span>
+            </h2>
+            <div class="banner-details">
+                <span>
+                    <i class="fa-solid fa-book"></i> 
+                    <span id="classInfoCourse">...</span>
+                </span>
+                <span>
+                    <i class="fa-solid fa-calendar-alt"></i> 
+                    <span id="classInfoSemester">...</span>
+                </span>
+                <span>
+                    <i class="fa-solid fa-chalkboard-user"></i> 
+                    <span id="classInfoLecturer">...</span>
+                </span>
             </div>
-            <div style="text-align: right;">
-                <div style="font-size: 2rem; font-weight: bold;">
-                    <span id="currentEnrollment">0</span>/<span id="maxCapacity">0</span>
-                </div>
-                <div style="font-size: 0.85rem; opacity: 0.9;">
-                    <%= __('class_std_label_capacity') %>
-                </div>
+        </div>
+
+        <div class="banner-capacity">
+            <div class="capacity-number">
+                <span id="currentEnrollment">0</span>/<span id="maxCapacity">0</span>
             </div>
+            
         </div>
     </div>
 
     <div class="page-header-block">
-        <h2 class="page-title"><%= __('class_std_page_title') %></h2>
+        
         <button type="button" class="btn-primary-add" id="addStudentsBtn">
             <i class="fa-solid fa-user-plus"></i> <%= __('class_std_btn_add') %>
         </button>
