@@ -164,7 +164,7 @@ window.saveAll = async function() {
   );
 }
 
-// --- TRỌNG SỐ (CŨNG CẦN SỬA null) ---
+// --- Weight ---
 window.openWeightModal = function() {
   const modal = document.getElementById("weightModal");
   if (modal) { modal.classList.add("show"); updateTotalWeight(); }

@@ -5,60 +5,54 @@
   </div>
 
   <div class="class-list-container">
+    <input type="hidden" id="current-department-id" value="<%= user?.Assistant?.department_id || '' %>">
+
+    <div class="search-filter-row mb-3">
+      <div class="search-group">
+        <label><%= __('class_filter_search_label') || __('student_label_search') || 'Tìm kiếm' %></label>
+        <input type="text" class="search-keyword-input" placeholder="<%= __('class_filter_search_placeholder') || __('student_placeholder_search') || 'Tìm theo tên hoặc mã lớp' %>">
+      </div>
+      <div class="search-actions">
+        <button class="search-btn-main btn btn-sm btn-outline-primary"><i class="fa-solid fa-search"></i> <%= __('class_btn_search') || __('student_btn_search') || 'Tìm' %></button>
+      </div>
+    </div>
+
     <div class="table-responsive">
       <table class="class-table">
         <thead>
           <tr>
-            <th class="text-center" style="width: 60px;"><%= __('grade_list_table_stt') %></th>
-            <th><%= __('grade_list_table_class_name') %></th>
-            <th class="text-center" style="width: 180px;"><%= __('grade_list_table_class_code') %></th>
-            <th class="text-center" style="width: 180px;"><%= __('grade_list_table_action') %></th>
+            <th class="text-center" style="width: 60px;">STT</th>
+            <th><%= __('class_table_name') || __('grade_list_table_class_name') || 'Class Name' %></th>
+            <th class="text-center" style="width: 180px;"><%= __('class_table_code') || __('grade_list_table_class_code') || 'Class Code' %></th>
+            <th class="text-center" style="width: 180px;"><%= __('class_table_action') || __('grade_list_table_action') || 'Action' %></th>
           </tr>
         </thead>
 
         <tbody>
-          <% if (classes && classes.length > 0) { %>
-            <% classes.forEach((c, idx) => { %>
-              <tr>
-                <td class="text-center text-muted fw-bold"><%= idx + 1 %></td>
-
-                <td>
-                  <div class="class-name"><%= c.class_name %></div>
-                  <% if (c.course && c.course.course_name) { %>
-                    <div class="course-name">
-                      <i class="bi bi-book"></i>
-                      <%= c.course.course_name %>
-                    </div>
-                  <% } %>
-                </td>
-
-                <td class="text-center">
-                  <span class="badge-code">
-                    <%= c.class_code || "-" %>
-                  </span>
-                </td>
-
-                <td class="text-center">
-                  <a href="/assistant/grade/<%= c.class_id %>" class="btn-action">
-                    <i class="bi bi-pencil-square"></i>
-                    <%= __('grade_list_btn_enter_grade') %>
-                  </a>
-                </td>
-              </tr>
-            <% }) %>
-          <% } else { %>
-            <tr>
-              <td colspan="4">
-                <div class="empty-state">
-                  <i class="bi bi-inbox empty-icon"></i>
-                  <p class="empty-text mb-0"><%= __('grade_list_empty_msg') %></p>
-                </div>
-              </td>
-            </tr>
-          <% } %>
+          <tr><td colspan="4" class="text-center py-4 text-muted"><%= __('class_table_loading') || 'Đang tải dữ liệu...' %></td></tr>
         </tbody>
       </table>
     </div>
+    
+    <div class="table-footer mt-3 d-flex justify-content-between align-items-center">
+      <div class="total-info">
+        <%= __('class_stats_total') || __('student_total_prefix') || 'Tổng' %>: <strong data-total="all">0</strong> <%= __('class_stats_unit') || __('student_total_suffix') || '' %>
+      </div>
+      <div class="pagination">
+        <button id="prevPage" class="btn btn-sm btn-outline-secondary"><%= __('student_pagination_prev') || 'Trước' %></button>
+        <span id="pageInfo"><%= __('student_pagination_page') || 'Trang' %> 1 / 1</span>
+        <button id="nextPage" class="btn btn-sm btn-outline-secondary"><%= __('student_pagination_next') || 'Sau' %></button>
+      </div>
+    </div>
   </div>
   
+<script type="module" src="/js/modules/assistant/classList.js"></script>
 </div>
+
+<script>
+  window.i18nData = Object.assign(window.i18nData || {}, {
+    gradeList: {
+      enterGrade: "<%= __('grade_list_btn_enter_grade') || 'Nhập điểm' %>"
+    }
+  });
+</script>

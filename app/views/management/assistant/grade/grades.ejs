@@ -40,7 +40,7 @@
           if (key === 'assignment') return rawType.includes('assign') || rawName.includes('bài tập') || rawName.includes('assignment');
           if (key === 'lab_work') return rawType.includes('lab') || rawName.includes('thực hành') || rawName.includes('lab');
           if (key === 'midterm') return rawType.includes('mid') || rawType.includes('exam_midterm') || rawName.includes('giữa') || rawName.includes('mid') || rawName.includes('midterm');
-          if (key === 'final') return rawType.includes('final') || rawType.includes('exam_final') || rawName.includes('cuối') || rawName.includes('final') || rawName.includes('final exam');
+          if (key === 'final') return rawType.includes('final') || includes('exam_final') || rawName.includes('cuối') || rawName.includes('final') || rawName.includes('final exam');
           return false;
         });
       };
@@ -182,9 +182,6 @@
     </div>
 
     <div class="footer-actions">
-      <button class="btn-secondary-custom" onclick="location.reload()">
-        <%= __('grade_grades_btn_reload') %>
-      </button>
       <button class="btn-primary-custom" onclick="saveAll()">
         <%= __('grade_grades_btn_save_all') %>
       </button>

@@ -490,7 +490,6 @@
   "grade_grades_table_notes": "Notes",
   "grade_grades_empty_msg": "No student data available",
   "grade_grades_btn_save_all": "Save All",
-  "grade_grades_btn_reload": "Cancel",
   "grade_grades_modal_weight_title": "Grade Weight Configuration",
   "grade_grades_modal_weight_header_component": "Component",
   "grade_grades_modal_weight_header_value": "Weight (%)",

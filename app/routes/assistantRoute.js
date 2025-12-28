@@ -104,4 +104,7 @@ router.post('/grade/:classId/students/grades/import', upload.single('file'), Ass
 router.get('/api/majors', DepartmentController.getMajors)
 router.get('/api/department/:departmentId/majors', DepartmentController.getMajorsByDepartment)
 
+// API - GRADE CLASSES (assistant-only, department-scoped)
+router.get('/api/grade-classes', AssistantController.getGradeClassesApi);
+
 module.exports = router;

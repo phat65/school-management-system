@@ -1,3 +1,5 @@
+    // Paginated, searchable grade class list
+    
 const EnrollmentRepository = require('../repositories/enrollmentRepository');
 const AssistantManagementRepository = require('../repositories/assistantManagementRepository');
 const { sequelize } = require('../models');
@@ -95,15 +97,17 @@ class EnrollmentService {
         };
     }
 
-    async getAllClassesForGradeManagement() {
+    async getAllClassesForGradeManagement(departmentId = null, options = {}) {
         try {
-            const classes = await this.repository.getAllClassesWithStudentCount();
-            return { success: true, data: classes };
+            const classes = await this.repository.getAllClassesWithStudentCount(departmentId, options);
+            // repository may return either an array (no pagination) or paginated object
+            if (Array.isArray(classes)) return { success: true, data: classes };
+            return { success: true, ...classes };
         } catch (err) {
             throw new Error("EnrollmentService - getAllClasses: " + err.message);
         }
     }
-
+    
     async renderClassListForGrade(req, res) {
         try {
             const result = await this.getAllClassesForGradeManagement();
@@ -316,8 +320,12 @@ class EnrollmentService {
     async getClassesByAssistant(assistantId) {
         const user = await this.assistantRepo.getAssistantById(assistantId);
         if (!user || !user.assistant) throw new Error("Assistant not found");
-        
-        return await this.repository.getClassesByDepartmentId(user.assistant.department_id);
+
+        const result = await this.repository.getClassesByDepartmentId(user.assistant.department_id);
+        if (!result) return [];
+        // repository may return a paginated object { data: [...], total, ... }
+        if (Array.isArray(result)) return result;
+        return result.data || [];
     }
 
     async getGradeWeights(classId, transaction = null) {

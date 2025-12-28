@@ -492,7 +492,6 @@
   "grade_grades_table_notes": "Ghi chú",
   "grade_grades_empty_msg": "Không có dữ liệu sinh viên",
   "grade_grades_btn_save_all": "Lưu tất cả",
-  "grade_grades_btn_reload": "Hủy",
   "grade_grades_modal_weight_title": "Cấu hình trọng số điểm",
   "grade_grades_modal_weight_header_component": "Đầu điểm",
   "grade_grades_modal_weight_header_value": "Trọng số (%)",

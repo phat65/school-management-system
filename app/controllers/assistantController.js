@@ -492,7 +492,14 @@ class AssistantController {
                 });
             }
 
-            const classes = await this.enrollmentService.getClassesByAssistant(assistantId);
+            // Fetch classes limited to assistant's department (support pagination/search via query)
+            const options = {
+                page: req.query.page ? parseInt(req.query.page) : 1,
+                limit: req.query.limit ? parseInt(req.query.limit) : 0,
+                search: req.query.search || null
+            };
+            const result = await this.enrollmentService.getAllClassesForGradeManagement(departmentId, options);
+            const classes = result.data || [];
 
             return res.render("management/assistant/grade/class_list", {
                 layout: "layouts/management",
@@ -518,6 +525,30 @@ class AssistantController {
                 classes: [],
                 message: errorMessage
             });
+        }
+    }
+
+    // API: Get paginated class list for grading (department-only)
+    getGradeClassesApi = async (req, res) => {
+        try {
+            const assistantId = req.user.user_id;
+            const departmentId = req.user?.Assistant?.department_id;
+
+            if (!departmentId) {
+                return res.status(403).json({ success: false, message: 'Department information not found' });
+            }
+
+            const options = {
+                page: req.query.page ? parseInt(req.query.page) : 1,
+                limit: req.query.limit ? parseInt(req.query.limit) : 10,
+                search: req.query.search || null
+            };
+
+            const result = await this.enrollmentService.getAllClassesForGradeManagement(departmentId, options);
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - getGradeClassesApi:', error);
+            return res.status(500).json({ success: false, message: 'Internal server error' });
         }
     }
 

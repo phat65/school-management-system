@@ -50,7 +50,7 @@
       <table class="student-table">
         <thead>
             <tr>
-              <th style="width: 60px;">STT</th>
+              <th style="width: 60px;"><%= __('student_table_stt') || 'STT' %></th>
               <th style="min-width: 200px;"><%= __('student_table_name') %></th>
               <th style="width: 100px;"><%= __('student_table_code') %></th>
               <th><%= __('student_table_email') %></th>
@@ -65,7 +65,7 @@
             </tr>
         </thead>
         <tbody id="studentTableBody">
-            <tr><td colspan="12" class="text-center py-4 text-muted">Đang tải dữ liệu...</td></tr>
+          <tr><td colspan="12" class="text-center py-4 text-muted"><%= __('student_table_loading') || 'Đang tải dữ liệu...' %></td></tr>
         </tbody>
       </table>
     </div>
@@ -76,9 +76,9 @@
         </div>
 
         <div class="pagination">
-            <button id="prevPage">Trước</button>
-            <span id="pageInfo">Trang 1 / 1</span>
-            <button id="nextPage">Sau</button>
+          <button id="prevPage"><%= __('student_pagination_prev') || 'Trước' %></button>
+          <span id="pageInfo"><%= __('student_pagination_page') || 'Trang' %> 1 / 1</span>
+          <button id="nextPage"><%= __('student_pagination_next') || 'Sau' %></button>
         </div>
     </div>
   </div>

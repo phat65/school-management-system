@@ -148,47 +148,76 @@ class EnrollmentRepository {
     }
 
     // Get all classes with student count + PRIMARY lecturer
-    async getAllClassesWithStudentCount() {
+    async getAllClassesWithStudentCount(departmentId = null, options = {}) {
         try {
-            return await Classes.findAll({
-                attributes: {
-                    include: [
-                        [
-                            sequelize.literal(`(
-                                SELECT COUNT(*)
-                                FROM Enrollment AS e
-                                WHERE e.class_id = Classes.class_id
-                                AND e.enrollment_status = 'enrolled'
-                            )`),
-                            "student_count"
-                        ]
-                    ]
+            const { search = null, page = 1, limit = 0 } = options;
+            const whereCourse = {};
+            if (departmentId) whereCourse.department_id = departmentId;
+
+            const countLiteral = sequelize.literal('(SELECT COUNT(*) FROM Enrollment AS e WHERE e.class_id = Classes.class_id AND e.enrollment_status = \'enrolled\')');
+
+            const attributes = {
+                include: [ [ countLiteral, 'student_count' ] ]
+            };
+
+            const include = [
+                {
+                    model: Courses,
+                    as: 'course',
+                    attributes: ['course_code', 'course_name'],
+                    where: Object.keys(whereCourse).length ? whereCourse : undefined,
+                    required: !!departmentId
                 },
-                include: [
-                    {
-                        model: Courses,
-                        as: "course",
-                        attributes: ["course_code", "course_name"]
-                    },
-                    {
-                        model: ClassLecturers,
-                        as: "class_lecturer",
-                        where: { is_primary: true, is_active: true },
-                        required: false,
-                        include: [{
-                            model: Lecturers,
-                            as: "lecturer",
-                            include: [{
-                                model: Users,
-                                as: "user",
-                                attributes: ["first_name", "last_name"]
-                            }]
-                        }]
-                    }
-                ],
-                raw: false, // Changed to false to properly handle nested includes
-                nest: true
+                {
+                    model: ClassLecturers,
+                    as: 'class_lecturer',
+                    where: { is_primary: true, is_active: true },
+                    required: false,
+                    include: [{
+                        model: Lecturers,
+                        as: 'lecturer',
+                        include: [{ model: Users, as: 'user', attributes: ['first_name', 'last_name'] }]
+                    }]
+                }
+            ];
+
+            if (!limit || Number(limit) <= 0) {
+                return await Classes.findAll({
+                    attributes,
+                    include,
+                    where: search ? {
+                        [Op.or]: [
+                            { class_code: { [Op.like]: `%${search}%` } },
+                            { class_name: { [Op.like]: `%${search}%` } }
+                        ]
+                    } : undefined,
+                    order: [['created_at', 'DESC']],
+                    distinct: true
+                });
+            }
+
+            const offset = (page - 1) * limit;
+            const { count, rows } = await Classes.findAndCountAll({
+                attributes,
+                include,
+                where: search ? {
+                    [Op.or]: [
+                        { class_code: { [Op.like]: `%${search}%` } },
+                        { class_name: { [Op.like]: `%${search}%` } }
+                    ]
+                } : undefined,
+                limit,
+                offset,
+                order: [['created_at', 'DESC']],
+                distinct: true
             });
+
+            return {
+                total: count,
+                total_pages: Math.ceil(count / limit),
+                current_page: Number(page),
+                data: rows
+            };
         } catch (error) {
             throw new Error(`Repository Error - getAllClassesWithStudentCount: ${error.message}`);
         }
@@ -200,40 +229,32 @@ class EnrollmentRepository {
             const options = {
                 where: { class_id: classId },
                 attributes: [
-                    "enrollment_id", "student_id", "class_id", "notes",
-                    "attendance_rate", "mini_test_grade", "assignment_grade",
-                    "lab_work_grade", "midterm_grade", "final_grade",
-                    "total_grade", "letter_grade", "gpa_value"
+                    'enrollment_id', 'student_id', 'class_id', 'notes',
+                    'attendance_rate', 'mini_test_grade', 'assignment_grade',
+                    'lab_work_grade', 'midterm_grade', 'final_grade',
+                    'total_grade', 'letter_grade', 'gpa_value'
                 ],
                 include: [
                     {
                         model: Students,
-                        as: "student",
-                        attributes: ["user_id", "student_code"],
+                        as: 'student',
+                        attributes: ['user_id', 'student_code'],
                         include: [
-                            { 
-                                model: Users, 
-                                as: "user", 
-                                attributes: ["full_name", "first_name", "last_name", "avatar_url", "date_of_birth"] 
-                            },
-                            { 
-                                model: Majors, 
-                                as: "major", 
-                                attributes: ["major_name"] 
-                            }
+                            { model: Users, as: 'user', attributes: ['full_name', 'first_name', 'last_name', 'avatar_url', 'date_of_birth'] },
+                            { model: Majors, as: 'major', attributes: ['major_name'] }
                         ]
                     },
                     {
                         model: Classes,
-                        as: "class",
-                        attributes: ["class_name"]
+                        as: 'class',
+                        attributes: ['class_name']
                     }
                 ],
                 order: [[{ model: Students, as: 'student' }, 'student_code', 'ASC']]
             };
-            
+
             if (transaction) options.transaction = transaction;
-            
+
             return await Enrollment.findAll(options);
         } catch (error) {
             throw new Error(`Repository Error - getEnrollmentsByClassId: ${error.message}`);
@@ -281,17 +302,65 @@ class EnrollmentRepository {
         );
     }
 
-    // Get class by department
-    async getClassesByDepartmentId(departmentId) {
-        return await Classes.findAll({
-            include: [{
-                model: Courses,
-                as: 'course',
-                required: true,
-                where: { department_id: departmentId },
-                attributes: ['course_name', 'course_code']
-            }]
+    // Get class by department with search and pagination
+    async getClassesByDepartmentId(departmentId, options = {}) {
+        const { search = null, page = 1, limit = 10 } = options;
+        const offset = (page - 1) * limit;
+
+        // Build where for Courses
+        const courseWhere = { department_id: departmentId };
+        if (search) {
+            courseWhere[Op.or] = [
+                { course_code: { [Op.like]: `%${search}%` } },
+                { course_name: { [Op.like]: `%${search}%` } }
+            ];
+        }
+
+        const { count, rows } = await Classes.findAndCountAll({
+            attributes: {
+                include: [
+                    'class_id', 'class_name', 'class_code', 'max_capacity', 'current_enrollment', 'semester_id',
+                    [sequelize.literal(`(
+                        SELECT COUNT(*) FROM Enrollment AS e
+                        WHERE e.class_id = Classes.class_id AND e.enrollment_status = 'enrolled'
+                    )`), 'student_count']
+                ]
+            },
+            include: [
+                {
+                    model: Courses,
+                    as: 'course',
+                    required: true,
+                    where: courseWhere,
+                    attributes: ['course_name', 'course_code']
+                },
+                {
+                    model: ClassLecturers,
+                    as: 'class_lecturer',
+                    where: { is_primary: true, is_active: true },
+                    required: false,
+                    include: [{
+                        model: Lecturers,
+                        as: 'lecturer',
+                        include: [{
+                            model: Users,
+                            as: 'user',
+                            attributes: ['first_name', 'last_name']
+                        }]
+                    }]
+                }
+            ],
+            limit,
+            offset,
+            distinct: true
         });
+
+        return {
+            total: count,
+            total_pages: Math.ceil(count / limit),
+            current_page: page,
+            data: rows
+        };
     }
 }
 

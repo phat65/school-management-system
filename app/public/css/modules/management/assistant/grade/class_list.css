@@ -26,11 +26,11 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 
 /* --- Table Container --- */
 .class-list-container {
-  background: var(--card); 
-  border: 1px solid var(--border); 
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 0; 
-  overflow: hidden; 
+  padding: 24px; /* match student container */
+  overflow: hidden;
   margin-top: 20px;
   box-shadow: 0 4px 12px rgba(2, 6, 23, .04);
 }
@@ -40,6 +40,42 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
     overflow-x: auto; 
     -webkit-overflow-scrolling: touch;
 }
+
+/* --- Search / Filter row (align with student styles) --- */
+.search-filter-row { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.search-group { display: flex; flex-direction: column; gap: 6px; }
+.search-group label { font-size: 13px; font-weight: 600; color: var(--text); }
+
+.search-keyword-input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  min-width: 240px;
+  outline: none;
+  background-color: #fff;
+  box-sizing: border-box;
+}
+.search-keyword-input:focus { border-color: var(--primary); }
+
+.search-btn-main {
+  height: 40px; padding: 0 20px;
+  background: var(--primary-light); color: var(--primary-strong);
+  border-radius: 8px; border: 1px solid transparent;
+  font-weight: 600; cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.search-btn-main:hover { background: var(--primary); color: #fff; }
+
+/* --- Footer & pagination (match student) --- */
+.table-footer { display: flex; justify-content: center; align-items: center; gap: 20px; padding-top: 20px; margin-top: 10px; }
+.total-info { font-size: 14px; color: var(--muted); font-weight: 500; }
+.total-info strong { color: var(--primary-strong); }
+.pagination { display: flex; gap: 6px; align-items: center; }
+.pagination button { border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--text); }
+.pagination button:hover:not(:disabled) { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+.pagination span { font-size: 14px; color: var(--muted); margin: 0 8px; }
 
 /* --- TABLE STYLES --- */
 .class-table { 
