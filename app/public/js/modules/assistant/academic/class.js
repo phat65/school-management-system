@@ -152,24 +152,6 @@ function renderClassesTable(data) {
         return `<tr><td colspan="10" class="text-center">${i18n.table.noData}</td></tr>`;
     }
 
-    // 1. Định nghĩa Map cho Loại lớp (Type) khớp với CSS đã tạo
-    const typeMap = {
-        'regular': { label: 'Lý thuyết', class: 'type-regular' },
-        'online':  { label: 'Trực tuyến', class: 'type-online' },
-        'hybrid':  { label: 'Kết hợp',    class: 'type-hybrid' }
-    };
-
-    // 2. Định nghĩa Map cho Trạng thái (Status) khớp với CSS đã tạo
-    const statusMap = {
-        'planning':     { label: 'Lên kế hoạch', class: 'status-planning' },
-        'open':         { label: 'Mở đăng ký',   class: 'status-registration' },
-        'registration': { label: 'Mở đăng ký',   class: 'status-registration' },
-        'in_progress':  { label: 'Đang học',     class: 'status-ongoing' },
-        'ongoing':      { label: 'Đang học',     class: 'status-ongoing' },
-        'completed':    { label: 'Hoàn thành',   class: 'status-completed' },
-        'cancelled':    { label: 'Đã hủy',       class: 'status-cancelled' }
-    };
-
     return data.map((cls, index) => {
         const jsName = (cls.class_name || cls.class_code || '')
             .replace(/'/g, "\\'")
@@ -184,9 +166,26 @@ function renderClassesTable(data) {
         const rowClass = isCancelled ? 'deleted-row' : '';
         const opacity = isCancelled ? 'opacity: 0.5;' : '';
 
-        // Lấy thông tin hiển thị Badge (có fallback nếu dữ liệu lạ)
-        const typeInfo = typeMap[cls.class_type] || { label: cls.class_type, class: '' };
-        const statusInfo = statusMap[cls.class_status] || { label: cls.class_status, class: '' };
+        // Lấy nhãn từ i18n (utils hoặc classManager)
+        const typeClass = {
+            'regular': 'type-regular',
+            'online': 'type-online',
+            'hybrid': 'type-hybrid'
+        }[cls.class_type] || '';
+        const statusClass = {
+            'planning': 'status-planning',
+            'open': 'status-registration',
+            'registration': 'status-registration',
+            'in_progress': 'status-ongoing',
+            'ongoing': 'status-ongoing',
+            'completed': 'status-completed',
+            'cancelled': 'status-cancelled'
+        }[cls.class_status] || '';
+
+        // Ưu tiên lấy nhãn từ window.i18nData.utils nếu có, fallback sang i18n.table
+        const utils = window.i18nData?.utils || {};
+        const typeLabel = utils[`utils_class_${cls.class_type}`] || i18n.table[`type_${cls.class_type}`] || cls.class_type;
+        const statusLabel = utils[`utils_status_${cls.class_status}`] || i18n.table[`status_${cls.class_status}`] || cls.class_status;
 
         return `
         <tr class="${rowClass}" style="${opacity}">
@@ -221,9 +220,9 @@ function renderClassesTable(data) {
                 </span>
             </td>
 
-            <td><span class="class-type-badge ${typeInfo.class}">${typeInfo.label}</span></td>
+            <td><span class="class-type-badge ${typeClass}">${typeLabel}</span></td>
             
-            <td><span class="class-status-badge ${statusInfo.class}">${statusInfo.label}</span></td>
+            <td><span class="class-status-badge ${statusClass}">${statusLabel}</span></td>
             
             <td class="text-center">
                 <div class="action-buttons">
@@ -296,7 +295,6 @@ async function openModal(mode, data = null) {
 
     if (statusSelect) {
         if (mode === 'edit') {
-            // Edit mode: Hiện đủ các trạng thái
             statusSelect.innerHTML = `
                 <option value="planning">${statusText.planning}</option>
                 <option value="open">${statusText.open}</option>

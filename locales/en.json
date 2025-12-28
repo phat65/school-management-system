@@ -998,7 +998,7 @@
 
   "// --- UTILS (Common Module) ---": "",
   
-  "utils_type_mandatory": "Compulsory",
+  "utils_type_mandatory": "Mandatory",
   "utils_type_elective": "Elective",
   "utils_type_general": "General",
   "utils_level_beginner": "Beginner",
@@ -1041,9 +1041,9 @@
   "msg_error_load": "Unable to load list",
   "msg_error_invalid_class": "Invalid class information found",
   "msg_permission_denied": "You do not have permission to view students in this class",
-  "msg_head_lecturer_info_class": "<strong>You are Head of Department</strong> - Can view all classes in the department",
-  "msg_head_lecturer_info_semester": "<strong>You are Head of Department</strong> - Can view all semesters in the department",
-  "msg_head_lecturer_info_course": "<strong>You are Head of Department</strong> - Can view all courses in the department",
+  "msg_head_lecturer_info_class": "You are Head of Department - Can view all classes in the department",
+  "msg_head_lecturer_info_semester": "You are Head of Department- Can view all semesters in the department",
+  "msg_head_lecturer_info_course": "You are Head of Department - Can view all courses in the department",
   "table_no_data": "No data available",
   "filter_all_lecturers": "All Lecturers",
   

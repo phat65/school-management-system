@@ -245,22 +245,7 @@ function renderStudentsTable(data) {
         return `<tr><td colspan="10" class="text-center">${i18n.table.noStudents}</td></tr>`;
     }
 
-
-    const typeMap = {
-        'regular': { label: 'Thông thường',   class: 'type-regular' },
-        'retake':  { label: 'Học lại',        class: 'type-retake' },
-        'improve': { label: 'Cải thiện điểm', class: 'type-improve' }
-    };
-
-
-    const statusMap = {
-        'enrolled':  { label: 'Đang học',   class: 'status-enrolled' },
-        'dropped':   { label: 'Đã rút',     class: 'status-dropped' },
-        'completed': { label: 'Hoàn thành', class: 'status-completed' }
-    };
-
     return data.map((item, index) => {
-
         const student = item.student || item.Student || {};
         const user_id = student.user_id || item.student_id;
         const student_code = student.student_code || '';
@@ -268,49 +253,51 @@ function renderStudentsTable(data) {
         const email = student.email || '';
         const major_name = student.major?.major_name || '';
         const admission_year = student.admission_year || '';
-        
 
         const locale = window.i18nData?.locale || 'vi-VN';
         const enrollDate = item.enrollment_date 
             ? new Date(item.enrollment_date).toLocaleDateString(locale)
             : '-';
-        
+
         const enrollStatus = item.enrollment_status || 'enrolled';
         const enrollType = item.enrollment_type || 'regular';
-        
 
         const safeEnrollType = enrollType.replace(/'/g, "\\'");
         const safeEnrollStatus = enrollStatus.replace(/'/g, "\\'");
-        
-    
+
         const stt = (state.page - 1) * state.limit + index + 1;
-        
-      
+
         const isDropped = enrollStatus === 'dropped';
         const rowClass = isDropped ? 'deleted-row' : '';
         const opacity = isDropped ? 'opacity: 0.5;' : '';
 
+        // Lấy nhãn từ i18n (badges)
+        const typeClass = {
+            'regular': 'type-regular',
+            'retake': 'type-retake',
+            'improve': 'type-improve'
+        }[enrollType] || '';
+        const statusClass = {
+            'enrolled': 'status-enrolled',
+            'dropped': 'status-dropped',
+            'completed': 'status-completed'
+        }[enrollStatus] || '';
 
-        const typeInfo = typeMap[enrollType] || { label: enrollType, class: '' };
-        const statusInfo = statusMap[enrollStatus] || { label: enrollStatus, class: '' };
-        
+        const typeLabel = i18n.badges[enrollType] || enrollType;
+        const statusLabel = i18n.badges[enrollStatus] || enrollStatus;
+
         return `
             <tr class="${rowClass}" style="${opacity}">
                 <td class="text-center">${stt}</td>
                 <td><span class="code-badge">${Utils.escapeHtml(student_code)}</span></td>
-                
                 <td class="fw-bold">
                     ${Utils.escapeHtml(full_name)}
                 </td>
-
                 <td>${Utils.escapeHtml(email)}</td>
                 <td class="text-center">${Utils.escapeHtml(major_name)}</td>
                 <td class="text-center">${admission_year || '-'}</td>
-                
-                <td><span class="std-badge ${typeInfo.class}">${typeInfo.label}</span></td>
-                
-                <td><span class="std-badge ${statusInfo.class}">${statusInfo.label}</span></td>
-                
+                <td><span class="std-badge ${typeClass}">${typeLabel}</span></td>
+                <td><span class="std-badge ${statusClass}">${statusLabel}</span></td>
                 <td class="text-center">${enrollDate}</td>
                 <td class="text-center">
                     <div class="action-buttons">

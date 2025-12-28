@@ -997,7 +997,7 @@
   "btn_restore": "Khôi phục",
   "btn_edit": "Chỉnh sửa",
 
-  "// --- UTILS (Module dùng chung) ---": "",
+  "// --- UTILS (Common Module) ---": "",
   
   "utils_type_mandatory": "Bắt buộc",
   "utils_type_elective": "Tự chọn",
@@ -1015,7 +1015,7 @@
   "utils_status_cancelled": "Đã hủy",
   
 
-  "// --- LECTURER (Tiêu đề bảng & Cột) ---": "",
+  "// --- LECTURER (Table Headers & Columns) ---": "",
   "col_stt": "STT",
   "col_student_code": "MSSV",
   "col_full_name": "Họ và tên",
@@ -1029,7 +1029,7 @@
   "col_grade_components": "Thành phần điểm",
   
 
-  "// --- LECTURER (Badges - Trạng thái sinh viên) ---": "",
+  "// --- LECTURER (Badges - Student Status) ---": "",
   "badge_regular": "Thông thường",
   "badge_retake": "Học lại",
   "badge_improve": "Cải thiện",
@@ -1037,7 +1037,7 @@
   "badge_dropped": "Đã rút",
   "badge_completed": "Hoàn thành",
 
-  "// --- LECTURER (Thông báo & Breadcrumb) ---": "",
+  "// --- LECTURER ((Messages & Breadcrumb) ---": "",
   "msg_no_students": "Không có sinh viên",
   "msg_error_load": "Không thể tải danh sách",
   "msg_error_invalid_class": "Không tìm thấy thông tin lớp học hợp lệ",
