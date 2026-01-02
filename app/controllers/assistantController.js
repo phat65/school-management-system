@@ -821,8 +821,8 @@ class AssistantController {
                 if (name.includes("mini")) weightMap.mini_test = c.weight;
                 else if (name.includes("assignment")) weightMap.assignment = c.weight;
                 else if (name.includes("lab")) weightMap.lab_work = c.weight;
-                else if (name.includes("giữa")) weightMap.midterm = c.weight;
-                else if (name.includes("cuối")) weightMap.final = c.weight;
+                else if (name.includes("midterm")) weightMap.midterm = c.weight;
+                else if (name.includes("final")) weightMap.final = c.weight;
             });
 
             const workbook = new ExcelJS.Workbook();
@@ -843,8 +843,8 @@ class AssistantController {
             if (weightMap.mini_test > 0) headers.push("Mini test");
             if (weightMap.assignment > 0) headers.push("Assignment");
             if (weightMap.lab_work > 0) headers.push("Lab work");
-            if (weightMap.midterm > 0) headers.push("Giữa kỳ");
-            if (weightMap.final > 0) headers.push("Cuối kỳ");
+            if (weightMap.midterm > 0) headers.push("Midterm Exam");
+            if (weightMap.final > 0) headers.push("Final Exam");
 
             headers.push("Trung bình", "Điểm chữ", "GPA", "Ghi chú");
             ws.addRow(headers);
@@ -998,12 +998,11 @@ class AssistantController {
                 if (headerMap["lab work"])
                     update.lab_work = validateGrade(row.getCell(headerMap["lab work"]).value, "Lab Work");
 
-                if (headerMap["giữa kỳ"])
-                    update.midterm = validateGrade(row.getCell(headerMap["giữa kỳ"]).value, "Midterm");
+                if (headerMap["midterm exam"])
+                    update.midterm = validateGrade(row.getCell(headerMap["midterm exam"]).value, "Midterm");
 
-                if (headerMap["cuối kỳ"])
-                    update.final = validateGrade(row.getCell(headerMap["cuối kỳ"]).value, "Final");
-
+                if (headerMap["final exam"])
+                    update.final = validateGrade(row.getCell(headerMap["final exam"]).value, "Final");
                 if (headerMap["ghi chú"])
                     update.notes = row.getCell(headerMap["ghi chú"]).value
                         ? String(row.getCell(headerMap["ghi chú"]).value).trim()
