@@ -292,38 +292,39 @@ export const renderScheduleDetail = (date, schedules, isAssistant, myDeptId) => 
         if (isAssistant) {
             const canEdit = myDeptId && schedule.department_id && 
                           (Number(myDeptId) === Number(schedule.department_id));
+            const i18n = Utils.getI18n();
             
             if (canEdit) {
                 if (isRecurring) {
                     actionButtons = `
                         <button class="btn-edit" onclick="window.timetableManager.handleEditRecurring(${schedule.schedule_id}, '${currentDateKey}')">
-                            <i class="fa-solid fa-pen"></i> Edit
+                            <i class="fa-solid fa-pen"></i> ${i18n.btn_edit || 'Edit'}
                         </button>
                         
                         <button class="${isEffectiveActive ? 'btn-cancel-schedule' : 'btn-restore'}" 
                                 onclick="window.timetableManager.handleCancelRecurring(${schedule.schedule_id}, '${currentDateKey}')">
                             ${isEffectiveActive 
-                                ? '<i class="fa-solid fa-ban"></i> Cancel' 
-                                : '<i class="fa-solid fa-rotate-left"></i> Restore'}
+                                ? `<i class="fa-solid fa-ban"></i> ${i18n.btn_cancel || 'Cancel'}` 
+                                : `<i class="fa-solid fa-rotate-left"></i> ${i18n.btn_restore || 'Restore'}`}
                         </button>
                         
                         <button class="btn-delete" onclick="window.timetableManager.handleDeleteRecurring(${schedule.schedule_id}, '${currentDateKey}')">
-                            <i class="fa-solid fa-trash"></i> Delete
+                            <i class="fa-solid fa-trash"></i> ${i18n.btn_delete || 'Delete'}
                         </button>
                     `;
                 } else {
                     actionButtons = `
                         <button class="btn-edit" onclick="window.timetableManager.handleEditSchedule(${schedule.schedule_id})">
-                            <i class="fa-solid fa-pen"></i> Edit
+                            <i class="fa-solid fa-pen"></i> ${i18n.btn_edit || 'Edit'}
                         </button>
                         <button class="${schedule.is_active ? 'btn-cancel-schedule' : 'btn-restore'}" 
                                 onclick="window.timetableManager.handleToggleSchedule(${schedule.schedule_id})">
                             ${schedule.is_active 
-                                ? '<i class="fa-solid fa-ban"></i> Cancel' 
-                                : '<i class="fa-solid fa-rotate-left"></i> Restore'}
+                                ? `<i class="fa-solid fa-ban"></i> ${i18n.btn_cancel || 'Cancel'}` 
+                                : `<i class="fa-solid fa-rotate-left"></i> ${i18n.btn_restore || 'Restore'}`}
                         </button>
                         <button class="btn-delete" onclick="window.timetableManager.handleDeleteSchedule(${schedule.schedule_id})">
-                            <i class="fa-solid fa-trash"></i> Delete
+                            <i class="fa-solid fa-trash"></i> ${i18n.btn_delete || 'Delete'}
                         </button>
                     `;
                 }
@@ -497,20 +498,12 @@ export const showStatusMessage = (message, icon = "fa-regular fa-calendar") => {
 };
 
 /**
- * Show toast notification
+ * Show toast notification using global showToast
  */
-export const showNotification = (message) => {
-    const toast = document.createElement("div");
-    toast.className = "toast-notification";
-    toast.innerHTML = `<i class="fa-solid fa-bell"></i> <span>${message}</span>`;
-    document.body.appendChild(toast);
-
-    requestAnimationFrame(() => {
-        toast.classList.add("show");
-    });
-
-    setTimeout(() => {
-        toast.classList.remove("show");
-        setTimeout(() => toast.remove(), 500);
-    }, 5000);
+export const showNotification = (message, type = 'info') => {
+    if (window.showToast) {
+        window.showToast(type, message);
+    } else {
+        console.log(`[Notification] ${message}`);
+    }
 };

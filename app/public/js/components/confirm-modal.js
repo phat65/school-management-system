@@ -1,5 +1,3 @@
-
-
 let confirmCallback = null;
 
 const confirmModalEl = document.getElementById('globalConfirmModal');
@@ -124,3 +122,5 @@ export const ConfirmModal = {
     },
     hide: hideModal
 };
+
+window.ConfirmModal = ConfirmModal;

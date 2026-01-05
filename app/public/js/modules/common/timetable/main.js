@@ -499,52 +499,78 @@ const openActionModal = (action, schedule, dateKey) => {
     }
 
     if (action === 'edit') {
-        if (elements.actionModalTitle) elements.actionModalTitle.textContent = 'Edit Schedule';
+        if (elements.actionModalTitle) elements.actionModalTitle.textContent = i18n.actionModal_title_edit || 'Edit Schedule';
         if (elements.actionModalMessage) {
-            elements.actionModalMessage.textContent = `Do you want to edit only ${dateStr}, or all occurrences of this recurring schedule?`;
+            const msg = (i18n.actionModal_msg_edit || `Do you want to edit only {date}, or all occurrences of this recurring schedule?`).replace('{date}', dateStr);
+            elements.actionModalMessage.textContent = msg;
         }
         if (elements.actionThisDay) {
-            elements.actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> Edit this day';
+            elements.actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> ' + (i18n.btn_edit_this_day || 'Edit this day');
         }
         if (elements.actionAllDays) {
-            elements.actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> Edit all';
+            elements.actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> ' + (i18n.btn_edit_all || 'Edit all');
         }
     } else if (action === 'delete') {
-        if (elements.actionModalTitle) elements.actionModalTitle.textContent = 'Delete Schedule';
+        if (elements.actionModalTitle) elements.actionModalTitle.textContent = i18n.actionModal_title_delete || 'Delete Schedule';
         if (elements.actionModalMessage) {
-            elements.actionModalMessage.textContent = `Do you want to delete only ${dateStr}, or all occurrences of this recurring schedule?`;
+            const msg = (i18n.actionModal_msg_delete || `Do you want to delete only {date}, or all occurrences of this recurring schedule?`).replace('{date}', dateStr);
+            elements.actionModalMessage.textContent = msg;
         }
         if (elements.actionThisDay) {
             elements.actionThisDay.className = 'btn-delete';
-            elements.actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> Delete this day';
+            elements.actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> ' + (i18n.btn_delete_this_day || 'Delete this day');
         }
         if (elements.actionAllDays) {
-            elements.actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> Delete all';
+            elements.actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> ' + (i18n.btn_delete_all || 'Delete all');
         }
     } else if (action === 'cancel') {
-        if (elements.actionModalTitle) elements.actionModalTitle.textContent = 'Cancel Schedule';
+        if (elements.actionModalTitle) elements.actionModalTitle.textContent = i18n.actionModal_title_cancel || 'Cancel Schedule';
         if (elements.actionModalMessage) {
-            elements.actionModalMessage.textContent = `Do you want to CANCEL only ${dateStr}, or all occurrences?`;
+            const msg = (i18n.actionModal_msg_cancel || `Do you want to cancel only {date}, or all occurrences?`).replace('{date}', dateStr);
+            elements.actionModalMessage.textContent = msg;
         }
         if (elements.actionThisDay) {
             elements.actionThisDay.style.background = '#FF9800';
-            elements.actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> Cancel this day';
+            elements.actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> ' + (i18n.btn_cancel_this_day || 'Cancel this day');
         }
         if (elements.actionAllDays) {
-            elements.actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> Cancel all';
+            elements.actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> ' + (i18n.btn_cancel_all || 'Cancel all');
         }
     } else if (action === 'restore') {
-        if (elements.actionModalTitle) elements.actionModalTitle.textContent = 'Restore Schedule';
+        if (elements.actionModalTitle) elements.actionModalTitle.textContent = i18n.actionModal_title_restore || 'Restore Schedule';
+        const isRecurring = state.pendingDateKey !== undefined && state.pendingDateKey !== null;
         if (elements.actionModalMessage) {
-            elements.actionModalMessage.textContent = `This schedule is globally inactive. Restoring will re-activate ALL occurrences.`;
-        }
-        if (elements.actionThisDay) {
-            elements.actionThisDay.style.display = 'none';
-        }
-        if (elements.actionAllDays) {
-            elements.actionAllDays.style.width = '100%';
-            elements.actionAllDays.className = 'btn-restore';
-            elements.actionAllDays.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Restore All Occurrences';
+            if (isRecurring) {
+                const dateStr = state.pendingDateKey ? new Date(state.pendingDateKey.replace(/-/g, '/')).toLocaleDateString(i18n.locale, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+                const msg = (i18n.actionModal_msg_restore || `Do you want to restore only {date}, or all occurrences?`).replace('{date}', dateStr);
+                elements.actionModalMessage.textContent = msg;
+                if (elements.actionThisDay) {
+                    elements.actionThisDay.style.display = 'block';
+                    elements.actionThisDay.innerHTML = '<i class="fa-solid fa-calendar-day"></i> ' + (i18n.btn_restore_this_day || 'Restore this day');
+                }
+                if (elements.actionAllDays) {
+                    elements.actionAllDays.style.width = 'auto';
+                    elements.actionAllDays.innerHTML = '<i class="fa-solid fa-calendar-week"></i> ' + (i18n.btn_restore_all || 'Restore all');
+                }
+            } else {
+                elements.actionModalMessage.textContent = i18n.actionModal_msg_restore_global || `This schedule is globally inactive. Restoring will re-activate the entire schedule.`;
+                if (elements.actionThisDay) {
+                    elements.actionThisDay.style.display = 'none';
+                }
+                if (elements.actionAllDays) {
+                    elements.actionAllDays.style.width = '100%';
+                    elements.actionAllDays.innerHTML = '<i class="fa-solid fa-rotate-left"></i> ' + (i18n.btn_restore_all_occurrences || 'Restore All Occurrences');
+                }
+            }
+        } else {
+            if (elements.actionThisDay) {
+                elements.actionThisDay.style.display = 'none';
+            }
+            if (elements.actionAllDays) {
+                elements.actionAllDays.style.width = '100%';
+                elements.actionAllDays.className = 'btn-restore';
+                elements.actionAllDays.innerHTML = '<i class="fa-solid fa-rotate-left"></i> ' + (i18n.btn_restore_all_occurrences || 'Restore All Occurrences');
+            }
         }
     }
 
@@ -796,13 +822,30 @@ const handleEditRecurring = (scheduleId, dateKey) => {
 };
 
 const handleDeleteSchedule = async (scheduleId) => {
-    if (!confirm("Are you sure you want to delete this schedule?")) return;
+    const i18n = Utils.getI18n();
+    const deleteMsg = i18n.deleteConfirmMessage || 'Are you sure you want to delete this schedule?';
     
-    try {
-        await TimetableAPI.deleteSchedule(scheduleId);
-        await refreshSchedules();
-    } catch (error) {
-        alert(error.message || "Unable to delete schedule.");
+    const onDelete = async () => {
+        try {
+            await TimetableAPI.deleteSchedule(scheduleId);
+            await refreshSchedules();
+            if (window.showToast) {
+                window.showToast('success', i18n.timetable_msg_delete_success || 'Schedule deleted successfully!');
+            }
+        } catch (error) {
+            if (window.showToast) {
+                window.showToast('error', error.message || i18n.timetable_msg_delete_error || 'Unable to delete schedule.');
+            } else {
+                alert(error.message || "Unable to delete schedule.");
+            }
+        }
+    };
+    
+    if (window.ConfirmModal) {
+        window.ConfirmModal.show(deleteMsg, onDelete, 'Delete');
+    } else {
+        if (!confirm(deleteMsg)) return;
+        await onDelete();
     }
 };
 
@@ -816,12 +859,9 @@ const handleToggleSchedule = async (scheduleId) => {
     const schedule = Utils.getScheduleById(scheduleId, state.allSchedules);
     if (!schedule) return;
     
-    try {
-        await TimetableAPI.toggleSchedule(scheduleId, !schedule.is_active);
-        await refreshSchedules();
-    } catch (error) {
-        alert(error.message || "Unable to update schedule status.");
-    }
+    const isCurrentlyActive = schedule.is_active;
+    const action = isCurrentlyActive ? 'cancel' : 'restore';
+    openActionModal(action, schedule, null);
 };
 
 const handleCancelRecurring = async (scheduleId, dateKey) => {
@@ -832,15 +872,12 @@ const handleCancelRecurring = async (scheduleId, dateKey) => {
     const isCancelledToday = cancelledDates.includes(dateKey);
 
     if (isCancelledToday || !schedule.is_active) {
-        try {
-            await TimetableAPI.toggleSchedule(scheduleId, null, dateKey);
-            await refreshSchedules();
-        } catch (error) {
-            alert(error.message || "Unable to restore single occurrence.");
-        }
+        // If already cancelled or inactive, show restore action modal
+        openActionModal('restore', schedule, dateKey);
         return;
     }
 
+    // If active, show cancel action modal
     openActionModal('cancel', schedule, dateKey);
 };
 
@@ -869,11 +906,17 @@ const handleFormSubmit = async (e) => {
 
         closeModal();
         await refreshSchedules();
-        TimetableUI.showNotification("Saved successfully!");
+        if (window.showToast) {
+            window.showToast('success', 'Saved successfully!');
+        }
 
     } catch (error) {
         console.error(error);
-        alert(error.message || "Failed to save.");
+        if (window.showToast) {
+            window.showToast('error', error.message || 'Failed to save.');
+        } else {
+            alert(error.message || "Failed to save.");
+        }
     } finally {
         if (elements.saveBtn) {
             elements.saveBtn.disabled = false;
@@ -989,46 +1032,181 @@ const setupEventListeners = () => {
     
     // Action modal buttons
     elements.actionThisDay?.addEventListener("click", async () => {
+        const i18n = Utils.getI18n();
         const action = state.pendingAction;
         const schedule = state.pendingSchedule;
         const dateKey = state.pendingDateKey;
 
-        closeActionModal();
-
         if (action === 'edit') {
+            closeActionModal();
             openModal(true, schedule, dateKey);
         } else if (action === 'delete') {
-            if (!confirm(`Are you sure you want to delete the schedule for ${dateKey} only?`)) return;
-            try {
-                await TimetableAPI.deleteSingleOccurrence(schedule.schedule_id, dateKey);
-                await refreshSchedules();
-            } catch (error) {
-                alert(error.message || "Unable to delete single occurrence.");
+            const deleteMsg = i18n.deleteConfirmMessage || `Are you sure you want to delete the schedule for ${dateKey} only?`;
+            
+            const onDelete = async () => {
+                closeActionModal();
+                try {
+                    await TimetableAPI.deleteSingleOccurrence(schedule.schedule_id, dateKey);
+                    await refreshSchedules();
+                    if (window.showToast) {
+                        window.showToast('success', i18n.timetable_msg_delete_success || 'Schedule deleted!');
+                    }
+                } catch (error) {
+                    if (window.showToast) {
+                        window.showToast('error', error.message || i18n.timetable_msg_delete_error || 'Unable to delete single occurrence.');
+                    } else {
+                        alert(error.message || "Unable to delete single occurrence.");
+                    }
+                }
+            };
+            
+            if (window.ConfirmModal) {
+                window.ConfirmModal.show(deleteMsg, onDelete, 'Delete');
+            } else {
+                if (!confirm(deleteMsg)) return;
+                await onDelete();
             }
-        } else if (action === 'cancel' || action === 'restore') {
-            try {
-                await TimetableAPI.toggleSchedule(schedule.schedule_id, null, dateKey);
-                await refreshSchedules();
-            } catch (error) {
-                alert(error.message || "Unable to update single occurrence.");
+        } else if (action === 'cancel') {
+            const cancelMsg = i18n.deleteCancelConfirmMessage || 'Are you sure you want to cancel this schedule occurrence?';
+            
+            const onCancel = async () => {
+                closeActionModal();
+                try {
+                    await TimetableAPI.toggleSchedule(schedule.schedule_id, false, dateKey);
+                    await refreshSchedules();
+                    if (window.showToast) {
+                        window.showToast('success', i18n.timetable_msg_cancel_success || 'Schedule cancelled!');
+                    }
+                } catch (error) {
+                    if (window.showToast) {
+                        window.showToast('error', error.message || i18n.timetable_msg_update_error || 'Unable to update schedule occurrence.');
+                    } else {
+                        alert(error.message || "Unable to update schedule occurrence.");
+                    }
+                }
+            };
+            
+            if (window.ConfirmModal) {
+                window.ConfirmModal.show(cancelMsg, onCancel, 'Cancel');
+            } else {
+                if (!confirm(cancelMsg)) return;
+                await onCancel();
+            }
+        } else if (action === 'restore') {
+            const restoreMsg = i18n.deleteRestoreConfirmMessage || 'Are you sure you want to restore this schedule occurrence?';
+            
+            const onRestore = async () => {
+                closeActionModal();
+                try {
+                    await TimetableAPI.toggleSchedule(schedule.schedule_id, true, dateKey);
+                    await refreshSchedules();
+                    if (window.showToast) {
+                        window.showToast('success', i18n.timetable_msg_restore_success || 'Schedule restored!');
+                    }
+                } catch (error) {
+                    if (window.showToast) {
+                        window.showToast('error', error.message || i18n.timetable_msg_update_error || 'Unable to restore schedule occurrence.');
+                    } else {
+                        alert(error.message || "Unable to restore schedule occurrence.");
+                    }
+                }
+            };
+            
+            if (window.ConfirmModal) {
+                window.ConfirmModal.show(restoreMsg, onRestore, 'Restore');
+            } else {
+                if (!confirm(restoreMsg)) return;
+                await onRestore();
             }
         }
     });
     
     elements.actionAllDays?.addEventListener("click", async () => {
+        const i18n = Utils.getI18n();
         const action = state.pendingAction;
         const schedule = state.pendingSchedule;
-        closeActionModal();
 
         if (action === 'edit') {
+            closeActionModal();
             openModal(true, schedule);
         } else if (action === 'delete') {
-            handleDeleteSchedule(schedule.schedule_id);
+            const deleteMsg = i18n.deleteConfirmMessage || 'Are you sure you want to delete all occurrences?';
+            
+            const onDelete = async () => {
+                closeActionModal();
+                try {
+                    await TimetableAPI.deleteSchedule(schedule.schedule_id);
+                    await refreshSchedules();
+                    if (window.showToast) {
+                        window.showToast('success', i18n.timetable_msg_delete_success || 'Schedule deleted successfully!');
+                    }
+                } catch (error) {
+                    if (window.showToast) {
+                        window.showToast('error', error.message || i18n.timetable_msg_delete_error || 'Unable to delete schedule.');
+                    } else {
+                        alert(error.message || "Unable to delete schedule.");
+                    }
+                }
+            };
+            
+            if (window.ConfirmModal) {
+                window.ConfirmModal.show(deleteMsg, onDelete, 'Delete');
+            } else {
+                if (!confirm(deleteMsg)) return;
+                await onDelete();
+            }
         } else if (action === 'cancel') {
-            handleToggleSchedule(schedule.schedule_id);
+            const cancelMsg = i18n.deleteCancelConfirmMessage || 'Are you sure you want to cancel all occurrences?';
+            
+            const onCancel = async () => {
+                closeActionModal();
+                try {
+                    await TimetableAPI.toggleSchedule(schedule.schedule_id, false);
+                    await refreshSchedules();
+                    if (window.showToast) {
+                        window.showToast('success', i18n.timetable_msg_cancel_success || 'Schedule cancelled successfully!');
+                    }
+                } catch (error) {
+                    if (window.showToast) {
+                        window.showToast('error', error.message || i18n.timetable_msg_update_error || 'Unable to update schedule.');
+                    } else {
+                        alert(error.message || "Unable to update schedule.");
+                    }
+                }
+            };
+            
+            if (window.ConfirmModal) {
+                window.ConfirmModal.show(cancelMsg, onCancel, 'Cancel');
+            } else {
+                if (!confirm(cancelMsg)) return;
+                await onCancel();
+            }
         } else if (action === 'restore') {
-            await TimetableAPI.toggleSchedule(schedule.schedule_id, true);
-            await refreshSchedules();
+            const restoreMsg = i18n.deleteRestoreConfirmMessage || 'Are you sure you want to restore all occurrences?';
+            
+            const onRestore = async () => {
+                closeActionModal();
+                try {
+                    await TimetableAPI.toggleSchedule(schedule.schedule_id, true);
+                    await refreshSchedules();
+                    if (window.showToast) {
+                        window.showToast('success', i18n.timetable_msg_restore_success || 'Schedule restored successfully!');
+                    }
+                } catch (error) {
+                    if (window.showToast) {
+                        window.showToast('error', error.message || i18n.timetable_msg_update_error || 'Unable to update schedule.');
+                    } else {
+                        alert(error.message || "Unable to update schedule.");
+                    }
+                }
+            };
+            
+            if (window.ConfirmModal) {
+                window.ConfirmModal.show(restoreMsg, onRestore, 'Restore');
+            } else {
+                if (!confirm(restoreMsg)) return;
+                await onRestore();
+            }
         }
     });
     
