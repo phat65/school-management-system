@@ -77,7 +77,7 @@ class AuthController {
       });
 
       const { roles = [] } = user;
-      pushToast(req, { type: 'success', message: 'Login successfully.' });
+      pushToast(req, { type: 'success', message: 'Logged in successfully.' });
 
       // Redirect based on roles (priority)
       if (roles.includes('admin')) return res.redirect('/admin/home');

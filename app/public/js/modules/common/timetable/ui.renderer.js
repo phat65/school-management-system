@@ -377,9 +377,9 @@ export const renderClassOptions = (classes, filterByCourseCode = null) => {
     const i18n = Utils.getI18n();
     let optionsHTML = '<option value="">-- Select a class --</option>';
     
-    const filteredList = filterByCourseCode 
-        ? classes.filter(cls => cls.course && cls.course.course_code === filterByCourseCode)
-        : classes;
+    const filteredList = classes
+        .filter(cls => cls.class_status !== 'completed' && cls.class_status !== 'cancelled')
+        .filter(cls => !filterByCourseCode || (cls.course && cls.course.course_code === filterByCourseCode));
 
     filteredList.forEach(cls => {
         const courseName = cls.course ? cls.course.course_name : '';
@@ -398,9 +398,9 @@ export const renderClassFilterOptions = (classes, filterByCourseCode = null) => 
     const i18n = Utils.getI18n();
     let filterHTML = `<option value="">${i18n.allClasses}</option>`;
     
-    const filteredList = filterByCourseCode 
-        ? classes.filter(cls => cls.course && cls.course.course_code === filterByCourseCode)
-        : classes;
+    const filteredList = classes
+        .filter(cls => cls.class_status !== 'completed' && cls.class_status !== 'cancelled')
+        .filter(cls => !filterByCourseCode || (cls.course && cls.course.course_code === filterByCourseCode));
 
     filteredList.forEach(cls => {
         const courseName = cls.course ? cls.course.course_name : '';

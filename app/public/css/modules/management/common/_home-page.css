@@ -63,6 +63,15 @@
     margin: 0 auto 20px auto;
 }
 
+.card-logo-img {
+    max-width: 120px;
+    max-height: 120px;
+    width: auto;
+    height: auto;
+    margin: 0 auto 20px auto;
+    display: block;
+}
+
 .card-status {
     font-weight: 700;
     font-size: 1.1rem;
@@ -78,7 +87,7 @@
 
 .achievement-details {
     max-width: 450px;
-    color: #ffffff;
+    color: #000000;
 }
 
 .achievement-details h3 {
@@ -86,13 +95,14 @@
     font-weight: 700;
     margin-top: 0;
     margin-bottom: 12px;
+    color: #000000;
 }
 
 .achievement-details p {
     font-size: 1rem;
     line-height: 1.6;
     margin: 0;
-    opacity: 0.9;
+    color: #000000;
 }
 
 .banner-actions {

@@ -10,12 +10,17 @@ const sessionMiddleware = require('./app/middlewares/sessionMiddleware');
 const langRoute = require('./app/routes/langRoute'); 
 const i18n = require('./app/config/i18n');
 const { setupTokenCleanupJobs } = require('./app/config/cronJobs');
+const emailService = require('./app/services/emailService');
 // -----------------------------------------------
 
 const app = express();
 const cookieParser = require('cookie-parser');
 app.use(cookieParser());
 
+// Email 
+emailService.setExpressApp(app);
+
+// Translate
 app.use(i18n.init); 
 
 app.use((req, res, next) => {

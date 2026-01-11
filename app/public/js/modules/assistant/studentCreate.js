@@ -45,7 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const list = json.data || [];
-      // [FIX] Text mặc định
       const defaultOption = getI18nText('form', 'selectMajorDefault', '-- Chọn chuyên ngành --');
       majorSelect.innerHTML = `<option value="">${defaultOption}</option>`;
 

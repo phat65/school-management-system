@@ -32,7 +32,7 @@ export const StaffUI = {
     renderLecturersTable: (data, page = 1, limit = 8) => {
         const i18n = getI18n();
         if (!data || !data.length) {
-            return `<tr><td colspan="13" class="text-center">${i18n.table.noData}</td></tr>`;
+            return `<tr><td colspan="11" class="text-center">${i18n.table.noData}</td></tr>`;
         }
         return data.map((item, index) => {
             const l = item.lecturer || {};
@@ -45,10 +45,13 @@ export const StaffUI = {
             return `
                 <tr class="${rowClass}" style="${opacity}">
                     <td class="text-center">${stt}</td>
-                    <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(item.full_name || item.name)}</td>
                     <td><span class="code-badge">${escapeHtml(l.lecturer_code) || '-'}</span></td>
-                    <td>${escapeHtml(item.email) || '-'}</td>
-                    <td>${escapeHtml(item.phone) || '-'}</td>
+                    <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(item.full_name || item.name)}</td>
+                    <td>
+                        ${item.phone ? `<div class="contact-info"><i class="fa-solid fa-phone"></i>&nbsp;${escapeHtml(item.phone)}</div>` : ''}
+                        ${item.email ? `<div class="contact-info"><i class="fa-solid fa-envelope"></i>&nbsp;${escapeHtml(item.email)}</div>` : ''}
+                        ${!item.phone && !item.email ? '-' : ''}
+                    </td>
                     <td>${getGenderText(item.gender)}</td>
                     <td>${escapeHtml(l.department_name) || '-'}</td>
                     <td>${escapeHtml(l.academic_rank) || '-'}</td>
@@ -84,7 +87,7 @@ export const StaffUI = {
     renderAssistantsTable: (data, page = 1, limit = 8) => {
         const i18n = getI18n();
         if (!data || !data.length) {
-            return `<tr><td colspan="12" class="text-center">${i18n.table.noData}</td></tr>`;
+            return `<tr><td colspan="11" class="text-center">${i18n.table.noData}</td></tr>`;
         }
         return data.map((item, index) => {
             const a = item.assistant || {};
@@ -97,10 +100,13 @@ export const StaffUI = {
             return `
                 <tr class="${rowClass}" style="${opacity}">
                     <td class="text-center">${stt}</td>
-                    <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(item.full_name || item.name)}</td>
                     <td><span class="code-badge">${escapeHtml(a.assistant_code) || '-'}</span></td>
-                    <td>${escapeHtml(item.email) || '-'}</td>
-                    <td>${escapeHtml(item.phone) || '-'}</td>
+                    <td class="fw-bold" style="color: var(--primary-color)">${escapeHtml(item.full_name || item.name)}</td>
+                    <td>
+                        ${item.phone ? `<div class="contact-info"><i class="fa-solid fa-phone"></i>&nbsp;${escapeHtml(item.phone)}</div>` : ''}
+                        ${item.email ? `<div class="contact-info"><i class="fa-solid fa-envelope"></i>&nbsp;${escapeHtml(item.email)}</div>` : ''}
+                        ${!item.phone && !item.email ? '-' : ''}
+                    </td>
                     <td>${getGenderText(item.gender)}</td>
                     <td>${escapeHtml(a.department_name) || '-'}</td>
                     <td>${escapeHtml(a.academic_rank) || '-'}</td>

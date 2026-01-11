@@ -35,6 +35,7 @@ This project uses several npm packages.
 - `cookie-parser` — parse cookies.
 - `express-session` — session middleware for server-side sessions.
 - `node-cron` — automatic delete exprired tokens.
+- `nodemailer` - support mail announcement
 
 Install them together with:
 
@@ -56,7 +57,7 @@ to
 ```
 
 ```bash
-npm install express ejs express-ejs-layouts nodemon exceljs multer i18n dotenv mysql2 bootstrap sequelize sequelize-cli jsonwebtoken bcryptjs express-useragent connect-ensure-login cookie-parser express-session node-cron
+npm install express ejs express-ejs-layouts nodemon exceljs multer i18n dotenv mysql2 bootstrap sequelize sequelize-cli jsonwebtoken bcryptjs express-useragent connect-ensure-login cookie-parser express-session node-cron 
 ```
 If you want to setup dev environment
 ```bash
@@ -122,8 +123,22 @@ DB_NAME=management
 DB_PORT=3306
 
 JWT_SECRET=your_jwt_secret
-```
+JWT_SECRET=your_jwt_secret
+REFRESH_TOKEN_SECRET=your_jwt_secret
+JWT_EXPIRES_IN=3600
+REFRESH_TOKEN_EXPIRES_IN=2d` 
 
+EMAIL_ENABLED=true
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_email_address
+SMTP_PASS=your_password_app
+EMAIL_FROM=your_email_address
+NOTIFY_STUDENTS=true
+NOTIFY_LECTURERS=true
+EMAIL_DELAY_MS=500
+```
+Create your_password_app: Access to `https://myaccount.google.com/apppasswords` and create a password encoding by google
 ## Useful Commands
 
 - Run migrations: `npx sequelize-cli db:migrate`

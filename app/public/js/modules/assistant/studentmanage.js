@@ -46,6 +46,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return isNaN(date.getTime()) ? d : date.toISOString().split('T')[0];
   };
 
+  const escapeHtml = (str) => {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  };
+
   const normalizePhone = (raw) => {
     if (!raw) return raw;
     let s = raw.trim().replace(/\s+/g, '');
@@ -56,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadStudents() {
     try {
       const loadingText = getI18nText('table', 'loading', 'Loading...');
-      if (tbody) tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</td></tr>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="11" class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</td></tr>`;
 
       const params = new URLSearchParams({
         page: state.page,
@@ -99,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tbody) return;
     if (list.length === 0) {
       const noDataText = getI18nText('table', 'noData', 'No data found');
-      tbody.innerHTML = `<tr><td colspan="12" class="text-center py-4 text-muted">${noDataText}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" class="text-center py-4 text-muted">${noDataText}</td></tr>`;
       return;
     }
 
@@ -145,10 +152,13 @@ document.addEventListener('DOMContentLoaded', () => {
           <td class="text-center">${stt}</td>
           <td class="fw-bold" style="color: #1d4ed8;">${s.full_name || '—'}</td>
           <td style="font-weight: 600;">${s.student?.student_code || '—'}</td>
-          <td>${s.email || '—'}</td>
+          <td>
+            ${s.phone ? `<div class="contact-info"><i class="fa-solid fa-phone"></i>&nbsp;${escapeHtml(s.phone)}</div>` : ''}
+            ${s.email ? `<div class="contact-info"><i class="fa-solid fa-envelope"></i>&nbsp;${escapeHtml(s.email)}</div>` : ''}
+            ${!s.phone && !s.email ? '-' : ''}
+          </td>
           <td>${formatDate(s.date_of_birth)}</td>
           <td>${s.gender || '—'}</td>
-          <td>${s.phone || '—'}</td>
           <td>${s.student?.degree_type || '—'}</td>
           <td>${s.student?.admission_year || '—'}</td>
           <td>${s.student?.major_name || '—'}</td>
@@ -166,6 +176,30 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nextBtn) nextBtn.disabled = state.page >= state.totalPages;
   }
 
+  async function loadMajorsForFilter() {
+    const deptInput = document.getElementById('current-department-id');
+    const departmentId = deptInput ? deptInput.value : null;
+    if (!departmentId || !specializationSelect) return;
+
+    try {
+      const res = await fetch(`/assistant/api/department/${departmentId}/majors?limit=1000`, { credentials: 'include' });
+      const json = await res.json();
+      const list = json.data || [];
+      
+      const selectDefault = getI18nText('form', 'selectMajorDefault', '-- Chọn chuyên ngành --');
+      specializationSelect.innerHTML = `<option value="">${selectDefault}</option>`;
+      
+      list.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.major_code;
+        opt.textContent = `${m.major_code} — ${m.major_name}`;
+        specializationSelect.appendChild(opt);
+      });
+    } catch (err) {
+      console.error("Error loading majors for filter:", err);
+    }
+  }
+
   async function loadMajors(selectElement) {
     if (selectElement.options.length > 1) return; 
 
@@ -174,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!departmentId) return;
 
     try {
-      const res = await fetch(`/assistant/api/department/${departmentId}/majors`, { credentials: 'include' });
+      const res = await fetch(`/assistant/api/department/${departmentId}/majors?limit=1000`, { credentials: 'include' });
       const json = await res.json();
       const list = json.data || [];
       
@@ -496,5 +530,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (prevBtn) prevBtn.onclick = () => { if (state.page > 1) { state.page--; loadStudents(); }};
   if (nextBtn) nextBtn.onclick = () => { if (state.page < state.totalPages) { state.page++; loadStudents(); }};
 
+  loadMajorsForFilter();
   loadStudents();
 });

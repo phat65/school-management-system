@@ -300,7 +300,6 @@ async function openModal(mode, data = null) {
                 <option value="open">${statusText.open}</option>
                 <option value="in_progress">${statusText.in_progress}</option>
                 <option value="completed">${statusText.completed}</option>
-                <option value="cancelled">${statusText.cancelled}</option>
             `;
         } else {
             // Add mode: Chỉ hiện Lên kế hoạch & Mở đăng ký

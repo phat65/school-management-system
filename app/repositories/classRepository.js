@@ -97,6 +97,25 @@ class ClassRepository {
         }
     }
 
+    /**
+     * Calculate actual enrollment count from Enrollment table
+     * This is the source of truth, not the Classes.current_enrollment field
+     */
+    async getActualEnrollmentCount(classId) {
+        try {
+            const count = await Enrollment.count({
+                where: {
+                    class_id: classId,
+                    enrollment_status: { [Op.ne]: 'dropped' }
+                }
+            });
+            return count;
+        } catch (error) {
+            console.error(`Repository Error - getActualEnrollmentCount: ${error.message}`);
+            return 0;
+        }
+    }
+
     async getClassById(classId) {
         try {
             const classData = await Classes.findOne({
@@ -278,7 +297,10 @@ class ClassRepository {
                     await Enrollment.update(
                         { enrollment_status: 'enrolled' },
                         {
-                            where: { class_id: classId },
+                            where: { 
+                                class_id: classId,
+                                enrollment_status: { [Op.ne]: 'dropped' }
+                            },
                             transaction
                         }
                     );
@@ -288,7 +310,10 @@ class ClassRepository {
                     await Enrollment.update(
                         { enrollment_status: 'completed' },
                         {
-                            where: { class_id: classId },
+                            where: { 
+                                class_id: classId,
+                                enrollment_status: { [Op.ne]: 'dropped' }
+                            },
                             transaction
                         }
                     );
@@ -298,7 +323,10 @@ class ClassRepository {
                     await Enrollment.update(
                         { enrollment_status: 'dropped' },
                         {
-                            where: { class_id: classId },
+                            where: { 
+                                class_id: classId,
+                                enrollment_status: { [Op.ne]: 'dropped' }
+                            },
                             transaction
                         }
                     );
@@ -392,13 +420,16 @@ class ClassRepository {
                 class_status: 'planning'
             }, { transaction });
 
-            // Restore all enrollments to enrolled status
+            // Restore all enrollments except those individually dropped
+            // Update only those NOT in dropped status back to enrolled
             await Enrollment.update(
                 { enrollment_status: 'enrolled' },
                 {
                     where: {
                         class_id: classId,
-                        enrollment_status: 'dropped'
+                        enrollment_status: {
+                            [Op.ne]: 'dropped'
+                        }
                     },
                     transaction
                 }
@@ -741,20 +772,11 @@ class ClassRepository {
                 return true;
             }
 
-            const hasGPA = await Enrollments.count({
-                where: { gpa_value: Enrollments.gpa_value },
-                transaction
-            });
-
-            if (hasGPA > 0) {
-                await enrollment.update({
-                    enrollment_status: 'dropped',
-                    enrollment_type: 'dropped',
-                    drop_date: new Date()
-                }, { transaction });
-            } else {
-                await enrollment.destroy({ transaction });
-            }
+            await enrollment.update({
+                enrollment_status: 'dropped',
+                enrollment_type: 'dropped',
+                drop_date: new Date()
+            }, { transaction });
 
             const classRecord = await Classes.findByPk(classId, { transaction });
             if (classRecord && classRecord.current_enrollment > 0) {
@@ -886,13 +908,13 @@ class ClassRepository {
 
             const whereConditions = { is_active: true, is_deleted: false };
 
+            // Search by name and email in Users table
             if (search) {
                 whereConditions[Op.or] = [
                     { first_name: { [Op.like]: `%${search}%` } },
                     { last_name: { [Op.like]: `%${search}%` } },
                     { full_name: { [Op.like]: `%${search}%` } },
-                    { email: { [Op.like]: `%${search}%` } },
-                    { '$Student.student_code$': { [Op.like]: `%${search}%` } }
+                    { email: { [Op.like]: `%${search}%` } }
                 ];
             }
 
@@ -930,21 +952,35 @@ class ClassRepository {
                 order: [['last_name', 'ASC']],
             });
 
+            let filteredStudents = students;
+            if (search) {
+                filteredStudents = students.filter(s => {
+                    const fullName = (s.full_name || '').toLowerCase();
+                    const email = (s.email || '').toLowerCase();
+                    const studentCode = (s.student?.student_code || '').toLowerCase();
+                    const searchLower = search.toLowerCase();
+                    
+                    // Match by name, email, or student code
+                    return fullName.includes(searchLower) || 
+                           email.includes(searchLower) || 
+                           studentCode.includes(searchLower);
+                });
+            }
+
             if (exclude_class_id) {
                 const enrolledStudents = await Enrollment.findAll({
                     where: {
-                        class_id: exclude_class_id,
-                        enrollment_status: { [Op.ne]: 'dropped' }
+                        class_id: exclude_class_id
                     },
                     attributes: ['student_id'],
                     raw: true
                 });
 
                 const enrolledUserIds = new Set(enrolledStudents.map(e => e.student_id));
-                return students.filter(s => !enrolledUserIds.has(s.user_id));
+                return filteredStudents.filter(s => !enrolledUserIds.has(s.user_id));
             }
 
-            return students; 
+            return filteredStudents; 
         } catch (error) {
             throw new Error(`Repository Error - getAvailableStudents: ${error.message}`);
         }

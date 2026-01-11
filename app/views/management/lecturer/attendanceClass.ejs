@@ -15,8 +15,13 @@
                 <input type="date" 
                        id="attendanceDate" 
                        class="form-control"
-                       value="<%= currentDate %>" 
-                       onchange="changeDate(this.value)">
+                       value="<%= currentDate %>">
+                <button type="button" 
+                        id="acceptDateBtn" 
+                        class="btn btn-primary" 
+                        style="margin-left: 10px; padding: 8px 20px; background: #334D9A; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    <%= __('lecturer_schedule_btn_accept') || 'Accept' %>
+                </button>
             </div>
         </div>
     </div>
@@ -92,9 +97,27 @@
 </div>
 
 <script>
-    function changeDate(dateStr) {
-        if (dateStr) {
-            window.location.href = `/lecturer/attendance?date=${dateStr}`;
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('attendanceDate');
+        const acceptBtn = document.getElementById('acceptDateBtn');
+        
+        if (acceptBtn) {
+            acceptBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const dateStr = dateInput.value;
+                if (dateStr) {
+                    window.location.href = `/lecturer/attendance?date=${dateStr}`;
+                }
+            });
         }
-    }
+        
+        // Allow Enter key to submit
+        if (dateInput) {
+            dateInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    acceptBtn.click();
+                }
+            });
+        }
+    });
 </script>

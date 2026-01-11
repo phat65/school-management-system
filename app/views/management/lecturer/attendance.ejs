@@ -24,15 +24,6 @@
     </div>
 
     <div class="toolbar-card">
-        <div class="session-control">
-            <label for="sessionSelect" style="font-weight: 600;"><%= __('lecturer_attendance_label_session') %>:</label>
-            <% if (typeof sessionNumber !== 'undefined' && sessionNumber) { %>
-                <strong style="font-size: 16px; color: #4A90E2;">Buổi <%= sessionNumber %></strong>
-            <% } else { %>
-                <strong style="font-size: 16px; color: #94a3b8;">Buổi mới</strong>
-            <% } %>
-        </div>
-
         <button type="button" id="saveAttendanceBtn" class="btn-save">
             <i class="fa-solid fa-floppy-disk"></i> <%= __('lecturer_attendance_btn_save') %>
         </button>
@@ -124,7 +115,7 @@
                                                    data-enrollment-id="<%= enrollment.enrollment_id %>"
                                                    data-attendance-id="<%= enrollment.attendance_id || '' %>"
                                                    <%= currentStatus === 'excused' ? 'checked' : '' %>>
-                                            Nghỉ có phép
+                                            <%= __('lecturer_attendance_status_excused') %>
                                         </label>
                                         
                                         <select class="status-select" style="display:none;" 

@@ -210,7 +210,7 @@ async function loadAvailableStudents() {
 
 async function loadMajorsForFilter() {
     try {
-        const res = await AcademicService.getMajors();
+        const res = await AcademicService.getMajors({ limit: 1000 });
         
         if (res && res.data) {
             const select = document.getElementById('majorFilter');
@@ -351,10 +351,10 @@ function renderAvailableStudents(students) {
                            ${isSelected ? 'checked' : ''}>
                     <div class="student-info">
                         <div class="student-name">
-                            ${Utils.escapeHtml(name)}
+                            <span class="code-badge">${Utils.escapeHtml(student_code)}</span>
+                            <span>|</span> ${Utils.escapeHtml(name)}
                         </div>
                         <div class="student-details">
-                            <span class="code-badge">${Utils.escapeHtml(student_code)}</span>
                             ${major_name ? `<span class="student-major">${Utils.escapeHtml(major_name)}</span>` : ''}
                             ${admission_year ? `<span class="student-year">K${admission_year}</span>` : ''}
                             ${email ? `<span class="student-detail-item"><i class="fa-solid fa-envelope"></i> ${Utils.escapeHtml(email)}</span>` : ''}

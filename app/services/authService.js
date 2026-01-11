@@ -67,7 +67,7 @@ class AuthService {
 
             // Verify User Status
             if (!user) {
-                throw new UnauthorizedError('Invalid credentials');
+                throw new UnauthorizedError('Username, email, or user code not found');
             }
             if (!user.is_active) {
                 throw new UnauthorizedError('Account is inactive. Please contact administrator.');
@@ -79,7 +79,7 @@ class AuthService {
             // Verify Password
             const isPasswordCorrect = await bcrypt.compare(password, user.password_hash);
             if (!isPasswordCorrect) {
-                throw new UnauthorizedError('Invalid credentials');
+                throw new UnauthorizedError('Password is incorrect');
             }
 
             // Check Roles

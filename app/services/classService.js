@@ -20,7 +20,16 @@ class ClassService {
                 };
             }
 
-            result.data = result.data.map(classData => this.formatClassData(classData));
+            // Update each class with actual enrollment count from database
+            const classesWithActualCounts = await Promise.all(
+                result.data.map(async (classData) => {
+                    const actualCount = await this.repository.getActualEnrollmentCount(classData.class_id);
+                    classData.current_enrollment = actualCount;
+                    return classData;
+                })
+            );
+
+            result.data = classesWithActualCounts.map(classData => this.formatClassData(classData));
             return result;
         } catch (error) {
             throw new Error(`Service Error - getAllClasses: ${error.message}`);
@@ -34,6 +43,10 @@ class ClassService {
             if (!classData) {
                 throw new Error('Class not found');
             }
+
+            // Get actual enrollment count from database to ensure accuracy
+            const actualEnrollmentCount = await this.repository.getActualEnrollmentCount(classId);
+            classData.current_enrollment = actualEnrollmentCount;
 
             return {
                 success: true,
@@ -448,7 +461,7 @@ class ClassService {
     }
 
     formatStudentData(studentData) {
-        const studentProfile = studentData.Student || {};
+        const studentProfile = studentData.student || {};
         const major = studentProfile.major || {};
         const department = major.department || {};
         

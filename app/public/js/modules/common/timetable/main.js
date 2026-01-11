@@ -174,9 +174,30 @@ const attachWeekViewHandlers = (weekDates) => {
                     handleEditSchedule(scheduleId);
                 }
             } else {
+                const i18n = Utils.getI18n();
                 const timeStr = `${schedule.start_time.substring(0, 5)} - ${schedule.end_time.substring(0, 5)}`;
                 const instructorName = schedule.instructor_name || "TBA";
-                alert(`Class: ${schedule.course_name}\nTime: ${timeStr}\nRoom: ${schedule.room}\nLecturer: ${instructorName}`);
+                
+                // Use ConfirmModal for better UI/UX
+                if (typeof ConfirmModal !== 'undefined' && ConfirmModal.show) {
+                    const classLabel = i18n.schedule_details_class || 'Class:';
+                    const timeLabel = i18n.schedule_details_time || 'Time:';
+                    const roomLabel = i18n.schedule_details_room || 'Room:';
+                    const buildingLabel = i18n.schedule_details_building || 'Building:';
+                    const lecturerLabel = i18n.schedule_details_lecturer || 'Lecturer:';
+                    const locationStr = schedule.building ? `${schedule.room} - ${schedule.building}` : schedule.room;
+                    const modalContent = `<strong>${classLabel}</strong> ${schedule.course_name}<br><strong>${timeLabel}</strong> ${timeStr}<br><strong>${roomLabel}</strong> ${locationStr}<br><strong>${lecturerLabel}</strong> ${instructorName}`;
+                    const title = i18n.schedule_details_title || 'Schedule Details';
+                    ConfirmModal.show(
+                        modalContent,
+                        () => {},
+                        'Close',
+                        title,
+                        false // Hide close button
+                    );
+                } else {
+                    alert(`Class: ${schedule.course_name}\nTime: ${timeStr}\nRoom: ${schedule.room}\nLecturer: ${instructorName}`);
+                }
             }
         };
     });
@@ -355,8 +376,6 @@ const refreshSchedules = async () => {
 };
 
 const loadClassOptions = async () => {
-    if (state.cachedClasses.length > 0) return;
-
     try {
         state.cachedClasses = await TimetableAPI.fetchClasses();
 
@@ -624,6 +643,14 @@ const resetForm = () => {
 
 const populateFormForEdit = async (schedule, occurrenceDate = null) => {
     if (elements.classSelect) {
+        // Check if the class status is completed or cancelled
+        const selectedClass = state.cachedClasses.find(c => c.class_id === schedule.class_id);
+        if (selectedClass && (selectedClass.class_status === 'completed' || selectedClass.class_status === 'cancelled')) {
+            // Show warning that class is completed/cancelled
+            if (window.showToast) {
+                window.showToast('warning', `Note: This class is ${selectedClass.class_status}. You cannot add new schedules to this class.`);
+            }
+        }
         elements.classSelect.value = schedule.class_id;
     }
     
@@ -1087,7 +1114,7 @@ const setupEventListeners = () => {
             };
             
             if (window.ConfirmModal) {
-                window.ConfirmModal.show(cancelMsg, onCancel, 'Cancel');
+                window.ConfirmModal.show(cancelMsg, onCancel, 'Confirm Cancel');
             } else {
                 if (!confirm(cancelMsg)) return;
                 await onCancel();
@@ -1176,7 +1203,7 @@ const setupEventListeners = () => {
             };
             
             if (window.ConfirmModal) {
-                window.ConfirmModal.show(cancelMsg, onCancel, 'Cancel');
+                window.ConfirmModal.show(cancelMsg, onCancel, 'Confirm Cancel');
             } else {
                 if (!confirm(cancelMsg)) return;
                 await onCancel();

@@ -1,7 +1,9 @@
 'use strict';
 
 const ScheduleRepository = require('../repositories/scheduleRepository');
+const scheduleEmailService = require('./scheduleEmailService');
 const db = require('../models');
+const { Op } = require('sequelize');
 
 class ValidationError extends Error {
   constructor(message) {
@@ -13,6 +15,7 @@ class ValidationError extends Error {
 class ScheduleService {
   constructor() {
     this.repository = ScheduleRepository;
+    this.emailService = scheduleEmailService;
   }
 
   /**
@@ -374,7 +377,18 @@ class ScheduleService {
           await this._syncClassSessions(schedule.class_id);
       }
 
-      return await this.getScheduleById(Number(scheduleId));
+      const updatedSchedule = await this.getScheduleById(Number(scheduleId));
+      
+      // Send email notification for full schedule toggle (cancel/restore all occurrences)
+      if (updatedSchedule.success && updatedSchedule.data) {
+        const action = nextState ? 'restored' : 'cancelled';
+        console.log(`[toggleScheduleStatus] Sending email for full schedule ${action}`);
+        this.emailService.notifyScheduleToggled(scheduleId, updatedSchedule.data, 'all occurrences', action).catch(error => {
+          console.error('Failed to send full schedule toggle notification:', error.message);
+        });
+      }
+
+      return updatedSchedule;
     } catch (error) {
       if (error instanceof ValidationError) throw error;
       throw new Error(`Service Error - toggleScheduleStatus: ${error.message}`);
@@ -439,7 +453,17 @@ class ScheduleService {
           await this._syncClassSessions(schedule.class_id);
       }
 
-      return await this.getScheduleById(Number(scheduleId));
+      // Send email notification for toggle (cancel/restore)
+      const updatedSchedule = await this.getScheduleById(Number(scheduleId));
+      if (updatedSchedule.success && updatedSchedule.data) {
+        const action = index > -1 ? 'restored' : 'cancelled';
+        console.log(`[toggleSingleOccurrence] Sending email notification: action=${action}, date=${dateStr}, recipients=${updatedSchedule.data.class_id}`);
+        this.emailService.notifyScheduleToggled(scheduleId, updatedSchedule.data, dateStr, action).catch(error => {
+          console.error('Failed to send toggle notification:', error.message);
+        });
+      }
+
+      return updatedSchedule;
     } catch (error) {
       if (error instanceof ValidationError) {
         throw error;
@@ -887,6 +911,29 @@ class ScheduleService {
     }
     const day = parsed.getUTCDay();
     return day === 0 ? 7 : day;
+  }
+
+  // ---EMAIL NOTIFICATION--- 
+
+  // Send email schedule created to student and lecturer
+  async notifyScheduleCreated(scheduleId, scheduleData) {
+    this.emailService.notifyScheduleCreated(scheduleId, scheduleData).catch(error => {
+      console.error('Error in schedule created notification:', error.message);
+    });
+  }
+
+  // Send email schedule updated to student and lecturer
+  async notifyScheduleUpdated(scheduleId, oldData, newData) {
+    this.emailService.notifyScheduleUpdated(scheduleId, oldData, newData).catch(error => {
+      console.error('Error in schedule updated notification:', error.message);
+    });
+  }
+
+  // Send email schedule deleted to student and lecturer
+  async notifyScheduleDeleted(scheduleData) {
+    this.emailService.notifyScheduleDeleted(scheduleData).catch(error => {
+      console.error('Error in schedule deleted notification:', error.message);
+    });
   }
 }
 

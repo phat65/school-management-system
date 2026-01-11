@@ -80,7 +80,7 @@ if (confirmModalEl) {
 }
 
 export const ConfirmModal = {
-    show: (message, onConfirm, confirmText = null, title = null) => {
+    show: (message, onConfirm, confirmText = null, title = null, showOkBtn = true) => {
         if (!confirmModalEl) return;
 
 
@@ -107,6 +107,7 @@ export const ConfirmModal = {
         }
 
         if (okBtn) {
+            okBtn.style.display = showOkBtn ? 'block' : 'none';
             okBtn.textContent = finalConfirm;
             const dangerKeywords = ['delete', 'xóa', 'hủy', 'remove'];
             if (dangerKeywords.some(k => finalConfirm.toLowerCase().includes(k))) {
@@ -116,7 +117,7 @@ export const ConfirmModal = {
             }
         }
 
-        if (msgEl) msgEl.textContent = message;
+        if (msgEl) msgEl.innerHTML = message;
         confirmCallback = onConfirm;
         confirmModalEl.style.display = 'flex';
     },

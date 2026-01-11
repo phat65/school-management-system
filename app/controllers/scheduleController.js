@@ -199,6 +199,13 @@ class ScheduleController {
         });
       }
 
+      // Send an email notifying of the new schedule
+      if (result.data) {
+        this.service.notifyScheduleCreated(result.data.schedule_id, result.data).catch(error => {
+          console.error('Error in email notification:', error);
+        });
+      }
+
       return res.status(201).json({ 
         status: 'success', 
         data: result.data 
@@ -240,12 +247,23 @@ class ScheduleController {
         });
       }
 
+      // Get the old data schedule for comparison
+      const oldScheduleResult = await this.service.getScheduleById(scheduleId);
+      const oldData = oldScheduleResult.data;
+
       const result = await this.service.updateSchedule(scheduleId, req.body);
       
       if (!result.success) {
         return res.status(404).json({ 
           status: 'error', 
           message: result.message 
+        });
+      }
+
+      // Send an email notifying of the update schedule
+      if (oldData && result.data) {
+        this.service.notifyScheduleUpdated(scheduleId, oldData, result.data).catch(error => {
+          console.error('Error in email notification:', error);
         });
       }
 
@@ -283,12 +301,23 @@ class ScheduleController {
         });
       }
 
+      // Get the old data schedule for comparison
+      const scheduleResult = await this.service.getScheduleById(scheduleId);
+      const scheduleData = scheduleResult.data;
+
       const result = await this.service.deleteSchedule(scheduleId);
       
       if (!result.success) {
         return res.status(404).json({ 
           status: 'error', 
           message: result.message 
+        });
+      }
+
+      // Send an email notifying of the delete schedule
+      if (scheduleData) {
+        this.service.notifyScheduleDeleted(scheduleData).catch(error => {
+          console.error('Error in email notification:', error);
         });
       }
 

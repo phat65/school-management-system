@@ -158,9 +158,9 @@
                     <td>${escapeHtml(item.phone || '')}</td>
                     <td>${escapeHtml(lec.degree || '')}</td>
                     <td>${escapeHtml(lec.academic_rank || '')}</td>
+                    <td>${escapeHtml(lec.office_room || '')}</td>
                     <td>${escapeHtml(lec.department_name || '')}</td>
                     <td>${statusHtml}</td>
-                    <td>${escapeHtml(lec.office_room || '')}</td>
                 </tr>
             `;
         }).join('');

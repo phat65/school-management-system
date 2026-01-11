@@ -36,7 +36,7 @@
       <div class="table-info" style="display: flex; flex-direction: column; gap: 5px;">
         <span id="totalRecords"><%= __('lecturer_total_prefix') %>: <strong>0</strong> <%= __('lecturer_total_suffix') %></span>
         <span style="color: #dc2626; font-weight: 600;">
-          <i class="fa-solid fa-circle" style="font-size: 8px;"></i> Màu đỏ: Trưởng khoa
+          </i><%= __('lecturer_red_note') %>
         </span>
       </div>
     </div>
@@ -45,7 +45,7 @@
         <table class="lecturer-table">
             <thead>
                 <tr>
-                    <th style="width: 50px;" class="text-center">STT</th>
+                    <th style="width: 50px;" class="text-center"><%= __('lecturer_table_STT') %></th>
                     <th><%= __('lecturer_table_fullname') %></th>
                     <th class="text-center"><%= __('lecturer_table_code') %></th>
                     <th><%= __('lecturer_table_email') %></th>
@@ -54,9 +54,9 @@
                     <th><%= __('lecturer_table_phone') %></th>
                     <th><%= __('lecturer_table_degree') %></th>
                     <th><%= __('lecturer_table_rank') %></th>
+                    <th><%= __('lecturer_table_room') %></th>
                     <th><%= __('lecturer_table_dept') %></th>
                     <th class="text-center"><%= __('lecturer_table_status') %></th>
-                    <th><%= __('lecturer_table_room') %></th>
                 </tr>
             </thead>
             <tbody id="lecturerTableBody">

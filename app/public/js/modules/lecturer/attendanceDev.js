@@ -136,16 +136,6 @@
             inp.addEventListener('input', markUnsaved);
         });
 
-        // Handle Session Dropdown Change
-        const sessionSelect = document.getElementById('sessionSelect');
-        if (sessionSelect) {
-            sessionSelect.addEventListener('change', function(){
-                const val = sessionSelect.value.trim();
-                config.sessionNumber = val;
-                loadSession(val || null);
-            });
-        }
-
         // Handle Save Button
         const saveBtn = document.getElementById('saveAttendanceBtn');
         if (saveBtn) {

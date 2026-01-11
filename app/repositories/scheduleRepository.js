@@ -71,7 +71,7 @@ class ScheduleRepository {
       return await db.Classes.findAll({
         where: {
           class_status: {
-            [db.Sequelize.Op.notIn]: ['cancelled']
+            [db.Sequelize.Op.notIn]: ['cancelled', 'completed']
           }
         },
         attributes: ['class_id', 'class_code', 'class_name', 'course_id'],
