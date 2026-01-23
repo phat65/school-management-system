@@ -220,6 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         opt.value = m.major_id;
         opt.textContent = `${m.major_code} — ${m.major_name}`;
         opt.dataset.degree = m.degree_type || '';
+        opt.dataset.duration = m.duration_years || 4;
         selectElement.appendChild(opt);
       });
     } catch (err) {
@@ -231,12 +232,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById(formId);
     const select = form.elements['major_name'];
     const degreeInput = form.elements['degree_type'];
+    const durationInput = form.elements['Duration_year'];
     const hiddenId = form.elements['major_id']; 
 
     if (select) {
         select.addEventListener('change', () => {
             const opt = select.selectedOptions[0];
             if (degreeInput) degreeInput.value = opt ? (opt.dataset.degree || '') : '';
+            if (durationInput && opt) {
+                const duration = opt.dataset.duration || 4;
+                durationInput.value = duration;
+                // Sync to hidden input for form submission
+                const durationHidden = form.elements['Duration_year_hidden'];
+                if (durationHidden) durationHidden.value = duration;
+                // Auto-calculate graduation year if needed
+                const admissionYearInput = form.elements['admission_year'];
+                if (admissionYearInput && admissionYearInput.value) {
+                    const expectedGradInput = form.elements['expected_graduation_year'];
+                    if (expectedGradInput) {
+                        const admYear = Number(admissionYearInput.value);
+                        const duration = Number(opt.dataset.duration) || 4;
+                        expectedGradInput.value = admYear + duration;
+                    }
+                }
+            }
             if (hiddenId) hiddenId.value = opt ? opt.value : '';
         });
     }
@@ -251,8 +270,35 @@ document.addEventListener('DOMContentLoaded', () => {
         form.reset();
         await loadMajors(form.elements['major_name']);
         setupMajorChange('create-student-form');
+        
+        // Setup admission year listener for auto-calculation
+        const admissionYearInput = form.elements['admission_year'];
+        if (admissionYearInput) {
+            admissionYearInput.removeEventListener('change', handleAdmissionYearChange);
+            admissionYearInput.removeEventListener('input', handleAdmissionYearChange);
+            admissionYearInput.addEventListener('change', handleAdmissionYearChange);
+            admissionYearInput.addEventListener('input', handleAdmissionYearChange);
+        }
+        
         openModal('createStudentModal');
     });
+  }
+
+  // Helper function to handle admission year change
+  function handleAdmissionYearChange(e) {
+    const form = e.target.closest('form');
+    const admissionYearInput = form.elements['admission_year'];
+    const durationInput = form.elements['Duration_year'];
+    const expectedGradInput = form.elements['expected_graduation_year'];
+
+    if (!admissionYearInput || !durationInput || !expectedGradInput) return;
+
+    const admYear = Number(admissionYearInput.value);
+    const duration = Number(durationInput.value) || 4;
+
+    if (admYear > 0) {
+        expectedGradInput.value = admYear + duration;
+    }
   }
 
   const createForm = document.getElementById('create-student-form');
@@ -266,6 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
 
         const fd = new FormData(createForm);
+        const durationYear = Number(fd.get('Duration_year_hidden') || createForm.elements['Duration_year']?.value || 4);
         const payload = {
             userData: {
                 username: fd.get('username')?.trim(),
@@ -282,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 major_id: Number(fd.get('major_id') || fd.get('major_name')), 
                 admission_year: Number(fd.get('admission_year')) || null,
                 expected_graduation_year: Number(fd.get('expected_graduation_year')) || null,
-                Duration_year: Number(fd.get('Duration_year')) || 4
+                Duration_year: durationYear
             }
         };
 
@@ -323,6 +370,15 @@ document.addEventListener('DOMContentLoaded', () => {
     await loadMajors(majorSelect);
     setupMajorChange('edit-student-form');
 
+    // Setup admission year listener for auto-calculation
+    const admissionYearInput = form.elements['admission_year'];
+    if (admissionYearInput) {
+        admissionYearInput.removeEventListener('change', handleAdmissionYearChange);
+        admissionYearInput.removeEventListener('input', handleAdmissionYearChange);
+        admissionYearInput.addEventListener('change', handleAdmissionYearChange);
+        admissionYearInput.addEventListener('input', handleAdmissionYearChange);
+    }
+
     const statusSelect = form.elements['student_status'];
     statusSelect.innerHTML = '';
     const statuses = [
@@ -354,17 +410,31 @@ document.addEventListener('DOMContentLoaded', () => {
         setVal('phone', data.phone);
         setVal('date_of_birth', data.date_of_birth ? data.date_of_birth.split('T')[0] : '');
         setVal('gender', (data.gender || '').toLowerCase());
+        setVal('username', data.username);
         
         setVal('student_code', stu.student_code);
         setVal('major_name', stu.major_id); 
+        
+        // Trigger major change to populate degree_type and duration
+        majorSelect.dispatchEvent(new Event('change'));
+        
         setVal('admission_year', stu.admission_year);
         setVal('expected_graduation_year', stu.expected_graduation_year);
-        setVal('Duration_year', stu.Duration_year || 4);
         setVal('student_status', stu.student_status);
 
         const selectedOpt = majorSelect.querySelector(`option[value="${stu.major_id}"]`);
         if(selectedOpt && form.elements['degree_type']) {
             form.elements['degree_type'].value = selectedOpt.dataset.degree || '';
+        }
+        // Sync duration to hidden input
+        if(selectedOpt) {
+            const durationHidden = form.elements['Duration_year_hidden'];
+            if (durationHidden) durationHidden.value = selectedOpt.dataset.duration || 4;
+        }
+
+        // Trigger admission year change handler to auto-calculate if needed
+        if (admissionYearInput) {
+            admissionYearInput.dispatchEvent(new Event('change'));
         }
 
     } catch (err) {
@@ -384,6 +454,8 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
 
         const fd = new FormData(editForm);
+        // Get Duration_year from hidden input since disabled fields aren't submitted
+        const durationYear = Number(fd.get('Duration_year_hidden') || editForm.elements['Duration_year']?.value || 4);
         const payload = {
             userData: {
                 first_name: fd.get('first_name')?.trim(),
@@ -398,7 +470,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 admission_year: Number(fd.get('admission_year')) || null,
                 expected_graduation_year: Number(fd.get('expected_graduation_year')) || null,
                 student_status: fd.get('student_status'),
-                major_id: Number(fd.get('major_name'))
+                major_id: Number(fd.get('major_name')),
+                Duration_year: durationYear
             }
         };
 

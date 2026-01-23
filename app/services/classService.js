@@ -67,6 +67,14 @@ class ClassService {
                 creatorDepartmentId
             );
 
+            // Auto-create default grade components for the new class
+            try {
+                await this.createDefaultGradeComponents(newClass.class_id);
+            } catch (gcError) {
+                console.warn('Warning: Failed to create default grade components:', gcError.message);
+                // Continue anyway - class is created successfully
+            }
+
             return {
                 success: true,
                 message: 'Class created successfully',
@@ -630,6 +638,75 @@ class ClassService {
             };
         } catch (error) {
             throw new Error(`Service Error - updateClassLecturer: ${error.message}`);
+        }
+    }
+
+    // Auto-create default grade components for a class
+    async createDefaultGradeComponents(classId) {
+        try {
+            const { GradeComponents } = require('../models');
+            
+            const defaultComponents = [
+                {
+                    class_id: classId,
+                    component_name: 'Attendance',
+                    component_type: 'attendance',
+                    weight: 0.10,
+                    max_score: 20,
+                    order_index: 1,
+                    is_active: true
+                },
+                {
+                    class_id: classId,
+                    component_name: 'Mini Test',
+                    component_type: 'mini_test',
+                    weight: 0.10,
+                    max_score: 20,
+                    order_index: 2,
+                    is_active: true
+                },
+                {
+                    class_id: classId,
+                    component_name: 'Assignment',
+                    component_type: 'assignment',
+                    weight: 0.10,
+                    max_score: 20,
+                    order_index: 3,
+                    is_active: true
+                },
+                {
+                    class_id: classId,
+                    component_name: 'Lab Work',
+                    component_type: 'lab_work',
+                    weight: 0.10,
+                    max_score: 20,
+                    order_index: 4,
+                    is_active: true
+                },
+                {
+                    class_id: classId,
+                    component_name: 'Midterm Exam',
+                    component_type: 'exam_midterm',
+                    weight: 0.30,
+                    max_score: 20,
+                    order_index: 5,
+                    is_active: true
+                },
+                {
+                    class_id: classId,
+                    component_name: 'Final Exam',
+                    component_type: 'exam_final',
+                    weight: 0.30,
+                    max_score: 20,
+                    order_index: 6,
+                    is_active: true
+                }
+            ];
+
+            await GradeComponents.bulkCreate(defaultComponents);
+            console.log(`Created default grade components for class ${classId}`);
+        } catch (error) {
+            throw new Error(`Failed to create default grade components: ${error.message}`);
         }
     }
 }

@@ -199,10 +199,18 @@ async function openModal(type, mode, data = null) {
 
     if (type === 'department') {
         try {
-            const raw = await DepartmentService.getLecturersForSelect();
+            let lecturersData;
+            
+            if (mode === 'edit' && data && data.department_id) {
+                lecturersData = await DepartmentService.getLecturersForSelect({ 
+                    department_id: data.department_id 
+                });
+            } else {
+                lecturersData = await DepartmentService.getLecturersForSelect();
+            }
             
             // Normalize data
-            const lecturers = (Array.isArray(raw) ? raw : (raw.data || raw || [])).map(item => {
+            const lecturers = (Array.isArray(lecturersData) ? lecturersData : (lecturersData.data || lecturersData || [])).map(item => {
                 const user_id = item.user_id ?? item.id ?? item.user?.user_id ?? item.user?.id ?? item.lecturer?.user_id ?? item.lecturer?.userId;
                 const lecturer_code = item.lecturer_code ?? item.lecturer?.lecturer_code ?? item.lecturer?.code ?? item.code ?? item.user?.lecturer_code ?? item.user?.code ?? '';
                 const full_name = item.full_name ?? item.name ?? (item.user ? `${item.user?.first_name || ''} ${item.user?.last_name || ''}`.trim() : '') ?? '';

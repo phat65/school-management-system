@@ -108,7 +108,7 @@
             </div>
             <div class="form-group">
               <label><%= __('student_create_label_email') %> <span class="text-red">*</span></label>
-              <input name="email" type="email" class="form-control" required placeholder="example@usth.edu.vn" />
+              <input name="email" type="email" class="form-control" required placeholder="example@university.edu.vn" />
             </div>
             <div class="form-group">
               <label><%= __('student_create_label_phone') %></label>
@@ -175,6 +175,14 @@
           <div class="form-col">
             <h4><%= __('student_edit_section_account') %></h4>
             <div class="form-group">
+              <label><%= __('student_edit_label_username') %></label>
+              <input name="username" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label><%= __('student_edit_label_password') %></label>
+              <input name="password" type="password" class="form-control" placeholder="<%= __('student_edit_placeholder_password') %>"" />
+            </div>
+            <div class="form-group">
               <label><%= __('student_edit_label_firstname') %> <span class="text-red">*</span></label>
               <input name="first_name" class="form-control" required />
             </div>
@@ -221,7 +229,8 @@
             </div>
             <div class="form-group">
               <label><%= __('student_edit_label_duration') %></label>
-              <input name="Duration_year" class="form-control" readonly />
+              <input name="Duration_year" class="form-control" disabled />
+              <input type="hidden" name="Duration_year_hidden" />
             </div>
             <div class="form-group">
               <label><%= __('student_edit_label_admission_year') %> <span class="text-red">*</span></label>

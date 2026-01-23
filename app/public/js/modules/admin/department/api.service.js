@@ -81,9 +81,16 @@ export const DepartmentService = {
         return res.json();
     },
 
-    getLecturersForSelect: async () => {
+    getLecturersForSelect: async (params = {}) => {
         try {
-            const res = await fetch(`${API_BASE}/lecturers?limit=1000&is_active=true`);
+            const baseUrl = `${API_BASE}/lecturers?limit=1000&is_active=true`;
+            let url = baseUrl;
+            
+            if (params.department_id) {
+                url += `&department_id=${params.department_id}`;
+            }
+            
+            const res = await fetch(url);
             return res.json();
         } catch (e) {
             console.error(e);

@@ -35,6 +35,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // --- Auto-calculate graduation year ---
+  function autoCalculateGraduationYear() {
+    const admissionYearInput = form.elements['admission_year'];
+    const durationInput = form.elements['Duration_year'];
+    const expectedGradInput = form.elements['expected_graduation_year'];
+
+    if (!admissionYearInput || !durationInput || !expectedGradInput) return;
+
+    const admYear = Number(admissionYearInput.value);
+    const duration = Number(durationInput.value) || 4;
+
+    if (admYear > 0) {
+      expectedGradInput.value = admYear + duration;
+    }
+  }
+
   // --- Helpers ---
   const notify = (type, msg) => {
     if (window.showToast) window.showToast(type, msg);
@@ -66,6 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const deptId = deptInput ? deptInput.value : null;
       
       const majorSelect = form.elements['major_name'];
+      const durationInput = form.elements['Duration_year'];
+      const admissionYearInput = form.elements['admission_year'];
       
       if (deptId && majorSelect) {
         const resMajor = await fetch(`/assistant/api/department/${deptId}/majors`);
@@ -79,15 +97,27 @@ document.addEventListener('DOMContentLoaded', () => {
           opt.value = m.major_id;
           opt.textContent = `${m.major_code} — ${m.major_name}`;
           opt.dataset.degree = m.degree_type;
+          opt.dataset.duration = m.duration_years || 4;
           if (m.major_id == stu.major_id) opt.selected = true;
           majorSelect.appendChild(opt);
         });
 
-        // Event listener update degree type
+        // Event listener update degree type and duration
         majorSelect.addEventListener('change', () => {
           const sel = majorSelect.selectedOptions[0];
           if (form.elements['degree_type']) form.elements['degree_type'].value = sel?.dataset.degree || '';
+          if (durationInput) {
+            const duration = sel?.dataset.duration || 4;
+            durationInput.value = duration;
+            // Sync to hidden input for form submission
+            const durationHidden = form.elements['Duration_year_hidden'];
+            if (durationHidden) durationHidden.value = duration;
+            autoCalculateGraduationYear();
+          }
         });
+
+        // Trigger change event to populate duration from selected major
+        majorSelect.dispatchEvent(new Event('change'));
       }
 
       const setVal = (name, val) => { if (form.elements[name]) form.elements[name].value = val || ''; };
@@ -98,15 +128,21 @@ document.addEventListener('DOMContentLoaded', () => {
       setVal('phone', s.phone);
       setVal('date_of_birth', s.date_of_birth ? s.date_of_birth.split('T')[0] : '');
       setVal('gender', (s.gender || '').toLowerCase());
+      setVal('username', s.username);
       
       setVal('student_code', stu.student_code);
       setVal('admission_year', stu.admission_year);
       setVal('expected_graduation_year', stu.expected_graduation_year);
-      setVal('Duration_year', stu.Duration_year || 4);
       setVal('student_status', stu.student_status);
 
       // Render status select so user can choose
       renderStatusOptions(form.elements['student_status'], stu.student_status);
+
+      // Setup admission year listener for auto-calculation
+      if (admissionYearInput) {
+        admissionYearInput.addEventListener('change', autoCalculateGraduationYear);
+        admissionYearInput.addEventListener('input', autoCalculateGraduationYear);
+      }
 
     } catch (err) {
       console.error(err);
@@ -126,6 +162,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!email.includes('@')) { 
         notify('error', getI18nText('validation', 'emailInvalid', 'Email không hợp lệ')); 
         return; 
+    }
+
+    // Validate password if provided
+    const password = form.elements['password']?.value.trim();
+    if (password && password.length < 8) {
+        notify('error', getI18nText('validation', 'passwordMinLength', 'Mật khẩu phải có ít nhất 8 ký tự'));
+        return;
     }
 
     const submitBtn = form.querySelector('button[type="submit"]');
@@ -150,7 +193,8 @@ document.addEventListener('DOMContentLoaded', () => {
         admission_year: Number(fd.get('admission_year')) || null,
         expected_graduation_year: Number(fd.get('expected_graduation_year')) || null,
         student_status: fd.get('student_status'),
-        major_id: Number(fd.get('major_name'))
+        major_id: Number(fd.get('major_name')),
+        Duration_year: durationYear
       }
     };
 

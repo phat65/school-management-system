@@ -362,7 +362,7 @@ class AssistantManagementRepository {
             // Update user common info
             const userUpdateFields = {};
             const allowedUserFields = [
-                'first_name', 'last_name', 'email', 'date_of_birth',
+                'username', 'first_name', 'last_name', 'email', 'date_of_birth',
                 'gender', 'phone', 'address', 'avatar_url', 'is_active'
             ];
 

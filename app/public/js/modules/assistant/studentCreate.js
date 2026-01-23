@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
         opt.value = m.major_id;
         opt.textContent = `${m.major_code} — ${m.major_name}`;
         opt.dataset.degree = m.degree_type || '';
+        opt.dataset.duration = m.duration_years || 4;
         majorSelect.appendChild(opt);
       });
 
@@ -67,6 +68,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   loadMajors();
+
+  // --- Auto-calculate graduation year ---
+  function autoCalculateGraduationYear() {
+    const admissionYearInput = form.elements['admission_year'];
+    const durationInput = form.elements['Duration_year'];
+    const expectedGradInput = form.elements['expected_graduation_year'];
+
+    if (!admissionYearInput || !durationInput || !expectedGradInput) return;
+
+    const admYear = Number(admissionYearInput.value);
+    const duration = Number(durationInput.value) || 4;
+
+    if (admYear > 0) {
+      expectedGradInput.value = admYear + duration;
+    }
+  }
+
+  // Setup admission year change listener
+  const admissionYearInput = form.elements['admission_year'];
+  if (admissionYearInput) {
+    admissionYearInput.addEventListener('change', autoCalculateGraduationYear);
+    admissionYearInput.addEventListener('input', autoCalculateGraduationYear);
+  }
 
   // --- Validation ---
   function validate() {
@@ -110,6 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Build Payload
     const fd = new FormData(form);
+    const durationYear = Number(fd.get('Duration_year_hidden') || form.elements['Duration_year']?.value || 4);
     const payload = {
       userData: {
         username: fd.get('username')?.trim(),
@@ -126,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
         major_id: Number(fd.get('major_id') || fd.get('major_name')),
         admission_year: Number(fd.get('admission_year')) || null,
         expected_graduation_year: Number(fd.get('expected_graduation_year')) || null,
-        Duration_year: Number(fd.get('Duration_year')) || 4
+        Duration_year: durationYear
       }
     };
 

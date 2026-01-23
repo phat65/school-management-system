@@ -77,7 +77,7 @@ class EnrollmentService {
             lecturer: primaryLecturer ? {
                 user_id: primaryLecturer.user_id,
                 lecturer_code: primaryLecturer.lecturer_code,
-                name: `${primaryLecturer.user?.first_name || ''} ${primaryLecturer.user?.last_name || ''}`.trim(),
+                name: `${primaryLecturer.user?.last_name || ''} ${primaryLecturer.user?.first_name || ''}`.trim(),
                 academic_rank: primaryLecturer.academic_rank,
                 degree: primaryLecturer.degree,
                 email: primaryLecturer.user?.email

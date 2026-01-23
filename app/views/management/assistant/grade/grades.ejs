@@ -126,7 +126,7 @@
         <tbody>
           <% if (data && data.length > 0) { %>
             <% data.forEach((s, index) => { 
-               const fullName = `${s.student?.user?.first_name || ""} ${s.student?.user?.last_name || ""}`.trim();
+               const fullName = `${s.student?.user?.last_name || ""} ${s.student?.user?.first_name || ""}`.trim();
             %>
               <tr>
                 <td class="text-center text-muted fw-bold"><%= index + 1 %></td>

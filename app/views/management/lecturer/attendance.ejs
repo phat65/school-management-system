@@ -24,14 +24,30 @@
     </div>
 
     <div class="toolbar-card">
-        <button type="button" id="saveAttendanceBtn" class="btn-save">
-            <i class="fa-solid fa-floppy-disk"></i> <%= __('lecturer_attendance_btn_save') %>
-        </button>
+        <% 
+            const classStatus = classInfo?.class_status;
+            const isReadOnly = classStatus === 'completed' || classStatus === 'cancelled';
+        %>
+        
+        <% if (isReadOnly) { %>
+            <div class="alert-readonly" style="display: inline-block; background-color: #FEF3C7; border: 1px solid #FCD34D; border-radius: 4px; padding: 10px 14px; color: #92400E; font-size: 14px; font-weight: 500;">
+                <i class="fa-solid fa-lock"></i> 
+                <% if (classStatus === 'completed') { %>
+                    <%= __('lecturer_attendance_readonly_completed') || 'This class is completed - attendance records are read-only' %>
+                <% } else if (classStatus === 'cancelled') { %>
+                    <%= __('lecturer_attendance_readonly_cancelled') || 'This class is cancelled - attendance records are read-only' %>
+                <% } %>
+            </div>
+        <% } else { %>
+            <button type="button" id="saveAttendanceBtn" class="btn-save">
+                <i class="fa-solid fa-floppy-disk"></i> <%= __('lecturer_attendance_btn_save') %>
+            </button>
+        <% } %>
     </div>
 
     <div class="main-card">
         <div class="table-responsive">
-            <form id="attendance-form">
+            <form id="attendance-form" <% if (isReadOnly) { %>class="readonly-form"<% } %> <%= isReadOnly ? 'disabled' : '' %> style="<% if (isReadOnly) { %>pointer-events: none; opacity: 0.7;<% } %>">
                 <table class="student-table">
                     <thead>
                         <tr>
@@ -58,7 +74,7 @@
                             <% studentsList.forEach(function(enrollment, idx) { 
                                 const student = enrollment.student || {};
                                 const user = student.user || {};
-                                const fullName = ((user.first_name || '') + ' ' + (user.last_name || '')).trim() || 'N/A';
+                                const fullName = ((user.last_name || '') + ' ' + (user.first_name || '')).trim() || 'N/A';
                                 const studentCode = student.student_code || 'N/A';
 
                                 // Sử dụng current_status từ repository (already filtered by date and schedule)
@@ -81,6 +97,7 @@
                                                    value="present"
                                                    data-enrollment-id="<%= enrollment.enrollment_id %>"
                                                    data-attendance-id="<%= enrollment.attendance_id || '' %>"
+                                                   <% if (isReadOnly) { %>disabled<% } %>
                                                    <%= currentStatus === 'present' ? 'checked' : '' %>>
                                             <%= __('lecturer_attendance_status_present') %>
                                         </label>
@@ -92,6 +109,7 @@
                                                    value="absent"
                                                    data-enrollment-id="<%= enrollment.enrollment_id %>"
                                                    data-attendance-id="<%= enrollment.attendance_id || '' %>"
+                                                   <% if (isReadOnly) { %>disabled<% } %>
                                                    <%= currentStatus === 'absent' ? 'checked' : '' %>>
                                             <%= __('lecturer_attendance_status_absent') %>
                                         </label>
@@ -103,6 +121,7 @@
                                                    value="late"
                                                    data-enrollment-id="<%= enrollment.enrollment_id %>"
                                                    data-attendance-id="<%= enrollment.attendance_id || '' %>"
+                                                   <% if (isReadOnly) { %>disabled<% } %>
                                                    <%= currentStatus === 'late' ? 'checked' : '' %>>
                                             <%= __('lecturer_attendance_status_late') %>
                                         </label>
@@ -114,6 +133,7 @@
                                                    value="excused"
                                                    data-enrollment-id="<%= enrollment.enrollment_id %>"
                                                    data-attendance-id="<%= enrollment.attendance_id || '' %>"
+                                                   <% if (isReadOnly) { %>disabled<% } %>
                                                    <%= currentStatus === 'excused' ? 'checked' : '' %>>
                                             <%= __('lecturer_attendance_status_excused') %>
                                         </label>
@@ -134,7 +154,8 @@
                                     <input type="text" 
                                            class="note-input"
                                            placeholder="<%= __('lecturer_attendance_placeholder_note') %>"
-                                           value="<%= currentNotes %>">
+                                           value="<%= currentNotes %>"
+                                           <% if (isReadOnly) { %>disabled readonly<% } %>>
                                 </td>
                             </tr>
                             <% }) %>

@@ -151,8 +151,8 @@ class StudentDepartmentManagementRepository {
                 offset,
                 order: [
                     ['is_deleted', 'ASC'],
-                    [{ model: Students, as: 'student' }, 'admission_year', 'DESC'],
-                    ['last_name', 'ASC']
+                    [{ model: Students, as: 'student' }, { model: Majors, as: 'major' }, 'major_name', 'ASC'],
+                    ['first_name', 'ASC']
                 ],
                 distinct: true,
                 subQuery: false

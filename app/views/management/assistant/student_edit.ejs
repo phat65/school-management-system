@@ -8,6 +8,16 @@
       <h3><%= __('student_edit_section_account') %></h3>
 
       <div>
+        <label for="username"><%= __('student_edit_label_username') %></label>
+        <input id="username" name="username" minlength="3" maxlength="100" />
+      </div>
+
+      <div>
+        <label for="password"><%= __('student_edit_label_password') %></label>
+        <input id="password" name="password" type="password" minlength="8" maxlength="255" placeholder="<%= __('student_edit_placeholder_password') %>" />
+      </div>
+
+      <div>
         <label for="first_name"><%= __('student_edit_label_firstname') %></label>
         <input id="first_name" name="first_name" required minlength="1" maxlength="50" />
       </div>
@@ -20,7 +30,7 @@
       <div>
         <label for="email"><%= __('student_edit_label_email') %></label>
         <input id="email" name="email" type="email"
-               placeholder="student@usth.edu.vn" required maxlength="120"
+               placeholder="student@university.edu.vn" required maxlength="120"
                pattern="^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.edu\.vn$" />
       </div>
 
@@ -60,7 +70,8 @@
 
       <div>
         <label for="Duration_year"><%= __('student_edit_label_duration') %></label>
-        <input id="Duration_year" name="Duration_year" readonly />
+        <input id="Duration_year" name="Duration_year" disabled />
+        <input type="hidden" name="Duration_year_hidden" id="Duration_year_hidden" />
       </div>
 
       <div>
