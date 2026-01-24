@@ -15,13 +15,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.INTEGER,
             allowNull: false
         },
-        assigned_by: {
-            type: DataTypes.INTEGER,
-        },
-        expires_at: { 
-            type: DataTypes.DATE,
-            allowNull: true,
-        },
         is_active: { 
             type: DataTypes.BOOLEAN, 
             defaultValue: true
@@ -47,12 +40,6 @@ module.exports = (sequelize, DataTypes) => {
             foreignKey: 'user_id',
             as: 'user',
             onDelete: 'CASCADE',
-            onUpdate: 'CASCADE'
-        });
-        UserRoles.belongsTo(models.Users, {
-            foreignKey: 'assigned_by',
-            as: 'assign',
-            onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
         UserRoles.belongsTo(models.Roles, {

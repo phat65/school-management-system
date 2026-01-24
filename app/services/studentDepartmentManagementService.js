@@ -170,9 +170,7 @@ class StudentDepartmentManagementService {
                 degree_type: userData.student?.major?.degree_type || null,
                 department_id: userData.student?.major?.department?.department_id || null,
                 department_code: userData.student?.major?.department?.department_code || null,
-                department_name: userData.student?.major?.department?.department_name || null,
-                academic_advisor_id: userData.student?.academic_advisor_id || null,
-                academic_advisor_name: userData.student?.lecturer?.user?.full_name || null
+                department_name: userData.student?.major?.department?.department_name || null
             },
             role: userData.user_role?.role?.role_name || 'student',
             is_active: userData.is_active,

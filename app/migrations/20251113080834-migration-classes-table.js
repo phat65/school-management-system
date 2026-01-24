@@ -68,9 +68,6 @@ module.exports = {
         type: Sequelize.DATE,
         allowNull: false
       },
-      syllabus_url: {
-        type: Sequelize.STRING(255)
-      },
       notes: {
         type: Sequelize.TEXT
       },

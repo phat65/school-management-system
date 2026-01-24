@@ -107,7 +107,6 @@ class LecturerManagementRepository {
           'gender',
           'phone',
           'address',
-          'avatar_url',
           'is_active',
           'is_deleted',
           'deleted_at',
@@ -221,7 +220,6 @@ class LecturerManagementRepository {
           'gender',
           'phone',
           'address',
-          'avatar_url',
           'is_active',
           'created_at',
           'updated_at'
@@ -292,7 +290,6 @@ class LecturerManagementRepository {
         gender: userData.gender || null,
         phone: userData.phone || null,
         address: userData.address || null,
-        avatar_url: userData.avatar_url || null,
         is_active: true
       }, { transaction });
 
@@ -407,7 +404,7 @@ class LecturerManagementRepository {
       const userUpdateFields = {};
       const allowedUserFields = [
         'username', 'first_name', 'last_name', 'email', 'date_of_birth',
-        'gender', 'phone', 'address', 'avatar_url', 'is_active'
+        'gender', 'phone', 'address', 'is_active'
       ];
 
       allowedUserFields.forEach(field => {
@@ -508,15 +505,6 @@ class LecturerManagementRepository {
         throw new Error('Cannot delete lecturer who is a department head');
       }
 
-      // Check if lecturer is academic advisor
-      const hasAdvisees = await Students.count({
-        where: { academic_advisor_id: userId },
-        transaction
-      });
-
-      if (hasAdvisees > 0) {
-        throw new Error('Cannot delete lecturer who is an academic advisor');
-      }
 
       // Soft delete
       await user.update({

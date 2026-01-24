@@ -37,7 +37,6 @@ module.exports = (sequelize, DataTypes) => {
         gender: DataTypes.STRING(20),
         phone: DataTypes.STRING(20),
         address: DataTypes.STRING(255),
-        avatar_url: DataTypes.STRING(255),
         is_active: {
             type: DataTypes.BOOLEAN, 
             defaultValue: true
@@ -81,12 +80,6 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
-        Users.hasMany(models.UserRoles, {
-            foreignKey: 'assigned_by',
-            as: 'assigned_role',
-            onDelete: 'SET NULL',
-            onUpdate: 'CASCADE'
-        });
         Users.hasOne(models.Admins, {
             foreignKey: 'user_id',
             as: 'admin',
@@ -126,12 +119,6 @@ module.exports = (sequelize, DataTypes) => {
         Users.hasMany(models.Classes, {
             foreignKey: 'created_by',
             as: 'class',
-            onDelete: 'SET NULL',
-            onUpdate: 'CASCADE'
-        });
-        Users.hasMany(models.ClassLecturers, {
-            foreignKey: 'assigned_by',
-            as: 'classLecturer',
             onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });

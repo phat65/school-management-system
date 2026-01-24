@@ -23,7 +23,7 @@ module.exports = async (req, res, next) => {
         const user = await db.Users.findByPk(userId, {
             attributes: [
                 'user_id', 'username', 'email', 'first_name', 'last_name', 
-                'full_name', 'avatar_url', 'is_active', 'last_login_at'
+                'full_name', 'is_active', 'last_login_at'
             ],
             raw: true
         });
@@ -111,7 +111,7 @@ module.exports = async (req, res, next) => {
             role: currentRole,
             roles: roles,
             name: displayName,
-            avatar: user.avatar_url || '/images/avatar_default.png',
+            avatar: '/images/avatar_default.png',
             roleText: roleText,
             roleKey: `role_${currentRole}`,
             hasRole: (r) => roles.includes(r)

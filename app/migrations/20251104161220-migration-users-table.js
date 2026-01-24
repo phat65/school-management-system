@@ -52,9 +52,6 @@ module.exports = {
       address: {
         type: Sequelize.STRING(255)
       },
-      avatar_url: {
-        type: Sequelize.STRING(255)
-      },
       is_active: {
         type: Sequelize.BOOLEAN,
         defaultValue: true

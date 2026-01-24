@@ -46,16 +46,6 @@ module.exports = {
         allowNull: false,
         defaultValue: 'regular'
       },
-      enrollment_date: {
-        type: Sequelize.DATE,
-        defaultValue: Sequelize.NOW
-      },
-      drop_date: {
-        type: Sequelize.DATE,
-      },
-      completion_date: {
-        type: Sequelize.DATE,
-      },
       attendance_grade: {
         type: Sequelize.DECIMAL(4, 2)
       },

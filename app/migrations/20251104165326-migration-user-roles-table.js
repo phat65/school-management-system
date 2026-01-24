@@ -35,20 +35,6 @@ module.exports = {
         onDelete: 'RESTRICT',
         onUpdate: 'CASCADE'
       },
-      assigned_by: {
-        type: Sequelize.INTEGER,
-        allowNull: true,
-        references: {
-          model: 'Users',
-          key: 'user_id'
-        },
-        onDelete: 'SET NULL',
-        onUpdate: 'CASCADE'
-      },
-      expires_at: {
-        type: Sequelize.DATE,
-        allowNull: true,
-      },
       is_active: {
         type: Sequelize.BOOLEAN,
         defaultValue: true

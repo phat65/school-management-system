@@ -39,7 +39,6 @@ class EnrollmentService {
             class_id: enrollmentData.class_id,
             enrollment_status: enrollmentData.enrollment_status,
             enrollment_type: enrollmentData.enrollment_type,
-            enrollment_date: enrollmentData.enrollment_date,
 
             grades: {
                 midterm: enrollmentData.midterm_grade,
@@ -87,8 +86,7 @@ class EnrollmentService {
                 semester_id: enrollmentData.class?.semester?.semester_id,
                 semester_code: enrollmentData.class?.semester?.semester_code,
                 semester_name: enrollmentData.class?.semester?.semester_name,
-                academic_year: enrollmentData.class?.semester?.academic_year,
-                enrollment_date: enrollmentData.class?.semester?.enrollment_date,
+                academic_year: enrollmentData.class?.semester?.academic_year
             },
             
             notes: enrollmentData.notes,

@@ -52,12 +52,6 @@ module.exports = (sequelize, DataTypes) => {
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE'
         });
-        Lecturers.hasMany(models.Students, {
-            foreignKey: 'academic_advisor_id',
-            as: 'student',
-            onDelete: 'SET NULL',
-            onUpdate: 'CASCADE'
-        });
         Lecturers.belongsTo(models.Departments, {
             foreignKey: 'department_id',
             as: 'department',

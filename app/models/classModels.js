@@ -47,9 +47,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.DATE,
             allowNull: false
         },
-        syllabus_url: {
-            type: DataTypes.STRING(255)
-        },
         notes: DataTypes.TEXT,
         created_by: DataTypes.INTEGER
     }, {

@@ -188,7 +188,7 @@ class StudentController {
                     gender: req.user.gender,
                     phone: req.user.phone,
                     address: req.user.address,
-                    avatar_url: req.user.avatar_url,
+                    avatar: '/images/avatar_default.png',
                     student: req.user.Student || null,
                     role: req.user.role,
                     roles: req.user.roles

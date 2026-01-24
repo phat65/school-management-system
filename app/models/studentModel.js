@@ -26,9 +26,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.STRING(20),
             defaultValue: 'active'
         },
-        academic_advisor_id: { 
-            type: DataTypes.INTEGER
-        },
     }, {
         tableName: 'Students',
         timestamps: true,
@@ -47,9 +44,6 @@ module.exports = (sequelize, DataTypes) => {
             },{
                 fields: ['student_status'],
                 name: 'idx_students_status',
-            },{
-                fields: ['academic_advisor_id'],
-                name: 'idx_students_advisor',
             }
         ]
     });
@@ -58,12 +52,6 @@ module.exports = (sequelize, DataTypes) => {
             foreignKey: 'user_id',
             as: 'user',
             onDelete: 'CASCADE',
-            onUpdate: 'CASCADE'
-        });
-        Students.belongsTo(models.Lecturers, {
-            foreignKey: 'academic_advisor_id',
-            as: 'lecturer',
-            onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
         Students.belongsTo(models.Majors, {

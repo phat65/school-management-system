@@ -43,12 +43,6 @@ module.exports = {
         allowNull: false,
         defaultValue: 20
       },
-      due_date: {
-        type: Sequelize.DATE
-      },
-      exam_date: {
-        type: Sequelize.DATE
-      },
       order_index: {
         type: Sequelize.INTEGER,
         defaultValue: 0

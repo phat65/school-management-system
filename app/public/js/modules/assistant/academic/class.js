@@ -364,7 +364,6 @@ async function openModal(mode, data = null) {
             document.getElementById('start_date').value = safeDate(data.start_date);
             document.getElementById('end_date').value = safeDate(data.end_date);
 
-            document.getElementById('syllabus_url').value = data.syllabus_url || '';
             document.getElementById('notes').value = data.notes || '';
         } else {
             if (state.courseId) {
@@ -421,7 +420,6 @@ async function handleFormSubmit(e) {
             class_status: formData.get('class_status'),
             start_date: formData.get('start_date'),
             end_date: formData.get('end_date'),
-            syllabus_url: formData.get('syllabus_url') || null,
             notes: formData.get('notes') || null
         };
 

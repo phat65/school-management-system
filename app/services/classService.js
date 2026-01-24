@@ -447,8 +447,7 @@ class ClassService {
             
             enrollment_status: enrollmentData.enrollment_status || 'enrolled',
             enrollment_type: enrollmentData.enrollment_type || 'regular',
-            enrollment_date: enrollmentData.enrollment_date || null,
-            drop_date: enrollmentData.drop_date || null,
+            created_at: enrollmentData.created_at || null,
             
             attendance_rate: enrollmentData.attendance_rate || 0,
             attendance_grade: enrollmentData.attendance_grade || null,
@@ -519,7 +518,6 @@ class ClassService {
             email: cl.lecturer.user.email,
             is_primary: cl.is_primary,
             is_active: cl.is_active,
-            assigned_by: cl.assigned_by,
             notes: cl.notes
         }));
         
@@ -570,7 +568,6 @@ class ClassService {
             class_status: rawData.class_status,
             start_date: rawData.start_date,
             end_date: rawData.end_date,
-            syllabus_url: rawData.syllabus_url,
             notes: rawData.notes,
             created_by: rawData.created_by,
             creator: rawData.creator ? {

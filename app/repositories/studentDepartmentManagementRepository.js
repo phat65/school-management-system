@@ -68,7 +68,6 @@ class StudentDepartmentManagementRepository {
                     'admission_year',
                     'expected_graduation_year',
                     'student_status',
-                    'academic_advisor_id',
                     'created_at',
                     'updated_at'
                 ],
@@ -96,18 +95,6 @@ class StudentDepartmentManagementRepository {
                                 'department_name'
                             ],
                             required: false, 
-                        }]
-                    },
-                    {
-                        model: Lecturers,
-                        // as: 'academicAdvisor',
-                        as: 'lecturer',
-                        required: false,
-                        attributes: ['lecturer_code'],
-                        include: [{
-                            model: Users,
-                            as: 'user',
-                            attributes: ['first_name', 'last_name', 'full_name']
                         }]
                     }
                 ]
@@ -140,7 +127,6 @@ class StudentDepartmentManagementRepository {
                     'gender',
                     'phone',
                     'address',
-                    'avatar_url',
                     'is_active',
                     'is_deleted',
                     'deleted_at',
@@ -182,7 +168,6 @@ class StudentDepartmentManagementRepository {
                         'admission_year',
                         'expected_graduation_year',
                         'student_status',
-                        'academic_advisor_id',
                         'created_at',
                         'updated_at'
                     ],
@@ -206,17 +191,6 @@ class StudentDepartmentManagementRepository {
                                     'department_code',
                                     'department_name'
                                 ],
-                            }]
-                        },
-                        {
-                            model: Lecturers,
-                            as: 'lecturer',                            
-                            required: false,
-                            attributes: ['lecturer_code'],
-                            include: [{
-                                model: Users,
-                                as: 'user',
-                                attributes: ['first_name', 'last_name', 'full_name', 'email']
                             }]
                         }
                     ]
@@ -254,7 +228,6 @@ class StudentDepartmentManagementRepository {
                     'gender',
                     'phone',
                     'address',
-                    'avatar_url',
                     'is_active',
                     'created_at',
                     'updated_at'
@@ -313,21 +286,6 @@ class StudentDepartmentManagementRepository {
                 throw new Error('Major not found or does not belong to your department');
             }
 
-            // Validate academic advisor if provided
-            if (studentData.academic_advisor_id) {
-                const advisor = await Lecturers.findOne({
-                    where: { 
-                        user_id: studentData.academic_advisor_id,
-                        department_id: departmentId,
-                        is_active: true
-                    }
-                });
-
-                if (!advisor) {
-                    throw new Error('Academic advisor not found or does not belong to your department');
-                }
-            }
-
             // Hash password
             const password_hash = await bcrypt.hash(userData.password, 10);
 
@@ -343,7 +301,6 @@ class StudentDepartmentManagementRepository {
                 gender: userData.gender || null,
                 phone: userData.phone || null,
                 address: userData.address || null,
-                avatar_url: userData.avatar_url || null,
                 is_active: true
             }, { transaction });
 
@@ -354,8 +311,7 @@ class StudentDepartmentManagementRepository {
                 major_id: studentData.major_id,
                 admission_year: studentData.admission_year,
                 expected_graduation_year: studentData.expected_graduation_year || null,
-                student_status: studentData.student_status || 'active',
-                academic_advisor_id: studentData.academic_advisor_id || null
+                student_status: studentData.student_status || 'active'
             }, { transaction });
 
             // Assign role
@@ -452,27 +408,11 @@ class StudentDepartmentManagementRepository {
                 }
             }
 
-            // Validate academic advisor if changed
-            if (studentData.academic_advisor_id && 
-                studentData.academic_advisor_id !== user.student.academic_advisor_id) {
-                const advisor = await Lecturers.findOne({
-                    where: { 
-                        user_id: studentData.academic_advisor_id,
-                        department_id: departmentId,
-                        is_active: true
-                    }
-                });
-
-                if (!advisor) {
-                    throw new Error('Academic advisor not found or does not belong to your department');
-                }
-            }
-
             // Update user common info
             const userUpdateFields = {};
             const allowedUserFields = [
                 'first_name', 'last_name', 'email', 'date_of_birth',
-                'gender', 'phone', 'address', 'avatar_url', 'is_active'
+                'gender', 'phone', 'address', 'is_active'
             ];
 
             allowedUserFields.forEach(field => {
@@ -502,7 +442,7 @@ class StudentDepartmentManagementRepository {
             const studentUpdateFields = {};
             const allowedStudentFields = [
                 'student_code', 'major_id', 'admission_year',
-                'expected_graduation_year', 'student_status', 'academic_advisor_id'
+                'expected_graduation_year', 'student_status'
             ];
 
             allowedStudentFields.forEach(field => {

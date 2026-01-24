@@ -19,7 +19,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.BOOLEAN,
             defaultValue: false
         },
-        assigned_by: DataTypes.INTEGER,
         notes: DataTypes.TEXT,
         is_active: {
             type: DataTypes.BOOLEAN,
@@ -58,12 +57,6 @@ module.exports = (sequelize, DataTypes) => {
             foreignKey: 'class_id',
             as: 'class',
             onDelete: 'CASCADE',
-            onUpdate: 'CASCADE'
-        });
-        ClassLecturers.belongsTo(models.Users, {
-            foreignKey: 'assigned_by',
-            as: 'user',
-            onDelete: 'SET NULL',
             onUpdate: 'CASCADE'
         });
     };

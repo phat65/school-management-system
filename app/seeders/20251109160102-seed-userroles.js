@@ -15,7 +15,7 @@ module.exports = {
     const userRoles = [];
     
     // Admin (user_id: 1)
-    userRoles.push({ user_id: 1, role_id: 1, assigned_by: null, is_active: true, created_at: new Date(), updated_at: new Date() });
+    userRoles.push({ user_id: 1, role_id: 1, is_active: true, created_at: new Date(), updated_at: new Date() });
     
     await queryInterface.bulkInsert('UserRoles', userRoles, {});
   },

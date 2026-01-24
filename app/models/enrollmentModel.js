@@ -26,17 +26,6 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: false,
             defaultValue: 'regular'
         },
-        enrollment_date: { 
-            type: DataTypes.DATE, 
-            defaultValue: DataTypes.NOW
-        },
-
-        drop_date: { 
-            type: DataTypes.DATE, 
-        },
-        completion_date: { 
-            type: DataTypes.DATE, 
-        },
 
         //grade
         attendance_grade: DataTypes.DECIMAL(4, 2),

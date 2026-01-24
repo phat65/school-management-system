@@ -255,8 +255,8 @@ function renderStudentsTable(data) {
         const admission_year = student.admission_year || '';
 
         const locale = window.i18nData?.locale || 'vi-VN';
-        const enrollDate = item.enrollment_date 
-            ? new Date(item.enrollment_date).toLocaleDateString(locale)
+        const enrollDate = item.created_at 
+            ? new Date(item.created_at).toLocaleDateString(locale)
             : '-';
 
         const enrollStatus = item.enrollment_status || 'enrolled';

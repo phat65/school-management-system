@@ -180,7 +180,7 @@ class AttendanceClassRepository {
               {
                 model: Users,
                 as: 'user',
-                attributes: ['user_id', 'first_name', 'last_name', 'full_name', 'email', 'avatar_url'],
+                attributes: ['user_id', 'first_name', 'last_name', 'full_name', 'email'],
                 required: false
               }
             ]
@@ -225,7 +225,7 @@ class AttendanceClassRepository {
         if(enrollmentData.student?.user) {
           enrollmentData.student_name = enrollmentData.student.user.full_name || 
             `${enrollmentData.student.user.last_name} ${enrollmentData.student.user.first_name}`;
-          enrollmentData.avatar = enrollmentData.student.user.avatar_url;
+          enrollmentData.avatar = '/images/avatar_default.png';
         }
 
         const studentAttendance = attendanceRecords.filter(

@@ -51,8 +51,7 @@ class EnrollmentRepository {
                                 'semester_id',
                                 'semester_code',
                                 'semester_name',
-                                'academic_year',
-                                'enrollment_date'
+                                'academic_year'
                             ]
                         },
                         {
@@ -101,9 +100,6 @@ class EnrollmentRepository {
                     'class_id',
                     'enrollment_status',
                     'enrollment_type',
-                    'enrollment_date',
-                    'drop_date',
-                    'completion_date',
                     'midterm_grade',
                     'final_grade',
                     'total_grade',
@@ -118,7 +114,7 @@ class EnrollmentRepository {
                     'updated_at'
                 ],
                 order: [
-                    [{ model: Classes, as: 'class' }, { model: Semesters, as: 'semester' }, 'enrollment_date', 'DESC'],
+                    [Enrollment, 'created_at', 'DESC'],
                     [{ model: Classes, as: 'class' }, { model: Courses, as: 'course' }, 'course_id', 'ASC']
                 ]
             });
@@ -240,7 +236,7 @@ class EnrollmentRepository {
                         as: 'student',
                         attributes: ['user_id', 'student_code'],
                         include: [
-                            { model: Users, as: 'user', attributes: ['full_name', 'first_name', 'last_name', 'avatar_url', 'date_of_birth'] },
+                            { model: Users, as: 'user', attributes: ['full_name', 'first_name', 'last_name', 'date_of_birth'] },
                             { model: Majors, as: 'major', attributes: ['major_name'] }
                         ]
                     },

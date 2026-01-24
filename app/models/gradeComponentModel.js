@@ -30,12 +30,6 @@ module.exports = (sequelize, DataTypes) => {
             defaultValue: 20
         },
 
-        due_date: {
-            type: DataTypes.DATE
-        },
-        exam_date: {
-            type: DataTypes.DATE
-        },
         order_index: {
             type: DataTypes.INTEGER,
             defaultValue: 0

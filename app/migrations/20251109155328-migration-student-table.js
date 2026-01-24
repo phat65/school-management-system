@@ -46,15 +46,6 @@ module.exports = {
         type: Sequelize.STRING(20),
         defaultValue: 'active'
       },
-      academic_advisor_id: {
-        type: Sequelize.INTEGER,
-        references: {
-          model: 'Lecturers',
-          key: 'user_id'
-        },
-        onDelete: 'SET NULL',
-        onUpdate: 'CASCADE'
-      },
       created_at: {
         allowNull: false,
         type: Sequelize.DATE
@@ -80,10 +71,6 @@ module.exports = {
 
     await queryInterface.addIndex('Students', ['student_status'], {
       name: 'idx_students_status',
-    });
-
-    await queryInterface.addIndex('Students', ['academic_advisor_id'], {
-      name: 'idx_students_advisor',
     });
   },
 

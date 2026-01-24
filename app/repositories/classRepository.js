@@ -148,11 +148,6 @@ class ClassRepository {
                                     as: 'user',
                                     attributes: ['user_id', 'first_name', 'last_name', 'full_name', 'email', 'phone']
                                 }]
-                            },
-                            {
-                                model: Users,
-                                as: 'user', // assigned_by
-                                attributes: ['user_id', 'first_name', 'last_name', 'full_name']
                             }
                         ]
                     }
@@ -206,7 +201,6 @@ class ClassRepository {
                 class_status: classData.class_status || 'planning',
                 start_date: classData.start_date,
                 end_date: classData.end_date,
-                syllabus_url: classData.syllabus_url || null,
                 notes: classData.notes || null,
                 created_by: creatorId
             }, { transaction });
@@ -261,7 +255,7 @@ class ClassRepository {
             const allowedFields = [
                 'class_code', 'class_name', 'max_capacity',
                 'class_type', 'class_status', 'start_date', 'end_date',
-                'syllabus_url', 'notes'
+                'notes'
             ];
 
             allowedFields.forEach(field => {
@@ -682,9 +676,7 @@ class ClassRepository {
                         if (existingEnrollment.enrollment_status === 'dropped') {
                             await existingEnrollment.update({
                                 enrollment_status: 'enrolled',
-                                enrollment_type: enrollmentType,
-                                enrollment_date: new Date(),
-                                drop_date: null
+                                enrollment_type: enrollmentType
                             }, { transaction });
 
                             currentEnrollment++;
@@ -708,8 +700,7 @@ class ClassRepository {
                         student_id: userId,
                         class_id: classId,
                         enrollment_status: 'enrolled',
-                        enrollment_type: enrollmentType,
-                        enrollment_date: new Date()
+                        enrollment_type: enrollmentType
                     }, { transaction });
 
                     currentEnrollment++;
@@ -774,8 +765,7 @@ class ClassRepository {
 
             await enrollment.update({
                 enrollment_status: 'dropped',
-                enrollment_type: 'dropped',
-                drop_date: new Date()
+                enrollment_type: 'dropped'
             }, { transaction });
 
             const classRecord = await Classes.findByPk(classId, { transaction });
@@ -848,8 +838,6 @@ class ClassRepository {
                 'class_id',
                 'enrollment_status',
                 'enrollment_type',
-                'enrollment_date',
-                'drop_date',
                 'attendance_rate',
                 'attendance_grade',
                 'mini_test_grade',
@@ -860,7 +848,8 @@ class ClassRepository {
                 'total_grade',
                 'letter_grade',
                 'gpa_value',
-                'notes'
+                'notes',
+                'created_at'
             ],
             limit,
             offset,
@@ -1122,7 +1111,6 @@ class ClassRepository {
                 lecturer_id: lecturerId,
                 is_primary: isPrimary,
                 is_active: true,
-                assigned_by: assignedBy,
                 notes: notes
             }, { transaction });
 

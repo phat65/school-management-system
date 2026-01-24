@@ -95,7 +95,6 @@ class AssistantManagementRepository {
                     'gender',
                     'phone',
                     'address',
-                    'avatar_url',
                     'is_active',
                     'is_deleted',
                     'deleted_at',
@@ -179,7 +178,6 @@ class AssistantManagementRepository {
                     'gender',
                     'phone',
                     'address',
-                    'avatar_url',
                     'is_active',
                     'created_at',
                     'updated_at'
@@ -249,7 +247,6 @@ class AssistantManagementRepository {
                 gender: userData.gender || null,
                 phone: userData.phone || null,
                 address: userData.address || null,
-                avatar_url: userData.avatar_url || null,
                 is_active: true
             }, { transaction });
 
@@ -363,7 +360,7 @@ class AssistantManagementRepository {
             const userUpdateFields = {};
             const allowedUserFields = [
                 'username', 'first_name', 'last_name', 'email', 'date_of_birth',
-                'gender', 'phone', 'address', 'avatar_url', 'is_active'
+                'gender', 'phone', 'address', 'is_active'
             ];
 
             allowedUserFields.forEach(field => {
