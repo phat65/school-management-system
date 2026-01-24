@@ -14,36 +14,37 @@
                 <% 
                     const now = new Date();
                     const dateStr = now.toLocaleDateString('vi-VN');
+                    const attendDateStr = (typeof attendanceDate !== 'undefined' && attendanceDate) 
+                        ? new Date(attendanceDate).toLocaleDateString('vi-VN') 
+                        : dateStr;
                 %>
                 <span>
                     <i class="fa-regular fa-calendar-check"></i> 
                     <%= __('lecturer_attendance_label_today') %>: <strong><%= dateStr %></strong>
                 </span>
+                
+                <!-- Editing Date Display -->
+                <span style="margin-left: 20px; font-weight: 500; color: #7c3aed;">
+                    <i class="fa-solid fa-pencil"></i>
+                    <%= __('lecturer_attendance_label_day') %>: <strong><%= attendDateStr %></strong>
+                </span>
+                
+                <!-- Session Number Display -->
+                <% if (typeof sessionNumber !== 'undefined' && sessionNumber) { %>
+                    <span style="margin-left: 20px; font-weight: 500; color: #334D9A;">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <%= __('lecturer_attendance_label_session') %>: <strong>#<%= sessionNumber %></strong>
+                    </span>
+                <% } %>
             </div>
         </div>
     </div>
 
-    <div class="toolbar-card">
-        <% 
-            const classStatus = classInfo?.class_status;
-            const isReadOnly = classStatus === 'completed' || classStatus === 'cancelled';
-        %>
-        
-        <% if (isReadOnly) { %>
-            <div class="alert-readonly" style="display: inline-block; background-color: #FEF3C7; border: 1px solid #FCD34D; border-radius: 4px; padding: 10px 14px; color: #92400E; font-size: 14px; font-weight: 500;">
-                <i class="fa-solid fa-lock"></i> 
-                <% if (classStatus === 'completed') { %>
-                    <%= __('lecturer_attendance_readonly_completed') || 'This class is completed - attendance records are read-only' %>
-                <% } else if (classStatus === 'cancelled') { %>
-                    <%= __('lecturer_attendance_readonly_cancelled') || 'This class is cancelled - attendance records are read-only' %>
-                <% } %>
-            </div>
-        <% } else { %>
-            <button type="button" id="saveAttendanceBtn" class="btn-save">
-                <i class="fa-solid fa-floppy-disk"></i> <%= __('lecturer_attendance_btn_save') %>
-            </button>
-        <% } %>
-    </div>
+    <%
+        const classStatus = classInfo?.class_status;
+        const isReadOnly = classStatus === 'completed' || classStatus === 'cancelled';
+        let studentsList = (typeof students !== 'undefined' && Array.isArray(students)) ? students : [];
+    %>
 
     <div class="main-card">
         <div class="table-responsive">
@@ -59,10 +60,6 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <% 
-                            let studentsList = (typeof students !== 'undefined' && Array.isArray(students)) ? students : [];
-                        %>
-
                         <% if (studentsList.length === 0) { %>
                             <tr>
                                 <td colspan="5" class="text-center" style="padding: 40px; color: #64748b;">
@@ -166,9 +163,50 @@
         </div>
         
         <div class="attendance-footer">
-            <span style="font-size: 14px; font-weight: 500; color: #64748b;">
-                <%= __('lecturer_attendance_footer_total') %>: <strong style="color: #4A90E2;"><%= studentsList.length %></strong> <%= __('lecturer_attendance_footer_student_unit') %>
-            </span>
+            <!-- Row 1: Stats on left -->
+            <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 14px; font-weight: 500; color: #64748b;">
+                    <%= __('lecturer_attendance_footer_total') %>: <strong style="color: #4A90E2;"><%= studentsList.length %></strong> <%= __('lecturer_attendance_footer_student_unit') %>
+                </span>
+                
+                <!-- Attendance Statistics -->
+                <div style="display: flex; gap: 15px; font-size: 13px; font-weight: 500;">
+                    <span style="color: #16a34a;">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <%= __('lecturer_attendance_footer_present') %>: <strong id="count-present">0</strong>
+                    </span>
+                    <span style="color: #dc2626;">
+                        <i class="fa-solid fa-xmark-circle"></i>
+                        <%= __('lecturer_attendance_footer_absent') %>: <strong id="count-absent">0</strong>
+                    </span>
+                    <span style="color: #ea580c;">
+                        <i class="fa-solid fa-clock"></i>
+                        <%= __('lecturer_attendance_footer_late') %>: <strong id="count-late">0</strong>
+                    </span>
+                    <span style="color: #0284c7;">
+                        <i class="fa-solid fa-check-double"></i>
+                        <%= __('lecturer_attendance_footer_excused') %>: <strong id="count-excused">0</strong>
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Row 2: Save button on right -->
+            <div style="display: flex; justify-content: flex-end;">
+                <% if (isReadOnly) { %>
+                    <div style="display: inline-block; background-color: #FEF3C7; border: 1px solid #FCD34D; border-radius: 4px; padding: 10px 14px; color: #92400E; font-size: 14px; font-weight: 500;">
+                        <i class="fa-solid fa-lock"></i> 
+                        <% if (classStatus === 'completed') { %>
+                            <%= __('lecturer_attendance_readonly_completed') || 'This class is completed - attendance records are read-only' %>
+                        <% } else if (classStatus === 'cancelled') { %>
+                            <%= __('lecturer_attendance_readonly_cancelled') || 'This class is cancelled - attendance records are read-only' %>
+                        <% } %>
+                    </div>
+                <% } else { %>
+                    <button type="button" id="saveAttendanceBtn" class="btn-save">
+                        <i class="fa-solid fa-floppy-disk"></i> <%= __('lecturer_attendance_btn_save') %>
+                    </button>
+                <% } %>
+            </div>
             
             <span id="unsaved-changes-indicator" class="unsaved-warning" style="display: none;">
                 <i class="fa-solid fa-triangle-exclamation"></i>
@@ -187,25 +225,6 @@
     currentUserId: (typeof currentUserId !== 'undefined' && currentUserId !== null ? String(currentUserId) : ''),
     apiBaseUrl: '/classes'
 }) %>
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const radios = document.querySelectorAll('.status-radio');
-        radios.forEach(radio => {
-            radio.addEventListener('change', function() {
-               
-                const row = this.closest('tr');
-                const hiddenSelect = row.querySelector('.status-select');
-                if (hiddenSelect) {
-                    hiddenSelect.value = this.value;
-                   
-                    const event = new Event('change', { bubbles: true });
-                    hiddenSelect.dispatchEvent(event);
-                }
-            });
-        });
-    });
 </script>
 
 <script src="/js/modules/lecturer/attendanceDev.js"></script>

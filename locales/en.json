@@ -600,6 +600,7 @@
   "lecturer_attendance_btn_back_title": "Back",
   "lecturer_attendance_unknown_class": "Unknown Class",
   "lecturer_attendance_label_today": "Today",
+  "lecturer_attendance_label_day": "Day",
   "lecturer_attendance_label_session": "Session",
   "lecturer_attendance_option_new_session": "-- New Session --",
   "lecturer_attendance_session_prefix": "Session",
@@ -618,6 +619,10 @@
   "lecturer_attendance_status_excused": "Excused",
   "lecturer_attendance_placeholder_note": "Note...",
   "lecturer_attendance_footer_total": "Total",
+  "lecturer_attendance_footer_present": "Present",
+  "lecturer_attendance_footer_absent": "Absent",
+  "lecturer_attendance_footer_late": "Late",
+  "lecturer_attendance_footer_excused": "Excused",
   "lecturer_attendance_footer_student_unit": "students",
   "lecturer_attendance_footer_unsaved": "Unsaved changes",
 

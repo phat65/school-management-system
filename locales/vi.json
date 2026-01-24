@@ -603,6 +603,7 @@
   "lecturer_attendance_btn_back_title": "Quay lại",
   "lecturer_attendance_unknown_class": "Lớp không xác định",
   "lecturer_attendance_label_today": "Hôm nay",
+  "lecturer_attendance_label_day": "Ngày",
   "lecturer_attendance_label_session": "Buổi học",
   "lecturer_attendance_option_new_session": "-- Buổi mới --",
   "lecturer_attendance_session_prefix": "Buổi",
@@ -621,6 +622,10 @@
   "lecturer_attendance_status_excused": "Có phép",
   "lecturer_attendance_placeholder_note": "Ghi chú...",
   "lecturer_attendance_footer_total": "Tổng số",
+  "lecturer_attendance_footer_present": "Có mặt",
+  "lecturer_attendance_footer_absent": "Vắng",
+  "lecturer_attendance_footer_late": "Muộn",
+  "lecturer_attendance_footer_excused": "Có phép",
   "lecturer_attendance_footer_student_unit": "sinh viên",
   "lecturer_attendance_footer_unsaved": "Có thay đổi chưa lưu",
 

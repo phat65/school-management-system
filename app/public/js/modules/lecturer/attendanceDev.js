@@ -241,4 +241,66 @@
             });
         }
     });
+
+    // ===== ATTENDANCE STATISTICS MODULE =====
+    // Initialize on DOM loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeStatusRadios();
+        updateAttendanceStats();
+    });
+
+    // Initialize status radio listeners
+    function initializeStatusRadios() {
+        const radios = document.querySelectorAll('.status-radio');
+        radios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                const row = this.closest('tr');
+                const hiddenSelect = row.querySelector('.status-select');
+                if (hiddenSelect) {
+                    hiddenSelect.value = this.value;
+                   
+                    const event = new Event('change', { bubbles: true });
+                    hiddenSelect.dispatchEvent(event);
+                }
+
+                // Update statistics after change
+                updateAttendanceStats();
+            });
+        });
+    }
+
+    // Calculate and update attendance statistics
+    function updateAttendanceStats() {
+        const statuses = {
+            present: 0,
+            absent: 0,
+            late: 0,
+            excused: 0
+        };
+
+        // Count each status from checked radio buttons
+        const rows = document.querySelectorAll('.student-row');
+        rows.forEach(row => {
+            const studentId = row.getAttribute('data-id');
+            const checkedRadio = row.querySelector(`input[name="status_${studentId}"]:checked`);
+            
+            if (checkedRadio) {
+                const status = checkedRadio.value;
+                if (status in statuses) {
+                    statuses[status]++;
+                }
+            }
+        });
+
+        // Update display
+        const presentEl = document.getElementById('count-present');
+        const absentEl = document.getElementById('count-absent');
+        const lateEl = document.getElementById('count-late');
+        const excusedEl = document.getElementById('count-excused');
+
+        if (presentEl) presentEl.textContent = statuses.present;
+        if (absentEl) absentEl.textContent = statuses.absent;
+        if (lateEl) lateEl.textContent = statuses.late;
+        if (excusedEl) excusedEl.textContent = statuses.excused;
+    }
 })();
