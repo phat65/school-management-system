@@ -579,14 +579,12 @@ class ClassService {
         };
     }
 
-    async addLecturerToClass(classId, lecturerId, isPrimary, assignedBy, notes) {
+    async addLecturerToClass(classId, lecturerId, isPrimary) {
         try {
             const result = await this.repository.addLecturerToClass(
                 classId,
                 lecturerId,
-                isPrimary,
-                assignedBy,
-                notes
+                isPrimary
             );
 
             if (!result.success) {

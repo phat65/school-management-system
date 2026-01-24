@@ -71,9 +71,9 @@
         <thead>
           <tr>
             <th class="text-center" style="width: 50px;"><%= __('grade_grades_table_STT') %></th>
-            <th style="min-width: 180px;"><%= __('grade_grades_table_fullname') %></th>
-            <th class="text-center"><%= __('grade_grades_table_student_code') %></th>
-            <th class="text-center"><%= __('grade_grades_table_dob') %></th>
+            <th style="min-width: 150px;"><%= __('grade_grades_table_fullname') %></th>
+            <th class="text-center" style="width: 120px;"><%= __('grade_grades_table_student_code') %></th>
+            <th class="text-center" style="width: 100px;"><%= __('grade_grades_table_dob') %></th>
             
             <% if (gradeWeights.attendance > 0 || hasComponent('attendance')) { %>
               <th class="text-center" style="min-width: 100px;">
@@ -130,7 +130,7 @@
             %>
               <tr>
                 <td class="text-center text-muted fw-bold"><%= index + 1 %></td>
-                <td class="fw-bold"><%= fullName %></td>
+                <td class="text-center fw-bold"><%= fullName %></td>
                 <td class="text-center text-primary"><%= s.student?.student_code || "-" %></td>
                 <td class="text-center text-muted small"><%= s.student?.user?.date_of_birth || "-" %></td>
                 <% if (gradeWeights.attendance > 0 || hasComponent('attendance')) { %>

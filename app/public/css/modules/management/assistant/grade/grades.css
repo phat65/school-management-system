@@ -128,16 +128,23 @@ button, input, select, textarea, table, th, td, span, div, a, p, h1, h2, h3, h4,
 }
 .grade-table tbody tr:hover { background-color: #f9fbff; }
 
-.grade-table tbody td:nth-child(2) { 
-    font-family: 'Consolas', monospace !important;
-    color: var(--primary) !important;
+.grade-table tbody td:nth-child(1) {
+    text-align: center !important;
     font-weight: 600;
+    width: 50px;
+}
+
+.grade-table tbody td:nth-child(2) { 
+    text-align: center !important;
+    font-weight: 600;
+    color: var(--primary) !important;
 }
 
 .grade-table tbody td:nth-child(3) {
+    font-family: 'Consolas', monospace !important;
+    color: #000 !important;
+    font-weight: 600;
     text-align: center !important;
-    font-weight: 500;
-    padding-left: 0 !important;
 }
 
 .editable input {

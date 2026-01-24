@@ -19,7 +19,6 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.BOOLEAN,
             defaultValue: false
         },
-        notes: DataTypes.TEXT,
         is_active: {
             type: DataTypes.BOOLEAN,
             defaultValue: true

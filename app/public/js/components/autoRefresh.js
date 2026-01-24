@@ -8,9 +8,9 @@
     // const REFRESH_THRESHOLD_BASE = 5 * 1000; // 5 seconds
     // const CHECK_INTERVAL = 2 * 1000;         // 2 seconds
     
-    const IDLE_TIMEOUT = 60 * 60 * 1000;        // 60 minutes logout
-    const REFRESH_THRESHOLD_BASE = 50 * 60 * 1000; // 50 minutes refresh window
-    const CHECK_INTERVAL = 1 * 60 * 1000;   // 1 minute check frequency
+    const IDLE_TIMEOUT = 60 * 60 * 1000;        // 60 minutes auto-logout when idle
+    const REFRESH_THRESHOLD_BASE = 50 * 60 * 1000; // 50 minutes - refresh token expires (1h)
+    const CHECK_INTERVAL = 5 * 60 * 1000;   // 5 minute check frequency - keep session fresh
 
     // API Endpoints
     const API_REFRESH = '/auth/refresh';
@@ -75,9 +75,11 @@
                 lastRefreshTime = Date.now();
             } else if (response.status === 401 || response.status === 403) {
                 autoLogout();
+            } else {
+                console.error('[Auto Refresh]Refresh failed:', response.status, response.statusText);
             }
         } catch (error) {
-            console.error('Token refresh failed', error);
+            console.error('[Auto Refresh] Network error:', error.message);
         } finally {
             isRefreshing = false;
         }

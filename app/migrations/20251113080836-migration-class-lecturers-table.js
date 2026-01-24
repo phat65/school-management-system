@@ -39,19 +39,6 @@ module.exports = {
       is_primary: {
         type: Sequelize.BOOLEAN
       },
-      assigned_by: {
-        type: Sequelize.INTEGER,
-        allowNull: true,
-        references: {
-          model: 'Users',
-          key: 'user_id'
-        },
-        onDelete: 'SET NULL',
-        onUpdate: 'CASCADE'
-      },
-      notes: {
-        type: Sequelize.TEXT
-      },
       is_active: {
         type: Sequelize.BOOLEAN,
         defaultValue: true

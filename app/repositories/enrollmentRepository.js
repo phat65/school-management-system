@@ -113,10 +113,7 @@ class EnrollmentRepository {
                     'created_at',
                     'updated_at'
                 ],
-                order: [
-                    [Enrollment, 'created_at', 'DESC'],
-                    [{ model: Classes, as: 'class' }, { model: Courses, as: 'course' }, 'course_id', 'ASC']
-                ]
+                order: [['created_at', 'DESC']]
             });
             
             return enrollments;

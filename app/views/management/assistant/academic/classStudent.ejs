@@ -117,22 +117,25 @@
                         <input type="text" id="availableStudentSearch" class="form-control" placeholder="<%= __('class_std_filter_search_placeholder') %>">
                     </div>
                     <div class="filter-item">
+                        <label>&nbsp;</label>
+                        <button type="button" class="btn-search" id="searchAvailableStudentsBtn">
+                             <i class="fa-solid fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-row" style="margin-bottom: 15px;">
+                    <div class="filter-item flex-grow-1">
                         <label for="majorFilter"><%= __('class_std_filter_major_label') %></label>
                         <select id="majorFilter" class="form-control">
                              <option value=""><%= __('class_std_filter_all') %></option>
                         </select>
                     </div>
-                    <div class="filter-item">
+                    <div class="filter-item flex-grow-1">
                         <label for="admissionYearFilter"><%= __('class_std_filter_year_label') %></label>
                         <select id="admissionYearFilter" class="form-control">
                             <option value=""><%= __('class_std_filter_all') %></option>
                         </select>
-                    </div>
-                    <div class="filter-item">
-                        <label>&nbsp;</label>
-                        <button type="button" class="btn-search" id="searchAvailableStudentsBtn">
-                             <i class="fa-solid fa-search"></i>
-                        </button>
                     </div>
                 </div>
 

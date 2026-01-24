@@ -1063,7 +1063,7 @@ class ClassRepository {
         }
     }
 
-    async addLecturerToClass(classId, lecturerId, isPrimary = false, assignedBy = null, notes = null) {
+    async addLecturerToClass(classId, lecturerId, isPrimary = false) {
         const transaction = await sequelize.transaction();
         try {
             // Check if lecturer exists
@@ -1110,8 +1110,7 @@ class ClassRepository {
                 class_id: classId,
                 lecturer_id: lecturerId,
                 is_primary: isPrimary,
-                is_active: true,
-                notes: notes
+                is_active: true
             }, { transaction });
 
             await transaction.commit();

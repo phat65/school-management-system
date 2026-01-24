@@ -118,15 +118,18 @@ NODE_ENV=development
 
 DB_HOST=localhost
 DB_USER=root
-DB_PASS=
+DB_PASS=your_password_database
 DB_NAME=management
 DB_PORT=3306
 
-JWT_SECRET=your_jwt_secret
-JWT_SECRET=your_jwt_secret
-REFRESH_TOKEN_SECRET=your_jwt_secret
+
+JWT_SECRET=super-secret-jwt-key-change-in-production-2024
+ACCESS_TOKEN_SECRET=super-secret-access-key-change-in-production-2024
+REFRESH_TOKEN_SECRET=super-secret-refresh-key-change-in-production-2024
+ACCESS_TOKEN_EXP=1h
+REFRESH_TOKEN_EXP=2d
 JWT_EXPIRES_IN=3600
-REFRESH_TOKEN_EXPIRES_IN=2d` 
+REFRESH_TOKEN_EXPIRES_IN=2d
 
 EMAIL_ENABLED=true
 SMTP_HOST=smtp.gmail.com
