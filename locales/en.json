@@ -316,7 +316,7 @@
   "class_filter_lecturer_all": "All Lecturers",
   "class_filter_status_label": "Status",
   "class_filter_status_all": "All",
-  "class_status_planning": "planned",
+  "class_status_planning": "Planning",
   "class_status_open": "Open",
   "class_status_in_progress": "In Progress",
   "class_status_completed": "Completed",

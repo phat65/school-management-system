@@ -26,7 +26,7 @@
 
 /* Các cột khác */
 .custom-table th:nth-child(4), .custom-table td:nth-child(4) { width: 200px; } /* Email */
-.custom-table th:nth-child(5), .custom-table td:nth-child(5) { width: 150px; } /* Chuyên ngành */
+.custom-table th:nth-child(5), .custom-table td:nth-child(5) { width: 200px; white-space: normal !important; } /* Chuyên ngành */
 .custom-table th:nth-child(6), .custom-table td:nth-child(6) { width: 120px; } /* Năm nhập học */
 .custom-table th:nth-child(7), .custom-table td:nth-child(7) { width: 140px; } /* Loại đăng ký */
 .custom-table th:nth-child(8), .custom-table td:nth-child(8) { width: 140px; } /* Trạng thái */

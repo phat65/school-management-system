@@ -220,21 +220,6 @@ function renderClassesTable(data) {
         return `<tr><td colspan="10" class="text-center">${noDataText}</td></tr>`;
     }
 
-    
-    const typeMap = {
-        'regular': { label: 'Lý thuyết', class: 'type-regular' },
-        'online':  { label: 'Trực tuyến', class: 'type-online' },
-        'hybrid':  { label: 'Kết hợp',    class: 'type-hybrid' }
-    };
-
-    const statusMap = {
-        'planning':    { label: 'Lên kế hoạch', class: 'status-planning' },
-        'open':        { label: 'Mở đăng ký',   class: 'status-open' },
-        'in_progress': { label: 'Đang học',     class: 'status-in_progress' },
-        'completed':   { label: 'Hoàn thành',   class: 'status-completed' },
-        'cancelled':   { label: 'Đã hủy',       class: 'status-cancelled' }
-    };
-
     return data.map((cls, index) => {
         
         const jsName = (cls.class_name || cls.class_code || '')
@@ -247,8 +232,24 @@ function renderClassesTable(data) {
         const lecturerName = cls.primary_lecturer?.name || cls.lecturers?.[0]?.name || '-';
 
         
-        const typeInfo = typeMap[cls.class_type] || { label: cls.class_type, class: '' };
-        const statusInfo = statusMap[cls.class_status] || { label: cls.class_status, class: '' };
+        const typeClass = {
+            'regular': 'type-regular',
+            'online': 'type-online',
+            'hybrid': 'type-hybrid'
+        }[cls.class_type] || '';
+        const statusClass = {
+            'planning': 'status-planning',
+            'open': 'status-registration',
+            'registration': 'status-registration',
+            'in_progress': 'status-ongoing',
+            'ongoing': 'status-ongoing',
+            'completed': 'status-completed',
+            'cancelled': 'status-cancelled'
+        }[cls.class_status] || '';
+
+        const utils = window.i18nData?.utils || {};
+        const typeLabel = utils.classType?.[cls.class_type] || cls.class_type;
+        const statusLabel = utils.status?.[cls.class_status] || cls.class_status;
 
         return `
         <tr>
@@ -261,7 +262,11 @@ function renderClassesTable(data) {
             
             <td>${Utils.escapeHtml(cls.course?.course_code || '-')}</td>
             <td>${Utils.escapeHtml(cls.semester?.semester_name || '-')}</td>
-            <td class="text-start">${Utils.escapeHtml(lecturerName)}</td>
+            <td>
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <span>${Utils.escapeHtml(lecturerName)}</span>
+                </div>
+            </td>
             
             <td class="text-center">
                 <span class="enrollment-badge">
@@ -270,11 +275,11 @@ function renderClassesTable(data) {
             </td>
 
             <td class="text-center">
-                <span class="class-badge ${typeInfo.class}">${typeInfo.label}</span>
+                <span class="class-badge ${typeClass}">${typeLabel}</span>
             </td>
             
             <td class="text-center">
-                <span class="class-badge ${statusInfo.class}">${statusInfo.label}</span>
+                <span class="class-badge ${statusClass}">${statusLabel}</span>
             </td>
             
             <td class="text-center">

@@ -184,8 +184,8 @@ function renderClassesTable(data) {
 
         // Ưu tiên lấy nhãn từ window.i18nData.utils nếu có, fallback sang i18n.table
         const utils = window.i18nData?.utils || {};
-        const typeLabel = utils[`utils_class_${cls.class_type}`] || i18n.table[`type_${cls.class_type}`] || cls.class_type;
-        const statusLabel = utils[`utils_status_${cls.class_status}`] || i18n.table[`status_${cls.class_status}`] || cls.class_status;
+        const typeLabel = utils.classType?.[cls.class_type] || utils[`utils_class_${cls.class_type}`] || i18n.table[`type_${cls.class_type}`] || cls.class_type;
+        const statusLabel = utils.status?.[cls.class_status] || utils[`utils_status_${cls.class_status}`] || i18n.table[`status_${cls.class_status}`] || cls.class_status;
 
         return `
         <tr class="${rowClass}" style="${opacity}">

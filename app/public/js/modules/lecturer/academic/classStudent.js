@@ -397,40 +397,24 @@ function renderStudentsTable(students) {
 
 
 function getEnrollmentTypeBadge(type) {
-    
     const safeType = (type || 'regular').toLowerCase();
     
-    
-    const labelMap = {
-        'regular': 'Thông thường',
-        'retake': 'Học lại',
-        'improve': 'Cải thiện'
-    };
-    
-    const label = labelMap[safeType] || safeType;
-    
+    const typeLabel = i18n.badges?.[safeType] || safeType;
     
     const className = `status-badge badge-${safeType}`;
     
-    return `<span class="${className}">${label}</span>`;
+    return `<span class="${className}">${typeLabel}</span>`;
 }
 
 
 function getEnrollmentStatusBadge(status) {
     const safeStatus = (status || 'enrolled').toLowerCase();
     
-    const labelMap = {
-        'enrolled': 'Đang học',
-        'dropped': 'Đã rút',
-        'completed': 'Hoàn thành'
-    };
-    
-    const label = labelMap[safeStatus] || safeStatus;
-    
+    const statusLabel = i18n.badges?.[safeStatus] || safeStatus;
     
     const className = `status-badge badge-${safeStatus}`;
     
-    return `<span class="${className}">${label}</span>`;
+    return `<span class="${className}">${statusLabel}</span>`;
 }
 
 /* --- SEARCH & FILTER --- */
