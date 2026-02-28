@@ -3,8 +3,6 @@
  * Handles all API communications for schedule management
  */
 
-import { requestJson } from './utils.js';
-
 const API_ENDPOINT = "/api/schedules";
 
 /**
@@ -62,7 +60,8 @@ export const TimetableAPI = {
     fetchSchedules: async (currentDate, filters, cachedClasses) => {
         try {
             const params = buildScheduleParams(currentDate, filters);
-            const payload = await requestJson(`${API_ENDPOINT}?${params}`);
+            const res = await apiClient.get(`${API_ENDPOINT}?${params}`);
+            const payload = await res.json();
             let data = payload.data || [];
             
             // Filter for standard lecturers
@@ -79,31 +78,24 @@ export const TimetableAPI = {
      * Create new schedule
      */
     createSchedule: async (payload) => {
-        return requestJson(API_ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-        });
+        const res = await apiClient.post(API_ENDPOINT, payload);
+        return res.json();
     },
 
     /**
      * Update existing schedule
      */
     updateSchedule: async (scheduleId, payload) => {
-        return requestJson(`${API_ENDPOINT}/${scheduleId}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-        });
+        const res = await apiClient.put(`${API_ENDPOINT}/${scheduleId}`, payload);
+        return res.json();
     },
 
     /**
      * Delete schedule
      */
     deleteSchedule: async (scheduleId) => {
-        return requestJson(`${API_ENDPOINT}/${scheduleId}`, {
-            method: "DELETE"
-        });
+        const res = await apiClient.delete(`${API_ENDPOINT}/${scheduleId}`);
+        return res.json();
     },
 
     /**
@@ -118,31 +110,24 @@ export const TimetableAPI = {
             body.is_active = isActive;
         }
 
-        return requestJson(`${API_ENDPOINT}/${scheduleId}/cancel`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-        });
+        const res = await apiClient.request(`${API_ENDPOINT}/${scheduleId}/cancel`, 'PATCH', body);
+        return res.json();
     },
 
     /**
      * Edit single occurrence of recurring schedule
      */
     editSingleOccurrence: async (scheduleId, date, payload) => {
-        return requestJson(`${API_ENDPOINT}/${scheduleId}/occurrence/${date}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-        });
+        const res = await apiClient.request(`${API_ENDPOINT}/${scheduleId}/occurrence/${date}`, 'PATCH', payload);
+        return res.json();
     },
 
     /**
      * Delete single occurrence of recurring schedule
      */
     deleteSingleOccurrence: async (scheduleId, date) => {
-        return requestJson(`${API_ENDPOINT}/${scheduleId}/occurrence/${date}`, {
-            method: "DELETE"
-        });
+        const res = await apiClient.delete(`${API_ENDPOINT}/${scheduleId}/occurrence/${date}`);
+        return res.json();
     },
 
     /**
@@ -150,7 +135,8 @@ export const TimetableAPI = {
      */
     fetchClasses: async () => {
         try {
-            const payload = await requestJson('/api/schedules/options/classes');
+            const res = await apiClient.get('/api/schedules/options/classes');
+            const payload = await res.json();
             return payload.data || [];
         } catch (error) {
             console.error("Failed to load classes", error);
@@ -163,7 +149,8 @@ export const TimetableAPI = {
      */
     fetchLecturers: async () => {
         try {
-            const payload = await requestJson('/api/schedules/options/lecturers');
+            const res = await apiClient.get('/api/schedules/options/lecturers');
+            const payload = await res.json();
             return payload.data || [];
         } catch (error) {
             console.error('Error loading lecturers:', error);
@@ -176,8 +163,8 @@ export const TimetableAPI = {
      */
     loadClassLecturers: async (classId) => {
         try {
-            const response = await fetch(`/assistant/api/classes/${classId}/lecturers`);
-            const payload = await response.json();
+            const res = await apiClient.get(`/assistant/api/classes/${classId}/lecturers?activeOnly=true`);
+            const payload = await res.json();
             
             if (!payload.success || !payload.data || !payload.data.lecturers) {
                 return [];

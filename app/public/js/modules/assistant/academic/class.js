@@ -10,6 +10,7 @@ const i18n = (window.i18nData && window.i18nData.classManager) || {
         btnStudents: "Quản lý học sinh",
         btnEdit: "Chỉnh sửa",
         btnDelete: "Xóa",
+        btnRestore: "Khôi phục",
         manageLecturersTitle: "Quản lý Giảng viên - %s",
         noLecturersList: "Chưa có giảng viên nào",
         primaryLecturer: "Giảng viên chính",
@@ -53,6 +54,10 @@ const i18n = (window.i18nData && window.i18nData.classManager) || {
         deleteLecturerSuccess: "Đã xóa giảng viên thành công",
         deleteLecturerFailed: "Xóa giảng viên thất bại",
         deleteLecturerError: "Lỗi khi xóa giảng viên: ",
+        restoreLecturerConfirm: "Bạn có chắc chắn muốn khôi phục giảng viên \"%s\" không?",
+        restoreLecturerSuccess: "Đã khôi phục giảng viên thành công",
+        restoreLecturerFailed: "Khôi phục giảng viên thất bại",
+        restoreLecturerError: "Lỗi khi khôi phục giảng viên: ",
         makePrimarySuccess: "Đã đặt làm giảng viên chính thành công",
         updateFailed: "Cập nhật thất bại",
         updateError: "Lỗi khi cập nhật: "
@@ -562,8 +567,8 @@ async function openLecturerModal(classId, className, lecturers) {
     document.getElementById('lecturerModalTitle').textContent = formatString(i18n.table.manageLecturersTitle, className);
     document.getElementById('lecturer_class_id').value = classId;
     
-    // Load available lecturers for dropdown
-    const availableLecturers = await AcademicService.getAvailableLecturers();
+    // Load available lecturers for dropdown (excluding already added ones)
+    const availableLecturers = await AcademicService.getClassLecturers(classId, { available: 'true' });
     
     const lecturerSelect = document.getElementById('add_lecturer_id');
     if (!availableLecturers || !availableLecturers.data || availableLecturers.data.length === 0) {
@@ -588,8 +593,19 @@ function renderLecturersList(lecturers) {
         return;
     }
     
-    tbody.innerHTML = lecturers.map((l, idx) => `
-        <tr>
+    // Sort: active lecturers first, then deactivated
+    const sorted = lecturers.sort((a, b) => {
+        const aActive = a.is_active !== false ? 0 : 1;
+        const bActive = b.is_active !== false ? 0 : 1;
+        return aActive - bActive;
+    });
+    
+    tbody.innerHTML = sorted.map((l, idx) => {
+        const isActive = l.is_active !== false;
+        const rowStyle = isActive ? '' : 'opacity: 0.6;';
+        
+        return `
+        <tr style="${rowStyle}">
             <td class="text-center">${idx + 1}</td>
             <td><span class="code-badge">${Utils.escapeHtml(l.lecturer_code)}</span></td>
             <td class="fw-bold">${Utils.escapeHtml(l.name)}</td>
@@ -599,17 +615,24 @@ function renderLecturersList(lecturers) {
                     : `<span class="badge-secondary">${i18n.table.secondaryLecturer}</span>`}
             </td>
             <td class="text-center">
-                ${!l.is_primary ? `
-                    <button class="btn-icon-sm btn-warning" onclick="classManager.makePrimaryLecturer(${l.user_id})" title="${i18n.table.btnMakePrimary}">
-                        <i class="fa-solid fa-star"></i>
+                ${isActive ? `
+                    ${!l.is_primary ? `
+                        <button class="btn-icon-sm btn-warning" onclick="classManager.makePrimaryLecturer(${l.user_id})" title="${i18n.table.btnMakePrimary}">
+                            <i class="fa-solid fa-star"></i>
+                        </button>
+                    ` : ''}
+                    <button class="btn-icon-sm btn-danger" onclick="classManager.removeLecturer(${l.user_id}, '${Utils.escapeHtml(l.name)}')" title="${i18n.table.btnDelete}">
+                        <i class="fa-solid fa-trash"></i>
                     </button>
-                ` : ''}
-                <button class="btn-icon-sm btn-danger" onclick="classManager.removeLecturer(${l.user_id}, '${Utils.escapeHtml(l.name)}')" title="${i18n.table.btnDelete}">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
+                ` : `
+                    <button class="btn-icon-sm btn-success" onclick="classManager.restoreLecturer(${l.user_id}, '${Utils.escapeHtml(l.name)}')" title="Khôi phục giảng viên">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                `}
             </td>
         </tr>
-    `).join('');
+    `;
+    }).join('');
 }
 
 async function handleAddLecturer(e) {
@@ -675,6 +698,33 @@ async function removeLecturer(lecturerId, lecturerName) {
             }
         },
         i18n.table.btnDelete
+    );
+}
+
+async function restoreLecturer(lecturerId, lecturerName) {
+    const classId = parseInt(document.getElementById('lecturer_class_id').value);
+    
+    ConfirmModal.show(
+        formatString(i18n.messages.restoreLecturerConfirm, lecturerName),
+        async () => {
+            try {
+                const res = await AcademicService.restoreLecturerToClass(classId, lecturerId);
+                if (res && res.success) {
+                    window.showToast('success', i18n.messages.restoreLecturerSuccess);
+                    // Reload lecturer list
+                    const lecturersRes = await AcademicService.getClassLecturers(classId);
+                    if (lecturersRes.success) {
+                        renderLecturersList(lecturersRes.data.lecturers || []);
+                    }
+                    loadClasses();
+                } else {
+                    window.showToast('error', res?.message || i18n.messages.restoreLecturerFailed);
+                }
+            } catch (e) {
+                window.showToast('error', i18n.messages.restoreLecturerError + e.message);
+            }
+        },
+        i18n.table.btnRestore
     );
 }
 
@@ -746,6 +796,7 @@ const PublicAPI = {
     viewStudents,
     viewLecturers,
     removeLecturer,
+    restoreLecturer,
     makePrimaryLecturer,
     goToPage: (page) => {
         if (page < 1) return;

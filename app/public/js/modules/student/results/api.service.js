@@ -3,7 +3,7 @@ export const ResultsService = {
         if (!studentId) throw new Error('Student ID is missing');
         
         const query = semesterId ? `?semesterId=${semesterId}` : '';
-        const res = await fetch(`/student/api/${studentId}/enrollmentStudent${query}`);
+        const res = await apiClient.get(`/student/api/${studentId}/enrollmentStudent${query}`);
         
         if (!res.ok) {
             const json = await res.json();

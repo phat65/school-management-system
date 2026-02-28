@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         limit: state.limit
       });
       if (state.search) params.set('search', state.search);
-        const res = await fetch(`/assistant/api/grade-classes?${params.toString()}`, { credentials: 'same-origin' });
+      const res = await apiClient.get(`/assistant/api/grade-classes?${params.toString()}`);
       if (!res.ok) throw new Error('Lỗi tải dữ liệu');
       const data = await res.json();
       const list = Array.isArray(data.data) ? data.data : [];

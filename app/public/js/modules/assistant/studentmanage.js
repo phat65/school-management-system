@@ -2,12 +2,51 @@ document.addEventListener('DOMContentLoaded', () => {
   const root = document.getElementById('assistant-student-page');
   if (!root) return;
 
+  // i18n with English-Vietnamese translations (fallback from window.i18nData)
+  const i18n = (window.i18nData && window.i18nData.studentManager) || {
+    table: {
+      loading: "Loading...",
+      noData: "No data found",
+      btnEdit: "Edit",
+      btnDelete: "Delete",
+      btnRestore: "Restore"
+    },
+    status: {
+      active: "Active",
+      suspended: "Suspended",
+      graduated: "Graduated",
+      inactive: "Inactive"
+    },
+    messages: {
+      errorPrefix: "Error: ",
+      loadError: "Error loading data",
+      loadListError: "Cannot load list",
+      connectionError: "Connection error",
+      deleteConfirm: "Are you sure you want to delete this student?",
+      deleteSuccess: "Deleted successfully!",
+      deleteFailed: "Delete failed",
+      restoreConfirm: "Do you want to restore this student?",
+      restoreSuccess: "Restored successfully!",
+      restoreFailed: "Restore failed",
+      loadDetailError: "Unable to load details"
+    },
+    form: {
+      creating: "Creating...",
+      saving: "Saving...",
+      selectMajorDefault: "-- Select Major --"
+    },
+    modal: {
+      deleteTitle: "Delete Student",
+      restoreTitle: "Restore Student"
+    },
+    pagination: {
+      page: "Page"
+    }
+  };
+
   function getI18nText(category, key, defaultText) {
-    if (window.i18nData && 
-        window.i18nData.studentManager && 
-        window.i18nData.studentManager[category] && 
-        window.i18nData.studentManager[category][key]) {
-        return window.i18nData.studentManager[category][key];
+    if (i18n && i18n[category] && i18n[category][key]) {
+        return i18n[category][key];
     }
     return defaultText;
   }
@@ -88,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         params.set("show_deleted", state.student_status === "inactive" ? "true" : "false");
       }
 
-      const res = await fetch(`${API_BASE}?${params.toString()}`, { credentials: "include" });
+      const res = await apiClient.get(`${API_BASE}?${params.toString()}`);
       const loadErrorText = getI18nText('messages', 'loadError', 'Error loading data');
       if (!res.ok) throw new Error(`${loadErrorText} (${res.status})`);
       const data = await res.json();
@@ -194,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!departmentId || !specializationSelect) return;
 
     try {
-      const res = await fetch(`/assistant/api/department/${departmentId}/majors?limit=1000`, { credentials: 'include' });
+      const res = await apiClient.get(`/assistant/api/department/${departmentId}/majors?limit=1000`);
       const json = await res.json();
       const list = json.data || [];
       
@@ -221,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!departmentId) return;
 
     try {
-      const res = await fetch(`/assistant/api/department/${departmentId}/majors?limit=1000`, { credentials: 'include' });
+      const res = await apiClient.get(`/assistant/api/department/${departmentId}/majors?limit=1000`);
       const json = await res.json();
       const list = json.data || [];
       
@@ -342,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Load student data
     try {
-      const res = await fetch(`${API_BASE}/${userId}`, { credentials: 'include' });
+      const res = await apiClient.get(`${API_BASE}/${userId}`);
       const json = await res.json();
       
       if (!json.success) throw new Error(json.message);
@@ -411,12 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     try {
-      const res = await fetch(API_BASE, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(payload)
-      });
+      const res = await apiClient.post(API_BASE, payload);
       const result = await res.json();
       
       if (result.success) {
@@ -469,12 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     try {
-      const res = await fetch(`${API_BASE}/${state.editingId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(payload)
-      });
+      const res = await apiClient.put(`${API_BASE}/${state.editingId}`, payload);
       const result = await res.json();
       
       if (result.success) {
@@ -495,50 +524,50 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Handle Delete Student
   async function handleDelete(id) {
-    const confirmMsg = getI18nText('messages', 'deleteConfirm', 'Are you sure you want to delete this student?');
-    if (!confirm(confirmMsg)) return;
-    
-    try {
-      const res = await fetch(`${API_BASE}/${id}`, { 
-        method: 'DELETE', 
-        credentials: "include",
-        headers: { "Content-Type": "application/json" }
-      });
-      const result = await res.json();
-      
-      if (result.success) {
-        notify('success', getI18nText('messages', 'deleteSuccess', 'Deleted successfully!'));
-        loadStudents();
-      } else {
-        notify('error', result.message || getI18nText('messages', 'deleteFailed', 'Delete failed'));
-      }
-    } catch (err) {
-      notify('error', getI18nText('messages', 'connectionError', "Connection error"));
-    }
+    ConfirmModal.show(
+      i18n.messages.deleteConfirm,
+      async () => {
+        try {
+          const res = await apiClient.delete(`${API_BASE}/${id}`);
+          const result = await res.json();
+          
+          if (result.success) {
+            notify('success', i18n.messages.deleteSuccess);
+            loadStudents();
+          } else {
+            notify('error', result.message || i18n.messages.deleteFailed);
+          }
+        } catch (err) {
+          notify('error', i18n.messages.connectionError);
+        }
+      },
+      i18n.table.btnDelete,
+      i18n.modal.deleteTitle
+    );
   }
 
   // Handle Restore Student
   async function handleRestore(id) {
-    const confirmMsg = getI18nText('messages', 'restoreConfirm', 'Do you want to restore this student?');
-    if (!confirm(confirmMsg)) return;
-    
-    try {
-      const res = await fetch(`/assistant/api/student/${id}/restore`, { 
-        method: 'POST', 
-        credentials: "include",
-        headers: { "Content-Type": "application/json" }
-      });
-      const result = await res.json();
-      
-      if (result.success) {
-        notify('success', getI18nText('messages', 'restoreSuccess', 'Restored successfully!'));
-        loadStudents();
-      } else {
-        notify('error', result.message || getI18nText('messages', 'restoreFailed', 'Restore failed'));
-      }
-    } catch (err) {
-      notify('error', getI18nText('messages', 'connectionError', "Connection error"));
-    }
+    ConfirmModal.show(
+      i18n.messages.restoreConfirm,
+      async () => {
+        try {
+          const res = await apiClient.post(`/assistant/api/student/${id}/restore`, {});
+          const result = await res.json();
+          
+          if (result.success) {
+            notify('success', i18n.messages.restoreSuccess);
+            loadStudents();
+          } else {
+            notify('error', result.message || i18n.messages.restoreFailed);
+          }
+        } catch (err) {
+          notify('error', i18n.messages.connectionError);
+        }
+      },
+      i18n.table.btnRestore,
+      i18n.modal.restoreTitle
+    );
   }
 
   // Event Listeners

@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (statusFilter.value) params.set('class_status', statusFilter.value);
 
     try {
-      const res = await fetch(`/lecturer/api/lecturer/classes?${params.toString()}`);
+      const res = await apiClient.get(`/lecturer/api/lecturer/classes?${params.toString()}`);
       if (!res.ok) throw new Error('Network response was not ok');
       const result = await res.json();
       if (!result.success) throw new Error(result.message || 'Error fetching classes');
@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Simple semester loader (if server API available, please replace)
   async function loadSemesters() {
     try {
-      const res = await fetch('/api/semesters');
+      const res = await apiClient.get('/api/semesters');
       if (!res.ok) return;
       const data = await res.json();
       if (data && data.data) {

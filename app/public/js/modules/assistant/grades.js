@@ -140,9 +140,9 @@ window.saveAll = async function() {
       }
 
       try {
-        const res = await fetch("/assistant/grades/bulk-update", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ classId, updates: edited })
+        const res = await apiClient.post("/assistant/grades/bulk-update", {
+          classId,
+          updates: edited
         });
         const result = await res.json();
         if (result.success) {
@@ -215,9 +215,9 @@ async function saveWeights() {
   const classId = pathParts[pathParts.indexOf('grade') + 1];
 
   try {
-    const res = await fetch("/assistant/grades/weights/update", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ classId, components })
+    const res = await apiClient.post("/assistant/grades/weights/update", {
+      classId,
+      components
     });
     const result = await res.json();
     if (result.success) {

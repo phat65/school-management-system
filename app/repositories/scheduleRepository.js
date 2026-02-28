@@ -85,7 +85,9 @@ class ScheduleRepository {
 
   async getLecturersByDepartment(departmentId) {
       try {
-          const whereClause = {};
+          const whereClause = {
+            is_active: true  // Only get active lecturers
+          };
           if (departmentId) {
             whereClause.department_id = departmentId;
           }
@@ -159,6 +161,136 @@ class ScheduleRepository {
       });
     } catch (error) {
       throw new Error(`Repository Error - findConflict: ${error.message}`);
+    }
+  }
+
+  // Find lecturer conflict - check if lecturer is already teaching in this time slot
+  async findLecturerConflict(criteria) {
+    try {
+      const { 
+        lecturer_id,
+        day_of_week, 
+        start_time, 
+        end_time, 
+        effective_from, 
+        effective_to,
+        excludeScheduleId 
+      } = criteria;
+
+      if (!lecturer_id) {
+        return null;
+      }
+
+      const whereClause = {
+        is_active: true,
+        lecturer_id: lecturer_id,
+        day_of_week: day_of_week,
+        // Time overlap check
+        [Op.and]: [
+          { start_time: { [Op.lt]: end_time } },
+          { end_time: { [Op.gt]: start_time } }
+        ]
+      };
+
+      whereClause[Op.and].push(
+        {
+          [Op.or]: [
+            { effective_to: null },
+            { effective_to: { [Op.gte]: effective_from } }
+          ]
+        },
+        {
+          effective_from: {
+            [Op.lte]: effective_to || new Date('9999-12-31')
+          }
+        }
+      );
+
+      if (excludeScheduleId) {
+        whereClause.schedule_id = { [Op.ne]: excludeScheduleId };
+      }
+
+      return await db.Schedules.findOne({
+        where: whereClause,
+        attributes: ['schedule_id', 'class_id', 'start_time', 'end_time', 'lecturer_id'],
+        include: [
+          { 
+            model: db.Classes, 
+            as: 'class', 
+            attributes: ['class_code', 'class_name'] 
+          },
+          {
+            model: db.Lecturers,
+            as: 'schedule_lecturer',
+            attributes: ['user_id', 'lecturer_code'],
+            include: [{
+              model: db.Users,
+              as: 'user',
+              attributes: ['full_name']
+            }]
+          }
+        ]
+      });
+    } catch (error) {
+      throw new Error(`Repository Error - findLecturerConflict: ${error.message}`);
+    }
+  }
+
+  // Find class conflict - check if class already has a schedule in this time slot
+  async findClassConflict(criteria) {
+    try {
+      const { 
+        class_id,
+        day_of_week, 
+        start_time, 
+        end_time, 
+        effective_from, 
+        effective_to,
+        excludeScheduleId 
+      } = criteria;
+
+      const whereClause = {
+        is_active: true,
+        class_id: class_id,
+        day_of_week: day_of_week,
+        // Time overlap check
+        [Op.and]: [
+          { start_time: { [Op.lt]: end_time } },
+          { end_time: { [Op.gt]: start_time } }
+        ]
+      };
+
+      whereClause[Op.and].push(
+        {
+          [Op.or]: [
+            { effective_to: null },
+            { effective_to: { [Op.gte]: effective_from } }
+          ]
+        },
+        {
+          effective_from: {
+            [Op.lte]: effective_to || new Date('9999-12-31')
+          }
+        }
+      );
+
+      if (excludeScheduleId) {
+        whereClause.schedule_id = { [Op.ne]: excludeScheduleId };
+      }
+
+      return await db.Schedules.findOne({
+        where: whereClause,
+        attributes: ['schedule_id', 'class_id', 'start_time', 'end_time', 'room', 'building'],
+        include: [
+          { 
+            model: db.Classes, 
+            as: 'class', 
+            attributes: ['class_code', 'class_name'] 
+          }
+        ]
+      });
+    } catch (error) {
+      throw new Error(`Repository Error - findClassConflict: ${error.message}`);
     }
   }
 

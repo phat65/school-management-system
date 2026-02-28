@@ -28,11 +28,7 @@ document.addEventListener('DOMContentLoaded', function() {
         };
 
         try {
-            const response = await fetch('/student/send-complaint', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData)
-            });
+            const response = await apiClient.post('/student/send-complaint', formData);
             const result = await response.json();
             if (result.success) {
                 form.style.display = 'none';

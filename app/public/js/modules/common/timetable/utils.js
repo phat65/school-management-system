@@ -263,7 +263,7 @@ export const formatDateRange = (startDate, endDate, locale = 'en-US') => {
  * Generic request wrapper with JSON handling
  */
 export const requestJson = async (url, options = {}) => {
-    const response = await fetch(url, options);
+    const response = await apiClient.request(url, options.method || 'GET', options.body ? JSON.parse(options.body) : null);
     let payload = null;
     try {
         payload = await response.json();

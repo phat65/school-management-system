@@ -25,13 +25,13 @@ const i18n = (window.i18nData && window.i18nData.classManager) || {
 const AcademicService = {
     getClasses: async (params) => {
         const query = new URLSearchParams(params).toString();
-        const res = await fetch(`${API_BASE}/classes?${query}`);
+        const res = await apiClient.get(`${API_BASE}/classes?${query}`);
         return res.json();
     },
     
     getCourseById: async (courseId) => {
         try {
-            const res = await fetch(`${API_BASE}/courses/${courseId}`);
+            const res = await apiClient.get(`${API_BASE}/courses/${courseId}`);
             return res.json();
         } catch (e) {
             console.error('Error fetching course:', e);
@@ -41,7 +41,7 @@ const AcademicService = {
     
     getSemesterById: async (semesterId) => {
         try {
-            const res = await fetch(`${API_BASE}/semesters/${semesterId}`);
+            const res = await apiClient.get(`${API_BASE}/semesters/${semesterId}`);
             return res.json();
         } catch (e) {
             console.error('Error fetching semester:', e);
@@ -51,7 +51,7 @@ const AcademicService = {
     
     getLecturersForSelect: async () => {
         try {
-            const res = await fetch(`${API_BASE}/lecturers?limit=1000&is_active=true`);
+            const res = await apiClient.get(`${API_BASE}/lecturers?limit=1000&is_active=true`);
             return res.json();
         } catch (e) {
             console.error('Error fetching lecturers:', e);
@@ -61,7 +61,7 @@ const AcademicService = {
     
     checkHeadLecturer: async () => {
         try {
-            const res = await fetch(`${API_BASE}/check-head-lecturer`);
+            const res = await apiClient.get(`${API_BASE}/check-head-lecturer`);
             return res.json();
         } catch (e) {
             console.error('Error checking head lecturer:', e);

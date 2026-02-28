@@ -193,7 +193,8 @@ class ScheduleService {
   async _validateConflict(payload, excludeScheduleId = null) {
     if (payload.is_active === false) return;
 
-    const conflict = await this.repository.findConflict({
+    // Check room conflict
+    const roomConflict = await this.repository.findConflict({
       room: payload.room,
       building: payload.building,
       day_of_week: payload.day_of_week,
@@ -204,31 +205,76 @@ class ScheduleService {
       excludeScheduleId: excludeScheduleId
     });
 
-    if (!conflict) return;
+    if (roomConflict) {
+      if (payload.is_single_day && payload.single_date) {
+        let cancelledDates = roomConflict.cancelled_dates || [];
+        let deletedDates = roomConflict.deleted_dates || [];
+        
+        if (typeof cancelledDates === 'string') {
+          try { cancelledDates = JSON.parse(cancelledDates); } 
+          catch(e) { cancelledDates = []; }
+        }
+        if (typeof deletedDates === 'string') {
+          try { deletedDates = JSON.parse(deletedDates); } 
+          catch(e) { deletedDates = []; }
+        }
 
-    if (payload.is_single_day && payload.single_date) {
-      let cancelledDates = conflict.cancelled_dates || [];
-      let deletedDates = conflict.deleted_dates || [];
-      
-      if (typeof cancelledDates === 'string') {
-        try { cancelledDates = JSON.parse(cancelledDates); } 
-        catch(e) { cancelledDates = []; }
-      }
-      if (typeof deletedDates === 'string') {
-        try { deletedDates = JSON.parse(deletedDates); } 
-        catch(e) { deletedDates = []; }
-      }
-
-      if (cancelledDates.includes(payload.single_date) || 
-          deletedDates.includes(payload.single_date)) {
-        return;
+        if (cancelledDates.includes(payload.single_date) || 
+            deletedDates.includes(payload.single_date)) {
+          // Date is cancelled/deleted, so no conflict
+        } else {
+          const conflictingClass = roomConflict.class ? roomConflict.class.class_code : 'another class';
+          throw new ValidationError(
+            `Conflict room! Room ${payload.room} (${payload.building}) has been released ${conflictingClass} trong khoảng thời gian này`
+          );
+        }
+      } else {
+        const conflictingClass = roomConflict.class ? roomConflict.class.class_code : 'another class';
+        throw new ValidationError(
+          `Conflict room! Room ${payload.room} (${payload.building}) has been released ${conflictingClass} trong khoảng thời gian này`
+        );
       }
     }
 
-    const conflictingClass = conflict.class ? conflict.class.class_code : 'another class';
-    throw new ValidationError(
-      `Room conflict detected! Room ${payload.room} (${payload.building}) is already occupied by ${conflictingClass} on this time slot`
-    );
+    // Check lecturer conflict (if lecturer_id is provided)
+    if (payload.lecturer_id) {
+      const lecturerConflict = await this.repository.findLecturerConflict({
+        lecturer_id: payload.lecturer_id,
+        day_of_week: payload.day_of_week,
+        start_time: payload.start_time,
+        end_time: payload.end_time,
+        effective_from: payload.effective_from,
+        effective_to: payload.effective_to,
+        excludeScheduleId: excludeScheduleId
+      });
+
+      if (lecturerConflict) {
+        const lecturerName = lecturerConflict.schedule_lecturer?.user?.full_name || 'Giảng viên';
+        const conflictingClass = lecturerConflict.class ? lecturerConflict.class.class_code : 'lớp khác';
+        throw new ValidationError(
+          `Conflict lecturer! ${lecturerName} has been released ${conflictingClass} in this time`
+        );
+      }
+    }
+
+    // Check class conflict - class cannot have 2 schedules at the same time
+    const classConflict = await this.repository.findClassConflict({
+      class_id: payload.class_id,
+      day_of_week: payload.day_of_week,
+      start_time: payload.start_time,
+      end_time: payload.end_time,
+      effective_from: payload.effective_from,
+      effective_to: payload.effective_to,
+      excludeScheduleId: excludeScheduleId
+    });
+
+    if (classConflict) {
+      const existingRoom = classConflict.room;
+      const existingBuilding = classConflict.building;
+      throw new ValidationError(
+        `Conflict class! Class ${payload.class_id} already has a schedule in this time slot at room ${existingRoom} (${existingBuilding})`
+      );
+    }
   }
 
   /**

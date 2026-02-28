@@ -359,7 +359,6 @@ class AuthService {
             return { success: true, message: 'Logged out successfully' };
         } catch (error) {
             // Always return success for logout
-            console.error('Logout error:', error);
             return { success: true, message: 'Logged out successfully' };
         }
     }

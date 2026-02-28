@@ -4,84 +4,64 @@ export const StaffService = {
     // === LECTURERS ===
     getLecturers: async (params) => {
         const query = new URLSearchParams(params).toString();
-        const res = await fetch(`${API_BASE}/lecturers?${query}`);
+        const res = await apiClient.get(`${API_BASE}/lecturers?${query}`);
         return res.json();
     },
 
     getLecturerById: async (id) => {
-        const res = await fetch(`${API_BASE}/lecturers/${id}`);
+        const res = await apiClient.get(`${API_BASE}/lecturers/${id}`);
         return res.json();
     },
 
     createLecturer: async (data) => {
-        const res = await fetch(`${API_BASE}/lecturers`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
+        const res = await apiClient.post(`${API_BASE}/lecturers`, data);
         return res.json();
     },
 
     updateLecturer: async (id, data) => {
-        const res = await fetch(`${API_BASE}/lecturers/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
+        const res = await apiClient.put(`${API_BASE}/lecturers/${id}`, data);
         return res.json();
     },
 
     deleteLecturer: async (id) => {
-        const res = await fetch(`${API_BASE}/lecturers/${id}`, { method: 'DELETE' });
+        const res = await apiClient.delete(`${API_BASE}/lecturers/${id}`);
         return res.json();
     },
 
     restoreLecturer: async (id) => {
-        const res = await fetch(`${API_BASE}/lecturers/${id}/restore`, { 
-            method: 'POST' 
-        });
+        const res = await apiClient.post(`${API_BASE}/lecturers/${id}/restore`, {});
         return res.json();
     },
 
     // === ASSISTANTS ===
     getAssistants: async (params) => {
         const query = new URLSearchParams(params).toString();
-        const res = await fetch(`${API_BASE}/assistants?${query}`);
+        const res = await apiClient.get(`${API_BASE}/assistants?${query}`);
         return res.json();
     },
 
     getAssistantById: async (id) => {
-        const res = await fetch(`${API_BASE}/assistants/${id}`);
+        const res = await apiClient.get(`${API_BASE}/assistants/${id}`);
         return res.json();
     },
 
     createAssistant: async (data) => {
-        const res = await fetch(`${API_BASE}/assistants`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
+        const res = await apiClient.post(`${API_BASE}/assistants`, data);
         return res.json();
     },
 
     updateAssistant: async (id, data) => {
-        const res = await fetch(`${API_BASE}/assistants/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
+        const res = await apiClient.put(`${API_BASE}/assistants/${id}`, data);
         return res.json();
     },
 
     deleteAssistant: async (id) => {
-        const res = await fetch(`${API_BASE}/assistants/${id}`, { method: 'DELETE' });
+        const res = await apiClient.delete(`${API_BASE}/assistants/${id}`);
         return res.json();
     },
 
     restoreAssistant: async (id) => {
-        const res = await fetch(`${API_BASE}/assistants/${id}/restore`, { 
-            method: 'POST' 
-        });
+        const res = await apiClient.post(`${API_BASE}/assistants/${id}/restore`, {});
         return res.json();
     },
 
@@ -89,10 +69,10 @@ export const StaffService = {
     getDepartments: async (isActive) => {
         try {
             const params = isActive ? '?is_active=true' : '';
-            let res = await fetch(`${API_BASE}/departments${params}`);
+            let res = await apiClient.get(`${API_BASE}/departments${params}`);
             
             if (!res.ok) {
-                 res = await fetch(`${API_BASE}/departments/simple${params}`);
+                 res = await apiClient.get(`${API_BASE}/departments/simple${params}`);
             }
             
             const json = await res.json();

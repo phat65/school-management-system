@@ -19,13 +19,13 @@ const i18n = (window.i18nData && window.i18nData.courseManager) || {
 const AcademicService = {
     getCourses: async (params) => {
         const query = new URLSearchParams(params).toString();
-        const res = await fetch(`${API_BASE}/courses?${query}`);
+        const res = await apiClient.get(`${API_BASE}/courses?${query}`);
         return res.json();
     },
     
     checkHeadLecturer: async () => {
         try {
-            const res = await fetch(`${API_BASE}/check-head-lecturer`);
+            const res = await apiClient.get(`${API_BASE}/check-head-lecturer`);
             return res.json();
         } catch (e) {
             console.error('Error checking head lecturer:', e);

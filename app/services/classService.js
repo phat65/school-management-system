@@ -618,6 +618,23 @@ class ClassService {
         }
     }
 
+    async restoreLecturerToClass(classId, lecturerId) {
+        try {
+            const result = await this.repository.restoreLecturerToClass(classId, lecturerId);
+
+            if (!result.success) {
+                return result;
+            }
+
+            return {
+                success: true,
+                message: 'Lecturer restored to class successfully'
+            };
+        } catch (error) {
+            throw new Error(`Service Error - restoreLecturerToClass: ${error.message}`);
+        }
+    }
+
     async updateClassLecturer(classId, lecturerId, updates) {
         try {
             const result = await this.repository.updateClassLecturer(classId, lecturerId, updates);

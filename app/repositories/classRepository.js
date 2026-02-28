@@ -137,7 +137,6 @@ class ClassRepository {
                     {
                         model: ClassLecturers,
                         as: 'class_lecturer',
-                        where: { is_active: true },
                         required: false,
                         include: [
                             {
@@ -1199,6 +1198,37 @@ class ClassRepository {
         } catch (error) {
             await transaction.rollback();
             throw new Error(`Repository Error - updateClassLecturer: ${error.message}`);
+        }
+    }
+
+    async restoreLecturerToClass(classId, lecturerId) {
+        const transaction = await sequelize.transaction();
+        try {
+            const classLecturer = await ClassLecturers.findOne({
+                where: {
+                    class_id: classId,
+                    lecturer_id: lecturerId,
+                    is_active: false
+                },
+                transaction
+            });
+
+            if (!classLecturer) {
+                await transaction.rollback();
+                return { success: false, message: 'Deactivated lecturer assignment not found' };
+            }
+
+            // Restore by setting is_active to true
+            await classLecturer.update({ is_active: true }, { transaction });
+
+            await transaction.commit();
+            return {
+                success: true,
+                message: 'Lecturer restored successfully'
+            };
+        } catch (error) {
+            await transaction.rollback();
+            throw new Error(`Repository Error - restoreLecturerToClass: ${error.message}`);
         }
     }
 }

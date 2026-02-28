@@ -70,7 +70,7 @@
         try {
             const params = buildQueryParams();
             const url = `/assistant/api/lecturers?${params}`;
-            const response = await fetch(url);
+            const response = await apiClient.get(url);
             if (!response.ok) {
                 if (response.status === 403) {
                     const json = await safeJson(response);

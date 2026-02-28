@@ -67,19 +67,19 @@ function formatGrade(grade) {
 /* --- API SERVICE --- */
 const AcademicService = {
     getClassById: async (id) => {
-        const res = await fetch(`${API_BASE}/classes/${id}`);
+        const res = await apiClient.get(`${API_BASE}/classes/${id}`);
         return res.json();
     },
     
     getClassStudents: async (classId) => {
-        const res = await fetch(`${API_BASE}/classes/${classId}/students`);
+        const res = await apiClient.get(`${API_BASE}/classes/${classId}/students`);
         const data = await res.json();
         return data;
     },
     
     getGradeWeights: async (classId) => {
         try {
-            const res = await fetch(`/lecturer/api/grade-weights/${classId}`);
+            const res = await apiClient.get(`/lecturer/api/grade-weights/${classId}`);
             const result = await res.json();
             
             if (res.status === 403 || !result.success) {

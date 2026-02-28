@@ -66,11 +66,9 @@
         const tableContainer = document.querySelector('.table-container');
         if(tableContainer) tableContainer.style.opacity = '0.5';
 
-        fetch(url.toString(), { 
-            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } 
-        })
-        .then(r => r.json())
-        .then(data => {
+        apiClient.get(url.pathname + url.search.replace(/^\?/, '?'))
+            .then(r => r.json())
+            .then(data => {
             if (!data || !data.success) return;
             const enrollments = data.data || [];
             
@@ -190,15 +188,7 @@
                 };
 
                 // API Call
-                fetch('/lecturer/attendance/bulk-update', {
-                    method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify(payload)
-                })
+                apiClient.post('/lecturer/attendance/bulk-update', payload)
                 .then(r => {
                     if (!r.ok) throw new Error(`Lỗi server (${r.status})`);
                     return r.json();

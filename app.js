@@ -15,7 +15,30 @@ const emailService = require('./app/services/emailService');
 
 const app = express();
 const cookieParser = require('cookie-parser');
+const cors = require('cors');
+
 app.use(cookieParser());
+
+// Setup CORS
+const corsOptions = {
+    origin: (origin, callback) => {
+        const allowed = process.env.ALLOWED_ORIGINS?.split(',').map(o => o.trim()) || ['http://localhost:8080'];
+        
+        // Allow requests with no origin (mobile apps, curl requests, etc)
+        if (!origin || allowed.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    credentials: true,  // Allow cookies
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 200,
+    maxAge: 86400 // 24 hours
+};
+
+app.use(cors(corsOptions));
 
 // Email 
 emailService.setExpressApp(app);

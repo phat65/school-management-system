@@ -63,7 +63,7 @@ class AuthController {
       res.cookie('refresh_token', refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: 'lax',
         path: '/auth',
         maxAge: 2 * 24 * 60 * 60 * 1000, // 2 days (match with DB token lifetime)
       });
@@ -71,7 +71,7 @@ class AuthController {
       res.cookie('access_token', accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: 'lax',
         path: '/',
         maxAge: 60 * 60 * 1000,
       });
@@ -153,7 +153,6 @@ class AuthController {
     try {
       const refreshToken = req.cookies?.refresh_token;
 
-      // 1. Thu hồi token trong database (nếu cần)
       if (refreshToken) {
         try {
           await this.authService.logout(refreshToken);
@@ -162,19 +161,16 @@ class AuthController {
         }
       }
 
-      // 2. Xóa sạch Cookie (Quan trọng: Phải đúng path)
       res.clearCookie('access_token', { path: '/' });
       res.clearCookie('refresh_token', { path: '/auth' });
       res.clearCookie('connect.sid', { path: '/' });
 
-      // 3. Hủy session nếu có
       if (req.session) {
         req.session.destroy((err) => {
           if (err) console.error('Session destroy error:', err);
         });
       }
 
-      // 4. Trả về JSON 200 OK để JS biết là đã xóa xong
       return res.status(200).json({ 
         success: true, 
         message: 'Logged out successfully' 
@@ -182,7 +178,6 @@ class AuthController {
 
     } catch (error) {
       console.error('Logout API error:', error);
-      // Dù lỗi vẫn cố gắng xóa cookie để user thoát được
       res.clearCookie('access_token', { path: '/' });
       res.clearCookie('refresh_token', { path: '/auth' });
       
@@ -216,7 +211,7 @@ class AuthController {
       const cookieOptions = {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: 'lax',
       };
 
       res.cookie('refresh_token', newRefreshToken, {

@@ -1392,10 +1392,10 @@ class CourseClassController {
         }
     }
 
-
     getClassLecturers = async (req, res) => {
         try {
             const classId = parseInt(req.params.classId);
+            const isAvailableOnly = req.query.available === 'true';
 
             if (!classId || isNaN(classId)) {
                 return res.status(400).json({
@@ -1435,12 +1435,65 @@ class CourseClassController {
                 });
             }
 
+            // If available=true, return only lecturers NOT in this class (for adding new)
+            if (isAvailableOnly) {
+                const LecturerManagementService = require('../services/lecturerManagementService');
+                const classDepartmentId = classData.data.course?.department?.department_id;
+                const deptId = classData.data.course?.department?.department_id || departmentId;
+
+                const options = {
+                    page: 1,
+                    limit: 1000,
+                    search: req.query.search || null,
+                    is_active: req.query.is_active !== 'false',
+                    department_id: deptId,
+                    include_deleted: false
+                };
+
+                const result = await LecturerManagementService.getLecturersByDepartment(deptId, options);
+                const allLecturers = (result.data || []).map(lecturer => ({
+                    lecturer_id: lecturer.user_id,
+                    lecturer_code: lecturer.lecturer.lecturer_code,
+                    name: lecturer.full_name,
+                    email: lecturer.email,
+                    academic_rank: lecturer.lecturer.academic_rank,
+                    degree: lecturer.lecturer.degree,
+                    department_code: lecturer.lecturer.department?.department_code,
+                    department_name: lecturer.lecturer.department?.department_name
+                }));
+
+                // Get already added lecturers for this class
+                const currentLecturers = classData.data.lecturers || [];
+                const currentLecturerIds = new Set(
+                    currentLecturers.map(l => l.user_id || l.lecturer_id).filter(id => id)
+                );
+
+                // Filter out already added lecturers
+                const availableLecturers = allLecturers.filter(
+                    lecturer => !currentLecturerIds.has(lecturer.lecturer_id)
+                );
+
+                return res.status(200).json({
+                    success: true,
+                    data: availableLecturers
+                });
+            }
+
+            // Default: return all lecturers (active and inactive for management view)
+            // Only active lecturers for scheduling/timetable view
+            const isTimtableView = req.query.activeOnly === 'true';
+            let lecturers = classData.data.lecturers || [];
+            
+            if (isTimtableView) {
+                lecturers = lecturers.filter(l => l.is_active !== false);
+            }
+
             return res.status(200).json({
                 success: true,
                 data: {
                     class_id: classData.data.class_id,
                     class_code: classData.data.class_code,
-                    lecturers: classData.data.lecturers || []
+                    lecturers: lecturers
                 }
             });
         } catch (error) {
@@ -1597,6 +1650,80 @@ class CourseClassController {
             return res.status(200).json(result);
         } catch (error) {
             console.error('Controller Error - removeLecturerFromClass:', error);
+            
+            const errorMessage = parseErrorMessage(error);
+            
+            if (error.message.includes('not found')) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error',
+                error: errorMessage
+            });
+        }
+    }
+
+    restoreLecturerToClass = async (req, res) => {
+        try {
+            const classId = parseInt(req.params.classId);
+            const lecturerId = parseInt(req.params.lecturerId);
+
+            if (!classId || isNaN(classId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid class ID'
+                });
+            }
+
+            if (!lecturerId || isNaN(lecturerId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid lecturer ID'
+                });
+            }
+
+            const { departmentId } = this.getUserDepartmentInfo(req.user);
+
+            if (!departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Department information not found'
+                });
+            }
+
+            // Get current class info
+            const classData = await this.classService.getClassById(classId);
+            
+            if (!classData.success) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Class not found'
+                });
+            }
+
+            // Check department access
+            if (classData.data.course?.department?.department_id !== departmentId) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'Access denied. Class does not belong to your department'
+                });
+            }
+
+            // Restore lecturer using the new method
+            const result = await this.classService.restoreLecturerToClass(classId, lecturerId);
+
+            if (!result.success) {
+                return res.status(400).json(result);
+            }
+
+            return res.status(200).json(result);
+        } catch (error) {
+            console.error('Controller Error - restoreLecturerToClass:', error);
             
             const errorMessage = parseErrorMessage(error);
             

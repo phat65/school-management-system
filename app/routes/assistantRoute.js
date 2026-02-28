@@ -37,6 +37,7 @@ router.get('/api/lecturers/available', CourseClassController.getAvailableLecture
 router.get('/api/classes/:classId/lecturers', CourseClassController.getClassLecturers);
 router.post('/api/classes/:classId/lecturers', CourseClassController.addLecturerToClass);
 router.delete('/api/classes/:classId/lecturers/:lecturerId', CourseClassController.removeLecturerFromClass);
+router.put('/api/classes/:classId/lecturers/:lecturerId/restore', CourseClassController.restoreLecturerToClass);
 router.put('/api/classes/:classId/lecturers/:lecturerId', CourseClassController.updateClassLecturer);
 
 // API - LECTURER Management
