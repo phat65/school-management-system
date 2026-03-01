@@ -145,6 +145,9 @@ window.saveAll = async function() {
           updates: edited
         });
         const result = await res.json();
+        if (!res.ok) {
+          throw new Error(result.message || i18n.messages.saveError);
+        }
         if (result.success) {
           if (window.showToast) window.showToast('success', i18n.messages.saveSuccess);
           else alert(i18n.messages.saveSuccess);
@@ -153,10 +156,12 @@ window.saveAll = async function() {
           setTimeout(() => location.reload(), 1000);
         } else {
           if (window.showToast) window.showToast('error', result.message || i18n.messages.saveError);
+          else alert(result.message || i18n.messages.saveError);
         }
       } catch (err) {
         console.error(err);
-        if (window.showToast) window.showToast('error', i18n.messages.saveError);
+        if (window.showToast) window.showToast('error', err.message || i18n.messages.saveError);
+        else alert(err.message || i18n.messages.saveError);
       }
     },
     null, 
@@ -220,16 +225,22 @@ async function saveWeights() {
       components
     });
     const result = await res.json();
+    if (!res.ok) {
+      throw new Error(result.message || i18n.messages.weightError);
+    }
     if (result.success) {
       if (window.showToast) window.showToast('success', i18n.messages.weightSuccess);
+      else alert(i18n.messages.weightSuccess);
       window.closeWeightModal();
       setTimeout(() => location.reload(), 1000);
     } else {
       if (window.showToast) window.showToast('error', result.message || i18n.messages.updateFailed);
+      else alert(result.message || i18n.messages.updateFailed);
     }
   } catch (error) {
     console.error(error);
-    if (window.showToast) window.showToast('error', i18n.messages.weightError);
+    if (window.showToast) window.showToast('error', error.message || i18n.messages.weightError);
+    else alert(error.message || i18n.messages.weightError);
   }
 }
 

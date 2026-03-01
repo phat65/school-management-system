@@ -235,6 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await apiClient.get(`/assistant/api/department/${departmentId}/majors?limit=1000`);
       const json = await res.json();
+      if (!res.ok) throw new Error(json.message || 'Failed to load majors');
       const list = json.data || [];
       
       const selectDefault = getI18nText('form', 'selectMajorDefault', '-- Select Major --');
@@ -248,6 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } catch (err) {
       console.error("Error loading majors for filter:", err);
+      notify('error', err.message || 'Failed to load majors');
     }
   }
 
@@ -262,6 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await apiClient.get(`/assistant/api/department/${departmentId}/majors?limit=1000`);
       const json = await res.json();
+      if (!res.ok) throw new Error(json.message || 'Failed to load majors');
       const list = json.data || [];
       
       const selectDefault = getI18nText('form', 'selectMajorDefault', '-- Select Major --');
@@ -277,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } catch (err) {
       console.error("Error loading majors:", err);
+      notify('error', err.message || 'Failed to load majors');
     }
   }
 
@@ -383,6 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await apiClient.get(`${API_BASE}/${userId}`);
       const json = await res.json();
+      if (!res.ok) throw new Error(json.message || 'Failed to load student details');
       
       if (!json.success) throw new Error(json.message);
 
@@ -452,6 +457,9 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await apiClient.post(API_BASE, payload);
       const result = await res.json();
+      if (!res.ok) {
+        throw new Error(result.message || i18n.messages.errorPrefix + i18n.messages.loadError);
+      }
       
       if (result.success) {
         notify('success', getI18nText('messages', 'createSuccess', 'Student created successfully!'));
@@ -505,6 +513,9 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await apiClient.put(`${API_BASE}/${state.editingId}`, payload);
       const result = await res.json();
+      if (!res.ok) {
+        throw new Error(result.message || i18n.messages.errorPrefix + i18n.messages.loadError);
+      }
       
       if (result.success) {
         notify('success', getI18nText('messages', 'updateSuccess', 'Update successful!'));
@@ -530,6 +541,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
           const res = await apiClient.delete(`${API_BASE}/${id}`);
           const result = await res.json();
+          if (!res.ok) {
+            throw new Error(result.message || i18n.messages.deleteFailed);
+          }
           
           if (result.success) {
             notify('success', i18n.messages.deleteSuccess);
@@ -554,6 +568,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
           const res = await apiClient.post(`/assistant/api/student/${id}/restore`, {});
           const result = await res.json();
+          if (!res.ok) {
+            throw new Error(result.message || i18n.messages.restoreFailed);
+          }
           
           if (result.success) {
             notify('success', i18n.messages.restoreSuccess);

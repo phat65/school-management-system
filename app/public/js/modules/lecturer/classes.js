@@ -27,8 +27,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await apiClient.get(`/lecturer/api/lecturer/classes?${params.toString()}`);
-      if (!res.ok) throw new Error('Network response was not ok');
       const result = await res.json();
+      if (!res.ok) {
+        throw new Error(result?.message || 'Network response was not ok');
+      }
       if (!result.success) throw new Error(result.message || 'Error fetching classes');
 
       classGrid.innerHTML = '';
@@ -43,7 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } catch (err) {
       console.error('Error loading classes', err);
-      classGrid.innerHTML = '<div class="empty">Lỗi khi tải danh sách lớp</div>';
+      classGrid.innerHTML = `<div class="empty">Lỗi: ${escapeHtml(err.message || 'Không thể tải danh sách lớp')}</div>`;
+    }
+    
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
     }
   }
 

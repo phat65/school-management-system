@@ -71,17 +71,16 @@
             const params = buildQueryParams();
             const url = `/assistant/api/lecturers?${params}`;
             const response = await apiClient.get(url);
+            const result = await response.json();
             if (!response.ok) {
                 if (response.status === 403) {
-                    const json = await safeJson(response);
                     const noAccessText = getI18nText('messages', 'noAccess', 'Không có quyền truy cập dữ liệu');
-                    tbody.innerHTML = `<tr><td colspan="12" class="text-center text-red">${escapeHtml(json?.message || noAccessText)}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="12" class="text-center text-red">${escapeHtml(result?.message || noAccessText)}</td></tr>`;
                     return;
                 }
                 const httpErrorText = getI18nText('messages', 'httpError', 'Lỗi HTTP');
                 throw new Error(`${httpErrorText}: ${response.status}`);
             }
-            const result = await response.json();
             totalRecordsCount = result.total || 0;
             totalPages = result.total_pages || 1;
             renderTable(result.data || []);

@@ -67,9 +67,12 @@
         if(tableContainer) tableContainer.style.opacity = '0.5';
 
         apiClient.get(url.pathname + url.search.replace(/^\?/, '?'))
-            .then(r => r.json())
+            .then(r => {
+                if (!r.ok) throw new Error(`Lỗi server (${r.status})`);
+                return r.json();
+            })
             .then(data => {
-            if (!data || !data.success) return;
+            if (!data || !data.success) throw new Error(data?.message || 'Không thể tải dữ liệu buổi học');
             const enrollments = data.data || [];
             
             enrollments.forEach(enrollment => {

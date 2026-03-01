@@ -79,7 +79,14 @@ export const TimetableAPI = {
      */
     createSchedule: async (payload) => {
         const res = await apiClient.post(API_ENDPOINT, payload);
-        return res.json();
+        const data = await res.json();
+        
+        if (!res.ok) {
+            const errorMsg = data.message || 'Failed to create schedule';
+            throw new Error(errorMsg);
+        }
+        
+        return data;
     },
 
     /**
@@ -87,7 +94,14 @@ export const TimetableAPI = {
      */
     updateSchedule: async (scheduleId, payload) => {
         const res = await apiClient.put(`${API_ENDPOINT}/${scheduleId}`, payload);
-        return res.json();
+        const data = await res.json();
+        
+        if (!res.ok) {
+            const errorMsg = data.message || 'Failed to update schedule';
+            throw new Error(errorMsg);
+        }
+        
+        return data;
     },
 
     /**
@@ -95,7 +109,14 @@ export const TimetableAPI = {
      */
     deleteSchedule: async (scheduleId) => {
         const res = await apiClient.delete(`${API_ENDPOINT}/${scheduleId}`);
-        return res.json();
+        const data = await res.json();
+        
+        if (!res.ok) {
+            const errorMsg = data.message || 'Failed to delete schedule';
+            throw new Error(errorMsg);
+        }
+        
+        return data;
     },
 
     /**
@@ -111,7 +132,14 @@ export const TimetableAPI = {
         }
 
         const res = await apiClient.request(`${API_ENDPOINT}/${scheduleId}/cancel`, 'PATCH', body);
-        return res.json();
+        const data = await res.json();
+        
+        if (!res.ok) {
+            const errorMsg = data.message || 'Failed to toggle schedule';
+            throw new Error(errorMsg);
+        }
+        
+        return data;
     },
 
     /**
@@ -119,7 +147,14 @@ export const TimetableAPI = {
      */
     editSingleOccurrence: async (scheduleId, date, payload) => {
         const res = await apiClient.request(`${API_ENDPOINT}/${scheduleId}/occurrence/${date}`, 'PATCH', payload);
-        return res.json();
+        const data = await res.json();
+        
+        if (!res.ok) {
+            const errorMsg = data.message || 'Failed to edit occurrence';
+            throw new Error(errorMsg);
+        }
+        
+        return data;
     },
 
     /**
@@ -127,7 +162,14 @@ export const TimetableAPI = {
      */
     deleteSingleOccurrence: async (scheduleId, date) => {
         const res = await apiClient.delete(`${API_ENDPOINT}/${scheduleId}/occurrence/${date}`);
-        return res.json();
+        const data = await res.json();
+        
+        if (!res.ok) {
+            const errorMsg = data.message || 'Failed to delete occurrence';
+            throw new Error(errorMsg);
+        }
+        
+        return data;
     },
 
     /**

@@ -256,7 +256,12 @@ class ScheduleEmailService {
 
       // Send email for each person
       const results = [];
-      const actionText = action === 'cancelled' ? 'CANCELLED' : 'RESTORED';
+      let actionText = 'RESTORED';
+      if (action === 'cancelled') {
+        actionText = 'CANCELLED';
+      } else if (action === 'deleted') {
+        actionText = 'DELETED';
+      }
       const subject = `Schedule ${actionText}: ${templateData.courseName} on ${dateStr}`;
 
       for (let i = 0; i < recipients.length; i++) {

@@ -207,17 +207,8 @@ class ScheduleService {
 
     if (roomConflict) {
       if (payload.is_single_day && payload.single_date) {
-        let cancelledDates = roomConflict.cancelled_dates || [];
-        let deletedDates = roomConflict.deleted_dates || [];
-        
-        if (typeof cancelledDates === 'string') {
-          try { cancelledDates = JSON.parse(cancelledDates); } 
-          catch(e) { cancelledDates = []; }
-        }
-        if (typeof deletedDates === 'string') {
-          try { deletedDates = JSON.parse(deletedDates); } 
-          catch(e) { deletedDates = []; }
-        }
+        let cancelledDates = this._parseJsonArray(roomConflict.cancelled_dates);
+        let deletedDates = this._parseJsonArray(roomConflict.deleted_dates);
 
         if (cancelledDates.includes(payload.single_date) || 
             deletedDates.includes(payload.single_date)) {
@@ -225,13 +216,13 @@ class ScheduleService {
         } else {
           const conflictingClass = roomConflict.class ? roomConflict.class.class_code : 'another class';
           throw new ValidationError(
-            `Conflict room! Room ${payload.room} (${payload.building}) has been released ${conflictingClass} trong khoảng thời gian này`
+            `Conflict room! Room ${payload.room} (${payload.building}) has been released ${conflictingClass} in this time`
           );
         }
       } else {
         const conflictingClass = roomConflict.class ? roomConflict.class.class_code : 'another class';
         throw new ValidationError(
-          `Conflict room! Room ${payload.room} (${payload.building}) has been released ${conflictingClass} trong khoảng thời gian này`
+          `Conflict room! Room ${payload.room} (${payload.building}) has been released ${conflictingClass} in this time`
         );
       }
     }
@@ -528,16 +519,14 @@ class ScheduleService {
         return { success: false, message: 'Schedule not found' };
       }
 
-      let deleted = schedule.deleted_dates || [];
-      if (typeof deleted === 'string') { try { deleted = JSON.parse(deleted); } catch(e) { deleted = []; } }
+      let deleted = this._parseJsonArray(schedule.deleted_dates);
 
       if (!deleted.includes(dateToDelete)) {
         deleted.push(dateToDelete);
       }
 
       // Cleanup cancelled_dates if exists
-      let cancelled = schedule.cancelled_dates || [];
-      if (typeof cancelled === 'string') try { cancelled = JSON.parse(cancelled); } catch(e) {}
+      let cancelled = this._parseJsonArray(schedule.cancelled_dates);
       let newCancelled = cancelled.filter(d => d !== dateToDelete);
 
       await this.repository.update(Number(scheduleId), {
@@ -548,6 +537,19 @@ class ScheduleService {
       // Call sync function to deduct 1 session
       if (schedule.class_id) {
           await this._syncClassSessions(schedule.class_id);
+      }
+
+      // Send email notification for single occurrence deletion
+      try {
+        const updatedSchedule = await this.getScheduleById(Number(scheduleId));
+        if (updatedSchedule.success && updatedSchedule.data) {
+          console.log(`[deleteSingleOccurrence] Sending email notification: date=${dateToDelete}, schedule=${scheduleId}`);
+          this.emailService.notifyScheduleToggled(scheduleId, updatedSchedule.data, dateToDelete, 'deleted').catch(error => {
+            console.error('Failed to send delete single occurrence notification:', error.message);
+          });
+        }
+      } catch (emailError) {
+        console.error('Error preparing email notification for deleteSingleOccurrence:', emailError.message);
       }
 
       return { success: true, message: 'Single occurrence deleted successfully' };
@@ -587,11 +589,7 @@ class ScheduleService {
       const createdSchedule = await db.Schedules.create(payload, { transaction });
 
       // Update original schedule
-      let cancelled = originalSchedule.cancelled_dates || [];
-      if (typeof cancelled === 'string') {
-        try { cancelled = JSON.parse(cancelled); } 
-        catch(e) { cancelled = []; }
-      }
+      let cancelled = this._parseJsonArray(originalSchedule.cancelled_dates);
 
       if (originalSchedule.is_active) {
         if (!cancelled.includes(dateStr)) {
@@ -610,6 +608,25 @@ class ScheduleService {
       );
 
       await transaction.commit();
+
+      // Send email notification for single occurrence edit
+      try {
+        // Get the original schedule data and new override schedule data
+        const originalScheduleResult = await this.getScheduleById(Number(scheduleId));
+        const overrideScheduleResult = await this.getScheduleById(createdSchedule.schedule_id);
+        
+        if (originalScheduleResult.success && originalScheduleResult.data &&
+            overrideScheduleResult.success && overrideScheduleResult.data) {
+          console.log(`[editSingleOccurrence] Sending email notification: date=${dateStr}, schedule=${scheduleId}, override=${createdSchedule.schedule_id}`);
+          // Send with original schedule as oldData and override schedule as newData
+          this.emailService.notifyScheduleUpdated(createdSchedule.schedule_id, originalScheduleResult.data, overrideScheduleResult.data).catch(error => {
+            console.error('Failed to send edit single occurrence notification:', error.message);
+          });
+        }
+      } catch (emailError) {
+        console.error('Error preparing email notification for editSingleOccurrence:', emailError.message);
+      }
+
       return { success: true, data: createdSchedule };
 
     } catch (error) {
@@ -834,11 +851,8 @@ class ScheduleService {
                  sch.day_of_week
              );
 
-             let cancelled = sch.cancelled_dates || [];
-             let deleted = sch.deleted_dates || [];
-             
-             if (typeof cancelled === 'string') try { cancelled = JSON.parse(cancelled) } catch(e) { cancelled = [] }
-             if (typeof deleted === 'string') try { deleted = JSON.parse(deleted) } catch(e) { deleted = [] }
+             let cancelled = this._parseJsonArray(sch.cancelled_dates);
+             let deleted = this._parseJsonArray(sch.deleted_dates);
 
              // Merge cancelled and deleted dates
              const excludedDates = new Set([...cancelled, ...deleted]);
@@ -980,6 +994,21 @@ class ScheduleService {
     this.emailService.notifyScheduleDeleted(scheduleData).catch(error => {
       console.error('Error in schedule deleted notification:', error.message);
     });
+  }
+
+  // Ensure the return type is an array
+  _parseJsonArray(value) {
+    if (Array.isArray(value)) return value;
+    if (typeof value === 'string' && value.trim()) {
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        console.warn('Failed to parse JSON array:', value, e.message);
+        return [];
+      }
+    }
+    return [];
   }
 }
 
